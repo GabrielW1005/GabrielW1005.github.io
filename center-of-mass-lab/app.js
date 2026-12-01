@@ -443,7 +443,12 @@ $('plateOpacity').addEventListener('input',draw);
 $('problemSelect').addEventListener('change',()=>loadProblem($('problemSelect').value));
 $('testButton').addEventListener('click',test);
 $('resetButton').addEventListener('click',()=>{if(current.type==='derive'){setSymbolicSupport(current.answer);return;}running=false;checked=false;trail=[];elapsed=0;prepare();const pb=$('pauseButton');if(pb){pb.disabled=true;pb.textContent='Pause orbit';}$('feedback').textContent=isOrbit()?'Returned to the starting positions. Your prediction is ready to test.':'Reset to rest. Your chosen values are unchanged.';$('feedback').className='feedback';draw();});
-$('nextButton').addEventListener('click',()=>loadProblem(problems[(problems.indexOf(current)+1)%problems.length].id));
+function moveProblem(step) {
+  const index = (problems.indexOf(current) + step + problems.length) % problems.length;
+  loadProblem(problems[index].id);
+}
+$('backButton').addEventListener('click', () => moveProblem(-1));
+$('nextButton').addEventListener('click', () => moveProblem(1));
 $('hintButton').addEventListener('click',()=>{$('hintPanel').hidden=!$('hintPanel').hidden;$('hintButton').textContent=$('hintPanel').hidden?'Show method':'Hide method';$('hintButton').setAttribute('aria-expanded',String(!$('hintPanel').hidden));});
 for(const id of ['showForces','showGrid','showAnswer','zoom'])$(id).addEventListener('input',draw);
 $('fullscreenButton').addEventListener('click',async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen();}catch{$('feedback').textContent='Use your browser’s full-screen command.';}});

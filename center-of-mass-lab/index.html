@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#151b23">
   <meta name="description" content="Find the balance point. Explore heavy beams, uniform shapes, barycenters and a plate balancing in three dimensions.">
   <title>Center of Mass Lab</title>
-  <link rel="stylesheet" href="style.css?v=20261201-5">
+  <link rel="stylesheet" href="style.css?v=20261201-6">
 </head>
 <body>
   <header class="app-header">
@@ -44,7 +44,12 @@
         <p id="problemText" class="problem-text"></p>
         <div id="dataTable" class="data-table"></div>
         <div id="controls" class="answer-controls"></div>
-        <div class="task-actions"><button id="testButton" type="button" class="primary test-button">Test balance</button><button id="resetButton" type="button">Reset</button><button id="nextButton" type="button">Next</button></div>
+        <div class="task-actions">
+          <button id="testButton" type="button" class="primary test-button">Test balance</button>
+          <button id="resetButton" type="button">Reset</button>
+          <button id="backButton" type="button" aria-label="Back to previous problem">Back</button>
+          <button id="nextButton" type="button" aria-label="Next problem">Next</button>
+        </div>
         <div id="feedback" class="feedback" role="status" aria-live="polite" aria-atomic="true"></div>
         <button id="hintButton" type="button" class="method-button" aria-controls="hintPanel" aria-expanded="false">Show method</button>
         <div id="hintPanel" class="hint-panel" hidden></div>
@@ -86,6 +91,6 @@
     <p class="source-links"><a href="https://spaceplace.nasa.gov/barycenter/en/" target="_blank" rel="noopener">NASA: barycenters</a><a href="https://openstax.org/books/university-physics-volume-1/pages/12-1-conditions-for-static-equilibrium" target="_blank" rel="noopener">OpenStax: equilibrium</a></p>
     <p class="source-links"><a href="https://nssdc.gsfc.nasa.gov/planetary/factsheet/moonfact.html" target="_blank" rel="noopener">NASA: Moon data</a><a href="https://nssdc.gsfc.nasa.gov/planetary/factsheet/earthfact.html" target="_blank" rel="noopener">Earth data</a><a href="https://nssdc.gsfc.nasa.gov/planetary/factsheet/sunfact.html" target="_blank" rel="noopener">Sun data</a></p>
   </dialog>
-  <script type="module" src="app.js?v=20261201-5"></script>
+  <script type="module" src="app.js?v=20261201-6"></script>
 </body>
 </html>
