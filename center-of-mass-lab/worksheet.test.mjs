@@ -17,7 +17,7 @@ function polygonProperties(vertices){
   return {area:Math.abs(crossSum/2),cx:xSum/(3*crossSum),cy:ySum/(3*crossSum)};
 }
 const outlines={
-  3:[[0,0],[12,0],[12,2],[4,2],[4,8],[0,8]],
+  3:[[0,0],[12,0],[12,4],[8,4],[8,2],[2,2],[2,10],[0,10]],
   4:[[0,0],[12,0],[12,8],[8,8],[8,2],[0,2]],
   5:[[0,0],[10,0],[10,6],[6,6],[6,2],[2,2],[2,8],[0,8]],
   8:[[0,0],[2,0],[2,8],[8,8],[8,12],[0,12]],
@@ -35,6 +35,15 @@ for(const id of [3,4,5,8,9]){
   }
 }
 for(const id of [3,4,5])assert.equal(problem(id).rects.length,3,`Q${id} needs three nonoverlapping rectangles`);
+const derived=problem(3);
+assert.deepEqual(derived.rects,[[0,2,2,8],[0,0,12,2],[8,2,4,2]]);
+assert.deepEqual(derived.rects.map(([x,y,w,h])=>x+w/2),[1,6,10]);
+const pieces=derived.rects.map(([x,y,w,h])=>({x,y,w,h}));
+for(const [offset,torqueSign] of [[0,0],[-1,-1],[1,1]]){
+  const plate=P.createLamina({rects:pieces,pivot:{x:derived.answer+offset,y:0}});
+  assert.equal(Math.sign(P.laminaTorque(plate))||0,torqueSign);
+  P.stepLamina(plate,.25);assert.equal(Math.sign(plate.angle)||0,torqueSign);
+}
 near(problem(5).answer,5);near(problem(5).answerY,3);
 for(const id of [1,2]){
   const p=problem(id),s=P.createBeam({length:p.length,barMass:p.barMass,pivot:p.pivot,loads:[...p.known,{x:p.unknownX,mass:p.answer}]});

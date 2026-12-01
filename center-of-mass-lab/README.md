@@ -2,7 +2,7 @@
 
 A full-screen classroom lab matching the accompanying two-page worksheet.
 
-Choose a problem, calculate a prediction, and test it. Move the support by touch or mouse in the grid view, use the sliders, or type a number (fractions such as `7/2` are accepted). Problem 3 is a symbolic derivation with three rectangles; it has no numerical calculation and completion is marked manually. The other problems use that derived result rather than displaying a ready-made formula.
+Choose a problem, calculate a prediction, and test it. Move the support by touch or mouse in the grid view, use the sliders, or type a number (fractions such as `7/2` are accepted). Problem 3 derives the horizontal center of mass from the balance of an upright U-shaped plate. Its three pieces are the left tower, the full base and the right tower. Reset returns a trial support to the symbolic balance diagram. Students mark the derivation complete after writing it. The other problems use that derived result rather than displaying a ready-made formula.
 
 For the last two problems, Test switches to a 3D view of the horizontal plate. Drag with a mouse, pen or one finger to orbit the camera; use two fingers to pinch the scene scale. Front, side, overhead and perspective presets, Reset view, and a plate-opacity slider are available. The stationary square-pyramid fulcrum and the moving plate share one perspective camera. Plate faces are translucent and sorted with fulcrum faces by depth. In top view, dragging places the support instead of rotating the camera. Touch inputs use Pointer Events, capture and cancellation; the canvas does not scroll during a gesture. Orbits have pause and speed controls.
 
@@ -14,7 +14,7 @@ Progress saves on this device. Save / share creates a link containing the curren
 | --- | --- | --- |
 | 1 | 12 m beam, 6 kg bar, 12 kg load at x=0, pivot x=4 | Unknown mass at x=10 |
 | 2 | 16 m beam, 8 kg bar, 16 kg load at x=16, pivot x=10 | Unknown mass at x=2 |
-| 3 | L plate divided into three rectangles | Derive x_c from lever balance |
+| 3 | U plate with a left tower, full base and right tower | Derive x_c from lever balance |
 | 4 | Uniform plate divided into three rectangles | x coordinate |
 | 5 | Unequal U shape with three rectangles | x coordinate |
 | 6 | Planet and moon on a grid (8:1 masses, 18 units apart) | Barycenter inside the planet |
