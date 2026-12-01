@@ -32,6 +32,7 @@ function row(label,value){return `<div class="datum"><span>${label}</span><stron
 function input(key,label,min,max,step,value,unit){return `<label class="answer-control" for="value-${key}"><span>${label} <small>${unit}</small></span><div class="number-stepper"><button type="button" data-step="-${step}" data-key="${key}" aria-label="Decrease ${label}">−</button><input id="value-${key}" data-key="${key}" type="text" inputmode="decimal" autocomplete="off" value="${value}" aria-label="${label}" data-min="${min}" data-max="${max}" data-step-size="${step}"><button type="button" data-step="${step}" data-key="${key}" aria-label="Increase ${label}">+</button></div><input type="range" class="value-range" data-key="${key}" aria-label="Adjust ${label}" min="${min}" max="${max}" step="${step}" value="${value}"></label>`;}
 function parseNumber(s){s=String(s).trim();if(/^[+-]?(\d+(\.\d*)?|\.\d+)\s*\/\s*[+-]?(\d+(\.\d*)?|\.\d+)$/.test(s)){let[a,b]=s.split('/').map(Number);return b!==0?a/b:NaN;}return s!==''?Number(s):NaN;}
 function loadProblem(id){
+  $('pauseButton')?.remove();
   current=problems.find(p=>String(p.id)===String(id))||problems[0];
   const p=current;
   values={...(saved.values[p.id]||{})};
@@ -63,9 +64,9 @@ function loadProblem(id){
     controls=input('x',isXY()?'Support x':'Support x',0,maxX(p),1,values.x,'grid units');
     if(isXY())controls+=input('y','Support y',0,maxY(p),1,values.y,'grid units')+'<button id="viewButton" type="button">Switch to top view</button>';
   }
-  $('problemText').textContent=text;$('dataTable').innerHTML=data;$('controls').innerHTML=controls;
+  $('problemText').textContent=text;$('dataTable').innerHTML=data;$('controls').classList.toggle('coordinates',isXY());$('controls').innerHTML=controls;
   const vb=$('viewButton');if(vb)vb.addEventListener('click',()=>{view3d=!view3d;vb.textContent=view3d?'Switch to top view':'Switch to 3D view';draw();});
-  const pb=$('pauseButton');if(pb)pb.addEventListener('click',()=>{running=!running;pb.textContent=running?'Pause orbit':'Resume orbit';});
+  const pb=$('pauseButton');if(pb){pb.className='stage-button';$('viewToggle').after(pb);pb.addEventListener('click',()=>{running=!running;pb.textContent=running?'Pause orbit':'Resume orbit';});}
   $('controls').querySelectorAll('input').forEach(el=>{
     el.addEventListener(el.type==='range'?'input':'change',()=>setValue(el.dataset.key,el.value,el));
     el.addEventListener('keydown',e=>{if(e.key==='Enter'){el.blur();test();}});
@@ -132,8 +133,10 @@ function drawBeam(){
   transform={kind:'beam',point};
   if($('showGrid').checked){for(let x=0;x<=p.length;x++){let a=[W/2+(x-p.length/2)*s,H*.74];line([a[0],a[1]-4],[a[0],a[1]+4]);label(x,a[0],a[1]+20,'#8ba0b5',13);}label('x (m)',W/2,H*.74+45,'#8ba0b5');}
   const a=point(0),b=point(p.length);line(a,b,'#7093af',14);line(a,b,'#a9c2d5',2);triangle(...base);
-  for(const l of [...p.known,{x:p.unknownX,mass:values.x,unknown:true}]){const q=point(l.x),r=8+Math.sqrt(l.mass)*2.5;dot(...q,r,l.unknown?colors[0]:colors[1]);label(`${fmt(l.mass)} kg`,q[0],q[1]-r-22,l.unknown?colors[0]:colors[1],18);label(`x = ${l.x}`,q[0],q[1]+r+22);if($('showForces').checked)arrow(q,[q[0],q[1]+35+l.mass*2]);}
-  const c=point(p.length/2);dot(...c,5,'#f2c57c');label(`bar ${p.barMass} kg`,c[0],c[1]-35,'#f2c57c',15);if($('showForces').checked)arrow(c,[c[0],c[1]+35+p.barMass*2]);
+  const forceScale=70/Math.max(p.barMass,values.x,...p.known.map(l=>l.mass));
+  for(const l of [...p.known,{x:p.unknownX,mass:values.x,unknown:true}]){const q=point(l.x),r=8+Math.sqrt(l.mass)*2.5;dot(...q,r,l.unknown?colors[0]:colors[1]);label(`${fmt(l.mass)} kg`,q[0],q[1]-r-22,l.unknown?colors[0]:colors[1],18);label(`x = ${l.x}`,q[0],q[1]+r+22);if($('showForces').checked&&l.mass>0)arrow(q,[q[0],q[1]+l.mass*forceScale]);}
+  const c=point(p.length/2);dot(...c,5,'#f2c57c');label(`bar ${p.barMass} kg`,c[0],c[1]-35,'#f2c57c',15);if($('showForces').checked)arrow(c,[c[0],c[1]+p.barMass*forceScale]);
+  if($('showAnswer').checked)cross(...point(sim.cx),'#fb7185',`COM x = ${fmt(sim.cx)} m`);
   label(`pivot x = ${p.pivot} m`,base[0],base[1]+60,'#d9e5f1',15);
   $('readout').textContent=checked?`Angle ${fmt(angle*180/Math.PI,1)}° · angular speed ${fmt(sim.omega,2)} rad/s`:'Loads and bar start at rest. Test to release the beam.';
 }
@@ -145,7 +148,7 @@ function drawLamina(){
   transform={kind:'flat',...t};grid(t,p);
   p.rects.forEach((r,i)=>{const[x,y,w,h]=r;poly([[x,y],[x+w,y],[x+w,y+h],[x,y+h]].map(v=>point(...v)),colors[i%3]+'29',colors[i%3]);if(p.type==='derive'||$('showAnswer').checked){const a=point(x+w/2,y+h/2);dot(...a,4,colors[i%3]);label(p.type==='derive'?`m${'₁₂₃'[i]} = ${w*h} kg`:`A = ${w*h}`,...point(x+w/2,y+h/2+.5),colors[i%3],14);if(p.type==='derive')label(`x${'₁₂₃'[i]} = ${x+w/2}`,...point(x+w/2,y+h/2-.5),colors[i%3],14);}});
   triangle(...t.point(values.x,0));label(`x support = ${fmt(values.x)}`,...t.point(values.x,-1.55),colors[0],16);
-  if($('showAnswer').checked){const c=center(p),a=point(c.cx,c.cy);cross(...a,'#fb7185',`COM x = ${fmt(c.cx)}`);if($('showForces').checked)arrow(a,[a[0],a[1]+60]);}
+  if($('showAnswer').checked||$('showForces').checked){const c=center(p),a=point(c.cx,c.cy);if($('showAnswer').checked)cross(...a,'#fb7185',`COM x = ${fmt(c.cx)}`);if($('showForces').checked)arrow(a,[a[0],a[1]+60]);}
   if(p.type==='derive'&&!running){label('dᵢ = horizontal distance from each center to the support',W/2,25,'#a9bacb',14);}
   $('readout').textContent=checked?`Tilt ${fmt(angle*180/Math.PI,1)}° · ${Math.abs(angle)>=1.13?'test stopped at 65°':'gravity acts on the entire plate'}`:'Drag the triangle, type x, or use the slider. Test releases the plate.';
 }
@@ -167,7 +170,7 @@ function drawPlate(){
   // A translucent cutaway marker keeps the point support visible below the plate.
   poly([[tip[0],tip[1]],[tip[0]-16,tip[1]+40],[tip[0]+16,tip[1]+40]],'#cee8f822','#c7dce9',1.5);
   dot(...tip,6,colors[0]);label(`support below (${fmt(values.x)}, ${fmt(values.y)})`,tip[0],tip[1]+62,colors[0],16);
-  if($('showAnswer').checked){const a=point(c.cx,c.cy);cross(...a,'#fb7185',`COM (${c.cx}, ${c.cy})`);if($('showForces').checked)arrow(a,[a[0],a[1]+70]);}
+  if($('showAnswer').checked||$('showForces').checked){const a=point(c.cx,c.cy);if($('showAnswer').checked)cross(...a,'#fb7185',`COM (${c.cx}, ${c.cy})`);if($('showForces').checked)arrow(a,[a[0],a[1]+70]);}
   const normal=P.rotateVector(sim.q,[0,0,1]),tilt=Math.acos(Math.max(-1,Math.min(1,normal[2])));
   $('readout').textContent=checked?`Tilt ${fmt(tilt*180/Math.PI,1)}° · ${tilt>=1.13?'test stopped at 65°':'3D rigid-body motion'}`:'Horizontal plate · set x and y, then test the point support.';
 }
