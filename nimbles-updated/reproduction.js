@@ -1,9 +1,14 @@
-const GOLD = '#ffd68b', CYAN = '#7ee2ef', INK = '#0b1727', WHITE = '#f4f3ed', SOFT = '#b8c9d4';
+const GOLD = '#ffd35d', CYAN = '#78c9ff', RED = '#ff827c', WHITE = '#f4f3ed', SOFT = '#b8c9d4';
 const clamp = (n, a = 0, b = 1) => Math.max(a, Math.min(b, n));
 const smooth = n => { n = clamp(n); return n*n*(3-2*n); };
 const lerp = (a,b,t) => a + (b-a)*t;
 const traitValue = (e,k) => (e?.genes?.[k] || [0,0]).reduce((a,b)=>a+b,0);
-const gene = (e,k) => { const letter = {horns:'H', claws:'K', fur:'F'}[k]; return (e?.genes?.[k] || [0,0]).map(v=>v ? letter : letter.toLowerCase()); };
+const COMPARISON_TRAITS = [{key:'horns',name:'Horns',letter:'H'}, {key:'claws',name:'Claws',letter:'K'}, {key:'size',name:'Size',letter:'Z'}];
+const gene = (entity,key) => {
+  const letter = COMPARISON_TRAITS.find(trait=>trait.key===key)?.letter || key[0].toUpperCase();
+  return (entity?.genes?.[key] || [0,0]).map(value=>value ? letter : letter.toLowerCase());
+};
+const snapshotGenes = genes => genes && Object.fromEntries(Object.entries(genes).map(([key,pair])=>[key,[...pair]]));
 
 /** A magnified teaching model. Nimbles are fictional dual-mode organisms. */
 export class ReproductionView {
@@ -21,6 +26,10 @@ export class ReproductionView {
   start(mode, parentA, parentB, child, onComplete) {
     this.mode = mode === 'asexual' ? 'asexual' : 'sexual';
     this.parentA = parentA; this.parentB = parentB; this.child = child;
+    this.hasMutation = Array.isArray(child?.mutations) && child.mutations.length > 0;
+    this.hasDirectedMutation = this.hasMutation && child.mutations.some(name=>!/^Random:/i.test(String(name)));
+    // Directed mutations happen after the gamete mix. Never color a new allele as parental DNA.
+    this.inheritedGenes = snapshotGenes(child?.inheritedGenes || child?.inheritance?.genes || (!this.hasMutation ? child?.genes : null));
     this.onComplete = typeof onComplete === 'function' ? onComplete : ()=>{};
     this.elapsed = 0; this.done = false; this._active = true;
     this.draw();
@@ -34,6 +43,7 @@ export class ReproductionView {
     if (this.done) return;
     this.elapsed = this.duration; this.done = true; this._active = false;
     const callback = this.onComplete; this.onComplete = null;
+    this.draw();
     callback?.(this.child);
   }
   resize() {
@@ -91,8 +101,10 @@ export class ReproductionView {
       this.nucleus(cx,cy,rad*.32,'#a2eeea',.9);
     }
   }
-  creature(x,y,r) {
-    const c=this.ctx;const fur=traitValue(this.child,'fur'),horns=traitValue(this.child,'horns'),claws=traitValue(this.child,'claws'),coat=traitValue(this.child,'coat');
+  creature(x,y,r,entity=this.child) {
+    // Body size is inherited too: the three levels change the complete silhouette.
+    r *= [.72, .96, 1.22][traitValue(entity,'size')] || .96;
+    const c=this.ctx;const fur=traitValue(entity,'fur'),horns=traitValue(entity,'horns'),claws=traitValue(entity,'claws'),coat=traitValue(entity,'coat');
     c.save();c.translate(x,y);const bob=Math.sin(this.elapsed*6)*2;c.translate(0,bob);
     c.strokeStyle=['#d6a067','#a0bc8a','#bedee4'][coat]||'#a0bc8a';c.lineWidth=8+fur*3;c.lineCap='round';c.beginPath();c.moveTo(-r*.7,r*.1);c.quadraticCurveTo(-r*1.4,-r*.1,-r*1.2,-r*.7);c.stroke();
     const body=c.createRadialGradient(-r*.3,-r*.4,0,0,0,r);body.addColorStop(0,['#f4c487','#bfdaa0','#d8f3ec'][coat]||'#bfdaa0');body.addColorStop(1,['#c68e58','#7f9d69','#91b6c0'][coat]||'#7f9d69');c.fillStyle=body;c.strokeStyle='#e8e6bc';c.lineWidth=2;c.beginPath();c.ellipse(0,0,r*.84,r*.62,0,0,Math.PI*2);c.fill();
@@ -103,40 +115,70 @@ export class ReproductionView {
     c.fillStyle='#152934';for(const dx of [-.3,.3]){c.beginPath();c.ellipse(dx*r,-r*.12,r*.08,r*.12,0,0,Math.PI*2);c.fill();c.fillStyle='#fff';c.beginPath();c.arc(dx*r+1,-r*.16,2,0,Math.PI*2);c.fill();c.fillStyle='#152934';}c.fillStyle='#725b64';c.beginPath();c.ellipse(0,r*.11,r*.1,r*.07,0,0,Math.PI*2);c.fill();c.restore();
   }
   inheritance(y) {
-    const {w}=this,c=this.ctx, sexual=this.mode==='sexual';
-    const gap=10, margin=16, card=(w-margin*2-gap*2)/3;
-    ['horns','claws','fur'].forEach((k,i)=>{
-      const x=margin+i*(card+gap),a=gene(this.parentA,k),b=gene(this.parentB,k),ch=gene(this.child,k);
+    const {w}=this, sexual=this.mode==='sexual';
+    const gap=8, margin=14, card=(w-margin*2-gap*2)/3;
+    const inherited = this.inheritedGenes ? {genes:this.inheritedGenes} : null;
+    COMPARISON_TRAITS.forEach((trait,index)=>{
+      const x=margin+index*(card+gap),mid=x+card/2;
+      const a=gene(this.parentA,trait.key),b=gene(this.parentB,trait.key);
       this.round(x,y,card,82,10,'#102338','#345061');
-      this.text(k[0].toUpperCase()+k.slice(1),x+card/2,y+17,16,SOFT,'center',600);
+      this.text(trait.name,mid,y+16,16,SOFT,'center',600);
       if(sexual){
-        const mid=x+card/2;this.text(ch[0],mid-11,y+43,25,GOLD,'center',700);this.text(ch[1],mid+11,y+43,25,CYAN,'center',700);
-        this.text(`${a.join('')} + ${b.join('')}`,mid,y+66,16,SOFT);
-      }else{this.text(ch.join(''),x+card/2,y+43,25,GOLD,'center',700);this.text(`Copy of ${a.join('')}`,x+card/2,y+66,16,SOFT);}
+        const phase=smooth((this.elapsed-3.5)/1.7);
+        const pair=inherited ? gene(inherited,trait.key) : null;
+        // The moving parental colors show a new combination, not trait averaging.
+        this.text(pair ? pair[0] : a.join('/'),mid-lerp(card*.27,11,phase),y+43,20,GOLD,'center',700);
+        this.text(pair ? pair[1] : b.join('/'),mid+lerp(card*.27,11,phase),y+43,20,CYAN,'center',700);
+        this.text('One each',mid,y+66,16,SOFT);
+      }else{
+        this.text(a.join(''),mid,y+43,24,GOLD,'center',700);
+        this.text('DNA copy',mid,y+66,16,SOFT);
+      }
+    });
+  }
+  comparison(y) {
+    const {w}=this,sexual=this.mode==='sexual';
+    const gap=8, margin=14, card=(w-margin*2-gap*2)/3;
+    COMPARISON_TRAITS.forEach((trait,index)=>{
+      const x=margin+index*(card+gap),mid=x+card/2;
+      const a=traitValue(this.parentA,trait.key),b=traitValue(this.parentB,trait.key);
+      const actual=traitValue(this.child,trait.key),mean=(a+b)/2;
+      const changed=this.inheritedGenes && traitValue({genes:this.inheritedGenes},trait.key)!==actual;
+      this.round(x,y,card,108,10,'#102338',changed?RED:'#345061');
+      this.text(trait.name,mid,y+16,16,WHITE,'center',600);
+      if(sexual){
+        this.text(`(${a} + ${b}) ÷ 2`,mid,y+42,16,GOLD,'center',600);
+        this.text(`Mean ${mean}`,mid,y+66,16,SOFT);
+      }else{
+        this.text(`Parent ${a}`,mid,y+42,17,GOLD,'center',600);
+        this.text(`Copy ${a}`,mid,y+66,16,SOFT);
+      }
+      this.text(`Child ${actual}`,mid,y+91,17,changed?RED:CYAN,'center',700);
     });
   }
   draw() {
     this.resize();const c=this.ctx,{w,h}=this,t=this.elapsed,sexual=this.mode==='sexual';
     c.clearRect(0,0,w,h);const bg=c.createLinearGradient(0,0,w,h);bg.addColorStop(0,'#0b1727');bg.addColorStop(1,'#142b3e');c.fillStyle=bg;c.fillRect(0,0,w,h);
     for(let i=0;i<35;i++){const x=(i*97.9+Math.sin(t*.1+i)*8)%w,y=(i*63.3+t*(i%3+1))%h;c.fillStyle=i%3?'#89d8e414':'#ffd68b18';c.beginPath();c.arc(x,y,1+i%2,0,Math.PI*2);c.fill();}
-    const narrow=w<460, font=narrow?18:21;
+    const narrow=w<460, font=narrow?18:21, final=t>=8.7;
+    const mutatedFinal=final && this.hasMutation;
     let title,detail;
     if(sexual){
       if(t<2.7){title='Gametes meet';detail='A small sperm swims toward one large egg.';}
       else if(t<4.2){title='Fertilization';detail='One sperm fuses with the egg. Other sperm cannot enter.';}
-      else if(t<5.9){title='One fertilized egg: the zygote';detail='Genetic material from both parents combines.';}
-      else if(t<8.7){title='Growth begins by mitosis';detail='One cell divides into 2 cells, then 4 cells.';}
-      else {title='A new Nimble';detail='One allele per gene came from each parent.';}
+      else if(t<5.9){title='A new allele combination';detail='One allele per gene from each parent forms the zygote.';}
+      else if(t<8.7){title='One embryo grows by mitosis';detail='1 → 2 → 4 cells in one embryo, not four offspring.';}
+      else {title=mutatedFinal?'Inherited, then changed':'A new Nimble';detail=mutatedFinal?(this.hasDirectedMutation?'Chosen mutation applied after inheritance.':'Random mutation appeared after inheritance.'):'One allele per gene came from each parent.';}
     }else{
       if(t<2.5){title='Asexual reproduction';detail='One parent copies its DNA. No sperm or egg joins.';}
       else if(t<5.4){title='Mitosis separates DNA copies';detail='Each new nucleus receives a matching set of DNA.';}
-      else if(t<8.4){title='The offspring separates';detail='This model uses budding to form a new individual.';}
-      else {title='A clonal offspring';detail='Alleles match the parent, except for possible mutation.';}
+      else if(t<8.7){title='The offspring separates';detail='Fictional budding copies the parent’s DNA and sex.';}
+      else {title=mutatedFinal?'Copied, then changed':'A clonal offspring';detail=mutatedFinal?(this.hasDirectedMutation?'Chosen mutation applied after inheritance.':'Random mutation appeared after inheritance.'):'The offspring copies the parent’s allele pairs and sex.';}
     }
     this.stage=title;
     this.text(title,w/2,28,font,WHITE,'center',700);
-    this.wrap(detail,w/2,59,w-40,16,SOFT,21);
-    const cardsY=h-122, top=narrow?105:96,bottom=cardsY-24,cy=(top+bottom)/2;
+    this.wrap(detail,w/2,59,w-28,16,mutatedFinal?RED:SOFT,21);
+    const cardsY=h-(final?182:122), top=narrow?105:96,bottom=Math.max(top+35,cardsY-20),cy=(top+bottom)/2;
     const radius=Math.min(w*.17,(bottom-top)*.40,88),cx=sexual?w*.58:w*.5;
     if(sexual){
       if(t<5.9){
@@ -154,10 +196,10 @@ export class ReproductionView {
         if(t>3.8)this.nucleus(cx+lerp(-radius*.46,0,combine),cy,radius*.21,CYAN,smooth((t-3.8)/.5));
         if(t>4.2){c.strokeStyle='#9ce8e4';c.lineWidth=2;c.beginPath();c.arc(cx,cy,radius+8,0,Math.PI*2*smooth((t-4.2)/.5));c.stroke();}
       }else if(t<8.7){this.cells(cx,cy,radius,(t-5.9)/1.22);this.text(t<7.15?'1 → 2 cells':'2 → 4 cells',cx,cy+radius+22,16,'#b9ece7');}
-      else {this.creature(w/2,cy,radius*.74);this.text('Fertilization → embryo → growth',w/2,cy+radius+17,16,CYAN);}
+      else {this.creature(w/2,cy,radius*.8);}
     }else{
       const separation=smooth((t-2.4)/3),bud=smooth((t-5.4)/2.7);
-      if(t<8.4){
+      if(t<8.7){
         const bodyRadius=radius*.98;this.egg(cx-radius*.15,cy,bodyRadius,0);
         if(t<2.5){this.nucleus(cx-radius*.15,cy,radius*.35,GOLD);for(let i=0;i<3;i++){this.chromosome(cx+(i-1)*radius*.2,cy+radius*.18,radius*.15,GOLD,t*.1);}}
         else{
@@ -167,10 +209,16 @@ export class ReproductionView {
           if(bud>0){c.fillStyle='#a790a4';c.strokeStyle='#ffdbaf';c.lineWidth=3;c.beginPath();c.ellipse(cx+radius*.65+bud*radius*.45,cy,radius*(.25+bud*.26),radius*(.3+bud*.23),0,0,Math.PI*2);c.fill();c.stroke();this.nucleus(cx+radius*.65+bud*radius*.45,cy,radius*.17,GOLD);}
         }
         this.text(t<2.5?'DNA is copied':'Matching DNA copies separate',w/2,cy+radius+22,16,GOLD);
-      }else{this.creature(w/2,cy,radius*.74);this.text('One parent · no fertilization',w/2,cy+radius+17,16,GOLD);}
+      }else{this.creature(w/2,cy,radius*.8);}
     }
-    this.inheritance(cardsY);
-    this.text(sexual?'Gold: egg parent · Cyan: sperm parent':'DNA copy model · rare mutations may occur',w/2,h-26,16,SOFT);
+    if(final){
+      this.comparison(cardsY);
+      const note=sexual?'Offspring vary; the mean is an expectation, not a guaranteed average.':'Asexual offspring copy one parent. Mutations are applied afterward.';
+      this.wrap(note,w/2,cardsY+126,w-28,16,SOFT,21);
+    }else{
+      this.inheritance(cardsY);
+      this.text(sexual?'Gold: egg parent · Blue: sperm parent':'One parent · no sperm–egg fusion',w/2,h-26,16,SOFT);
+    }
     c.fillStyle='#284358';c.fillRect(0,h-5,w,5);c.fillStyle=sexual?CYAN:GOLD;c.fillRect(0,h-5,w*clamp(t/this.duration),5);
   }
 }

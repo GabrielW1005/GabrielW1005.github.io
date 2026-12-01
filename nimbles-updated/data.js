@@ -1,4 +1,5 @@
 export const TRAITS = [
+ {key:'size',letter:'Z',name:'Size',names:['Small','Medium','Large'],effect:'A larger body has more health and reserves, but needs more food and accelerates slowly.'},
  {key:'coat',letter:'C',name:'Coat',names:['Amber','Moss','Ice'],effect:'Camouflage works best when coat color matches the habitat.'},
  {key:'fur',letter:'F',name:'Fur',names:['Sleek','Soft','Thick'],effect:'Thicker fur protects against cold but traps heat.'},
  {key:'legs',letter:'L',name:'Legs',names:['Short','Long','Swift'],effect:'Longer legs increase running speed and energy use.'},
@@ -37,3 +38,11 @@ export const ANIMALS = {
 export const geneLevel=(e,key)=>(e.genes?.[key]||[0,0]).reduce((a,b)=>a+b,0);
 export const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 export function rng(seed){let t=seed>>>0;return()=>{t+=0x6D2B79F5;let n=Math.imul(t^t>>>15,t|1);n^=n+Math.imul(n^n>>>7,n|61);return((n^n>>>14)>>>0)/4294967296;};}
+
+export const SEASONS = [
+ {name:'Spring',temperature:0,food:1.25,breeding:1},
+ {name:'Summer',temperature:9,food:1.05,breeding:.8},
+ {name:'Autumn',temperature:-4,food:.72,breeding:.65},
+ {name:'Winter',temperature:-13,food:.35,breeding:.3}
+];
+export const SEASON_LENGTH=120;
