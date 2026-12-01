@@ -2,7 +2,9 @@
 
 A full-screen classroom lab matching the accompanying two-page worksheet.
 
-Choose a problem, calculate a prediction, and test it. Move the support by touch or mouse in the grid view, use the sliders, or type a number (fractions such as `7/2` are accepted). Show method explains the setup. Show centers reveals the geometric center of mass. For the last two problems, Test switches to a 3D view of the horizontal plate. Orbits have pause and speed controls.
+Choose a problem, calculate a prediction, and test it. Move the support by touch or mouse in the grid view, use the sliders, or type a number (fractions such as `7/2` are accepted). Problem 3 is a symbolic derivation with three rectangles; it has no numerical calculation and completion is marked manually. The other problems use that derived result rather than displaying a ready-made formula.
+
+For the last two problems, Test switches to a 3D view of the horizontal plate. Drag with a mouse, pen or one finger to orbit the camera; use two fingers to pinch the scene scale. Front, side, overhead and perspective presets, Reset view, and a plate-opacity slider are available. The stationary square-pyramid fulcrum and the moving plate share one perspective camera. Plate faces are translucent and sorted with fulcrum faces by depth. In top view, dragging places the support instead of rotating the camera. Touch inputs use Pointer Events, capture and cancellation; the canvas does not scroll during a gesture. Orbits have pause and speed controls.
 
 Progress saves on this device. Save / share creates a link containing the current answers and results, plus a downloadable JSON backup. Open backup restores a downloaded file. Nothing is sent to a server by the app.
 
@@ -13,8 +15,10 @@ Progress saves on this device. Save / share creates a link containing the curren
 | 1 | 12 m beam, 6 kg bar, 12 kg load at x=0, pivot x=4 | Unknown mass at x=10 |
 | 2 | 16 m beam, 8 kg bar, 16 kg load at x=16, pivot x=10 | Unknown mass at x=2 |
 | 3 | L plate divided into three rectangles | Derive x_c from lever balance |
-| 4–5 | Uniform grid plates | x coordinate |
-| 6–7 | Fictional two-body systems | Barycenter from the larger body |
+| 4 | Uniform plate divided into three rectangles | x coordinate |
+| 5 | Unequal U shape with three rectangles | x coordinate |
+| 6 | Scaled Earth–Moon system (81:1 masses) | Barycenter inside Earth |
+| 7 | Scaled Sun–Earth system (333,000:1 masses) | Barycenter inside Sun |
 | 8–9 | Uniform horizontal grid plates | x and y coordinates |
 
 Earth–Moon and Sun–Earth are extra explorations using NASA masses and mean distances. They are isolated, initially circular two-body approximations, not current ephemerides. Body sizes are enlarged, while orbital paths share a physical distance scale. A separate inset magnifies the primary body's small barycentric orbit.
@@ -23,7 +27,7 @@ Earth–Moon and Sun–Earth are extra explorations using NASA masses and mean d
 
 The app calculates torque and inertia, then integrates Newtonian rigid-body motion. Orbital forces use inverse-square gravity and velocity Verlet. See [PHYSICS.md](PHYSICS.md) for equations and idealizations. Supports are ideal fixed pivots: slipping, detachment and ground collisions are not simulated. Failed tipping tests stop at 65 degrees. Upright exact balance is unstable to disturbances. The horizontal 3D plate is an ideal thin lamina on a spherical pivot.
 
-No build or third-party runtime dependencies. Serve this directory using any static HTTP server. Run physics checks with `node physics.test.mjs`.
+No build or third-party runtime dependencies. Serve this directory using any static HTTP server. Run checks with `node physics.test.mjs`, `node camera.test.mjs`, and `node worksheet.test.mjs`.
 
 ## Sources
 
