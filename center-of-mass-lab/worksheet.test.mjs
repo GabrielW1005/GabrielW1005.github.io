@@ -40,19 +40,24 @@ for(const id of [1,2]){
   const p=problem(id),s=P.createBeam({length:p.length,barMass:p.barMass,pivot:p.pivot,loads:[...p.known,{x:p.unknownX,mass:p.answer}]});
   near(P.beamTorque(s),0);near(s.cx,p.pivot);
 }
-for(const [id,expected,labels,radius] of [[6,9,['Earth','Moon'],12],[7,7,['Sun','Earth'],10850]]){
+for(const [id,expected,labels,mass,separation,radius,smallRadius] of [
+  [6,2,['Planet','Moon'],8,18,3,1],
+  [7,4,['Star','Planet'],5,24,6,1]
+]){
   const p=problem(id),b=p.m2*p.separation/(p.m1+p.m2);
-  assert.deepEqual(p.labels,labels);near(b,expected);near(p.answer,expected);near(p.radius1,radius);
+  assert.deepEqual(p.labels,labels);
+  near(p.m1,mass);near(p.m2,1);near(p.separation,separation);
+  near(p.radius1,radius);near(p.radius2,smallRadius);
+  assert.equal(p.unit,'grid units');assert.equal(p.fictional,true);
+  assert.ok(Number.isInteger(b));near(b,expected);near(p.answer,expected);
   assert.ok(b>0&&b<p.radius1,`Q${id} barycenter should be inside the larger object`);
-  const orbit=P.createOrbit({m1:p.m1,m2:p.m2,separation:p.separation,G:1});
-  near(orbit.bodies[0].pos[0],-b);near(P.barycenter(orbit).pos[0],0);
+  const orbit=P.createOrbit(p);
+  near(orbit.bodies[0].pos[0]+b,0);near(orbit.bodies[1].pos[0]+b,separation);
+  for(let i=0;i<120;i++){
+    P.stepOrbit(orbit,orbit.period/120);
+    const center=P.barycenter(orbit).pos;
+    near(center[0]+b,expected);near(center[1],0);
+    assert.ok(Math.hypot(...orbit.bodies[0].pos)<p.radius1);
+  }
 }
-// The simplified models keep recognizable physical ratios while using
-// whole-number arithmetic; they are not current ephemerides.
-const moonRatio=P.ORBIT_PRESETS.earthMoon.m1/P.ORBIT_PRESETS.earthMoon.m2;
-const sunRatio=P.ORBIT_PRESETS.sunEarth.m1/P.ORBIT_PRESETS.sunEarth.m2;
-assert.ok(Math.abs((problem(6).m1/problem(6).m2)/moonRatio-1)<.005);
-assert.ok(Math.abs((problem(7).m1/problem(7).m2)/sunRatio-1)<.001);
-assert.equal(problem(6).m1/problem(6).m2,81);
-assert.equal(problem(7).m1/problem(7).m2,333000);
-console.log('Worksheet integration checks passed: all nine answers, polygon/partition agreement, three-piece shapes, revised Q5 center (5,3), beam torque, realistic simplified mass ratios, and barycenters inside Earth/Sun.');
+console.log('All nine worksheet answers match. Grid orbits start at the labeled coordinates and keep their barycenters inside the larger bodies through a complete revolution.');

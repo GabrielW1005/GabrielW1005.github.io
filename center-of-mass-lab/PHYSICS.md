@@ -55,6 +55,8 @@ is zero in the displayed barycentric frame. Velocity Verlet integrates the
 positions and velocities with timesteps no larger than 1/1200 initial orbital
 period. Neither body is held fixed.
 
+Problems 6 and 7 use model masses and grid distances. The displayed coordinate frame puts the larger body at x = 0 at the initial instant. It stays inertial as both bodies orbit, so the barycenter keeps the same grid coordinates. A single distance scale applies to body radii, grid squares and motion.
+
 Real-system presets are isolated circular two-body approximations, not
 predicted ephemerides. Their initial separations are representative mean values.
 The Earth–Moon preset omits solar perturbations, and the Sun–Earth preset omits

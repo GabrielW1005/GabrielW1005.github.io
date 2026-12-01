@@ -1,9 +1,9 @@
 import * as P from './physics.js';
-import {createCamera,pyramidFaces} from './camera.js?v=20261201-3';
+import {createCamera,pyramidFaces} from './camera.js?v=20261201-4';
 
 const $ = id => document.getElementById(id);
 const canvas = $('canvas'), ctx = canvas.getContext('2d');
-const problems = await (await fetch('./problems.json?v=20261201-3')).json();
+const problems = await (await fetch('./problems.json?v=20261201-4')).json();
 problems.push(
   {id:'earthmoon',type:'orbit',title:'Earth and Moon',m1:5.9722e24,m2:7.346e22,separation:384400000,G:6.67430e-11,labels:['Earth','Moon'],unit:'km',real:true},
   {id:'sunearth',type:'orbit',title:'Sun and Earth',m1:1.9884e30,m2:5.9722e24,separation:149598000000,G:6.67430e-11,labels:['Sun','Earth'],unit:'km',real:true}
@@ -13,7 +13,15 @@ let saved={version:1,current:1,values:{},attempts:[],solved:[]};
 try { const raw=JSON.parse(localStorage.getItem(KEY)); if(validSave(raw))saved=raw; }catch{}
 let shared=false;
 try {if(location.hash.startsWith('#progress=')){const raw=JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(10)))));if(validSave(raw)){saved=raw;shared=true;}}}catch{}
-function migrateProgress(){if((saved.curriculumRevision||1)<2){for(const id of [3,5,6,7])delete saved.values[id];saved.solved=saved.solved.filter(id=>![3,5,6,7].includes(id));saved.curriculumRevision=2;}}
+function migrateProgress(){
+  const revision=saved.curriculumRevision||1;
+  if(revision>=3)return;
+  const changed=revision<2?[3,5,6,7]:[6,7];
+  for(const id of changed)delete saved.values[id];
+  saved.solved=saved.solved.filter(id=>!changed.includes(id));
+  saved.attempts=saved.attempts.filter(attempt=>!changed.includes(attempt.id));
+  saved.curriculumRevision=3;
+}
 migrateProgress();
 function validSave(s){return s&&s.version===1&&s.values&&typeof s.values==='object'&&Array.isArray(s.attempts)&&Array.isArray(s.solved);}
 let current, values={}, sim=null, running=false, checked=false, trail=[], elapsed=0, view3d=true;
@@ -42,7 +50,7 @@ function loadProblem(id){
   current=problems.find(p=>String(p.id)===String(id))||problems[0];
   const p=current;
   values={...(saved.values[p.id]||{})};
-  if(!Number.isFinite(values.x))values.x=p.type==='mass'||p.type==='derive'?4:isOrbit()?p.real?(p.id==='earthmoon'?10000:1000):10:Math.round(maxX(p)/2);
+  if(!Number.isFinite(values.x))values.x=p.type==='mass'||p.type==='derive'?4:isOrbit()?p.real?(p.id==='earthmoon'?10000:1000):Math.floor(p.separation/2):Math.round(maxX(p)/2);
   if(!Number.isFinite(values.y))values.y=p.polygon?Math.round(maxY(p)/2):0;
   if(isXY()&&!saved.values[p.id]&&!inShape(values.x,values.y)){const [x,y,w,h]=p.rects[0];values.x=x+w/2;values.y=y+h/2;}
   checked=false;running=false;sim=null;trail=[];elapsed=0;
@@ -59,10 +67,16 @@ function loadProblem(id){
     data=row('Bar mass',`${p.barMass} kg`)+row('Bar length',`${p.length} m`)+row('Pivot',`x = ${p.pivot} m`)+row('Known load',`${p.known[0].mass} kg at x = ${p.known[0].x} m`)+row('Unknown load',`x = ${p.unknownX} m`);
     controls=input('x','Unknown mass',0,40,1,values.x,'kg');
   }else if(isOrbit()){
-    text=`Find the barycenter’s distance from ${p.labels[0]}’s center. Test your prediction and watch both bodies orbit their common center of mass.`;
-    if(p.real)data=row(p.labels[0]+' mass',p.m1.toExponential(4)+' kg')+row(p.labels[1]+' mass',p.m2.toExponential(4)+' kg')+row('Separation',fmt(p.separation/1000)+' km');
-    else data=row(p.labels[0]+' mass',fmt(p.m1)+' mass units')+row(p.labels[1]+' mass',fmt(p.m2)+' mass units')+row('Separation',fmt(p.separation)+' distance units')+row(p.labels[0]+' radius',fmt(p.radius1)+' units');
-    controls=input('x','Distance from '+p.labels[0],0,p.real?(p.id==='earthmoon'?30000:2000):25,1,values.x,p.unit)+'<button id="pauseButton" type="button" disabled>Pause orbit</button>';
+    const name=p.labels[0].toLowerCase();
+    if(p.real){
+      text=`Find the barycenter’s distance from ${p.labels[0]}’s center. Test your prediction and watch both bodies orbit.`;
+      data=row(p.labels[0]+' mass',p.m1.toExponential(4)+' kg')+row(p.labels[1]+' mass',p.m2.toExponential(4)+' kg')+row('Separation',fmt(p.separation/1000)+' km');
+    }else{
+      text=`The ${name} starts at x = 0. Where is the pair’s barycenter? Tap a grid line or enter your predicted x coordinate, then test it.`;
+      data=row(p.labels[0],`Mass ${p.m1} at x = 0`)+row(p.labels[1],`Mass ${p.m2} at x = ${p.separation}`);
+    }
+    const maximum=p.real?(p.id==='earthmoon'?30000:2000):p.separation;
+    controls=input('x',p.real?'Distance from '+p.labels[0]:'Predicted x',0,maximum,1,values.x,p.unit)+'<button id="pauseButton" type="button" disabled>Pause orbit</button>';
   }else{
     text=isXY()?'Find the center (x, y). Place the support under the uniform plate and test in 3D. Use top view to drag it on the grid.':'Find x of the center of mass. Move the triangle along the plate’s bottom edge, then test your balance point.';
     if(p.type==='derive')text='Use the three rectangle centers and distances to derive the horizontal center of mass symbolically.';
@@ -85,7 +99,7 @@ function loadProblem(id){
   $('deriveDone')?.addEventListener('click',()=>{if(!saved.solved.includes(3))saved.solved.push(3);storeProgress();$('feedback').textContent='Derivation marked complete. Check your algebra against the worked key when ready.';});
   $('speed').closest('label').hidden=!isOrbit();
   if(p.type==='mass')$('modelNote').textContent='Uniform bar + attached point loads. Ideal frictionless pivot; g = 9.81 m/s². Release from rest.';
-  else if(isOrbit())$('modelNote').textContent=(p.real?'NASA masses and mean separation. ':'Simplified Earth-system ratios; normalized gravity (G = 1). ')+'Isolated circular two-body model. Body sizes enlarged in the main view.';
+  else if(isOrbit())$('modelNote').textContent=p.real?'NASA masses and mean separation. Circular two-body model with enlarged body markers.':'Each square is 1 grid unit. Both bodies are drawn to scale.';
   else if(isXY())$('modelNote').textContent='Thin horizontal plate. Ideal point pivot; no slipping or ground collisions. Test stops at 65° tilt.';
   else $('modelNote').textContent='Upright thin plate on an ideal fixed pivot at its bottom edge. Exact balance is unstable to disturbances. Test stops at 65°.';
   $('hintPanel').innerHTML=method(p);
@@ -113,6 +127,7 @@ function prepare(){
 function method(p){
   if(p.type==='mass')return `<p>Place the bar’s weight at its midpoint, x = ${p.length/2} m. Include its turning effect along with both loads. Measure all lever arms from the pivot.</p>`;
   if(p.type==='derive')return '<p>Cancel the common g, substitute the three distance expressions, and expand. Collect every term containing <span class="math">x<sub>c</sub></span> on one side. Factor it out, then divide to isolate it.</p>';
+  if(p.type==='orbit'&&!p.real)return '<p>Use the two masses and starting x coordinates. Your point balances the pair when each mass times its distance from the point is the same on both sides.</p>';
   if(p.type==='orbit')return `<p>Place ${p.labels[0]} at zero and use the center-to-center separation for ${p.labels[1]}. Apply the result you derived in Problem 3. Compare the barycenter distance with ${p.labels[0]}’s radius.</p>`;
   return '<p>Split the plate into rectangles that do not overlap. Find each area and center. Uniform density and thickness make mass proportional to area. Use your derivation from Problem 3 with coordinates measured from the grid origin.</p>';
 }
@@ -126,7 +141,11 @@ function test(){
   const p=current,correctX=solutionX(p),err=Math.abs(values.x-correctX),correct=err<(p.real?Math.max(.02,correctX*.00005):1e-7)&&(!isXY()||Math.abs(values.y-p.answerY)<1e-7);
   const answer=isXY()?`(${fmt(p.answer)}, ${fmt(p.answerY)})`:fmt(correctX,p.real?2:4)+' '+p.unit;
   const msg=isOrbit()?(correct?`Matched. Your barycenter is ${fmt(values.x,p.real?2:4)} ${p.unit} from ${p.labels[0]}.`:`Your marker is ${fmt(err,p.real?2:4)} ${p.unit} from the barycenter. Correct distance: ${answer}.`):(correct?`Balanced. ${isXY()?'Center = '+answer:'Correct value: '+answer}.`:`This will tip. Your ${p.type==='mass'?'mass':'support'} does not balance the gravitational torque. Try again or show the centers.`);
-  $('feedback').textContent=msg;$('feedback').className='feedback '+(correct?'correct':'retry');
+  const gridOrbit=isOrbit()&&!p.real;
+  const gridMessage=!gridOrbit?'':correct
+    ? `Matched. The barycenter is at x = ${fmt(correctX)}, inside the ${p.labels[0].toLowerCase()}.`
+    : `Your x = ${fmt(values.x)}. The barycenter is at x = ${fmt(correctX)}, inside the ${p.labels[0].toLowerCase()}.`;
+  $('feedback').textContent=gridOrbit?gridMessage:msg;$('feedback').className='feedback '+(correct?'correct':'retry');
   if(correct&&!saved.solved.includes(p.id))saved.solved.push(p.id);
   saved.attempts.push({id:p.id,x:values.x,...(isXY()?{y:values.y}:{}),correct,time:new Date().toISOString()});saved.attempts=saved.attempts.slice(-80);storeProgress();draw();
 }
@@ -200,7 +219,85 @@ function drawPlate(){
   $('readout').textContent=checked?`Tilt ${fmt(tilt*180/Math.PI,1)}° · ${tilt>=1.13?'test stopped at 65°':'3D rigid-body motion'}`:'Horizontal plate · set x and y, then test the point support.';
 }
 function inShape(x,y){return current.rects.some(([rx,ry,w,h])=>x>=rx&&x<=rx+w&&y>=ry&&y<=ry+h);}
+function drawWorksheetOrbit(){
+  const p=current;
+  const centerX=solutionX(p);
+  // The engine uses a barycentric origin. Adding centerX gives the fixed
+  // worksheet coordinates, where the larger body's initial center is x = 0.
+  const orbitExtent=Math.ceil(Math.max(centerX+p.radius1,p.separation-centerX+p.radius2))+1;
+  const xMin=checked?centerX-orbitExtent:-Math.ceil(p.radius1)-2;
+  const xMax=checked?centerX+orbitExtent:p.separation+Math.ceil(p.radius2)+2;
+  const yMax=checked?orbitExtent:Math.ceil(p.radius1)+2;
+  const topPad=H<350?45:66, bottomPad=H<400?91:102;
+  const halfWidth=Math.max(30,(W-76)/2),halfHeight=Math.max(28,(H-topPad-bottomPad)/2);
+  const scale=Math.min(2*halfWidth/(xMax-xMin),halfHeight/yMax)*Number($('zoom').value);
+  const midX=W/2, midY=topPad+halfHeight;
+  const originX=midX-(xMin+xMax)*scale/2;
+  const point=(x,y)=>[originX+x*scale,midY-y*scale];
+  const bodyPoint=pos=>point(centerX+pos[0],pos[1]);
+  const left=Math.max(36,point(xMin,0)[0]),right=Math.min(W-32,point(xMax,0)[0]);
+  const top=Math.max(topPad,point(0,yMax)[1]),bottom=Math.min(H-bottomPad,point(0,-yMax)[1]);
+  transform={kind:'orbitGrid',originX,scale,left,right,top,bottom};
+
+  if($('showGrid').checked){
+    const stride=Math.max(2,2*Math.ceil(16/scale));
+    for(let x=Math.ceil((left-originX)/scale-1e-8);x<=(right-originX)/scale+1e-8;x++){
+      const px=point(x,0)[0];
+      line([px,top],[px,bottom],x===0?'#7696ac':'#2b4050',x===0?1.5:1);
+      if(x%stride===0)label(x,px,bottom+13,'#b7c8d7',12);
+    }
+    for(let y=Math.ceil((midY-bottom)/scale-1e-8);y<=(midY-top)/scale+1e-8;y++){
+      const py=point(0,y)[1];
+      line([left,py],[right,py],y===0?'#7696ac':'#2b4050',y===0?1.5:1);
+      if(y%stride===0)label(y,left-6,py,'#aebfce',12,'right');
+    }
+    label('x',right+12,bottom+13,'#d9e5f1',14);
+  }
+
+  ctx.save();
+  ctx.beginPath();ctx.rect(left-1,top-1,right-left+2,bottom-top+2);ctx.clip();
+  const positions=sim.bodies.map(body=>bodyPoint(body.pos));
+  const bodyColors=p.labels[0]==='Star'?['#f4ca79','#98bbf0']:['#78d8d0','#c3cfe0'];
+  const radii=[p.radius1*scale,p.radius2*scale];
+  if(checked){
+    for(let i=0;i<positions.length;i++){
+      ctx.beginPath();
+      trail.forEach((frame,k)=>{
+        const at=bodyPoint(frame[i]);
+        if(k===0)ctx.moveTo(...at);else ctx.lineTo(...at);
+      });
+      ctx.strokeStyle=bodyColors[i]+'aa';ctx.lineWidth=2;ctx.stroke();
+    }
+  }
+  for(let i=0;i<positions.length;i++){
+    const [px,py]=positions[i],radius=radii[i],ink=bodyColors[i];
+    ctx.beginPath();ctx.arc(px,py,radius,0,2*Math.PI);
+    ctx.fillStyle=ink+'45';ctx.fill();ctx.strokeStyle=ink;ctx.lineWidth=2;ctx.stroke();
+    dot(px,py,Math.min(3,Math.max(1.5,radius*.35)),ink);
+    const caption=checked?p.labels[i]:p.labels[i]+' · x = '+(i?p.separation:0);
+    ctx.font='13px system-ui, sans-serif';
+    const halfLabel=ctx.measureText(caption).width/2+3;
+    const labelX=Math.max(left+halfLabel,Math.min(right-halfLabel,px));
+    label(caption,labelX,Math.max(top+9,py-radius-12),ink,13);
+    if($('showForces').checked){
+      const other=positions[1-i],dx=other[0]-px,dy=other[1]-py,length=Math.hypot(dx,dy);
+      const arrowLength=Math.min(48,p.separation*scale*.24);
+      arrow([px,py],[px+dx/length*arrowLength,py+dy/length*arrowLength]);
+    }
+  }
+  // A prediction is a location on the stationary grid. An incorrect marker
+  // stays where the student placed it while the bodies orbit the true center.
+  const [gx,gy]=point(values.x,0),r=7;
+  poly([[gx,gy-r],[gx+r,gy],[gx,gy+r],[gx-r,gy]],'#101b27b3','#f2c57c',2);
+  if(checked||$('showAnswer').checked)cross(...point(centerX,0),'#ff8da1');
+  ctx.restore();
+  $('readout').textContent=(checked||$('showAnswer').checked)
+    ? 'Gold diamond = your point · pink + = barycenter'
+    : 'Gold diamond = your prediction';
+}
+
 function drawOrbit(){
+  if(!current.real){drawWorksheetOrbit();return;}
   const p=current,orbit=sim,maxRadius=p.separation*Math.max(p.m1,p.m2)/(p.m1+p.m2),s=Math.min((W-110)/2,(H-185)/2)/maxRadius*Number($('zoom').value),origin=[W*.51,H*.49],point=v=>[origin[0]+v[0]*s,origin[1]-v[1]*s],bs=orbit.bodies;
   transform={kind:'orbit'};
   // Both paths share the same physical distance scale.
@@ -213,7 +310,7 @@ function drawOrbit(){
   cross(...guess,'#f2c57c','your marker');
   if(checked||$('showAnswer').checked){cross(...origin,'#fb7185');label('true barycenter',origin[0]-12,origin[1]+30,'#fb7185',14,'right');}
   label('Orbital distances share one scale · body sizes enlarged',W/2,H-28,'#97adbf',14);
-  if(p.real||p.scaledModel)drawInset(p,bs);
+  drawInset(p,bs);
   const time=p.real?`${fmt(sim.time/86400,1)} days`:`${fmt(sim.time,1)} model time units`;
   $('readout').textContent=checked?`${time} · true orbital period ≈ ${p.real?fmt(sim.period/86400,2)+' days':fmt(sim.period,2)+' time units'}`:'Predict the distance from the first body. Test to start the orbit.';
 }
@@ -257,8 +354,22 @@ canvas.addEventListener('pointermove',e=>{
   if(pointers.size>1){const pts=[...pointers.values()],distance=Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y);if(gesture?.kind==='pinch'&&gesture.distance>0){$('zoom').value=Math.max(.65,Math.min(1.5,gesture.zoom*distance/gesture.distance));draw();}return;}
   if(transform.kind==='3d'&&gesture?.kind==='rotate'){cameraView.yaw=gesture.yaw-(pos.x-gesture.x)*.008;cameraView.pitch=Math.max(.1,Math.min(1.45,gesture.pitch+(pos.y-gesture.y)*.007));$('cameraPresets').value='perspective';draw();}
   else if(!pinched&&(transform.kind==='flat'||transform.kind==='xy'))moveSupport(pos.x,pos.y);
+  else if(!pinched&&transform.kind==='orbitGrid'&&!checked)placeOrbitGuess(pos);
 });
-function endPointer(e){const pos=pointers.get(e.pointerId);if(pos&&e.type==='pointerup'&&!pinched&&pointers.size===1&&(transform?.kind==='flat'||transform?.kind==='xy'))moveSupport(pos.x,pos.y);pointers.delete(e.pointerId);beginGesture();if(pointers.size===0)pinched=false;}
+function placeOrbitGuess(pos){
+  const t=transform;
+  if(pos.x<t.left||pos.x>t.right||pos.y<t.top||pos.y>t.bottom)return;
+  const x=Math.round((pos.x-t.originX)/t.scale);
+  if(x>=0&&x<=current.separation&&x!==values.x)setValue('x',x);
+}
+function endPointer(e){
+  const pos=pointers.get(e.pointerId);
+  if(pos&&e.type==='pointerup'&&!pinched&&pointers.size===1){
+    if(transform?.kind==='flat'||transform?.kind==='xy')moveSupport(pos.x,pos.y);
+    else if(transform?.kind==='orbitGrid'&&!checked)placeOrbitGuess(pos);
+  }
+  pointers.delete(e.pointerId);beginGesture();if(pointers.size===0)pinched=false;
+}
 canvas.addEventListener('pointerup',endPointer);canvas.addEventListener('pointercancel',endPointer);canvas.addEventListener('lostpointercapture',endPointer);
 function moveSupport(x,y){const t=transform,xValue=Math.max(0,Math.min(maxX(current),Math.round((x-t.ox)/t.s)));if(current.type==='derive'){setSymbolicSupport(xValue);return;}setValue('x',xValue);if(t.kind==='xy')setValue('y',Math.max(0,Math.min(maxY(current),Math.round((t.oy-y)/t.s))));}
 $('cameraPresets').addEventListener('change',()=>{const preset=$('cameraPresets').value;Object.assign(cameraView,preset==='front'?{yaw:0,pitch:.18}:preset==='side'?{yaw:Math.PI/2,pitch:.18}:preset==='overhead'?{yaw:0,pitch:1.45}:{yaw:.58,pitch:.66});draw();});
@@ -266,7 +377,7 @@ $('cameraReset').addEventListener('click',()=>{Object.assign(cameraView,{yaw:.58
 $('plateOpacity').addEventListener('input',draw);
 $('problemSelect').addEventListener('change',()=>loadProblem($('problemSelect').value));
 $('testButton').addEventListener('click',test);
-$('resetButton').addEventListener('click',()=>{running=false;checked=false;trail=[];elapsed=0;prepare();const pb=$('pauseButton');if(pb){pb.disabled=true;pb.textContent='Pause orbit';}$('feedback').textContent='Reset to rest. Your chosen values are unchanged.';$('feedback').className='feedback';draw();});
+$('resetButton').addEventListener('click',()=>{running=false;checked=false;trail=[];elapsed=0;prepare();const pb=$('pauseButton');if(pb){pb.disabled=true;pb.textContent='Pause orbit';}$('feedback').textContent=isOrbit()?'Returned to the starting positions. Your prediction is ready to test.':'Reset to rest. Your chosen values are unchanged.';$('feedback').className='feedback';draw();});
 $('nextButton').addEventListener('click',()=>loadProblem(problems[(problems.indexOf(current)+1)%problems.length].id));
 $('hintButton').addEventListener('click',()=>{$('hintPanel').hidden=!$('hintPanel').hidden;$('hintButton').textContent=$('hintPanel').hidden?'Show method':'Hide method';$('hintButton').setAttribute('aria-expanded',String(!$('hintPanel').hidden));});
 for(const id of ['showForces','showGrid','showAnswer','zoom'])$(id).addEventListener('input',draw);

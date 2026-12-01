@@ -17,9 +17,11 @@ Progress saves on this device. Save / share creates a link containing the curren
 | 3 | L plate divided into three rectangles | Derive x_c from lever balance |
 | 4 | Uniform plate divided into three rectangles | x coordinate |
 | 5 | Unequal U shape with three rectangles | x coordinate |
-| 6 | Scaled Earth–Moon system (81:1 masses) | Barycenter inside Earth |
-| 7 | Scaled Sun–Earth system (333,000:1 masses) | Barycenter inside Sun |
+| 6 | Planet and moon on a grid (8:1 masses, 18 units apart) | Barycenter inside the planet |
+| 7 | Star and planet on a grid (5:1 masses, 24 units apart) | Barycenter inside the star |
 | 8–9 | Uniform horizontal grid plates | x and y coordinates |
+
+In the two worksheet orbits, each grid square is one unit. Body radii are drawn to scale and the larger body starts at the origin. Students can tap a grid line or type their prediction. When they test it, the view zooms out to fit both paths. The predicted marker and true barycenter remain at fixed worksheet coordinates as the bodies move.
 
 Earth–Moon and Sun–Earth are extra explorations using NASA masses and mean distances. They are isolated, initially circular two-body approximations, not current ephemerides. Body sizes are enlarged, while orbital paths share a physical distance scale. A separate inset magnifies the primary body's small barycentric orbit.
 

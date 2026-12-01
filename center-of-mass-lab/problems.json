@@ -207,38 +207,36 @@
   {
     "id": 6,
     "type": "orbit",
-    "title": "Earth and Moon",
-    "m1": 81,
+    "title": "Planet and moon",
+    "m1": 8,
     "m2": 1,
-    "separation": 738,
-    "answer": 9,
+    "separation": 18,
+    "answer": 2,
     "labels": [
-      "Earth",
+      "Planet",
       "Moon"
     ],
-    "unit": "distance units",
-    "fictional": false,
-    "radius1": 12,
-    "radius2": 3.27,
-    "scaledModel": true
+    "unit": "grid units",
+    "fictional": true,
+    "radius1": 3,
+    "radius2": 1
   },
   {
     "id": 7,
     "type": "orbit",
-    "title": "Sun and Earth",
-    "m1": 333000,
+    "title": "Star and planet",
+    "m1": 5,
     "m2": 1,
-    "separation": 2331007,
-    "answer": 7,
+    "separation": 24,
+    "answer": 4,
     "labels": [
-      "Sun",
-      "Earth"
+      "Star",
+      "Planet"
     ],
-    "unit": "distance units",
-    "fictional": false,
-    "radius1": 10850,
-    "radius2": 99.45,
-    "scaledModel": true
+    "unit": "grid units",
+    "fictional": true,
+    "radius1": 6,
+    "radius2": 1
   },
   {
     "id": 8,

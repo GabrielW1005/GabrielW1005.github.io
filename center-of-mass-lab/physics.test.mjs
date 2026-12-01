@@ -22,7 +22,8 @@ const leftPivot=P.createLamina({rects:L,pivot:{x:3,y:0}});assert.ok(P.laminaTorq
 const flat=P.createPlate({rects:L,support:{x:4,y:3}});P.stepPlate(flat,3);flat.q.forEach((v,i)=>near(v,i===0?1:0));
 const tipping=P.createPlate({rects:L,support:{x:3,y:3}});assert.ok(P.plateTorque(tipping)[1]>0);const pe=P.plateEnergy(tipping);P.stepPlate(tipping,.25);assert.ok(P.rotateVector(tipping.q,tipping.r)[2]<0,'COM must initially descend');
 for(let i=0;i<500;i++)P.stepPlate(tipping,.01);near(P.plateEnergy(tipping),pe,1e-5);near(Math.hypot(...tipping.q),1);
-for(const preset of [{m1:18,m2:6,separation:36,G:1},{m1:28,m2:7,separation:35,G:1},P.ORBIT_PRESETS.earthMoon,P.ORBIT_PRESETS.sunEarth]) {
+const worksheet=JSON.parse(await readFile(new URL('./problems.json',import.meta.url),'utf8'));
+for(const preset of [...worksheet.filter(problem=>problem.type==='orbit'),P.ORBIT_PRESETS.earthMoon,P.ORBIT_PRESETS.sunEarth]) {
   const orbit=P.createOrbit(preset),e=P.orbitEnergy(orbit),initial=orbit.bodies.map(b=>[...b.pos]);
   const radius=orbit.separation;
   for(let i=0;i<1200;i++)P.stepOrbit(orbit,orbit.period/1200);
