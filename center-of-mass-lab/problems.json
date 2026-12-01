@@ -1,0 +1,11 @@
+[
+ {"id":1,"type":"mass","title":"Balance a heavy beam","length":12,"barMass":6,"pivot":4,"known":[{"x":0,"mass":12}],"unknownX":10,"answer":6,"unit":"kg"},
+ {"id":2,"type":"mass","title":"Remember the beam's own weight","length":16,"barMass":8,"pivot":10,"known":[{"x":16,"mass":16}],"unknownX":2,"answer":10,"unit":"kg"},
+ {"id":3,"type":"derive","title":"Derive the center-of-mass formula","polygon":[[0,0],[12,0],[12,2],[4,2],[4,8],[0,8]],"rects":[[0,0,4,8],[4,0,4,2],[8,0,4,2]],"answer":4,"answerY":3,"unit":"grid units"},
+ {"id":4,"type":"x","title":"Find the horizontal balance point","polygon":[[0,0],[12,0],[12,8],[8,8],[8,2],[0,2]],"rects":[[0,0,8,2],[8,0,4,8]],"answer":8,"answerY":3,"unit":"grid units"},
+ {"id":5,"type":"x","title":"Find the horizontal balance point","polygon":[[0,0],[12,0],[12,3],[4,3],[4,6],[0,6]],"rects":[[0,0,4,6],[4,0,8,3]],"answer":5,"answerY":2.25,"unit":"grid units"},
+ {"id":6,"type":"orbit","title":"Planet and moon","m1":18,"m2":6,"separation":36,"answer":9,"labels":["Planet","Moon"],"unit":"distance units","fictional":true},
+ {"id":7,"type":"orbit","title":"Star and planet","m1":28,"m2":7,"separation":35,"answer":7,"labels":["Star","Planet"],"unit":"distance units","fictional":true},
+ {"id":8,"type":"xy","title":"Find both center coordinates","polygon":[[0,0],[2,0],[2,8],[8,8],[8,12],[0,12]],"rects":[[0,0,2,8],[0,8,8,4]],"answer":3,"answerY":8,"unit":"grid units"},
+ {"id":9,"type":"xy","title":"Balance an uneven L-shaped plate","polygon":[[0,0],[14,0],[14,2],[8,2],[8,9],[0,9]],"rects":[[0,0,8,9],[8,0,6,2]],"answer":5,"answerY":4,"unit":"grid units"}
+]

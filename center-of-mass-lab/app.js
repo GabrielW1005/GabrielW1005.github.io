@@ -1,0 +1,228 @@
+import * as P from './physics.js';
+
+const $ = id => document.getElementById(id);
+const canvas = $('canvas'), ctx = canvas.getContext('2d');
+const problems = await (await fetch('./problems.json')).json();
+problems.push(
+  {id:'earthmoon',type:'orbit',title:'Earth and Moon',m1:5.9722e24,m2:7.346e22,separation:384400000,G:6.67430e-11,labels:['Earth','Moon'],unit:'km',real:true},
+  {id:'sunearth',type:'orbit',title:'Sun and Earth',m1:1.9884e30,m2:5.9722e24,separation:149598000000,G:6.67430e-11,labels:['Sun','Earth'],unit:'km',real:true}
+);
+const KEY='center-of-mass-lab-v1';
+let saved={version:1,current:1,values:{},attempts:[],solved:[]};
+try { const raw=JSON.parse(localStorage.getItem(KEY)); if(validSave(raw))saved=raw; }catch{}
+let shared=false;
+try {if(location.hash.startsWith('#progress=')){const raw=JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(10)))));if(validSave(raw)){saved=raw;shared=true;}}}catch{}
+function validSave(s){return s&&s.version===1&&s.values&&typeof s.values==='object'&&Array.isArray(s.attempts)&&Array.isArray(s.solved);}
+let current, values={}, sim=null, running=false, checked=false, trail=[], elapsed=0, view3d=true;
+let W=800,H=600,DPR=1, transform=null, drag=null, last=0;
+const colors=['#6ee7d0','#93b8ff','#f2c57c'];
+const fmt=(v,d=2)=>Math.abs(v)<1e-9?'0':Number(v.toFixed(d)).toLocaleString('en-US');
+const rects=p=>p.rects.map(([x,y,w,h])=>({x,y,w,h}));
+const center=p=>P.composite(rects(p));
+const isOrbit=()=>current.type==='orbit';
+const isXY=()=>current.type==='xy';
+const solutionX=p=>p.type==='orbit' ? p.separation*p.m2/(p.m1+p.m2)/(p.real?1000:1):p.answer;
+const maxX=p=>p.polygon?Math.max(...p.polygon.map(v=>v[0])):p.length;
+const maxY=p=>p.polygon?Math.max(...p.polygon.map(v=>v[1])):1;
+
+for(const p of problems){const o=document.createElement('option');o.value=p.id;o.textContent=`${p.real?'Explore':`Worksheet ${p.id}`} · ${p.title}`;$('problemSelect').append(o);}
+function storeProgress(){saved.current=current.id;saved.values[current.id]={...values};try{localStorage.setItem(KEY,JSON.stringify(saved));}catch{}updateProgress();}
+function updateProgress(){const n=saved.solved.filter(x=>typeof x==='number').length;const el=$('progressCount');if(el)el.textContent=`${n} / 9 complete`;}
+function row(label,value){return `<div class="datum"><span>${label}</span><strong>${value}</strong></div>`;}
+function input(key,label,min,max,step,value,unit){return `<label class="answer-control" for="value-${key}"><span>${label} <small>${unit}</small></span><div class="number-stepper"><button type="button" data-step="-${step}" data-key="${key}" aria-label="Decrease ${label}">−</button><input id="value-${key}" data-key="${key}" type="text" inputmode="decimal" autocomplete="off" value="${value}" aria-label="${label}" data-min="${min}" data-max="${max}" data-step-size="${step}"><button type="button" data-step="${step}" data-key="${key}" aria-label="Increase ${label}">+</button></div><input type="range" class="value-range" data-key="${key}" aria-label="Adjust ${label}" min="${min}" max="${max}" step="${step}" value="${value}"></label>`;}
+function parseNumber(s){s=String(s).trim();if(/^[+-]?(\d+(\.\d*)?|\.\d+)\s*\/\s*[+-]?(\d+(\.\d*)?|\.\d+)$/.test(s)){let[a,b]=s.split('/').map(Number);return b!==0?a/b:NaN;}return s!==''?Number(s):NaN;}
+function loadProblem(id){
+  current=problems.find(p=>String(p.id)===String(id))||problems[0];
+  const p=current;
+  values={...(saved.values[p.id]||{})};
+  if(!Number.isFinite(values.x))values.x=p.type==='mass'?4:isOrbit()?p.real?(p.id==='earthmoon'?10000:1000):Math.round(p.separation/2):Math.round(maxX(p)/2);
+  if(!Number.isFinite(values.y))values.y=p.polygon?Math.round(maxY(p)/2):0;
+  checked=false;running=false;sim=null;trail=[];elapsed=0;
+  $('problemSelect').value=p.id;
+  $('problemTag').textContent=p.real?'REAL SYSTEM · IDEAL ORBIT':`WORKSHEET · ${p.id} OF 9`;
+  $('problemTitle').textContent=p.title;
+  $('stageBadge').textContent=p.type==='mass'?'HEAVY BEAM':isOrbit()?'TWO-BODY ORBIT':isXY()?'HORIZONTAL PLATE':'UPRIGHT PLATE';
+  $('hintPanel').hidden=true;$('hintButton').textContent='Show method';$('showAnswer').checked=false;
+  $('feedback').textContent='Choose your value, then test it.';$('feedback').className='feedback';
+  $('testButton').textContent=isOrbit()?'Test barycenter':'Test balance';
+  let text='',data='',controls='';
+  if(p.type==='mass'){
+    text='Balance the beam by choosing its unknown mass. Include the bar’s weight at its midpoint. Measure x from the left end.';
+    data=row('Bar mass',`${p.barMass} kg`)+row('Bar length',`${p.length} m`)+row('Pivot',`x = ${p.pivot} m`)+row('Known load',`${p.known[0].mass} kg at x = ${p.known[0].x} m`)+row('Unknown load',`x = ${p.unknownX} m`);
+    controls=input('x','Unknown mass',0,40,1,values.x,'kg');
+  }else if(isOrbit()){
+    text=`Find the barycenter’s distance from ${p.labels[0]}’s center. Test your prediction and watch both bodies orbit their common center of mass.`;
+    if(p.real)data=row(p.labels[0]+' mass',p.m1.toExponential(4)+' kg')+row(p.labels[1]+' mass',p.m2.toExponential(4)+' kg')+row('Separation',fmt(p.separation/1000)+' km');
+    else data=row(p.labels[0]+' mass',p.m1+' mass units')+row(p.labels[1]+' mass',p.m2+' mass units')+row('Separation',p.separation+' distance units');
+    controls=input('x','Distance from '+p.labels[0],0,p.real?(p.id==='earthmoon'?30000:2000):p.separation,1,values.x,p.unit)+'<button id="pauseButton" type="button" disabled>Pause orbit</button>';
+  }else{
+    text=isXY()?'Find the center (x, y). Place the support under the uniform plate and test in 3D. Use top view to drag it on the grid.':'Find x of the center of mass. Move the triangle along the plate’s bottom edge, then test your balance point.';
+    if(p.type==='derive')text='Derive x_c from lever balance for these three rectangles. Mass is proportional to area. Place the support at your calculated x_c.';
+    data=row('Material','Uniform density + thickness')+row('Grid','1 square = 1 m × 1 m');
+    if(p.type==='derive')data+=row('Rectangle masses','32, 8, 8 kg')+row('Rectangle centers','x₁ = 2, x₂ = 6, x₃ = 10');
+    controls=input('x',isXY()?'Support x':'Support x',0,maxX(p),1,values.x,'grid units');
+    if(isXY())controls+=input('y','Support y',0,maxY(p),1,values.y,'grid units')+'<button id="viewButton" type="button">Switch to top view</button>';
+  }
+  $('problemText').textContent=text;$('dataTable').innerHTML=data;$('controls').innerHTML=controls;
+  const vb=$('viewButton');if(vb)vb.addEventListener('click',()=>{view3d=!view3d;vb.textContent=view3d?'Switch to top view':'Switch to 3D view';draw();});
+  const pb=$('pauseButton');if(pb)pb.addEventListener('click',()=>{running=!running;pb.textContent=running?'Pause orbit':'Resume orbit';});
+  $('controls').querySelectorAll('input').forEach(el=>{
+    el.addEventListener(el.type==='range'?'input':'change',()=>setValue(el.dataset.key,el.value,el));
+    el.addEventListener('keydown',e=>{if(e.key==='Enter'){el.blur();test();}});
+  });
+  $('controls').querySelectorAll('[data-step]').forEach(b=>b.addEventListener('click',()=>setValue(b.dataset.key,(values[b.dataset.key]+Number(b.dataset.step)).toFixed(4))));
+  $('speed').closest('label').hidden=!isOrbit();
+  if(p.type==='mass')$('modelNote').textContent='Uniform bar + attached point loads. Ideal frictionless pivot; g = 9.81 m/s². Release from rest.';
+  else if(isOrbit())$('modelNote').textContent=(p.real?'NASA masses and mean separation. ':'Fictional system; normalized gravity (G = 1). ')+'Isolated two-body circular initial conditions. Bodies enlarged for visibility.';
+  else if(isXY())$('modelNote').textContent='Thin horizontal plate. Ideal point pivot; no slipping or ground collisions. Test stops at 65° tilt.';
+  else $('modelNote').textContent='Upright thin plate on an ideal fixed pivot at its bottom edge. Exact balance is unstable to disturbances. Test stops at 65°.';
+  $('hintPanel').innerHTML=method(p);
+  prepare();storeProgress();draw();
+}
+function setValue(key,raw,source){
+  let v=parseNumber(raw),el=$('value-'+key);const lo=Number(el.dataset.min),hi=Number(el.dataset.max);
+  if(!Number.isFinite(v)||v<lo||v>hi){$('feedback').textContent=`Enter a number or fraction from ${fmt(lo)} to ${fmt(hi)}.`;if(source)source.setAttribute('aria-invalid','true');return false;}
+  values[key]=v;el.value=fmt(v,6).replaceAll(',','');el.removeAttribute('aria-invalid');
+  const range=$('controls').querySelector(`input[type="range"][data-key="${key}"]`);if(range)range.value=v;
+  checked=false;running=false;trail=[];elapsed=0;$('feedback').textContent='Ready to test your new value.';$('feedback').className='feedback';
+  const pb=$('pauseButton');if(pb){pb.disabled=true;pb.textContent='Pause orbit';}
+  prepare();storeProgress();draw();return true;
+}
+function prepare(){
+  const p=current;
+  if(p.type==='mass')sim=P.createBeam({length:p.length,barMass:p.barMass,pivot:p.pivot,loads:[...p.known,{x:p.unknownX,mass:values.x}]});
+  else if(isOrbit())sim=P.createOrbit({m1:p.m1,m2:p.m2,separation:p.separation,G:p.G||1});
+  else if(isXY())sim=P.createPlate({rects:rects(p),support:{x:values.x,y:values.y}});
+  else sim=P.createLamina({rects:rects(p),pivot:{x:values.x,y:0}});
+}
+function method(p){
+  if(p.type==='mass'){let barX=p.length/2;return `<p>Place the bar’s weight at x = ${barX} m.</p><p class="equation">Σ clockwise torque = Σ counterclockwise torque</p><p>Each torque has magnitude mgd. The common g cancels. Use distances from the pivot, including the bar’s own mass.</p>`;}
+  if(p.type==='derive')return '<p>Each rectangle acts at its own center.</p><p class="equation">m₁gd₁ = m₂gd₂ + m₃gd₃</p><p>d₁ = x_c − x₁<br>d₂ = x₂ − x_c<br>d₃ = x₃ − x_c</p><p>Cancel g and substitute. Expand and collect every x_c term:</p><p class="equation">(m₁ + m₂ + m₃)x_c<br> = m₁x₁ + m₂x₂ + m₃x₃</p><p class="equation">x_c = (m₁x₁ + m₂x₂ + m₃x₃)<br> / (m₁ + m₂ + m₃)</p>';
+  if(p.type==='orbit')return `<p>Put ${p.labels[0]} at x = 0 and ${p.labels[1]} at x = D.</p><p class="equation">m₁x_c = m₂(D − x_c)</p><p class="equation">x_c = m₂D / (m₁ + m₂)</p><p>Both bodies orbit this same point. A marker placed elsewhere moves around the true barycenter.</p>`;
+  return '<p>Split the shape into rectangles that do not overlap. Find each area A and center (x, y).</p><p>Uniform density and thickness make mass proportional to area.</p><p class="equation">x_c = Σ(Aᵢxᵢ) / ΣAᵢ</p>'+(p.type==='xy'?'<p class="equation">y_c = Σ(Aᵢyᵢ) / ΣAᵢ</p>':'')+'<p>Use coordinates from the grid origin, not distances from an edge of each piece.</p>';
+}
+function test(){
+  for(const el of $('controls').querySelectorAll('input[type="text"]'))if(!setValue(el.dataset.key,el.value,el))return;
+  if(isXY()&&!inShape(values.x,values.y)){$('feedback').textContent='Place the support under the plate material. This point is in the empty space.';$('feedback').className='feedback retry';return;}
+  if(isXY()){view3d=true;const vb=$('viewButton');if(vb)vb.textContent='Switch to top view';}
+  prepare();trail=[];elapsed=0;checked=true;running=true;
+  const pb=$('pauseButton');if(pb){pb.disabled=false;pb.textContent='Pause orbit';}
+  const p=current,correctX=solutionX(p),err=Math.abs(values.x-correctX),correct=err<(p.real?Math.max(.02,correctX*.00005):1e-7)&&(!isXY()||Math.abs(values.y-p.answerY)<1e-7);
+  const answer=isXY()?`(${fmt(p.answer)}, ${fmt(p.answerY)})`:fmt(correctX,p.real?2:4)+' '+p.unit;
+  const msg=isOrbit()?(correct?`Matched. Your barycenter is ${fmt(values.x,p.real?2:4)} ${p.unit} from ${p.labels[0]}.`:`Your marker is ${fmt(err,p.real?2:4)} ${p.unit} from the barycenter. Correct distance: ${answer}.`):(correct?`Balanced. ${isXY()?'Center = '+answer:'Correct value: '+answer}.`:`This will tip. Your ${p.type==='mass'?'mass':'support'} does not balance the gravitational torque. Try again or show the centers.`);
+  $('feedback').textContent=msg;$('feedback').className='feedback '+(correct?'correct':'retry');
+  if(correct&&!saved.solved.includes(p.id))saved.solved.push(p.id);
+  saved.attempts.push({id:p.id,x:values.x,...(isXY()?{y:values.y}:{}),correct,time:new Date().toISOString()});saved.attempts=saved.attempts.slice(-80);storeProgress();draw();
+}
+
+function resize(){const b=canvas.getBoundingClientRect();W=b.width;H=b.height;DPR=Math.min(devicePixelRatio||1,2);canvas.width=W*DPR;canvas.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0);draw();}
+new ResizeObserver(resize).observe(canvas);
+function line(a,b,color='#61758a',width=1,dash=[]){ctx.beginPath();ctx.moveTo(...a);ctx.lineTo(...b);ctx.strokeStyle=color;ctx.lineWidth=width;ctx.setLineDash(dash);ctx.stroke();ctx.setLineDash([]);}
+function label(text,x,y,color='#d9e5f1',size=14,align='center'){ctx.fillStyle=color;ctx.font=`${size}px system-ui, sans-serif`;ctx.textAlign=align;ctx.textBaseline='middle';ctx.fillText(text,x,y);}
+function dot(x,y,r,color){ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=color;ctx.fill();}
+function cross(x,y,color='#fb7185',text){line([x-7,y],[x+7,y],color,2);line([x,y-7],[x,y+7],color,2);if(text)label(text,x+12,y-14,color,14,'left');}
+function arrow(a,b,color='#f2c57c'){line(a,b,color,2);const t=Math.atan2(b[1]-a[1],b[0]-a[0]);line(b,[b[0]-9*Math.cos(t-.4),b[1]-9*Math.sin(t-.4)],color,2);line(b,[b[0]-9*Math.cos(t+.4),b[1]-9*Math.sin(t+.4)],color,2);}
+function poly(points,fill,stroke='#a5b8cb',width=1.5){ctx.beginPath();points.forEach((v,i)=>i?ctx.lineTo(...v):ctx.moveTo(...v));ctx.closePath();ctx.fillStyle=fill;ctx.fill();ctx.strokeStyle=stroke;ctx.lineWidth=width;ctx.stroke();}
+function triangle(x,y){poly([[x,y],[x-16,y+28],[x+16,y+28]],'#30465b','#cfdae4');}
+function draw(){if(!current||W<1)return;ctx.clearRect(0,0,W,H);ctx.fillStyle='#101b27';ctx.fillRect(0,0,W,H);if(current.type==='mass')drawBeam();else if(isOrbit())drawOrbit();else if(isXY())drawPlate();else drawLamina();}
+function drawBeam(){
+  const p=current,s=Math.min((W-150)/p.length,(H-170)/6)*Number($('zoom').value),base=[W/2+(p.pivot-p.length/2)*s,H*.48];
+  const angle=sim?.angle||0;
+  const point=x=>[base[0]+(x-p.pivot)*s*Math.cos(angle),base[1]-(x-p.pivot)*s*Math.sin(angle)];
+  transform={kind:'beam',point};
+  if($('showGrid').checked){for(let x=0;x<=p.length;x++){let a=[W/2+(x-p.length/2)*s,H*.74];line([a[0],a[1]-4],[a[0],a[1]+4]);label(x,a[0],a[1]+20,'#8ba0b5',13);}label('x (m)',W/2,H*.74+45,'#8ba0b5');}
+  const a=point(0),b=point(p.length);line(a,b,'#7093af',14);line(a,b,'#a9c2d5',2);triangle(...base);
+  for(const l of [...p.known,{x:p.unknownX,mass:values.x,unknown:true}]){const q=point(l.x),r=8+Math.sqrt(l.mass)*2.5;dot(...q,r,l.unknown?colors[0]:colors[1]);label(`${fmt(l.mass)} kg`,q[0],q[1]-r-22,l.unknown?colors[0]:colors[1],18);label(`x = ${l.x}`,q[0],q[1]+r+22);if($('showForces').checked)arrow(q,[q[0],q[1]+35+l.mass*2]);}
+  const c=point(p.length/2);dot(...c,5,'#f2c57c');label(`bar ${p.barMass} kg`,c[0],c[1]-35,'#f2c57c',15);if($('showForces').checked)arrow(c,[c[0],c[1]+35+p.barMass*2]);
+  label(`pivot x = ${p.pivot} m`,base[0],base[1]+60,'#d9e5f1',15);
+  $('readout').textContent=checked?`Angle ${fmt(angle*180/Math.PI,1)}° · angular speed ${fmt(sim.omega,2)} rad/s`:'Loads and bar start at rest. Test to release the beam.';
+}
+function flatTransform(){const p=current,s=Math.min((W-155)/maxX(p),(H-210)/maxY(p))*Number($('zoom').value);return {s,ox:W/2-maxX(p)*s/2,oy:H*.48+maxY(p)*s/2,point:(x,y)=>[W/2+(x-maxX(p)/2)*s,H*.48-(y-maxY(p)/2)*s]};}
+function grid(t,p){if(!$('showGrid').checked)return;for(let x=0;x<=maxX(p);x++){line(t.point(x,0),t.point(x,maxY(p)),'#263a4b');label(x,...t.point(x,-.48),'#98abbd',13);}for(let y=0;y<=maxY(p);y++){line(t.point(0,y),t.point(maxX(p),y),'#263a4b');label(y,...t.point(-.45,y),'#98abbd',13);}label('x',...t.point(maxX(p)+.65,0),'#b6c8d9',15);label('y',...t.point(0,maxY(p)+.6),'#b6c8d9',15);}
+function drawLamina(){
+  const p=current,t=flatTransform(),angle=sim?.angle||0,pivot=[values.x,0];
+  const point=(x,y)=>{const dx=x-pivot[0],dy=y;return t.point(pivot[0]+dx*Math.cos(angle)-dy*Math.sin(angle),dx*Math.sin(angle)+dy*Math.cos(angle));};
+  transform={kind:'flat',...t};grid(t,p);
+  p.rects.forEach((r,i)=>{const[x,y,w,h]=r;poly([[x,y],[x+w,y],[x+w,y+h],[x,y+h]].map(v=>point(...v)),colors[i%3]+'29',colors[i%3]);if(p.type==='derive'||$('showAnswer').checked){const a=point(x+w/2,y+h/2);dot(...a,4,colors[i%3]);label(p.type==='derive'?`m${'₁₂₃'[i]} = ${w*h} kg`:`A = ${w*h}`,...point(x+w/2,y+h/2+.5),colors[i%3],14);if(p.type==='derive')label(`x${'₁₂₃'[i]} = ${x+w/2}`,...point(x+w/2,y+h/2-.5),colors[i%3],14);}});
+  triangle(...t.point(values.x,0));label(`x support = ${fmt(values.x)}`,...t.point(values.x,-1.55),colors[0],16);
+  if($('showAnswer').checked){const c=center(p),a=point(c.cx,c.cy);cross(...a,'#fb7185',`COM x = ${fmt(c.cx)}`);if($('showForces').checked)arrow(a,[a[0],a[1]+60]);}
+  if(p.type==='derive'&&!running){label('dᵢ = horizontal distance from each center to the support',W/2,25,'#a9bacb',14);}
+  $('readout').textContent=checked?`Tilt ${fmt(angle*180/Math.PI,1)}° · ${Math.abs(angle)>=1.13?'test stopped at 65°':'gravity acts on the entire plate'}`:'Drag the triangle, type x, or use the slider. Test releases the plate.';
+}
+function project3(x,y,z,t){return [W*.5+(x*.84-y*.55)*t,H*.57-(x*.25+y*.38+z*.86)*t];}
+function drawPlate(){
+  const p=current,c=center(p);
+  if(!view3d){const t=flatTransform();grid(t,p);transform={kind:'xy',...t};p.rects.forEach((r,i)=>{const[x,y,w,h]=r;poly([[x,y],[x+w,y],[x+w,y+h],[x,y+h]].map(v=>t.point(...v)),colors[i]+'30',colors[i]);});const a=t.point(values.x,values.y);dot(...a,10,colors[0]);cross(...a,colors[0]);label('your support',a[0]+16,a[1]-20,colors[0],14,'left');if($('showAnswer').checked)cross(...t.point(c.cx,c.cy),'#fb7185',`COM (${c.cx}, ${c.cy})`);$('readout').textContent='Top view · drag the support on the grid, then switch to 3D and test.';return;}
+  const scale=Math.min((W-130)/(maxX(p)*.84+maxY(p)*.55),(H-180)/(maxX(p)*.25+maxY(p)*.38))*Number($('zoom').value);
+  const cc=[maxX(p)/2,maxY(p)/2],pr=v=>project3(v[0],v[1],v[2],scale);
+  const support=[values.x,values.y];
+  const point=(x,y,z=0)=>{const v=P.rotateVector(sim.q,[x-support[0],y-support[1],z]);return pr([v[0]+support[0]-cc[0],v[1]+support[1]-cc[1],v[2]]);};
+  transform={kind:'3d'};
+  const tip=pr([support[0]-cc[0],support[1]-cc[1],0]);
+  poly([[tip[0],tip[1]],[tip[0]-19,tip[1]+60],[tip[0]+19,tip[1]+60]],'#324b62','#d5e2ee');
+  // Thickness is only a visual extrusion. Dynamics use a thin uniform lamina.
+  p.polygon.forEach((a,i)=>{const b=p.polygon[(i+1)%p.polygon.length];poly([point(...a),point(...b),point(...b,-.14),point(...a,-.14)],'#324f68','#57758c');});
+  p.rects.forEach((r,i)=>{const[x,y,w,h]=r;poly([[x,y],[x+w,y],[x+w,y+h],[x,y+h]].map(v=>point(...v)),['#275d64','#345471','#634f34'][i%3],colors[i]);});
+  if($('showGrid').checked){for(let x=0;x<=maxX(p);x++)for(let y=0;y<=maxY(p);y++){if(inShape(x,y)){const a=point(x,y);dot(...a,1.4,'#b8cbd8');}}for(let x=0;x<=maxX(p);x+=2)label(x,...point(x,-.6),'#abc0d2',13);for(let y=2;y<=maxY(p);y+=2)label(y,...point(-.6,y),'#abc0d2',13);label('x',...point(maxX(p)+.5,0),'#d0ddea',15);label('y',...point(0,maxY(p)+.6),'#d0ddea',15);}
+  // A translucent cutaway marker keeps the point support visible below the plate.
+  poly([[tip[0],tip[1]],[tip[0]-16,tip[1]+40],[tip[0]+16,tip[1]+40]],'#cee8f822','#c7dce9',1.5);
+  dot(...tip,6,colors[0]);label(`support below (${fmt(values.x)}, ${fmt(values.y)})`,tip[0],tip[1]+62,colors[0],16);
+  if($('showAnswer').checked){const a=point(c.cx,c.cy);cross(...a,'#fb7185',`COM (${c.cx}, ${c.cy})`);if($('showForces').checked)arrow(a,[a[0],a[1]+70]);}
+  const normal=P.rotateVector(sim.q,[0,0,1]),tilt=Math.acos(Math.max(-1,Math.min(1,normal[2])));
+  $('readout').textContent=checked?`Tilt ${fmt(tilt*180/Math.PI,1)}° · ${tilt>=1.13?'test stopped at 65°':'3D rigid-body motion'}`:'Horizontal plate · set x and y, then test the point support.';
+}
+function inShape(x,y){return current.rects.some(([rx,ry,w,h])=>x>=rx&&x<=rx+w&&y>=ry&&y<=ry+h);}
+function drawOrbit(){
+  const p=current,orbit=sim,maxRadius=p.separation*Math.max(p.m1,p.m2)/(p.m1+p.m2),s=Math.min((W-110)/2,(H-185)/2)/maxRadius*Number($('zoom').value),origin=[W*.51,H*.49],point=v=>[origin[0]+v[0]*s,origin[1]-v[1]*s],bs=orbit.bodies;
+  transform={kind:'orbit'};
+  // Both paths share the same physical distance scale.
+  bs.forEach((b,i)=>{const radius=p.separation*(i===0?p.m2:p.m1)/(p.m1+p.m2)*s;ctx.beginPath();ctx.arc(...origin,radius,0,Math.PI*2);ctx.strokeStyle=i===0?'#345864':'#344d70';ctx.setLineDash([4,5]);ctx.stroke();ctx.setLineDash([]);});
+  for(let i=0;i<2;i++){if(trail.length>1){ctx.beginPath();trail.forEach((pair,k)=>{const a=point(pair[i]);k?ctx.lineTo(...a):ctx.moveTo(...a);});ctx.strokeStyle=colors[i];ctx.lineWidth=2;ctx.stroke();}}
+  const a=point(bs[0].pos),b=point(bs[1].pos);line(a,b,'#506578',1,[4,5]);
+  const radii=p.real?[p.id==='sunearth'?22:17,p.id==='sunearth'?8:9]:[11+Math.sqrt(p.m1)*2,11+Math.sqrt(p.m2)*2];
+  [a,b].forEach((q,i)=>{dot(...q,radii[i],colors[i]);label(p.labels[i],q[0],q[1]-radii[i]-18,colors[i],16);if($('showForces').checked){const other=i===0?b:a,dx=other[0]-q[0],dy=other[1]-q[1],len=Math.hypot(dx,dy);arrow(q,[q[0]+dx/len*55,q[1]+dy/len*55]);}});
+  const frac=values.x*(p.real?1000:1)/p.separation,guess=[a[0]+(b[0]-a[0])*frac,a[1]+(b[1]-a[1])*frac];
+  cross(...guess,'#f2c57c','your marker');
+  if(checked||$('showAnswer').checked){cross(...origin,'#fb7185');label('true barycenter',origin[0]-12,origin[1]+30,'#fb7185',14,'right');}
+  label('Orbital distances share one scale · body sizes enlarged',W/2,H-28,'#97adbf',14);
+  if(p.real)drawInset(p,bs);
+  const time=p.real?`${fmt(sim.time/86400,1)} days`:`${fmt(sim.time,1)} model time units`;
+  $('readout').textContent=checked?`${time} · true orbital period ≈ ${p.real?fmt(sim.period/86400,2)+' days':fmt(sim.period,2)+' time units'}`:'Predict the distance from the first body. Test to start the orbit.';
+}
+function drawInset(p,bs){
+  if(W<520||H<330)return;const x=22,y=42,w=180,h=150,mid=[x+w/2,y+h/2+7],r=p.separation*p.m2/(p.m1+p.m2),scale=42/r;
+  ctx.fillStyle='#152637';ctx.fillRect(x,y,w,h);ctx.strokeStyle='#3e566d';ctx.strokeRect(x,y,w,h);
+  label(p.labels[0]+' wobble · magnified',x+10,y+17,'#c5d8e7',13,'left');ctx.beginPath();ctx.arc(...mid,42,0,Math.PI*2);ctx.strokeStyle='#3e6473';ctx.stroke();
+  dot(mid[0]+bs[0].pos[0]*scale,mid[1]-bs[0].pos[1]*scale,8,colors[0]);cross(...mid,'#fb7185');label(`orbit radius ≈ ${fmt(r/1000,2)} km`,x+w/2,y+h-15,'#9eb7c9',12);
+}
+
+function animate(now){let dt=last?Math.min((now-last)/1000,.05):0;last=now;
+  if(running&&sim){
+    if(isOrbit()){let total=dt*Number($('speed').value)*sim.period/18,steps=Math.max(1,Math.ceil(total/(sim.period/3000)));for(let i=0;i<steps;i++)P.stepOrbit(sim,total/steps);trail.push(sim.bodies.map(b=>[...b.pos]));if(trail.length>2200)trail.shift();}
+    else{let n=Math.max(1,Math.ceil(dt/.002)),h=dt/n;for(let i=0;i<n;i++){if(current.type==='mass')P.stepBeam(sim,h);else if(isXY())P.stepPlate(sim,h);else P.stepLamina(sim,h);const tilt=isXY()?Math.acos(Math.max(-1,Math.min(1,P.rotateVector(sim.q,[0,0,1])[2]))):Math.abs(sim.angle);if(tilt>=65*Math.PI/180){running=false;break;}}elapsed+=dt;}
+    draw();
+  }
+  requestAnimationFrame(animate);
+}
+canvas.addEventListener('pointerdown',e=>{if(!transform)return;const r=canvas.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;if(transform.kind==='flat'||transform.kind==='xy'){drag=true;canvas.setPointerCapture(e.pointerId);moveSupport(x,y);}});
+canvas.addEventListener('pointermove',e=>{if(drag){const r=canvas.getBoundingClientRect();moveSupport(e.clientX-r.left,e.clientY-r.top);}});
+canvas.addEventListener('pointerup',()=>drag=null);canvas.addEventListener('pointercancel',()=>drag=null);
+function moveSupport(x,y){const t=transform;setValue('x',Math.max(0,Math.min(maxX(current),Math.round((x-t.ox)/t.s))));if(t.kind==='xy')setValue('y',Math.max(0,Math.min(maxY(current),Math.round((t.oy-y)/t.s))));}
+$('problemSelect').addEventListener('change',()=>loadProblem($('problemSelect').value));
+$('testButton').addEventListener('click',test);
+$('resetButton').addEventListener('click',()=>{running=false;checked=false;trail=[];elapsed=0;prepare();const pb=$('pauseButton');if(pb){pb.disabled=true;pb.textContent='Pause orbit';}$('feedback').textContent='Reset to rest. Your chosen values are unchanged.';$('feedback').className='feedback';draw();});
+$('nextButton').addEventListener('click',()=>loadProblem(problems[(problems.indexOf(current)+1)%problems.length].id));
+$('hintButton').addEventListener('click',()=>{$('hintPanel').hidden=!$('hintPanel').hidden;$('hintButton').textContent=$('hintPanel').hidden?'Show method':'Hide method';$('hintButton').setAttribute('aria-expanded',String(!$('hintPanel').hidden));});
+for(const id of ['showForces','showGrid','showAnswer','zoom'])$(id).addEventListener('input',draw);
+$('fullscreenButton').addEventListener('click',async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen();}catch{$('feedback').textContent='Use your browser’s full-screen command.';}});
+$('shareButton').addEventListener('click',()=>{storeProgress();const url=new URL(location.href);url.hash='progress='+btoa(unescape(encodeURIComponent(JSON.stringify(saved))));$('progressText').value=url.href;$('saveDialog').showModal();});
+$('copyLinkButton').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('progressText').value);$('copyLinkButton').textContent='Copied';}catch{$('progressText').select();$('copyLinkButton').textContent='Select and copy link';}});
+$('downloadButton').addEventListener('click',()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(saved,null,2)],{type:'application/json'}));a.download='center-of-mass-progress.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);});
+$('loadButton')?.addEventListener('click',()=>$('loadFile').click());
+$('loadFile')?.addEventListener('change',async e=>{try{const s=JSON.parse(await e.target.files[0].text());if(!validSave(s))throw Error();saved=s;loadProblem(s.current);$('saveDialog').close();$('feedback').textContent='Saved progress restored.';}catch{$('progressText').value='That file is not a valid Center of Mass progress backup.';}});
+$('closeSave').addEventListener('click',()=>$('saveDialog').close());
+$('helpButton').addEventListener('click',()=>$('helpDialog').showModal());$('closeHelp').addEventListener('click',()=>$('helpDialog').close());
+// A JSON backup can also be loaded by dropping it anywhere on the page.
+document.addEventListener('dragover',e=>e.preventDefault());document.addEventListener('drop',async e=>{e.preventDefault();try{const s=JSON.parse(await e.dataTransfer.files[0].text());if(!validSave(s))throw Error();saved=s;loadProblem(s.current);$('feedback').textContent='Saved progress restored.';}catch{$('feedback').textContent='Choose a valid Center of Mass progress backup.';}});
+loadProblem(saved.current);if(shared)$('feedback').textContent='Shared progress loaded. Continue testing from these saved values.';
+requestAnimationFrame(animate);
