@@ -4,7 +4,7 @@ Live game: https://gabrielw1005.github.io/nimbles-updated/
 
 This standalone folder is served by the existing GitHub Pages repository. Other app folders and the original Reproduction Survival game are independent.
 
-The browser game has no external libraries or accounts. It opens with two primitive founders, four prey animals, and no predators. Wildlife and threats arrive gradually. Nimbles autonomously forage, flee, court, accept/reject mates, develop offspring, and breed. Selecting an individual enables optional manual movement, dash, defense, and pairing.
+The browser game has no external libraries or accounts. It opens with two primitive founders, four prey animals, and no predators. Wildlife and threats arrive gradually. Nimbles autonomously forage, flee, court, accept/reject mates, develop offspring, and breed. WASD and arrow keys pan the camera, even while paused. Selecting an individual enables optional click-to-move orders, dash, defense, and pairing.
 
 The main decisions are periodic mutation opportunities. Points buy traits and reproduction abilities, with tier limits and an18-level lineage budget. Larger bodies, armor, fur, and fast limbs have food, weight, heat, or movement costs. Directed mutations affect new offspring; adult genomes remain unchanged.
 
