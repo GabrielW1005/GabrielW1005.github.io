@@ -6,6 +6,8 @@ This standalone folder is served by the existing GitHub Pages repository. Other 
 
 The browser game has no external libraries or accounts. It opens with two primitive founders, four prey animals, and no predators. Wildlife and threats arrive gradually. Nimbles autonomously forage, flee, court, accept/reject mates, develop offspring, and breed. WASD and arrow keys pan the camera, even while paused. Selecting an individual enables optional click-to-move orders, dash, defense, and pairing.
 
+Mate selection uses clickable portraits with visible traits, energy, health, and readiness. The cell explorer labels inherited results and links directly to working mutation choices when an opportunity is available, or shows the next-choice countdown.
+
 The main decisions are periodic mutation opportunities. Points buy traits and reproduction abilities, with tier limits and an18-level lineage budget. Larger bodies, armor, fur, and fast limbs have food, weight, heat, or movement costs. Directed mutations affect new offspring; adult genomes remain unchanged.
 
 Spring, summer, autumn, and winter alter temperature, food regrowth, breeding windows, and landscape appearance across ten habitat types. Wild prey and predators reproduce from surviving parents, inherit alleles, and mutate randomly. Immigration is distinct from reproduction and marked as such.

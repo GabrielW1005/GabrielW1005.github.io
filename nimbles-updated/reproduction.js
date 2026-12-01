@@ -129,7 +129,7 @@ export class ReproductionView {
         // The moving parental colors show a new combination, not trait averaging.
         this.text(pair ? pair[0] : a.join('/'),mid-lerp(card*.27,11,phase),y+43,20,GOLD,'center',700);
         this.text(pair ? pair[1] : b.join('/'),mid+lerp(card*.27,11,phase),y+43,20,CYAN,'center',700);
-        this.text('One each',mid,y+66,16,SOFT);
+        this.text('Inherited',mid,y+66,16,SOFT);
       }else{
         this.text(a.join(''),mid,y+43,24,GOLD,'center',700);
         this.text('DNA copy',mid,y+66,16,SOFT);
@@ -153,7 +153,7 @@ export class ReproductionView {
         this.text(`Parent ${a}`,mid,y+42,17,GOLD,'center',600);
         this.text(`Copy ${a}`,mid,y+66,16,SOFT);
       }
-      this.text(`Child ${actual}`,mid,y+91,17,changed?RED:CYAN,'center',700);
+      this.text(`Result ${actual}`,mid,y+91,17,changed?RED:CYAN,'center',700);
     });
   }
   draw() {
@@ -213,11 +213,12 @@ export class ReproductionView {
     }
     if(final){
       this.comparison(cardsY);
-      const note=sexual?'Offspring vary; the mean is an expectation, not a guaranteed average.':'Asexual offspring copy one parent. Mutations are applied afterward.';
-      this.wrap(note,w/2,cardsY+126,w-28,16,SOFT,21);
+      const note=sexual?'Inherited results, not choices. Offspring vary; the parental mean is an expectation.':'Inherited results, not choices. A clone copies one parent; mutations act afterward.';
+      this.wrap(note,w/2,cardsY+126,w-28,narrow?13:15,SOFT,18);
     }else{
       this.inheritance(cardsY);
-      this.text(sexual?'Gold: egg parent · Blue: sperm parent':'One parent · no sperm–egg fusion',w/2,h-26,16,SOFT);
+      const note=sexual?'Inherited alleles, not mutation choices. Gold = egg parent; blue = sperm parent.':'Inherited alleles, not mutation choices. One parent; no sperm–egg fusion.';
+      this.wrap(note,w/2,h-29,w-28,narrow?11:13,SOFT,15);
     }
     c.fillStyle='#284358';c.fillRect(0,h-5,w,5);c.fillStyle=sexual?CYAN:GOLD;c.fillRect(0,h-5,w*clamp(t/this.duration),5);
   }
