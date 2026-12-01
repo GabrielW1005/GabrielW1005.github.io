@@ -10,6 +10,12 @@ Mate selection uses clickable portraits with visible traits, energy, health, and
 
 The main decisions are periodic mutation opportunities. Points buy traits and reproduction abilities, with tier limits and an18-level lineage budget. Larger bodies, armor, fur, and fast limbs have food, weight, heat, or movement costs. Directed mutations affect new offspring; adult genomes remain unchanged.
 
+Every species now spends stored food energy and hydration. Land grazers consume finite berries, fish and frogs share finite aquatic food, and carnivores gain energy from successful kills. Animals seek pond water automatically; heat and movement increase water demand. Regrowth, rain, heat, seasons, consumption, and crowding change shared stocks. Starvation and dehydration affect speed, reproduction, health, and survival; wildlife immigration also depends on available resources. The Ecosystem view reports food, water, and population pressure.
+
+Combat includes real contact damage, hunting, fleeing, energy-limited pursuit, dash, and horn/claw defense with knockback. Eating, drinking, strikes, defensive shields, and chase trails have visible animations.
+
+Camouflage is an optional inherited mutation with food upkeep. A shared detection rule controls both AI visibility and body transparency for Nimbles, prey, and predators. Stillness and matched coats strengthen concealment; activity weakens it and combat reveals the animal. Selected outlines remain visible, portraits remain opaque, and close detection still works.
+
 Spring, summer, autumn, and winter alter temperature, food regrowth, breeding windows, and landscape appearance across ten habitat types. Wild prey and predators reproduce from surviving parents, inherit alleles, and mutate randomly. Immigration is distinct from reproduction and marked as such.
 
 Sexual inheritance uses one allele from each parent. The parental mean is an expected additive phenotype across offspring; individual offspring can vary. Asexual budding copies a parent’s alleles and sex, except mutation. Nimbles are fictional dual-mode organisms. Choosing directed mutations is a game intervention, not how natural mutations arise.
@@ -24,4 +30,4 @@ Complete version2 snapshots include seasons, points, levels, wildlife genetics, 
 
 ## Checks
 
-Run `node checks.mjs`. The suite covers quiet starts, charged mutation choices, ability locks, inheritance, trait tradeoffs, seasonal effects, autonomous and queued manual reproduction, exactly-once births after save/resume, wildlife generations, habitat transfers, legacy migration, corrupt-save rejection, and ten-minute simulations in every habitat.
+Run `node checks.mjs` and `node ecology-checks.mjs`. The suite covers quiet starts, charged mutation choices, ability locks, inheritance, trait tradeoffs, seasonal effects, autonomous and queued manual reproduction, exactly-once births after save/resume, wildlife generations, habitat transfers, legacy migration, corrupt-save rejection, and ten-minute simulations in every habitat.

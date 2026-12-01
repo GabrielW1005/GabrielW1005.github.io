@@ -1,7 +1,8 @@
-import {TRAITS,ANIMALS,SEASONS,geneLevel,clamp} from './data.js?v=20261201evolution';
+import {TRAITS,ANIMALS,SEASONS,geneLevel,clamp} from './data.js?v=20261201ecology';
 
 const DETAILS={
- coat:['Patterned coat','A habitat-matched coat makes a Nimble harder for hunters to detect.','One coat cannot camouflage equally well in every habitat.','◒'],
+ coat:['Patterned coat','An inherited coat color strengthens an unlocked Camouflage trait in matching habitats.','The same color can stand out after travel or seasonal change. Camouflage unlocks separately.','◒'],
+ camo:['Camouflage','An offspring blends into its habitat, shown by transparency. Hunters detect it at shorter distances, and concealed hunters can approach prey more closely.','Concealment needs energy. Moving weakens it; eating and fighting reveal the animal, and nearby enemies can still detect it.','◌'],
  fur:['Insulating fur','An offspring grows a thicker visible coat and loses less heat in cold weather.','Thick fur traps heat and costs energy to maintain.','❋'],
  legs:['Long legs','Longer limbs increase running speed.','Faster legs use more energy while moving.','↟'],
  horns:['Horns','Ivory horns improve defensive charges and knockback.','Horns add weight and increase daily food needs.','♈'],
@@ -50,7 +51,7 @@ export function traitStats(entity,state){
   speed:Math.max(15,(isNimble?76:spec?.speed||50)+legs*13-size*7-armor*6-fat*3),
   maxHp:Math.round((isNimble?100:spec?.hp||50)*(1+size*.26+armor*.12)),
   maxEnergy:100+fat*23+size*12,
-  foodNeed:(isNimble?.21:.15)+size*.15+legs*.045+armor*.045+fur*.028+level('horns')*.035+level('claws')*.045+level('webbing')*.018+level('tail')*.016,
+  foodNeed:(isNimble?.21:.15)+size*.15+legs*.045+armor*.045+fur*.028+level('horns')*.035+level('claws')*.045+level('webbing')*.018+level('tail')*.016+level('camo')*.045,
   mass,insulation:fur*8+fat*2+size*1.8-ears*1.3,
   heatPenalty:fur*4+fat*1.5+size*2-ears*5,
   attack:isNimble?3+level('claws')*10+level('horns')*8+size*5:(spec?.damage||3)*(1+level('claws')*.16+size*.12),
@@ -65,7 +66,7 @@ export function fertileWindow(entity,state){
  return ((state?.time||0)+(entity.id%3)*1.5)%cycle<window;
 }
 export function breedingReady(entity,state){
- if(!entity||entity.type!=='nimble'||entity.hp<=0||entity.age<18||entity.cooldown>0||entity.rejectionCooldown>0||entity.pregnancy)return false;
+ if(!entity||entity.type!=='nimble'||entity.hp<=0||entity.age<18||entity.cooldown>0||entity.rejectionCooldown>0||entity.pregnancy||(entity.hydration??100)<35)return false;
  const st=traitStats(entity,state);return entity.hp>=st.maxHp*.55&&entity.energy>=st.maxEnergy*.66&&(state?.mode==='asexual'||fertileWindow(entity,state));
 }
 export function getTemperature(state){const season=SEASONS[state?.season?.index||0];return(state?.habitat?.temp||0)+season.temperature+(state?.weather?.type==='heat'?8:state?.weather?.type==='snow'?-6:0);}

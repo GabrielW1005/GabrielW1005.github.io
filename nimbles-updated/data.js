@@ -1,6 +1,7 @@
 export const TRAITS = [
  {key:'size',letter:'Z',name:'Size',names:['Small','Medium','Large'],effect:'A larger body has more health and reserves, but needs more food and accelerates slowly.'},
- {key:'coat',letter:'C',name:'Coat',names:['Amber','Moss','Ice'],effect:'Camouflage works best when coat color matches the habitat.'},
+ {key:'coat',letter:'C',name:'Coat',names:['Amber','Moss','Ice'],effect:'Matching colors strengthen an unlocked Camouflage mutation. The match changes with habitat and season.'},
+ {key:'camo',letter:'B',name:'Camouflage',names:['None','Blending','Concealing'],effect:'Camouflage reduces detection and makes the body translucent. Moving weakens concealment, while eating or combat reveals the animal. Close threats can still detect it.'},
  {key:'fur',letter:'F',name:'Fur',names:['Sleek','Soft','Thick'],effect:'Thicker fur protects against cold but traps heat.'},
  {key:'legs',letter:'L',name:'Legs',names:['Short','Long','Swift'],effect:'Longer legs increase running speed and energy use.'},
  {key:'horns',letter:'H',name:'Horns',names:['None','Small','Large'],effect:'Visible ivory horns knock back nearby predators when defending.'},
