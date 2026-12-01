@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#1452a5">
-<title>Reproduction Review · Visual Hint Lab</title>
+<title>Reproduction Review · Animated Discovery Lab</title>
+<meta name="description" content="Twelve interactive animated models for the Chapter 4 reproduction review. Explore chromosomes, hydra, bacteria, plant cultures, and cell division without answer reveals.">
 <style>
 :root{--ink:#15304f;--muted:#52667e;--blue:#1556ae;--light:#edf5ff;--yellow:#f3c957;--red:#df5368;--line:#d7e2ee;--white:#fff}
 *{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;color:var(--ink);background:#f4f7fb;font-family:Arial,Helvetica,sans-serif;line-height:1.45}button,input,textarea{font:inherit}button,a{-webkit-tap-highlight-color:transparent}button{cursor:pointer;border:1px solid var(--line);background:white;color:var(--ink);min-height:44px;border-radius:10px;padding:9px 14px;font-weight:700}button:hover{border-color:#7fa6d3;background:#f2f7ff}button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #eeb931;outline-offset:3px}button.primary{background:var(--blue);color:white;border-color:var(--blue)}button.primary:hover{background:#0b438e}.top{background:white;border-bottom:1px solid var(--line);padding:18px 28px;display:flex;justify-content:space-between;align-items:center;gap:16px}.brand{display:flex;align-items:center;gap:14px}.logo{width:46px;height:46px;background:var(--blue);border-radius:15px;display:grid;place-items:center;color:white;font-size:26px}.top h1{font-size:23px;line-height:1.2;margin:0}.top p{font-size:13px;margin:4px 0 0;color:var(--muted)}.top-actions{display:flex;gap:8px}.layout{max-width:1480px;margin:0 auto;padding:24px;display:grid;grid-template-columns:260px minmax(0,1fr);gap:24px}.rail{align-self:start;background:white;border:1px solid var(--line);border-radius:18px;padding:20px;position:sticky;top:18px}.rail h2{margin:0 0 12px;font-size:17px}.questions{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.qbutton{font-size:18px;min-height:52px;position:relative}.qbutton.active{background:var(--blue);color:white;border-color:var(--blue)}.qbutton.seen:after{content:"";width:5px;height:5px;background:var(--yellow);border-radius:50%;position:absolute;bottom:5px;left:calc(50% - 2px)}.rail .legend{font-size:12px;color:var(--muted);margin:12px 0 0}.rail-note{border-top:1px solid var(--line);margin-top:20px;padding-top:16px;color:var(--muted);font-size:13px}.rail-note strong{display:block;color:var(--ink);margin-bottom:5px}.page{min-width:0}.question-header{display:flex;gap:14px;align-items:flex-start;margin:0 0 16px}.number{background:var(--yellow);border-radius:13px;min-width:48px;height:48px;display:grid;place-items:center;font-size:23px;font-weight:800;color:#4d3b09}.eyebrow{color:var(--blue);font-size:12px;font-weight:800;letter-spacing:1px;text-transform:uppercase;margin:0 0 4px}.question-header h2{margin:0;font-size:23px;line-height:1.35;max-width:900px}.visual{background:white;border:1px solid var(--line);border-radius:20px;overflow:hidden}.visual-head{padding:16px 20px 12px;display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid #e9eff6}.visual-head h3{margin:0;font-size:18px}.visual-head p{margin:3px 0 0;color:var(--muted);font-size:13px}.frame-label{font-size:12px;color:var(--muted);white-space:nowrap}.canvas-wrap{aspect-ratio:960/510;background:#fff;position:relative}canvas{display:block;width:100%;height:100%}.canvas-caption{padding:0 20px 12px;color:var(--muted);font-size:13px;min-height:32px}.controls{padding:14px 20px;border-top:1px solid var(--line);display:flex;gap:9px;align-items:center;flex-wrap:wrap;background:#fbfdff}.controls .spacer{flex:1}.speed{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--muted)}input[type=range]{accent-color:var(--blue)}.timeline{display:flex;align-items:center;gap:10px;width:100%;font-size:12px;color:var(--muted)}.timeline input{width:100%;height:22px}.below{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px}.hint,.notes{background:white;border:1px solid var(--line);border-radius:16px;padding:18px}.hint h3,.notes label{font-size:15px;font-weight:800;margin:0 0 8px;display:block}.hint p{margin:0;color:var(--muted);font-size:14px}.hint button{margin-top:12px;font-size:13px;min-height:40px;padding:7px 11px}.science{margin-top:13px!important;padding-top:12px;border-top:1px solid var(--line);font-size:12px!important}.notes textarea{width:100%;min-height:106px;resize:vertical;border:1px solid #cbd9e8;border-radius:9px;padding:10px;color:var(--ink);font-size:14px;background:#fff}.save-status{font-size:11px;color:var(--muted);margin:5px 0 0;min-height:16px}.nav{display:flex;justify-content:space-between;margin:18px 0 0;gap:10px}.nav button{min-width:135px}.footer{font-size:11px;color:var(--muted);text-align:center;margin:22px 0 0}.toast{position:fixed;bottom:25px;left:50%;transform:translateX(-50%);background:var(--ink);color:white;border-radius:10px;padding:12px 18px;font-size:14px;box-shadow:0 4px 25px #17304f25;z-index:10}.toast[hidden]{display:none}.sr-only{position:absolute;clip:rect(0,0,0,0);width:1px;height:1px;overflow:hidden}details{margin-top:12px}summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--blue)}details p{font-size:12px;margin-top:7px}button:disabled{opacity:.45;cursor:default}.model-control{display:flex;gap:8px;align-items:center;margin-left:10px;font-size:12px;color:var(--muted)}.model-control select{min-height:40px;border:1px solid var(--line);border-radius:8px;padding:5px;background:white;color:var(--ink)}body:fullscreen{overflow:auto}
@@ -11,34 +12,46 @@
 @media(max-width:1000px){.layout{grid-template-columns:190px minmax(0,1fr);padding:18px;gap:18px}.rail{padding:16px}.below{grid-template-columns:1fr}.question-header h2{font-size:21px}.visual-head{padding:13px 16px}.controls{padding:12px 16px}.canvas-caption{padding-left:16px;padding-right:16px}.model-control{margin-left:0}}
 @media(max-width:720px){.top{padding:14px 16px;align-items:flex-start}.top h1{font-size:19px}.top p{max-width:220px}.logo{display:none}.top-actions button{font-size:12px;padding:7px 9px;min-height:40px}.layout{display:block;padding:14px}.rail{position:static;padding:13px;margin-bottom:20px;border-radius:13px}.rail h2,.rail-note,.legend{display:none}.questions{grid-template-columns:repeat(6,1fr);gap:6px}.qbutton{min-height:43px;padding:6px;font-size:16px}.question-header h2{font-size:19px}.question-header{gap:10px}.number{min-width:39px;height:39px;font-size:20px}.visual-head h3{font-size:16px}.frame-label{display:none}.canvas-wrap{aspect-ratio:960/610}.controls .spacer{display:none}.speed{margin-left:auto}.visual{border-radius:14px}.hint,.notes{padding:15px}.nav button{min-width:0}.footer{padding:0 12px}.canvas-caption{font-size:12px}.model-control{width:100%}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+
+/* Room for the model, simple controls, and a readable classroom display. */
+body{background:#eef4fc}.top{border-top:4px solid #1556ae;padding:12px 24px}.top h1{letter-spacing:-.4px}.top p{font-size:14px}.layout{grid-template-columns:220px minmax(0,1fr);gap:22px;padding:20px;max-width:1540px}.rail{box-shadow:0 6px 24px #19447308}.question-header h2{font-size:24px;max-width:1100px}.visual{box-shadow:0 12px 40px #20539c0b;border-color:#c9daef}.visual-head{padding:12px 18px;flex-wrap:wrap;gap:8px}.visual-head h3{font-size:20px}.visual-head p{font-size:14px}.scene-tools{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-left:auto}.scene-action{font-size:14px;min-height:40px;padding:7px 12px;border-color:#abc7ed;color:#174f9c;background:#edf5ff}.detail-toggle{display:flex;align-items:center;gap:7px;font-size:14px;white-space:nowrap;color:#496079;cursor:pointer}.detail-toggle input{width:18px;height:18px;accent-color:#1556ae}.frame-label{display:none}.canvas-wrap{aspect-ratio:960/510;max-height:560px;background:#f9fcff;cursor:default}.canvas-caption{font-size:15px;color:#294c74;background:#f7fbff;padding:10px 18px;min-height:42px;border-top:1px solid #e5eef9}.controls{padding:11px 18px}.controls button{font-size:15px;min-height:42px}.speed,.model-control,.timeline{font-size:14px}.timeline{gap:12px}.timeline input{min-height:24px}.timeline span:last-child{min-width:38px;font-variant-numeric:tabular-nums}.hint p,.notes textarea{font-size:16px}.science{font-size:14px!important}.hint h3,.notes label{font-size:17px}.rail-note{font-size:14px}.rail .legend{font-size:13px}.below{gap:16px}.footer{font-size:13px}.top-actions button{font-size:14px}
+@media(min-width:721px) and (max-height:900px){.top{padding:8px 22px}.top h1{font-size:21px}.top p{font-size:13px}.layout{padding:14px 18px;gap:18px}.question-header{margin-bottom:10px}.question-header h2{font-size:21px}.visual-head{padding:9px 14px}.visual-head h3{font-size:18px}.visual-head p{font-size:13px}.canvas-wrap{height:clamp(310px,44vh,410px);aspect-ratio:auto}.canvas-caption{font-size:14px;padding:7px 14px;min-height:35px}.controls{padding:8px 14px;gap:7px}.controls button{min-height:39px}.rail{padding:16px}.scene-action{min-height:36px;padding:6px 10px}.detail-toggle{font-size:13px}.scene-tools{gap:10px}.logo{width:40px;height:40px}.timeline input{min-height:20px}}
+@media(max-width:1050px){.layout{grid-template-columns:170px minmax(0,1fr);gap:16px;padding:16px}.rail{padding:14px}.scene-tools{margin-left:0}.question-header h2{font-size:21px}.canvas-caption{font-size:14px}.top p{font-size:13px}.below{grid-template-columns:1fr}}
+@media(max-width:720px){.layout{display:block;padding:12px}.top{padding:10px 12px}.top p{font-size:12px}.top h1{font-size:19px}.top-actions{gap:5px}.top-actions button{font-size:12px;padding:6px 8px}.rail{margin-bottom:16px;padding:10px}.question-header h2{font-size:19px}.visual-head h3{font-size:18px}.visual-head p{font-size:13px}.scene-tools{gap:10px;width:100%}.scene-action{flex:1;min-height:42px}.detail-toggle{font-size:13px}.canvas-wrap{height:auto;aspect-ratio:960/650;max-height:none}.canvas-caption{font-size:14px}.speed,.model-control,.timeline{font-size:13px}.controls button{font-size:14px}.hint p,.notes textarea{font-size:16px}.footer{font-size:12px}}
+:fullscreen .top,:fullscreen .rail,:fullscreen .below,:fullscreen .nav,:fullscreen .footer{display:none}:fullscreen .layout{display:block;max-width:none;padding:14px 28px}:fullscreen .question-header{margin-bottom:10px}:fullscreen .canvas-wrap{height:calc(100vh - 292px);max-height:none;min-height:290px;aspect-ratio:auto}:fullscreen .visual-head{padding:10px 18px}
+
+
+body.focus-mode .top{display:flex;position:fixed;top:8px;right:16px;z-index:40;padding:0;background:none;border:none;box-shadow:none}body.focus-mode .top .brand,body.focus-mode .top #share{display:none}body.focus-mode .rail,body.focus-mode .below,body.focus-mode .nav,body.focus-mode .footer{display:none}body.focus-mode .layout{display:block;max-width:none;padding:14px 22px}body.focus-mode .question-header{padding-right:130px;margin-bottom:10px}body.focus-mode .canvas-wrap{height:calc(100vh - 315px);min-height:260px;max-height:none;aspect-ratio:auto}body.focus-mode .visual-head{padding:10px 16px}body.focus-mode #fullscreen{background:white;box-shadow:0 2px 12px #15304f15}
+
 </style>
 </head>
 <body>
-<header class="top"><div class="brand"><div class="logo" aria-hidden="true">✦</div><div><h1>Reproduction Review</h1><p>Chapter 4 · Visual Hint Lab · Grade 7 Life Science</p></div></div><div class="top-actions"><button id="share" title="Copy a link to the current question">Copy link</button><button id="fullscreen" title="Enter full screen">Full screen</button></div></header>
-<div class="layout"><aside class="rail" aria-label="Question navigation"><h2>Choose a question</h2><div class="questions" id="questions"></div><p class="legend">Yellow dots mark questions you have explored.</p><div class="rail-note"><strong>Look. Play. Think.</strong>Use the visual to build an explanation. Write your answer on the worksheet.<br><br>Pause or step through any model. Your notes save on this device.</div></aside>
+<header class="top"><div class="brand"><div class="logo" aria-hidden="true">✦</div><div><h1>Reproduction Review</h1><p>Chapter 4 · Animated Discovery Lab · Grade 7 Life Science</p></div></div><div class="top-actions"><button id="share" title="Copy a link to the current question">Copy link</button><button id="fullscreen" title="Enter full screen">Full screen</button></div></header>
+<div class="layout"><aside class="rail" aria-label="Question navigation"><h2>Choose a question</h2><div class="questions" id="questions"></div><p class="legend">Yellow dots mark questions you have explored.</p><div class="rail-note"><strong>Look. Play. Think.</strong>Use the visual to build an explanation. Write your answer on the worksheet.<br><br>Pause, scrub, or try the model’s explore button. Your notes save on this device.</div></aside>
 <main class="page" id="main"><div class="question-header"><div class="number" id="qnumber">1</div><div><p class="eyebrow" id="eyebrow">Question 1 of 12</p><h2 id="prompt"></h2></div></div>
-<section class="visual" aria-label="Animated visual hint"><div class="visual-head"><div><h3 id="scene-title"></h3><p id="scene-subtitle"></p></div><span class="frame-label" id="frame-label"></span></div><div class="canvas-wrap"><canvas id="stage" width="960" height="510" role="img" aria-describedby="canvas-description"></canvas><p class="sr-only" id="canvas-description"></p></div><div class="canvas-caption" id="caption" aria-live="polite"></div><div class="controls"><button class="primary" id="play" aria-pressed="false">▶ Play</button><button id="step" title="Advance one checkpoint">Step →</button><button id="replay" title="Return to the beginning">↺ Reset</button><span class="spacer"></span><label class="speed">Speed <input id="speed" type="range" min="0.5" max="1.5" step="0.25" value="1" aria-label="Animation speed"><span id="speed-value">1×</span></label><label class="model-control" id="sample-control" hidden>Example starting cells <select id="sample" aria-label="Number of example starting cells"><option>1</option><option>3</option><option>5</option></select></label><div class="timeline"><span>Explore</span><input type="range" id="timeline" min="0" max="1000" step="1" value="0" aria-label="Animation position"><span id="time-percent">0%</span></div></div></section>
+<section class="visual" aria-label="Animated visual hint"><div class="visual-head"><div><h3 id="scene-title"></h3><p id="scene-subtitle"></p></div><span class="frame-label" id="frame-label"></span><div class="scene-tools"><button class="scene-action" id="scene-action">Explore this model</button><label class="detail-toggle"><input type="checkbox" id="details" checked>Show details</label></div></div><div class="canvas-wrap"><canvas id="stage" width="960" height="510" role="img" aria-describedby="canvas-description"></canvas><p class="sr-only" id="canvas-description"></p></div><div class="canvas-caption" id="caption" aria-live="polite"></div><div class="controls"><button class="primary" id="play" aria-pressed="false">Play</button><button id="step" title="Advance one checkpoint">Step</button><button id="replay" title="Return to the beginning">Replay</button><span class="spacer"></span><label class="speed">Speed <input id="speed" type="range" min="0.5" max="1.5" step="0.25" value="1" aria-label="Animation speed"><span id="speed-value">1×</span></label><label class="model-control" id="sample-control" hidden>Example starting cells <select id="sample" aria-label="Number of example starting cells"><option>1</option><option>3</option><option>5</option></select></label><div class="timeline"><span>Explore</span><input type="range" id="timeline" min="0" max="1000" step="1" value="0" aria-label="Animation position"><span id="time-percent">0%</span></div></div></section>
 <div class="below"><section class="hint"><h3>Something to notice</h3><p id="hint"></p><button id="hint-toggle" aria-expanded="false">One more hint</button><p id="extra-hint" hidden style="margin-top:10px"></p><p class="science" id="science"></p></section><section class="notes"><label for="notes">My observation</label><textarea id="notes" placeholder="What changed? What stayed the same?" maxlength="2000"></textarea><p class="save-status" id="save-status" aria-live="polite">Saved on this device</p></section></div>
-<nav class="nav" aria-label="Previous and next question"><button id="previous">← Previous</button><button id="next" class="primary">Next question →</button></nav><p class="footer">Models simplify scale and timing. Colors help track DNA; they are not the actual colors of chromosomes.</p></main></div><div class="toast" id="toast" hidden role="status"></div>
+<nav class="nav" aria-label="Previous and next question"><button id="previous">Previous</button><button id="next" class="primary">Next question</button></nav><p class="footer">Models simplify scale and timing. Colors help track DNA; they are not the actual colors of chromosomes.</p></main></div><div class="toast" id="toast" hidden role="status"></div>
 <script>
 'use strict';
 const FINAL_DIVISION = 'mitosis';
 const DATA = [
- {prompt:'Which is an advantage of sexual reproduction?',title:'An offspring gallery',subtitle:'Watch combinations from the same two parents.',description:'Two parents each have two colored trait markers. New offspring receive one marker from each parent, producing different combinations.',hint:'Compare the offspring. What do they share, and what can differ?',extra:'Imagine that the environment changes. Would it matter if every individual had exactly the same inherited traits?',science:'This is a simplified one-gene model. Most visible traits involve many genes and may also be affected by the environment.',captions:['Two parents carry different versions of a gene.','One version from each parent enters an offspring.','Try another combination from the same parents.','Compare the offspring in the gallery.']},
+ {prompt:'Which is an advantage of sexual reproduction?',title:'An offspring gallery',subtitle:'Watch combinations from the same two parents.',description:'Two illustrated beetle parents each have two colored allele tags. Animated paths carry one tag from each parent to each offspring, producing different combinations.',hint:'Compare the offspring. What do they share, and what can differ?',extra:'Imagine that the environment changes. Would it matter if every individual had exactly the same inherited traits?',science:'The colored tags track one simplified gene. Beetle body colors are illustrative; real traits can involve many genes and the environment.',captions:['Two parents carry different versions of a gene.','One version from each parent enters an offspring.','Try another combination from the same parents.','Compare the offspring in the gallery.']},
  {prompt:'Which describes cells that have only one copy of each chromosome?',title:'Chromosome collections',subtitle:'Track the kinds of chromosomes, not just their shapes.',description:'Two cells show two kinds of chromosomes: one long and one short. A cell with pairs is compared with a cell containing one of each kind.',hint:'In each cell, match chromosomes by length and pattern. Which collection contains pairs?',extra:'The long and short chromosomes are different kinds. Count how many of each kind are present, rather than counting only the total.',science:'A copied chromosome still counts as one chromosome until its sister chromatids separate. A chromosome set has one of every kind.',captions:['Look for matching chromosome kinds.','Compare one chromosome of each kind with pairs of each kind.','A full set includes one of every kind.','Use the chromosome collection to choose the vocabulary term.']},
  {prompt:'Which phase of meiosis I is shown in the diagram?',title:'Chromosome close-up',subtitle:'Compare structures with the figure on your worksheet.',description:'A diploid cell contains two pairs of duplicated homologous chromosomes. The chromosomes condense and homologous partners move together inside the nucleus.',hint:'Look for the nucleus, paired chromosomes, and whether the chromosomes line up at the center.',extra:'Identify what has already happened and what has not happened yet. Are partners moving toward opposite ends?',science:'Each X-shaped structure is one duplicated chromosome with two sister chromatids. Homologous chromosomes carry the same kinds of genes.',captions:['The DNA has already been copied before this sequence.','Duplicated chromosomes become easier to distinguish.','Homologous chromosomes come together as pairs.','Compare this arrangement with the worksheet figure.']},
  {prompt:'Which phase of meiosis I comes after the phase in the diagram?',title:'What happens next?',subtitle:'Follow the order of events in the first division.',description:'An unnamed four-step model shows homologous pairs forming, pairs lining up, homologues separating while sister chromatids remain joined, and two cells forming.',hint:'Move through the checkpoints. Find the arrangement that matches the worksheet, then examine the next event.',extra:'In the first division, matching partners separate. Sister chromatids stay together until the second division.',science:'DNA is copied once before meiosis I. It is not copied again between meiosis I and meiosis II.',captions:['Matching duplicated chromosomes pair up.','Paired homologues move toward the center.','Homologous chromosomes move apart; sisters stay joined.','The first division produces two chromosome collections.']},
- {prompt:'Tissue culture is an example of which type of reproduction?',title:'A tiny piece of plant tissue',subtitle:'Observe how new plants can grow in a sterile culture.',description:'A small piece of plant tissue is moved onto nutrient medium. Cells multiply to form a small mass, then shoots and roots develop into plantlets.',hint:'Follow the source of the new plants. Does a second parent contribute genetic material in this model?',extra:'Trace every plantlet back to the tissue sample. Was any egg or sperm involved in this model?',science:'Plant tissue culture uses sterile conditions and nutrients. New plantlets usually retain the parent tissue’s genetic information, though mutations can occur.',captions:['A small tissue sample comes from one plant.','Cells grow on a sterile nutrient medium.','Shoots and roots develop from the tissue.','New plantlets can be transferred to soil.']},
- {prompt:'Which type of asexual reproduction is shown in the figure below?',title:'A hydra changes shape',subtitle:'Follow one small outgrowth over time.',description:'A hydra develops a small attached outgrowth. The outgrowth enlarges, forms tentacles, and eventually separates as a smaller independent hydra.',hint:'Look at where the new organism begins and how its size changes relative to the parent.',extra:'Does the parent divide into equal halves, or does a smaller structure grow while attached?',science:'A hydra is an animal. Cell division supports growth of the attached offspring; the parent usually remains alive after the new hydra separates.',captions:['Observe the shape of the parent hydra.','A small outgrowth develops on its side.','The attached structure grows and develops tentacles.','The smaller hydra becomes independent.']},
+ {prompt:'Tissue culture is an example of which type of reproduction?',title:'A tiny piece of plant tissue',subtitle:'Observe how new plants can grow in a sterile culture.',description:'A small piece of plant tissue is moved onto nutrient medium. Cells multiply to form a small mass, then shoots and roots develop into plantlets.',hint:'Follow the source of the new plants. Does a second parent contribute genetic material in this model?',extra:'Trace every plantlet back to the tissue sample. Was any egg or sperm involved in this model?',science:'Plant tissue culture uses sterile conditions and nutrients. New plantlets usually retain the parent tissue’s genetic information, though mutations can occur.',captions:['A small tissue sample comes from one plant.','Cells grow on a sterile nutrient medium.','Shoots and roots develop from the tissue.','Roots and shoots develop; the plantlets can then move to soil.']},
+ {prompt:'Which type of asexual reproduction is shown in the figure below?',title:'A hydra changes shape',subtitle:'Follow one small outgrowth over time.',description:'A hydra develops a small attached outgrowth. The outgrowth enlarges, forms tentacles, and eventually separates as a smaller independent hydra.',hint:'Look at where the new organism begins and how its size changes relative to the parent.',extra:'Does the parent divide into equal halves, or does a smaller structure grow while attached?',science:'A hydra is an animal. Cell division supports growth of the attached offspring; the parent usually remains alive after the new hydra separates.',captions:['Observe the shape of the parent hydra.','A small outgrowth develops on its side.','The attached structure grows and develops tentacles.','The attached offspring finishes growing and then separates.']},
  {prompt:'A bacterium can reproduce by which method?',title:'One bacterium over time',subtitle:'Track the DNA and the cell boundary.',description:'A bacterial DNA loop is copied, the two copies move apart as the cell elongates, and a new boundary separates the cell into two daughter bacteria.',hint:'Describe the sequence in your own words: what happens to the DNA before the cell separates?',extra:'Compare this process with the hydra model. Where does the new cell boundary form?',science:'Bacteria do not have a nucleus and do not undergo mitosis. Colors distinguish DNA copies; the copied sequence is the same. This model shows one common bacterial chromosome; real bacteria can have additional DNA.',captions:['The bacterium contains a DNA loop.','The DNA is copied while the cell grows.','The DNA copies move apart as the cell elongates.','A boundary forms between the daughter cells.']},
  {prompt:'Which statement best describes why genetic variation is beneficial to populations of organisms?',title:'A changing habitat',subtitle:'Compare inherited traits before and after a change.',description:'A population of pale and dark insects lives on tree bark. When the bark darkens, the insects differ in how easy they are for a bird to see. The population already had different inherited colors before the change.',hint:'After the habitat changes, are all individuals equally easy for the predator to see?',extra:'The color differences existed before the change. Think about what that means for a population when conditions change.',science:'Variation is present before selection. Individuals do not change inherited traits because they need to; survival and reproduction can change how common traits become over generations.',captions:['This population already contains different inherited colors.','The background changes from pale bark to dark bark.','The bird can more easily spot insects that contrast with the bark.','Consider how different traits could matter in a different habitat.']},
  {prompt:'In which phase of meiosis II do sister chromatids line up along the center of the cell?',title:'The second division',subtitle:'Zoom in on the two cells after the first division.',description:'Two cells each contain a long and a short duplicated chromosome. Chromosomes move to the center of each cell; sister chromatids then separate, and four cells form.',hint:'Pause when the duplicated chromosomes sit across the center. Match that event to the vocabulary in your worksheet.',extra:'Ask which event comes before separation and after the second division begins. In this division, homologous pairs are no longer together.',science:'Meiosis I separates homologous chromosomes. Meiosis II separates sister chromatids. There is no second round of DNA copying between the divisions.',captions:['Each cell contains one chromosome from each original pair.','Duplicated chromosomes move toward the center of each cell.','Sister chromatids move to opposite ends.','The second division produces new chromosome collections.']},
- {prompt:'During mitosis, the original cell produces two daughter cells. How many daughter cells will be produced if 250 mouse cells undergo mitosis?',title:'Build a small cell model',subtitle:'Use a smaller example, then scale your reasoning.',description:'A small sample of starting cells each undergoes one division into two daughter cells. Each branch begins at a separate original cell.',hint:'Follow just one starting cell. What relationship connects the number of starting cells to the number of final cells?',extra:'Write a multiplication rule using words first. Then use the starting number on your worksheet.',science:'The question assumes each starting cell completes one mitotic division and cytokinesis. Count final daughter cells, not the original cell plus its daughters.',captions:['Start with a small sample rather than the worksheet number.','Each original cell follows the same division pattern.','Count only the cells at the ends of the branches.','Apply your relationship to the worksheet number.']},
+ {prompt:'During mitosis, the original cell produces two daughter cells. How many daughter cells will be produced if 250 mouse cells undergo mitosis?',title:'Build a small cell model',subtitle:'Use a smaller example, then scale your reasoning.',description:'A small sample of starting cells each separates copied chromosomes and pinches into two daughter cells. Every original cell is a separate cell family.',hint:'Follow just one starting cell. What relationship connects the number of starting cells to the number of final cells?',extra:'Write a multiplication rule using words first. Then use the starting number on your worksheet.',science:'The question assumes each starting cell completes one mitotic division and cytokinesis. Count final daughter cells, not the original cell plus its daughters.',captions:['Start with a small sample rather than the worksheet number.','Each original cell follows the same division pattern.','Count only the final daughter cells, not the originals.','Apply your relationship to the worksheet number.']},
  {prompt:'During meiosis, the original reproductive cell produces four daughter cells. How many daughter cells will be produced if 250 mouse reproductive cells undergo meiosis?',title:'Follow one complete meiosis',subtitle:'Compare one division sequence with the whole sample.',description:'A small sample of diploid starting cells completes two divisions after one DNA replication. Each starting cell leads to four haploid daughter cells.',hint:'Track one starting cell through both divisions. Then decide how to extend that pattern to many starting cells.',extra:'Two divisions are part of one complete meiosis. Use the final output of the whole sequence, not just the first division.',science:'This equal-cell model fits sperm production. Egg production has unequal cell divisions, so it does not produce four functional eggs from one starting cell.',captions:['A starting reproductive cell has already copied its DNA.','The first division separates homologous chromosomes.','The second division separates sister chromatids.','Scale the complete pattern to the worksheet’s starting number.']},
- {prompt:'Two reproductive cells undergo meiosis. Each daughter cell also undergoes mitosis. How many cells are produced when the daughter cells divide?',title:'Two processes in sequence',subtitle:'A small example keeps the two rounds separate.',description:'One example starting cell completes meiosis to form four cells. In a second, separate process each of those cells copies its DNA and divides by mitosis. The example starts with one cell instead of the worksheet’s two.',hint:'Keep a separate row for the output of the first process. Which cells become the inputs for the next process?',extra:'Multiply the factors for the two processes. Use the worksheet’s starting number only after your rule is ready.',science:'The worksheet corrects the textbook’s second division to mitosis. Haploid cells can divide by mitosis in some life cycles. Before mitosis, DNA is copied again, but the number of chromosome sets stays the same. This is a general model, not a mouse gamete life cycle.',captions:['This example begins with one reproductive cell.','Complete meiosis before starting the next process.','Each new cell copies its DNA before a mitotic division.','Count final cells only; apply the sequence to the worksheet.']}
+ {prompt:'Two reproductive cells undergo meiosis. Each daughter cell also undergoes mitosis. How many cells are produced when the daughter cells divide?',title:'Two processes in sequence',subtitle:'A small example keeps the two rounds separate.',description:'One example starting cell completes meiosis to form four cells. In a second, separate process each of those cells copies its DNA and divides by mitosis. The example starts with one cell instead of the worksheet’s two.',hint:'Keep a separate row for the output of the first process. Which cells become the inputs for the next process?',extra:'Multiply the factors for the two processes. Use the worksheet’s starting number only after your rule is ready.',science:'The worksheet corrects the textbook’s second division to mitosis. Haploid cells can divide by mitosis in some life cycles. Before mitosis, DNA is copied again, but the number of chromosome sets stays the same. This is a general model, not a mouse gamete life cycle.',captions:['This example begins with one reproductive cell.','Complete meiosis before starting the next process.','Meiosis finishes, then each new cell copies DNA before mitosis.','Count final cells only; apply the sequence to the worksheet.']}
 ];
 const $=id=>document.getElementById(id), canvas=$('stage'),ctx=canvas.getContext('2d');
 const W=960,H=510,C={ink:'#15304f',muted:'#52667e',blue:'#2166be',red:'#df5368',yellow:'#f3c957',pale:'#edf5ff',line:'#d6e4f2',green:'#68a875',purple:'#8b6cbe'};
+let sceneVariant=0,showDetails=true,visualclock=0;
 let q=0,t=0,playing=false,speed=1,last=0,raf=0,renderAt=0,sample=1,extraOpen=false,toastTimer;
 let saved={q:0,seen:[],notes:{}};
 try{saved={...saved,...JSON.parse(localStorage.getItem('reproduction-hint-lab-v1')||'{}')};}catch(e){}
@@ -62,27 +75,443 @@ function bacterium(x,y,w,h=120,split=0){ctx.save();ctx.translate(x,y);ctx.fillSt
 function insect(x,y,col,s=1,alpha=1){ctx.save();ctx.globalAlpha=alpha;ctx.translate(x,y);ctx.scale(s,s);for(let yy of [-9,1,11]){line(-8,yy,-21,yy-7,'#6b5b4c',2);line(8,yy,21,yy-7,'#6b5b4c',2)}ctx.fillStyle=col;ctx.beginPath();ctx.ellipse(0,3,12,21,0,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#6a5b48';ctx.lineWidth=1.5;ctx.stroke();circle(0,-20,8,col,'#6a5b48',1.5);ctx.restore()}
 function trait(x,y,a,b,label){cell(x,y,47,'#f7faff');circle(x-14,y,10,a,null);circle(x+14,y,10,b,null);if(label)text(label,x,y+69,17)}
 function guideFooter(s){text(s,480,472,17,C.muted)}
-function draw(){ctx.clearRect(0,0,W,H);ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);SCENES[q]();$('timeline').value=Math.round(t*1000);$('time-percent').textContent=Math.round(t*100)+'%';let phase=Math.min(3,Math.floor(t*4));$('caption').textContent=DATA[q].captions[phase];$('frame-label').textContent=`Checkpoint ${phase+1} of 4`;}
-const SCENES=[
-()=>{let p=part(.05,.48),p2=part(.5,.97);trait(280,125,C.red,C.yellow,'Parent A');trait(680,125,C.blue,C.purple,'Parent B');arrow(315,180,430,235,'#a7bfdc');arrow(645,180,530,235,'#a7bfdc');let combos=[[C.red,C.blue],[C.yellow,C.purple],[C.red,C.purple],[C.yellow,C.blue]];for(let i=0;i<4;i++){let x=230+i*165;let show=ease(clamp((t-.13-i*.18)/.15));ctx.globalAlpha=.14+.86*show;trait(x,330,combos[i][0],combos[i][1],`Offspring ${i+1}`);ctx.globalAlpha=1;}guideFooter('Follow one marker from each parent into each offspring.');},
-()=>{text('Collection A',270,85,23,C.ink,'center',700);text('Collection B',690,85,23,C.ink,'center',700);cell(270,265,136);cell(690,265,136);chrom(235,240,78,C.red,false,-.14);chrom(300,245,78,C.blue,false,.12);chrom(240,315,44,C.red,false,-.2);chrom(303,315,44,C.blue,false,.2);chrom(660,250,78,C.red,false,-.12);chrom(720,295,44,C.red,false,.13);if(t>.15){let a=ease(part(.15,.6));ctx.globalAlpha=a;ctx.setLineDash([5,6]);ctx.strokeStyle=C.yellow;ctx.lineWidth=3;ctx.strokeRect(205,185,126,105);ctx.strokeRect(213,278,118,75);ctx.setLineDash([]);ctx.globalAlpha=1;}guideFooter(t<.6?'Match chromosome kinds by length.':'Can you find a partner for every kind in each collection?');},
-()=>{cell(480,255,178);ctx.save();ctx.strokeStyle='#9ab8da';ctx.lineWidth=2;ctx.setLineDash(t>.7?[7,9]:[]);ctx.beginPath();ctx.arc(480,255,129,0,Math.PI*2);ctx.stroke();ctx.restore();let p=part(.1,.85);chrom(lerp(395,450,p),lerp(205,220,p),90,C.red,true,-.1);chrom(lerp(540,492,p),lerp(190,223,p),90,C.blue,true,.1);chrom(lerp(420,455,p),lerp(325,320,p),54,C.red,true,-.12);chrom(lerp(550,486,p),lerp(315,319,p),54,C.blue,true,.13);if(t>.4&&t<.8){line(460,210,482,240,C.yellow,4);line(465,300,478,324,C.yellow,3);}guideFooter('Are chromosomes paired, lined up, or moving apart?');},
-()=>{let phase=Math.min(3,Math.floor(t*4)),u=(t*4)%1;if(t===1)u=1;text('First division · follow matching partners',480,45,23,C.ink,'center',700);if(phase<3){cell(480,260,175);circle(480,260,127,'#f8fbff',phase===0?'#b5cbe3':null,2);if(phase===1){line(480,105,480,415,'#a7bfd9',2,[6,7]);}let sep=phase===0?65:phase===1?lerp(65,22,u):lerp(22,110,u);let y1=phase===0?225:210,y2=phase===0?320:310;chrom(480-sep,y1,86,C.red,true,-.08);chrom(480+sep,y1,86,C.blue,true,.08);chrom(480-sep,y2,52,C.red,true,-.08);chrom(480+sep,y2,52,C.blue,true,.08);if(phase===2){arrow(390,395,340,395,C.blue);arrow(570,395,620,395,C.blue)}}else{cell(275,265,117);cell(685,265,117);chrom(254,250,80,C.red,true);chrom(307,288,49,C.red,true);chrom(665,250,80,C.blue,true);chrom(717,288,49,C.blue,true);}for(let i=0;i<4;i++){circle(390+i*60,448,9,i===phase?C.blue:'#dce7f2',null);text(String(i+1),390+i*60,448,11,i===phase?'#fff':C.muted)}},
-()=>{text('Plant tissue',155,70,21,C.ink,'center',700);text('Sterile medium',480,70,21,C.ink,'center',700);text('Plantlets',795,70,21,C.ink,'center',700);plant(155,305,1.5,1);circle(157,235,17,'#fff8d9',C.yellow,3);arrow(235,255,330,255);ctx.fillStyle='#f5faff';ctx.strokeStyle='#b2cce3';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(480,300,130,47,0,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.beginPath();ctx.ellipse(480,285,130,47,0,0,Math.PI*2);ctx.fillStyle='#e6edc5';ctx.fill();ctx.stroke();let g=part(.14,.58);for(let j=0;j<7;j++){let a=j*2.39,rr=22*Math.sqrt(j);circle(480+Math.cos(a)*rr,278+Math.sin(a)*rr*.35,lerp(3,14,g),'#86b68a','#5f9970',1)}if(t>.36){for(let i=0;i<3;i++)plant(435+i*45,285,.6,part(.36,.78));}arrow(630,255,690,255);ctx.globalAlpha=.12+.88*ease(part(.55,.98));for(let i=0;i<2;i++){let x=755+i*95;ctx.fillStyle='#d6a884';ctx.beginPath();ctx.moveTo(x-22,340);ctx.lineTo(x+22,340);ctx.lineTo(x+17,380);ctx.lineTo(x-17,380);ctx.fill();plant(x,340,.8,1);}ctx.globalAlpha=1;guideFooter('Track where the genetic material comes from.');},
-()=>{line(145,400,835,400,'#cbd9e3',3);let child=part(.15,.8),detach=part(.8,1),x=lerp(489,660,detach);hydra(440,400,1.35,t*6);if(t>.1){let s=lerp(.08,.61,child);hydra(x,lerp(325,400,detach),s,t*7,'#83bb95');if(detach<.5)line(445,329,x,lerp(325,400,detach),'#69a98a',lerp(13,3,detach));}text('Parent',430,440,19);if(t>.65)text('New organism',x+28,440,19);},
-()=>{text('Follow the DNA loop',480,55,23,C.ink,'center',700);let grow=part(.1,.55),divide=part(.58,.94);if(divide<.84){let w=lerp(220,400,grow);bacterium(480,263,w,150,divide);dnaLoop(lerp(480,385,grow),263,35,21,C.red);if(t>.19){ctx.globalAlpha=ease(part(.19,.44));dnaLoop(lerp(480,575,grow),263,35,21,C.blue);ctx.globalAlpha=1;}}else{bacterium(350,263,220,150);bacterium(610,263,220,150);dnaLoop(350,263,35,21,C.red);dnaLoop(610,263,35,21,C.blue);}guideFooter('DNA copy → cell growth → a separating boundary');},
-()=>{let dark=ease(part(.2,.53));let r=Math.round(226-128*dark),g=Math.round(213-127*dark),b=Math.round(187-112*dark);ctx.fillStyle=`rgb(${r},${g},${b})`;ctx.beginPath();ctx.roundRect(95,95,770,290,16);ctx.fill();ctx.save();ctx.globalAlpha=.25;for(let i=0;i<12;i++){line(130+i*63,105,115+i*63,375,'#725d49',4)}ctx.restore();let colors=['#e3cd91','#695544','#e3cd91','#695544','#695544','#e3cd91','#695544','#e3cd91'];for(let i=0;i<8;i++){let x=200+(i%4)*185,y=175+Math.floor(i/4)*135;let visibility=colors[i]==='#e3cd91'?part(.62,.95):0;insect(x,y,colors[i],1.1,1-visibility*.68);if(visibility>0){ctx.save();ctx.globalAlpha=visibility*.5;circle(x,y,39,'rgba(255,255,255,0)',C.red,3);ctx.restore();}}let bx=lerp(920,725,part(.5,.85));ctx.fillStyle='#47789f';ctx.beginPath();ctx.ellipse(bx,60,35,18,-.3,0,Math.PI*2);ctx.fill();circle(bx-28,52,14,'#47789f',null);ctx.fillStyle=C.yellow;ctx.beginPath();ctx.moveTo(bx-40,52);ctx.lineTo(bx-55,57);ctx.lineTo(bx-39,59);ctx.fill();text(dark<.5?'Pale bark':'Dark bark',480,425,20,C.ink,'center',700);},
-()=>{let phase=Math.min(3,Math.floor(t*4)),u=t===1?1:(t*4)%1;text('Second division · follow the sister chromatids',480,45,23,C.ink,'center',700);if(phase<3){for(let j=0;j<2;j++){let cx=270+j*420,col=j?C.blue:C.red;cell(cx,255,135);if(phase===1)line(cx,138,cx,372,'#a7bfd9',2,[6,7]);if(phase<2){let xp=phase===0?lerp(-44,0,u):0;chrom(cx+xp,222,80,col,true);chrom(cx-xp,305,48,col,true);}else{let s=lerp(0,77,u);for(let k of [-1,1]){chrom(cx+k*s,224,80,col,false);chrom(cx+k*s,302,48,col,false);}}}}else{for(let j=0;j<4;j++){let x=180+j*200,col=j<2?C.red:C.blue;cell(x,262,82);chrom(x-18,250,58,col,false);chrom(x+24,278,35,col,false);}}guideFooter('One checkpoint shows alignment before separation.');},
-()=>{text('A smaller example',480,42,23,C.ink,'center',700);let n=sample,rows=n===5?5:n,top=80,dy=n===5?75:n===3?120:230;for(let i=0;i<n;i++){let y=n===1?255:top+i*dy;let r=n===5?24:34;cell(235,y,r);chrom(235,y,r*.95,C.red,true);if(t>.12){let p=part(.12,.7);for(let side of [-1,1]){let tx=650,ty=y+side*(n===5?19:32);branch(275,y,lerp(275,tx-r,p),lerp(y,ty,p));ctx.globalAlpha=.15+.85*p;cell(tx,ty,r*.78);chrom(tx,ty,r*.75,C.red,false);ctx.globalAlpha=1;}}}text('Starting cells',235,460,19,C.ink,'center',700);text('Final daughter cells',650,460,19,C.ink,'center',700);},
-()=>{let n=sample;let ys=n===1?[265]:n===3?[125,260,395]:[95,175,255,335,415];let r=n===5?14:n===3?24:43;text('One complete meiosis for each starting cell',480,40,22,C.ink,'center',700);for(let i=0;i<n;i++){let y=ys[i];cell(150,y,r);chrom(143,y,r,C.red,true);chrom(158,y,r,C.blue,true);let first=part(.08,.46),second=part(.49,.94),spread=n===5?21:n===3?36:66;for(let side of [-1,1]){let yy=y+side*spread;branch(150+r,y,lerp(150+r,420-r,first),lerp(y,yy,first));if(t>.08){ctx.globalAlpha=.15+.85*first;cell(420,yy,r*.8);chrom(420,yy,r*.75,side===-1?C.red:C.blue,true);ctx.globalAlpha=1;}for(let ss of [-1,1]){let y2=yy+ss*spread*.43;branch(420+r*.8,yy,lerp(420+r*.8,735-r*.6,second),lerp(yy,y2,second));if(t>.49){ctx.globalAlpha=.12+.88*second;cell(735,y2,r*.6);chrom(735,y2,r*.57,side===-1?C.red:C.blue,false);ctx.globalAlpha=1;}}}}text('Start',150,474,17);text('First division',420,474,17);text('Second division',735,474,17);},
-()=>{text('Example: one starting cell',165,42,21,C.ink,'center',700);text(t>.54?'DNA copied for mitosis':'After meiosis',480,42,21,C.ink,'center',700);text('After mitosis',800,42,21,C.ink,'center',700);cell(150,255,52);chrom(138,255,51,C.red,true);chrom(162,255,51,C.blue,true);let first=part(.05,.48),second=part(.55,.98);for(let i=0;i<4;i++){let yy=110+i*96,col=i<2?C.red:C.blue;branch(202,255,lerp(202,447,first),lerp(255,yy,first));if(t>.05){ctx.globalAlpha=.15+.85*first;cell(480,yy,31);chrom(480,yy,38,col,t>.54);ctx.globalAlpha=1;}for(let side of [-1,1]){let y2=yy+side*22;branch(511,yy,lerp(511,779,second),lerp(yy,y2,second));if(t>.55){ctx.globalAlpha=.13+.87*second;cell(800,y2,20);chrom(800,y2,26,col,false);ctx.globalAlpha=1;}}}guideFooter('Use the ending cells of one process as the starting cells of the next.');}
-];
+function actionLabel(){
+ let entry=(typeof CELL_ACTIONS!=='undefined'&&CELL_ACTIONS[q])||(typeof ORGANISM_ACTIONS!=='undefined'&&ORGANISM_ACTIONS[q]);
+ return typeof entry==='function'?entry(sceneVariant):(entry||'Explore this model');
+}
+function draw(){
+ visualclock=t*14;
+ ctx.clearRect(0,0,W,H);ctx.save();
+ const bg=ctx.createRadialGradient(480,200,30,480,255,610);bg.addColorStop(0,'#ffffff');bg.addColorStop(1,'#edf5ff');
+ ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);SCENES[q]();ctx.restore();
+ $('timeline').value=Math.round(t*1000);$('time-percent').textContent=Math.round(t*100)+'%';
+ let phase=Math.min(3,Math.floor(t*4));$('caption').textContent=DATA[q].captions[phase];$('frame-label').textContent=`Checkpoint ${phase+1} of 4`;
+ $('scene-action').textContent=actionLabel();
+}
+
+const SCENES=Array(12);
+/* Detailed organism models: deterministic canvas illustrations for worksheet questions. */
+const ORGANISM_ACTIONS={0:'Remix the offspring',4:v=>v%2?'Return to the whole culture':'Magnify the tissue',5:v=>v%2?'Return to the whole hydra':'Inspect the outgrowth',6:v=>v%2?'Return to the whole cell':'Follow the DNA',7:v=>v%2?'Compare dark bark':'Compare pale bark'};
+function oxMix(a,b,f){const pa=a.match(/\w\w/g).map(h=>parseInt(h,16)),pb=b.match(/\w\w/g).map(h=>parseInt(h,16));return '#'+pa.map((v,i)=>Math.round(v+(pb[i]-v)*f).toString(16).padStart(2,'0')).join('')}
+function oxEllipse(x,y,rx,ry,fill,stroke=null,lw=1,rot=0){ctx.beginPath();ctx.ellipse(x,y,Math.max(.01,rx),Math.max(.01,ry),rot,0,Math.PI*2);ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lw;ctx.stroke()}}
+function oxPath(points,col,width=2){ctx.beginPath();ctx.moveTo(points[0][0],points[0][1]);for(let i=1;i<points.length;i++)ctx.lineTo(points[i][0],points[i][1]);ctx.strokeStyle=col;ctx.lineWidth=width;ctx.lineCap='round';ctx.lineJoin='round';ctx.stroke()}
+function oxBackground(mode='lab'){
+ const g=ctx.createLinearGradient(0,0,0,510);g.addColorStop(0,'#ffffff');g.addColorStop(1,mode==='pond'?'#e8f8f7':mode==='forest'?'#f0f7ee':'#edf6ff');ctx.fillStyle=g;ctx.fillRect(0,0,960,510);
+ const glow=ctx.createRadialGradient(470,235,20,470,235,440);glow.addColorStop(0,'rgba(255,255,255,.9)');glow.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=glow;ctx.fillRect(0,0,960,510);
+ for(let i=0;i<28;i++){const a=i*2.399,rr=70+((i*61)%360),px=480+Math.cos(a)*rr,py=255+Math.sin(a)*rr*.55;oxEllipse(px,py,2+(i%3)*1.5,2+(i%3)*1.5,i%2?'rgba(62,125,185,.045)':'rgba(255,255,255,.7)')}
+}
+function oxCurvePoint(ax,ay,bx,by,cx,cy,u){const v=1-u;return {x:v*v*ax+2*v*u*bx+u*u*cx,y:v*v*ay+2*v*u*by+u*u*cy}}
+function oxTag(x,y,col,size=9){ctx.save();ctx.shadowColor=col;ctx.shadowBlur=8;oxEllipse(x,y,size,size,col,'#fff',2);ctx.shadowBlur=0;ctx.strokeStyle='rgba(255,255,255,.7)';ctx.lineWidth=1.3;ctx.beginPath();ctx.arc(x-1,y-1,size*.5,Math.PI,Math.PI*1.5);ctx.stroke();ctx.restore()}
+function oxBeetle(x,y,s,bodyCol,pattern=0,pose=0,wing=0){
+ ctx.save();ctx.translate(x,y);ctx.scale(s,s);
+ oxEllipse(0,49,37,8,'rgba(23,63,76,.11)');
+ const leg='#2e5362';for(let j=0;j<3;j++)for(let side of [-1,1]){const yy=-11+j*20,wig=Math.sin(pose*1.7+j+side)*3;oxPath([[side*21,yy],[side*(43+wig),yy-12],[side*(52+wig),yy+9]],leg,3)}
+ ctx.strokeStyle=leg;ctx.lineWidth=2.5;ctx.lineCap='round';for(let side of [-1,1]){ctx.beginPath();ctx.moveTo(side*11,-41);ctx.quadraticCurveTo(side*24,-64,side*(35+Math.sin(pose+side)*4),-64);ctx.stroke();oxEllipse(side*(35+Math.sin(pose+side)*4),-64,3,3,'#e3b64e')}
+ const body=ctx.createLinearGradient(-30,-35,30,50);body.addColorStop(0,oxMix(bodyCol,'ffffff',.4));body.addColorStop(.45,bodyCol);body.addColorStop(1,oxMix(bodyCol,'18304c',.32));
+ oxEllipse(0,12,32,41,body,'#315368',2);
+ for(let side of [-1,1]){ctx.save();ctx.rotate(side*wing*.35);ctx.beginPath();ctx.ellipse(side*15,12,17,39,side*.05,0,Math.PI*2);ctx.fillStyle=body;ctx.fill();ctx.strokeStyle='rgba(30,64,86,.6)';ctx.lineWidth=1.5;ctx.stroke();ctx.restore()}
+ ctx.strokeStyle='rgba(26,65,87,.65)';ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(0,-26);ctx.lineTo(0,50);ctx.stroke();
+ const spot='#f4e7a4';for(let side of [-1,1]){for(let j=0;j<2+(pattern%2);j++){oxEllipse(side*(13+(j%2)*3),-10+j*18,pattern%3===0?5:3.5,pattern%3===1?8:5,spot,null,1,side*.2)}}
+ oxEllipse(0,-28,25,19,oxMix(bodyCol,'234b5b',.35),'#315368',1.8);oxEllipse(0,-43,19,15,'#30556a');
+ for(let side of [-1,1]){oxEllipse(side*12,-45,6,7,'#112e44');oxEllipse(side*13-1.5,-47,2,2,'#fff')}
+ oxEllipse(-12,1,6,21,'rgba(255,255,255,.23)',null,1,-.2);
+ ctx.restore();
+}
+function oxPlant(x,y,s,growth=1,phase=0,roots=false){
+ const g=clamp(growth);ctx.save();ctx.translate(x,y);ctx.scale(s,s);const sway=Math.sin(phase)*3*g;
+ if(roots&&g>0){ctx.strokeStyle='#d5b184';ctx.lineWidth=2;for(let i=0;i<5;i++){ctx.beginPath();ctx.moveTo(0,0);ctx.bezierCurveTo((i-2)*3*g,15*g,(i-2)*11*g,22*g,(i-2)*13*g,35*g);ctx.stroke()}}
+ ctx.strokeStyle='#3e8863';ctx.lineWidth=6;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(0,0);ctx.bezierCurveTo(-7,-35*g,7+sway,-71*g,sway,-109*g);ctx.stroke();
+ for(let i=0;i<6;i++){let lg=clamp((g-.08-i*.085)/.35);if(lg<=0)continue;let side=i%2?-1:1,yy=-19-i*15;ctx.save();ctx.translate(sway*(i/7),yy*g);ctx.rotate(side*(-.35-Math.sin(phase+i)*.035));ctx.scale(lg,lg);const leaf=ctx.createLinearGradient(0,0,side*46,-15);leaf.addColorStop(0,'#3b8e5b');leaf.addColorStop(1,i%2?'#9fd56a':'#6bb568');ctx.beginPath();ctx.moveTo(0,0);ctx.bezierCurveTo(side*16,-28,side*43,-26,side*50,-18);ctx.bezierCurveTo(side*41,2,side*19,13,0,0);ctx.fillStyle=leaf;ctx.fill();ctx.strokeStyle='#4a8d52';ctx.lineWidth=1.3;ctx.stroke();ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(side*43,-16);ctx.strokeStyle='rgba(231,246,197,.7)';ctx.lineWidth=1.1;ctx.stroke();ctx.restore()}
+ ctx.restore();
+}
+function oxPot(x,y,s=1){ctx.save();ctx.translate(x,y);ctx.scale(s,s);oxEllipse(0,43,39,9,'rgba(93,69,43,.09)');const p=ctx.createLinearGradient(-40,0,40,30);p.addColorStop(0,'#ba7950');p.addColorStop(.4,'#e3ac7b');p.addColorStop(1,'#a86743');ctx.beginPath();ctx.moveTo(-35,0);ctx.lineTo(35,0);ctx.lineTo(27,43);ctx.quadraticCurveTo(0,49,-27,43);ctx.closePath();ctx.fillStyle=p;ctx.fill();oxEllipse(0,0,38,11,'#bd8255','#9a6546',1);oxEllipse(0,-2,32,7,'#665343');ctx.restore()}
+function oxDNA(x,y,rx,ry,col,phase=0,alpha=1){
+ ctx.save();ctx.globalAlpha*=alpha;ctx.strokeStyle=col;ctx.lineWidth=3.8;ctx.lineCap='round';ctx.beginPath();for(let i=0;i<=96;i++){const a=i/96*Math.PI*2,xx=x+Math.cos(a)*rx+Math.sin(a*5+phase)*rx*.09,yy=y+Math.sin(a)*ry+Math.cos(a*4+phase)*ry*.13;i?ctx.lineTo(xx,yy):ctx.moveTo(xx,yy)}ctx.closePath();ctx.stroke();
+ ctx.lineWidth=1.2;ctx.strokeStyle=oxMix(col.replace('#',''),'ffffff',.6);for(let j=0;j<18;j++){let a=j/18*Math.PI*2;ctx.beginPath();ctx.moveTo(x+Math.cos(a)*rx*.93,y+Math.sin(a)*ry*.93);ctx.lineTo(x+Math.cos(a)*rx*1.07,y+Math.sin(a)*ry*1.07);ctx.stroke()}ctx.restore();
+}
+function oxHydraBody(x,y,s,phase,age=1,attached=false){
+ ctx.save();ctx.translate(x,y);ctx.scale(s,s);const sway=Math.sin(phase)*7;
+ const body=ctx.createLinearGradient(-30,-170,30,0);body.addColorStop(0,'rgba(70,162,140,.9)');body.addColorStop(.4,'rgba(136,204,170,.76)');body.addColorStop(1,'rgba(47,140,123,.88)');
+ ctx.beginPath();ctx.moveTo(-15,0);ctx.bezierCurveTo(-28,-44,-16+sway,-93,-14+sway,-157);ctx.quadraticCurveTo(sway,-178,15+sway,-157);ctx.bezierCurveTo(18+sway,-104,7,-47,16,0);ctx.closePath();ctx.fillStyle=body;ctx.fill();ctx.strokeStyle='#3a947e';ctx.lineWidth=1.8;ctx.stroke();
+ ctx.beginPath();ctx.moveTo(-5,-4);ctx.bezierCurveTo(-14,-55,-3+sway,-104,-4+sway,-155);ctx.quadraticCurveTo(sway,-165,5+sway,-155);ctx.bezierCurveTo(8+sway,-105,-3,-55,6,-4);ctx.closePath();ctx.fillStyle='rgba(224,250,218,.6)';ctx.fill();
+ for(let i=0;i<22;i++){let py=-12-((i*23)%145),px=Math.sin(i*2.4)*8+(py/-157)*sway;oxEllipse(px,py,1.5,2.2,i%2?'rgba(25,119,105,.32)':'rgba(230,255,222,.65)')}
+ if(!attached){oxEllipse(0,1,23,6,'#6baf91','#398974',1);oxEllipse(-5,0,11,2,'rgba(223,253,215,.6)')}
+ const tent=clamp((age-.25)/.75);ctx.lineCap='round';for(let i=0;i<7;i++){const ang=-Math.PI+.23+i*(Math.PI-.46)/6;const ex=sway+Math.cos(ang)*92*tent,ey=-157+Math.sin(ang)*68*tent-Math.sin(phase*1.3+i)*9*tent;
+ ctx.beginPath();ctx.moveTo(sway,-157);ctx.bezierCurveTo(sway+Math.cos(ang)*26*tent,-186,ex+Math.sin(phase+i)*15,ey-8,ex,ey);ctx.strokeStyle='#459d83';ctx.lineWidth=5.3;ctx.stroke();ctx.strokeStyle='rgba(187,235,180,.8)';ctx.lineWidth=2;ctx.stroke();
+ if(tent>.7){for(let j=1;j<4;j++){const f=j/4;oxEllipse(sway+(ex-sway)*f,-157+(ey+157)*f-10*Math.sin(f*Math.PI),1.2,1.2,'rgba(40,125,105,.5)')}}}
+ oxEllipse(sway,-158,9,5,'#3d8b72');oxEllipse(sway,-161,3,2,'#d5efbc');ctx.restore();
+}
+function oxBacterialShape(w,h,neck=0){const hw=w/2,hh=h/2,r=hh;ctx.beginPath();ctx.moveTo(-hw+r,-hh);ctx.bezierCurveTo(-w*.2,-hh,-w*.14,-hh*(1-neck*.92),0,-hh*(1-neck*.92));ctx.bezierCurveTo(w*.14,-hh*(1-neck*.92),w*.2,-hh,hw-r,-hh);ctx.arc(hw-r,0,r,-Math.PI/2,Math.PI/2);ctx.bezierCurveTo(w*.2,hh,w*.14,hh*(1-neck*.92),0,hh*(1-neck*.92));ctx.bezierCurveTo(-w*.14,hh*(1-neck*.92),-w*.2,hh,-hw+r,hh);ctx.arc(-hw+r,0,r,Math.PI/2,Math.PI*1.5);ctx.closePath()}
+function oxBacterialCell(x,y,w,h,neck=0,dnas=[],phase=0){
+ ctx.save();ctx.translate(x,y);
+ oxEllipse(5,h*.7,w*.42,11,'rgba(35,106,134,.09)');
+ for(let i=0;i<13;i++){let xx=(-.43+i/12*.86)*w,side=i%2?1:-1,yy=side*(h/2-3);ctx.beginPath();ctx.moveTo(xx,yy);ctx.quadraticCurveTo(xx+Math.sin(phase+i)*6,yy+side*10,xx+Math.sin(phase+i)*8,yy+side*18);ctx.strokeStyle='#81bbb5';ctx.lineWidth=1.5;ctx.stroke()}
+ const g=ctx.createLinearGradient(0,-h/2,0,h/2);g.addColorStop(0,'#d4f4e9');g.addColorStop(.5,'#a8ddd1');g.addColorStop(1,'#71b5b5');
+ oxBacterialShape(w,h,neck);ctx.fillStyle=g;ctx.fill();ctx.strokeStyle='#4e9c9a';ctx.lineWidth=7;ctx.stroke();ctx.strokeStyle='rgba(242,255,250,.9)';ctx.lineWidth=2;ctx.stroke();
+ ctx.save();oxBacterialShape(w-10,h-10,neck);ctx.clip();
+ for(let i=0;i<32;i++){let xx=Math.sin(i*12.31)*w*.46,yy=Math.cos(i*6.72)*h*.37;oxEllipse(xx,yy,1.7+(i%3)*.5,1.7,i%3?'rgba(29,126,131,.29)':'rgba(245,255,239,.75)')}
+ for(const d of dnas)oxDNA(d.x,d.y,d.rx,d.ry,d.col,phase,d.alpha??1);
+ if(neck>.04){const inset=h/2*neck;ctx.strokeStyle='#4b9a94';ctx.lineWidth=8;ctx.beginPath();ctx.moveTo(0,-h/2);ctx.lineTo(0,-h/2+inset);ctx.moveTo(0,h/2);ctx.lineTo(0,h/2-inset);ctx.stroke();ctx.strokeStyle='rgba(231,255,232,.9)';ctx.lineWidth=2;ctx.stroke()}
+ ctx.restore();ctx.restore();
+}
+function oxBark(x,y,w,h,dark){
+ ctx.save();ctx.beginPath();ctx.roundRect(x,y,w,h,24);ctx.clip();const g=ctx.createLinearGradient(x,y,x+w,y+h);g.addColorStop(0,oxMix('e5d9b9','5b5146',dark));g.addColorStop(.6,oxMix('cab992','77614b',dark));g.addColorStop(1,oxMix('dcccaa','453f38',dark));ctx.fillStyle=g;ctx.fillRect(x,y,w,h);
+ for(let i=0;i<38;i++){const xx=x+i*w/37;ctx.beginPath();ctx.moveTo(xx,y);for(let j=1;j<7;j++)ctx.lineTo(xx+Math.sin(i*3.4+j)*8,y+j*h/6);ctx.strokeStyle=i%3?'rgba(64,46,32,.16)':'rgba(255,251,224,.21)';ctx.lineWidth=3+i%4*2;ctx.stroke()}
+ for(let i=0;i<75;i++){const xx=x+((i*113)%w),yy=y+((i*67)%h);oxEllipse(xx,yy,3+i%5,1.4,'rgba(58,48,38,.13)',null,1,i*.8)}
+ ctx.restore();ctx.strokeStyle='rgba(83,83,66,.25)';ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(x,y,w,h,24);ctx.stroke();
+}
+function oxMoth(x,y,col,scale=1,pose=0){
+ ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);const flap=Math.sin(pose)*.06;
+ for(const side of [-1,1]){ctx.save();ctx.rotate(side*flap);ctx.beginPath();ctx.moveTo(0,-10);ctx.bezierCurveTo(side*21,-44,side*49,-35,side*38,-7);ctx.bezierCurveTo(side*52,14,side*32,27,side*8,16);ctx.closePath();ctx.fillStyle=col;ctx.fill();ctx.strokeStyle=oxMix(col.replace('#',''),'423c32',.2);ctx.lineWidth=1.2;ctx.stroke();
+ for(let i=0;i<6;i++){let xx=side*(10+(i%3)*8),yy=-19+Math.floor(i/3)*23;oxEllipse(xx,yy,2.2,1.7,oxMix(col.replace('#',''),'4f463a',.16))}
+ ctx.beginPath();ctx.moveTo(side*5,-10);ctx.lineTo(side*31,-22);ctx.moveTo(side*5,-7);ctx.lineTo(side*31,8);ctx.strokeStyle=oxMix(col.replace('#',''),'9a8970',.16);ctx.lineWidth=.8;ctx.stroke();ctx.restore()}
+ oxEllipse(0,1,5.5,22,oxMix(col.replace('#',''),'514638',.28));oxEllipse(0,-18,6,6,oxMix(col.replace('#',''),'544837',.2));for(let side of [-1,1]){ctx.beginPath();ctx.moveTo(side*2,-22);ctx.quadraticCurveTo(side*7,-34,side*15,-33);ctx.strokeStyle='#6b5b46';ctx.lineWidth=1.2;ctx.stroke()}ctx.restore();
+}
+function oxBird(x,y,s,phase){
+ ctx.save();ctx.translate(x,y);ctx.scale(s,s);const wing=Math.sin(phase)*.5;
+ oxEllipse(0,0,35,19,'#457293',null,1,-.12);ctx.save();ctx.rotate(wing);ctx.beginPath();ctx.moveTo(-3,3);ctx.bezierCurveTo(12,-15,21,-40,2,-52);ctx.bezierCurveTo(-12,-23,-22,-5,-3,3);ctx.fillStyle='#5e93ad';ctx.fill();ctx.restore();
+ ctx.beginPath();ctx.moveTo(24,0);ctx.lineTo(54,-7);ctx.lineTo(38,12);ctx.fillStyle='#285576';ctx.fill();oxEllipse(-29,-8,17,16,'#3a6384');oxEllipse(-34,-10,3,3,'#142e44');oxEllipse(-35,-11,1,1,'#fff');ctx.beginPath();ctx.moveTo(-43,-10);ctx.lineTo(-60,-3);ctx.lineTo(-43,2);ctx.fillStyle='#deb855';ctx.fill();ctx.restore();
+}
+SCENES[0]=function(){
+ oxBackground();const variant=sceneVariant%4,cols=[C.red,C.yellow,C.blue,C.purple],pose=t*Math.PI*5;
+ text('Same parents. New combinations.',480,33,23,C.ink,'center',700);
+ oxBeetle(275,115,.83,'#e89162',2,pose);oxBeetle(685,115,.83,'#5d8ac3',1,pose+.8);
+ text('Parent A',275,184,17,C.ink,'center',700);text('Parent B',685,184,17,C.ink,'center',700);
+ for(let j=0;j<2;j++){oxTag(260+j*30,211,cols[j],9);oxTag(670+j*30,211,cols[j+2],9)}
+ const combos=[[0,2],[0,3],[1,2],[1,3]];for(let i=0;i<4;i++){const co=combos[(i+variant)%4],x=195+i*190,stage=clamp((t-.13-i*.17)/.17),grow=ease(stage),childCol=oxMix(['d67d58','daa348'][co[0]],['477ca8','7e6fba'][co[1]-2],.5);
+ oxEllipse(x,397,51,9,'rgba(35,77,105,.06)');
+ if(grow<.5){oxEllipse(x,342,25,33,'rgba(255,255,255,.94)','#c8d9e8',2);ctx.save();ctx.globalAlpha=1-grow*2;oxPath([[x-17,337],[x-8,332],[x,340],[x+8,333],[x+19,338]],'#b2c7dc',1.5);ctx.restore()}
+ ctx.save();ctx.globalAlpha=grow;oxBeetle(x,338,lerp(.15,.69,grow),childCol,(co[0]+co[1])%3,pose+i,.2*Math.sin(stage*Math.PI));ctx.restore();
+ if(showDetails){for(let j=0;j<2;j++){const ci=co[j],sx=ci<2?260+ci*30:670+(ci-2)*30,flight=clamp((t-(.08+i*.17))/.20),p=oxCurvePoint(sx,211,(sx+x)/2,243,x+(j?13:-13),405,ease(flight));ctx.save();ctx.globalAlpha=flight>0?1:.18;oxTag(p.x,p.y,cols[ci],8);ctx.restore()}}
+ text('Offspring '+(i+1),x,435,16,C.muted);}
+ guideFooter('Follow one allele tag from each parent into an offspring.');
+};
+SCENES[4]=function(){
+ oxBackground();const pulse=t*11,transfer=ease(part(.06,.32)),cells=ease(part(.29,.63)),shoots=ease(part(.53,.88)),pots=ease(part(.77,1));
+ text('One tissue sample',153,52,21,C.ink,'center',700);text('Growth in sterile medium',510,52,21,C.ink,'center',700);text('New plantlets',817,52,21,C.ink,'center',700);
+ oxPot(148,343,.95);oxPlant(148,342,1.27,1,pulse);const tissue=oxCurvePoint(197,235,337,101,507,267,transfer);
+ ctx.save();ctx.globalAlpha=1-clamp((t-.31)/.08);ctx.translate(tissue.x,tissue.y);ctx.rotate(transfer*1.1);ctx.fillStyle='#73b964';ctx.strokeStyle='#3a8d51';ctx.lineWidth=1.7;ctx.beginPath();ctx.roundRect(-11,-8,22,16,4);ctx.fill();ctx.stroke();for(let i=0;i<6;i++)oxEllipse(-7+(i%3)*7,-4+Math.floor(i/3)*8,2,2,'#c7e9a3');ctx.restore();
+ if(t<.32&&showDetails){ctx.strokeStyle='#b4c7d8';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(tissue.x+8,tissue.y-5);ctx.lineTo(tissue.x+45,tissue.y-43);ctx.moveTo(tissue.x+12,tissue.y);ctx.lineTo(tissue.x+53,tissue.y-35);ctx.stroke()}
+ oxEllipse(510,366,156,17,'rgba(48,102,124,.08)');
+ const glass=ctx.createLinearGradient(0,261,0,351);glass.addColorStop(0,'rgba(197,229,242,.26)');glass.addColorStop(1,'rgba(156,204,224,.55)');ctx.beginPath();ctx.ellipse(510,323,144,47,0,0,Math.PI);ctx.lineTo(366,300);ctx.ellipse(510,300,144,47,0,Math.PI,0,true);ctx.closePath();ctx.fillStyle=glass;ctx.fill();ctx.strokeStyle='#8fbbd1';ctx.lineWidth=2;ctx.stroke();
+ oxEllipse(510,300,142,47,'#dfe8b6','#a4bf94',1.5);oxEllipse(510,294,142,47,'rgba(246,251,205,.5)','#b3d1df',2);
+ const count=t<.29?0:3+Math.floor(cells*17);for(let i=0;i<count;i++){const ang=i*2.399,rr=Math.sqrt(i)*10.4,x=510+Math.cos(ang)*rr,y=291+Math.sin(ang)*rr*.33;const g=ctx.createRadialGradient(x-3,y-3,1,x,y,9);g.addColorStop(0,'#c7e3a2');g.addColorStop(1,'#7aab66');oxEllipse(x,y,5+cells*5,4+cells*3,g,'#83a866',.7);if(showDetails)oxEllipse(x+1,y,1.4,1.3,'#9cc67d')}
+ for(let i=0;i<3;i++)oxPlant(476+i*36,290,.47,shoots,pulse+i,true);
+ ctx.strokeStyle='rgba(255,255,255,.9)';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(510,294,131,40,0,Math.PI*1.1,Math.PI*1.65);ctx.stroke();
+ for(let i=0;i<2;i++){let xx=781+i*72;ctx.save();ctx.globalAlpha=.14+pots*.86;oxPot(xx,357,.65);oxPlant(xx,356,.68,pots,pulse+i);ctx.restore()}
+ if(sceneVariant%2){const zx=795,zy=169;oxEllipse(zx,zy,87,87,'rgba(255,255,255,.96)','#6d9fbd',2);ctx.save();ctx.beginPath();ctx.arc(zx,zy,80,0,Math.PI*2);ctx.clip();for(let j=0;j<7;j++){let a=j*2.399,rr=Math.sqrt(j)*23;let xx=zx+Math.cos(a)*rr,yy=zy+Math.sin(a)*rr;oxEllipse(xx,yy,24,21,'#bfdc9a','#759d69',1.7);oxEllipse(xx+3,yy-2,5,5,'#8cad77','#678b60',.7)}ctx.restore();text('Magnified tissue cells',795,270,15,C.muted);ctx.setLineDash([4,5]);line(565,265,716,194,'#95b1c8',1.5);ctx.setLineDash([])}
+ if(showDetails)text(t<.32?'Transfer':t<.65?'Cells multiply':t<.88?'Roots and shoots grow':'Plantlets continue growing',510,407,19,C.blue,'center',700);
+ guideFooter('Trace the new plants back to their original tissue.');
+};
+SCENES[5]=function(){
+ oxBackground('pond');const pose=t*8,growth=ease(part(.1,.7)),release=ease(part(.78,.98)),zoom=sceneVariant%2;
+ text('Watch the smaller structure develop',480,33,23,C.ink,'center',700);
+ for(let i=0;i<15;i++){let xx=65+(i*71)%865,yy=450-((i*43+t*51)%390);oxEllipse(xx,yy,2.3+i%3,2.3+i%3,'rgba(255,255,255,.45)','rgba(104,179,187,.22)',.8)}
+ ctx.save();if(zoom){ctx.translate(-96,-54);ctx.scale(1.18,1.18)}
+ const px=420,py=400;ctx.strokeStyle='#bad4c7';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(150,409);ctx.bezierCurveTo(380,398,601,414,815,409);ctx.stroke();
+ for(let i=0;i<7;i++){let xx=174+i*94;ctx.strokeStyle=i%2?'rgba(104,166,140,.2)':'rgba(110,177,152,.13)';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(xx,409);ctx.quadraticCurveTo(xx-15,377,xx+5,364);ctx.stroke()}
+ oxHydraBody(px,py,1.27,pose,1,false);
+ const bx=lerp(441,678,release),by=lerp(327,400,release),rot=lerp(.63,0,release),scale=lerp(.06,.68,growth);
+ if(growth>.01&&release<.96){const w=lerp(10,1,release);ctx.beginPath();ctx.moveTo(434,321-w);ctx.bezierCurveTo(448,314-w,bx+5,by-w,bx+9,by);ctx.bezierCurveTo(bx+5,by+w,448,331+w,434,328+w);ctx.fillStyle='#8cc9a5';ctx.fill();ctx.strokeStyle='#459c81';ctx.lineWidth=1;ctx.stroke();ctx.beginPath();ctx.moveTo(435,326);ctx.quadraticCurveTo(448,325,bx+3,by);ctx.strokeStyle='rgba(221,248,209,.75)';ctx.lineWidth=Math.max(1,w*.5);ctx.stroke()}
+ ctx.save();ctx.translate(bx,by);ctx.rotate(rot);oxHydraBody(0,0,scale,pose+.7,growth,release<.9);ctx.restore();
+ if(showDetails&&t>.2&&t<.79){ctx.strokeStyle='#d8ae46';ctx.lineWidth=2;ctx.setLineDash([4,5]);ctx.beginPath();ctx.arc(500,285,68,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);text('Attached structure',644,217,16,C.ink);line(601,225,552,247,'#9ab0b8',1.4)}
+ ctx.restore();text('Parent',zoom?400:408,443,17,C.ink,'center',700);if(release>.75)text('New individual',zoom?705:694,443,17,C.ink,'center',700);
+ guideFooter(t<.78?'Observe where the new body begins.':'The parent remains while a new individual separates.');
+};
+SCENES[6]=function(){
+ oxBackground();const phase=t*10,growth=ease(part(.08,.56)),copy=ease(part(.13,.42)),neck=ease(part(.58,.88)),release=ease(part(.86,1)),focus=sceneVariant%2;
+ text('A close view inside one bacterial cell',480,34,23,C.ink,'center',700);
+ ctx.save();if(focus){ctx.translate(-38,-7);ctx.scale(1.08,1.08)}
+ if(t<.89){const w=lerp(285,525,growth),dx=lerp(0,119,growth),h=162;oxBacterialCell(480,260,w,h,neck,[{x:-dx,y:Math.sin(phase)*3,rx:49,ry:33,col:'#d9566c'},{x:dx,y:Math.cos(phase)*3,rx:49,ry:33,col:'#316eb5',alpha:copy}],phase);
+ if(showDetails){if(t<.57){text(t<.15?'DNA loop':'DNA copies',480,385,18,C.ink,'center',700);line(480,369,480-dx,298,'#9bb3c5',1.5)}else{text('A new boundary grows inward',480,385,18,C.ink,'center',700);line(480,369,480,310,'#9bb3c5',1.5)}}
+ }else{let spread=lerp(132,165,release);oxBacterialCell(480-spread,260,260,162,0,[{x:0,y:0,rx:49,ry:33,col:'#d9566c'}],phase);oxBacterialCell(480+spread,260,260,162,0,[{x:0,y:0,rx:49,ry:33,col:'#316eb5'}],phase+.4);if(showDetails)text('Each new cell receives a DNA copy',480,385,18,C.ink,'center',700)}
+ ctx.restore();
+ if(focus){text('Colors track copies of the same DNA sequence',480,430,16,C.muted);}
+ guideFooter('Follow DNA copying, cell growth, and the new boundary.');
+};
+SCENES[7]=function(){
+ oxBackground('forest');const shift=ease(part(.18,.58)),reverse=sceneVariant%2,dark=reverse?1-shift:shift;
+ text('Inherited colors stay the same as the habitat changes',480,31,21,C.ink,'center',700);
+ for(let i=0;i<6;i++){let xx=18+i*180;oxEllipse(xx,437,53,18,'rgba(96,151,108,.07)',null,1,-.3);ctx.strokeStyle='rgba(128,170,126,.14)';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(xx,443);ctx.quadraticCurveTo(xx+25,415,xx+45,412);ctx.stroke()}
+ oxBark(89,112,782,291,dark);
+ const pale='#d9c99f',deep='#65584b',morph=[0,1,0,1,1,0,1,0];
+ for(let i=0;i<8;i++){let x=193+(i%4)*192,y=199+Math.floor(i/4)*128,pose=t*3+i;oxMoth(x,y,morph[i]?deep:pale,.77,pose);if(showDetails&&t>.65){const contrast=dark>.5?!morph[i]:morph[i];if(contrast){ctx.save();ctx.globalAlpha=ease(part(.65,.9))*.6;ctx.strokeStyle='#e0a96b';ctx.lineWidth=1.8;ctx.setLineDash([4,5]);ctx.beginPath();ctx.ellipse(x,y,48,41,0,0,Math.PI*2);ctx.stroke();ctx.restore()}}}
+ const birdX=lerp(950,624,ease(part(.43,.9))),birdY=77+Math.sin(t*9)*7;oxBird(birdX,birdY,.75,t*35);
+ if(t>.72&&showDetails){ctx.save();ctx.globalAlpha=ease(part(.72,.97))*.25;ctx.beginPath();ctx.moveTo(birdX-20,birdY+10);ctx.lineTo(580,176);ctx.lineTo(820,187);ctx.closePath();ctx.fillStyle='#f1c963';ctx.fill();ctx.restore()}
+ text(dark>.5?'Dark bark':'Pale bark',480,432,18,C.ink,'center',700);
+ guideFooter('Which insects are easier for the bird to spot now?');
+};
+
+/* Canvas microscope models. Artificial colors track chromosome identity. */
+const CELL_ACTIONS={
+  1:v=>(v%2?'Compare before DNA copying':'Compare after DNA copying'),
+  2:v=>['Track the long partners','Track the short partners','Inspect the joined sisters','Restore the whole cell'][v%4],
+  3:v=>['Follow the long pair','Follow the short pair','Show every spindle connection','Restore the whole division'][v%4],
+  8:v=>['Follow the long sisters','Follow the short sisters','Show every spindle connection','Restore both cells'][v%4]
+};
+function cxF(a,b){return ease(clamp((t-a)/(b-a)))}
+function cxStroke(path,col,width=2){ctx.beginPath();path();ctx.strokeStyle=col;ctx.lineWidth=width;ctx.lineCap='round';ctx.lineJoin='round';ctx.stroke()}
+function cxEllipse(x,y,rx,ry,fill,stroke,width=1.5){ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=width;ctx.stroke()}}
+function cxHalo(x,y,r,col=C.yellow){ctx.save();ctx.globalAlpha=.16;circle(x,y,r,col,null);ctx.globalAlpha=.8;cxEllipse(x,y,r,r,null,col,1.6);ctx.restore()}
+function cxMedium(){ctx.save();const g=ctx.createRadialGradient(480,240,45,480,240,500);g.addColorStop(0,'#f3f9ff');g.addColorStop(1,'#fff');ctx.fillStyle=g;ctx.fillRect(20,38,920,412);ctx.strokeStyle='#e5eef7';ctx.lineWidth=1;for(let i=0;i<8;i++){let a=i*Math.PI/4;let x=480+Math.cos(a)*430,y=255+Math.sin(a)*192;cxStroke(()=>{ctx.moveTo(x-Math.cos(a)*8,y-Math.sin(a)*8);ctx.lineTo(x+Math.cos(a)*8,y+Math.sin(a)*8)},'#dbe7f1',1.5)}ctx.restore()}
+function cxMembrane(x,y,rx,ry=rx,seed=0,alpha=1){
+ ctx.save();ctx.globalAlpha*=alpha;const g=ctx.createRadialGradient(x-rx*.3,y-ry*.4,rx*.06,x,y,Math.max(rx,ry));g.addColorStop(0,'#fff');g.addColorStop(.73,'#edf7ff');g.addColorStop(1,'#dcecf9');cxEllipse(x,y,rx,ry,g,'#78a9ce',2.3);cxEllipse(x,y,Math.max(2,rx-4),Math.max(2,ry-4),null,'rgba(255,255,255,.95)',2);
+ ctx.save();ctx.beginPath();ctx.ellipse(x,y,rx-7,ry-7,0,0,Math.PI*2);ctx.clip();
+ let count=rx<70?10:26;
+ for(let i=0;i<count;i++){let a=i*2.399+seed*.61,rr=Math.sqrt((i+.7)/count)*.91;let px=x+Math.cos(a)*rx*rr,py=y+Math.sin(a)*ry*rr;let drift=Math.sin(t*10+i*1.3+seed)*Math.min(2,rx*.015);cxEllipse(px+drift,py,Math.max(1.1,rx*.009),Math.max(1.1,rx*.009),'#c3d8e9',null)}
+ if(rx>80)for(let i=0;i<4;i++){let a=seed+i*1.8+.45,px=x+Math.cos(a)*rx*.84,py=y+Math.sin(a)*ry*.84;ctx.save();ctx.translate(px,py);ctx.rotate(a+.3);cxEllipse(0,0,Math.max(7,rx*.065),Math.max(3,ry*.026),'#d6c5ed','#b5a2d3',1);cxStroke(()=>{ctx.moveTo(-rx*.035,0);ctx.lineTo(-rx*.012,-ry*.014);ctx.lineTo(rx*.008,ry*.012);ctx.lineTo(rx*.035,0)},'#ad97cf',1);ctx.restore()}
+ ctx.restore();ctx.restore()
+}
+function cxNucleus(x,y,r,breakup=0){
+ ctx.save();ctx.globalAlpha=1-breakup*.55;const g=ctx.createRadialGradient(x-r*.2,y-r*.3,4,x,y,r);g.addColorStop(0,'rgba(236,238,255,.65)');g.addColorStop(1,'rgba(202,214,242,.18)');cxEllipse(x,y,r,r,g,null);
+ ctx.strokeStyle='#b0b7d7';ctx.lineWidth=2;ctx.setLineDash(breakup>.05?[Math.max(3,18*(1-breakup)),7+breakup*16]:[]);ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);ctx.restore()
+}
+function cxSister(x,y,L,col,side=0,pull=0,relax=0,highlight=false,kind=0){
+ ctx.save();ctx.translate(x,y);const w=Math.max(4,L*.1);let bend=side*(L*.22*(1-2*pull))*(1-relax);let up=-L*.55,down=L*.45;
+ if(highlight){ctx.shadowColor=col;ctx.shadowBlur=10}
+ const paint=ctx.createLinearGradient(-L*.25,0,L*.25,0);paint.addColorStop(0,col);paint.addColorStop(.45,col);paint.addColorStop(.8,'#fff');paint.addColorStop(1,col);
+ cxStroke(()=>{ctx.moveTo(bend,up);ctx.bezierCurveTo(bend*.94,up*.5,bend*.2,-L*.1,0,0);ctx.bezierCurveTo(bend*.2,L*.1,bend*.94,down*.5,bend,down)},paint,w+1.5);
+ ctx.shadowBlur=0;
+ cxStroke(()=>{ctx.moveTo(bend-w*.11,up+2);ctx.bezierCurveTo(bend*.9-w*.1,up*.5,bend*.1-w*.1,-L*.12,-w*.1,-2)},'rgba(255,255,255,.56)',Math.max(1,w*.19));
+ // Matching band positions identify chromosome kinds, regardless of color.
+ if(L>27){let yy=kind?[-L*.26,L*.2]:[-L*.36,L*.17,L*.30];for(let z of yy){let bx=bend*Math.pow(Math.abs(z)/(z<0?-up:down),.65);cxStroke(()=>{ctx.moveTo(bx-w*.35,z);ctx.lineTo(bx+w*.35,z)},'rgba(255,255,255,.58)',Math.max(1.2,w*.17))}}
+ circle(0,0,Math.max(2.4,L*.04),'#fff',col,1.3);ctx.restore()
+}
+function cxChrom(x,y,L,col,dup=true,rot=0,hi=false,kind=0){ctx.save();ctx.translate(x,y);ctx.rotate(rot);if(dup){cxSister(-1.5,0,L,col,-1,0,0,hi,kind);cxSister(1.5,0,L,col,1,0,0,hi,kind);circle(0,0,Math.max(2.7,L*.045),'#fff',col,1.5)}else cxSister(0,0,L,col,0,0,1,hi,kind);ctx.restore()}
+function cxPole(x,y,r=7){ctx.save();for(let k=0;k<8;k++){let a=k*Math.PI/4;cxStroke(()=>{ctx.moveTo(x+Math.cos(a)*r*.65,y+Math.sin(a)*r*.65);ctx.lineTo(x+Math.cos(a)*r*1.7,y+Math.sin(a)*r*1.7)},'#cdb55d',1.3)}circle(x,y,r,'#fff6cf','#cfb24e',1.6);circle(x,y,r*.4,'#edca58',null);ctx.restore()}
+function cxFiber(px,py,cx,cy,strength=1,offset=0){ctx.save();ctx.globalAlpha*=strength;cxStroke(()=>{ctx.moveTo(px,py);ctx.quadraticCurveTo((px+cx)/2,py+(cy-py)*.25+offset,cx,cy)},'#d6b959',1.7);ctx.restore()}
+function cxCallout(label,x,y,tx,ty,align='left'){if(!showDetails)return;let sx=align==='left'?x+5:x-5;text(label,x,y,15,'#58738b',align,500);cxStroke(()=>{ctx.moveTo(sx,y+13);ctx.lineTo(sx,ty);ctx.lineTo(tx,ty)},'#a0b9cf',1.1);circle(tx,ty,2.8,'#fff','#7ea6c3',1.1)}
+function cxPinching(x,y,rx,ry,p,seed=0){
+ if(p<=0){cxMembrane(x,y,rx,ry,seed);return}
+ const pinch=ease(p);ctx.save();const g=ctx.createLinearGradient(x-rx,y-ry,x+rx,y+ry);g.addColorStop(0,'#f5fbff');g.addColorStop(.65,'#e7f3fd');g.addColorStop(1,'#d8eafa');ctx.beginPath();for(let k=0;k<=80;k++){let a=k*Math.PI*2/80,xx=Math.cos(a)*rx,yy=Math.sin(a)*ry*(1-.97*pinch*Math.pow(1-Math.abs(Math.cos(a)),1.1));if(k===0)ctx.moveTo(x+xx,y+yy);else ctx.lineTo(x+xx,y+yy)}ctx.closePath();ctx.fillStyle=g;ctx.fill();ctx.strokeStyle='#7aa8ca';ctx.lineWidth=2.5;ctx.stroke();
+ for(let k=0;k<18;k++){let a=k*2.39,rr=.62+Math.sin(k)*.12;let xx=Math.cos(a)*rx*rr,yy=Math.sin(a)*ry*(1-.85*pinch*Math.pow(1-Math.abs(Math.cos(a)),1.1))*rr;circle(x+xx,y+yy,1.4,'#c6dbea',null)}
+ if(showDetails){ctx.setLineDash([3,5]);cxStroke(()=>{ctx.moveTo(x,y-ry*(1-pinch));ctx.lineTo(x,y+ry*(1-pinch))},'#83aecb',1.3);ctx.setLineDash([])}ctx.restore()
+}
+function cxProgress(labels,index){
+ const w=180,g=24,total=labels.length*w+(labels.length-1)*g,x0=(960-total)/2;
+ labels.forEach((label,i)=>{let x=x0+i*(w+g);ctx.save();ctx.fillStyle=i===index?'#eaf2ff':'#f4f7fa';ctx.beginPath();ctx.roundRect(x,431,w,31,12);ctx.fill();text(label,x+w/2,447,13,i===index?'#205a9a':'#7a8d9e','center',i===index?700:500);ctx.restore();if(i<labels.length-1)arrow(x+w+5,447,x+w+g-5,447,'#c8d8e5')})
+}
+function cxCollection(){
+ cxMedium();let dup=sceneVariant%2===1,highlight=cxF(.2,.67);text('Collection A',270,65,23,C.ink,'center',700);text('Collection B',690,65,23,C.ink,'center',700);
+ cxMembrane(270,256,151,145,1);cxMembrane(690,256,151,145,3);
+ let drift=5*Math.sin(t*5),xlong=lerp(220,242,cxF(.1,.6)),xlong2=lerp(310,302,cxF(.1,.6));
+ cxChrom(xlong,225+drift,91,C.red,dup,-.12*(1-highlight),false,0);cxChrom(xlong2,225-drift,91,C.blue,dup,.12*(1-highlight),false,0);
+ cxChrom(243,315+drift*.5,54,C.red,dup,-.10,false,1);cxChrom(302,315-drift*.5,54,C.blue,dup,.10,false,1);
+ cxChrom(663,230+drift,91,C.red,dup,-.1,false,0);cxChrom(720,303-drift,54,C.red,dup,.12,false,1);
+ if(showDetails&&highlight>0){ctx.save();ctx.globalAlpha=highlight;ctx.setLineDash([5,5]);ctx.strokeStyle='#d5b145';ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(211,170,120,111,21);ctx.stroke();ctx.beginPath();ctx.roundRect(220,277,103,76,21);ctx.stroke();ctx.setLineDash([]);ctx.restore();text('matching kind',271,373,14,'#8b7130');text('one of each kind',690,373,14,'#58738b')}
+ if(dup){text('DNA has copied; sister chromatids remain joined.',480,410,17,'#506e89')}else text('Chromosome length and bands help identify each kind.',480,410,17,'#506e89');
+ guideFooter('Compare the chromosome collections, then choose your worksheet term.');
+}
+function cxCloseup(){
+ cxMedium();cxMembrane(477,250,177,167,2);let p=cxF(.06,.86);cxNucleus(477,250,128,cxF(.56,1));
+ let pts=[{x:lerp(394,447,p),y:lerp(188,207,p),l:91,c:C.red,k:0},{x:lerp(552,500,p),y:lerp(198,207,p),l:91,c:C.blue,k:0},{x:lerp(412,449,p),y:lerp(317,306,p),l:55,c:C.red,k:1},{x:lerp(551,502,p),y:lerp(307,307,p),l:55,c:C.blue,k:1}];
+ let which=sceneVariant%4;
+ if(which===1){cxHalo(474,207,69)}else if(which===2)cxHalo(475,306,47);
+ pts.forEach((a,i)=>cxChrom(a.x,a.y,a.l,a.c,true,Math.sin(t*4+i)*.06,which===1&&a.k===0||which===2&&a.k===1,a.k));
+ // A structural inset is separated from the main cell, not a later cell stage.
+ ctx.save();ctx.fillStyle='#f8fbff';ctx.strokeStyle='#d4e3ef';ctx.lineWidth=1.2;ctx.beginPath();ctx.roundRect(729,119,166,234,18);ctx.fill();ctx.stroke();ctx.restore();text('One chromosome',812,145,16,C.ink,'center',700);cxChrom(812,235,106,C.red,true,0,which===3,0);text('joined sisters',812,318,14,'#637f96');cxStroke(()=>{ctx.moveTo(630,207);ctx.lineTo(706,207);ctx.lineTo(729,230)},'#adc5d8',1.3);
+ if(showDetails){cxCallout('nuclear envelope',62,151,360,211);cxCallout('matching partners',65,337,442,307);cxPole(343,179,6);cxPole(612,320,6)}
+ text('Pause and compare this cell with the worksheet figure.',480,447,18,'#456580');
+ guideFooter('Notice pairing, the nuclear boundary, and the chromosomes’ positions.');
+}
+function cxFirstDivision(){
+ cxMedium();let phase=Math.min(3,Math.floor(t*4)),v=t===1?1:t*4-phase;
+ let variant=sceneVariant%4;let tracked=variant===1?0:variant===2?1:-1;
+ text('Follow the matching chromosome partners',480,42,21,C.ink,'center',700);
+ if(phase<3){
+  cxMembrane(480,247,190,167,5);
+  if(phase===0)cxNucleus(480,247,127,ease(v));
+  let align=phase===0?ease(v):1,sep=phase===2?lerp(25,113,v):25;
+  let ys=[lerp(201,210,align),lerp(307,299,align)];
+  let xs=phase===0?lerp(67,25,v):sep;
+  let poleL={x:322,y:247},poleR={x:638,y:247};
+  if(phase>0||v>.6){cxPole(poleL.x,poleL.y,7);cxPole(poleR.x,poleR.y,7)}
+  if(phase>0&&showDetails){ctx.save();ctx.setLineDash([5,7]);cxStroke(()=>{ctx.moveTo(480,103);ctx.lineTo(480,393)},'#a8bdd1',1.2);ctx.restore()}
+  for(let k=0;k<2;k++){
+   let y=ys[k],L=k?58:91,leftC=k&&variant===2?C.blue:C.red,rightC=k&&variant===2?C.red:C.blue;
+   if(phase>0&&showDetails){cxFiber(poleL.x,poleL.y,480-xs,y,1,k?-8:8);cxFiber(poleR.x,poleR.y,480+xs,y,1,k?8:-8);if(variant===3){cxFiber(poleL.x,poleL.y,480-xs-2,y,0.5,19);cxFiber(poleR.x,poleR.y,480+xs+2,y,.5,-19)}}
+   if(tracked===k){cxHalo(480-xs,y,L*.62);cxHalo(480+xs,y,L*.62)}
+   cxChrom(480-xs,y,L,leftC,true,-.03,tracked===k,k);cxChrom(480+xs,y,L,rightC,true,.03,tracked===k,k);
+  }
+ }else{
+  let p=ease(v),cxL=lerp(367,311,p),cxR=lerp(593,649,p),r=lerp(130,116,p);
+  if(v<.79)cxPinching(480,247,lerp(190,280,p),lerp(165,175,p),cxF(.75,.947),4);else{cxMembrane(cxL,247,r,r,4);cxMembrane(cxR,247,r,r,7)}
+  let centers=[cxL,cxR];
+  centers.forEach((x,j)=>{if(v>.4)cxNucleus(x,247,76,1-cxF(.85,.99));for(let k=0;k<2;k++){let col=(j===0?C.red:C.blue);if(k&&variant===2)col=j===0?C.blue:C.red;let xx=x+(k?20:-15),yy=k?282:217;cxChrom(xx,yy,k?50:79,col,true,0,tracked===k,k)}});
+ }
+ cxProgress(['Partners pair','Pairs align','Partners separate','Cells divide'],phase);
+ guideFooter('The sister chromatids remain joined throughout this division.');
+}
+function cxSecondDivision(){
+ cxMedium();let phase=Math.min(3,Math.floor(t*4)),u=t===1?1:t*4-phase,variant=sceneVariant%4;
+ text('Follow each chromosome’s joined copies',480,42,21,C.ink,'center',700);
+ let tracking=variant===1?0:variant===2?1:-1;
+ for(let j=0;j<2;j++){
+  const cx=267+j*426,col=j?C.blue:C.red;
+  if(phase<3){
+   cxMembrane(cx,247,149,149,j+2);
+   if(phase===0)cxNucleus(cx,247,100,ease(u));
+   let pxL=cx-122,pxR=cx+122;
+   if(phase>0||u>.65){cxPole(pxL,247,5.5);cxPole(pxR,247,5.5)}
+   if(phase>0&&showDetails){ctx.save();ctx.setLineDash([5,7]);cxStroke(()=>{ctx.moveTo(cx,125);ctx.lineTo(cx,370)},'#a9c0d4',1.2);ctx.restore()}
+   for(let k=0;k<2;k++){
+    let yy=k?289:204,L=k?49:77,hi=tracking===k;
+    if(phase<2){let x=cx+(phase===0?(k?1:-1)*lerp(34,0,u):0);if(hi)cxHalo(x,yy,L*.58);if(phase===1&&showDetails){cxFiber(pxL,247,x-3,yy);cxFiber(pxR,247,x+3,yy)}cxChrom(x,yy,L,col,true,0,hi,k)}
+    else{let sep=lerp(1.5,83,u);for(let side of [-1,1]){let x=cx+side*sep;if(showDetails)cxFiber(side<0?pxL:pxR,247,x,yy,1,k?4:-4);if(hi)cxHalo(x,yy,L*.50);cxSister(x,yy,L,col,side,ease(u),0,hi,k)}}
+   }
+  }else{
+   let p=ease(u),spread=lerp(83,88,p),rr=lerp(81,69,p);
+   if(u<.78)cxPinching(cx,247,149,141,cxF(.75,.95),j+5);else{cxMembrane(cx-spread,247,rr,rr,j+5);cxMembrane(cx+spread,247,rr,rr,j+7)}
+   for(let side of [-1,1]){let xx=cx+side*spread;for(let k=0;k<2;k++){let x=xx+(k?18:-14),y=k?273:225;cxChrom(x,y,k?36:58,col,false,0,tracking===k,k)}}
+  }
+ }
+ cxProgress(['Prepare','Copies align','Copies separate','Cells divide'],phase);
+ guideFooter('No DNA is copied between the first and second divisions.');
+}
+SCENES[1]=cxCollection;
+SCENES[2]=cxCloseup;
+SCENES[3]=cxFirstDivision;
+SCENES[8]=cxSecondDivision;
+
+/* Animated cell-count models. One homologous pair is tracked; the rest of the genome is omitted. */
+const COUNTING_ACTIONS={9:'Follow one cell family',10:'Follow one cell family',11:'Highlight the chromosome path'};
+function countingActionLabel(index,variant){return index===11?(variant%2?'Show all chromosome paths':'Highlight the chromosome path'):(variant%2?'Show the whole small example':'Follow one cell family');}
+function cmUnit(v,a=0,b=1){return Math.max(0,Math.min(1,(v-a)/(b-a)));}
+function cmMix(a,b,u){u=cmUnit(u);u=u*u*(3-2*u);return a+(b-a)*u;}
+function cmDot(x,y,r,fill,stroke=null,lw=1){ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lw;ctx.stroke();}}
+function cmChrom(x,y,len,col,duplicated=true,travel=0,alpha=1){
+ ctx.save();ctx.translate(x,y);ctx.globalAlpha*=alpha;ctx.lineCap='round';ctx.lineJoin='round';
+ const w=Math.max(2.1,len*.135),shade=col===C.red?'#a62f53':'#17498e';
+ for(const side of duplicated?[-1,1]:[0]){
+  ctx.beginPath();ctx.moveTo(side*len*.22+travel*len*.22,-len*.46);ctx.quadraticCurveTo(side*len*.10, -len*.20,0,0);ctx.quadraticCurveTo(side*len*.10,len*.20,side*len*.22+travel*len*.22,len*.46);
+  ctx.strokeStyle=shade;ctx.lineWidth=w+2;ctx.stroke();ctx.strokeStyle=col;ctx.lineWidth=w;ctx.stroke();
+  if(len>21){ctx.save();ctx.globalAlpha*=.32;ctx.translate(-w*.2,0);ctx.lineWidth=Math.max(.8,w*.22);ctx.strokeStyle='#fff';ctx.stroke();ctx.restore();}
+ }
+ cmDot(0,0,Math.max(1.6,len*.045),'#fff7d7',shade,1);ctx.restore();
+}
+function cmCell(x,y,r,seed=0,alpha=1){
+ ctx.save();ctx.globalAlpha*=alpha;
+ const g=ctx.createRadialGradient(x-r*.30,y-r*.35,r*.05,x,y,r);g.addColorStop(0,'#ffffff');g.addColorStop(.60,'#eff8ff');g.addColorStop(1,'#a4d5ed');
+ cmDot(x,y,r,g,'#518db7',Math.max(1.1,r*.019));
+ ctx.beginPath();ctx.arc(x,y,r*.94,0,Math.PI*2);ctx.strokeStyle='rgba(255,255,255,.8)';ctx.lineWidth=Math.max(1,r*.026);ctx.stroke();
+ // Fixed, inexpensive cytoplasm texture. The small vesicles drift with the model time.
+ if(r>21)for(let i=0;i<9;i++){
+  const a=i*2.399+seed*.9,rr=r*(.47+(i%3)*.12),drift=Math.sin(t*5+i)*r*.018;
+  const xx=x+Math.cos(a)*rr+drift,yy=y+Math.sin(a)*rr;
+  cmDot(xx,yy,Math.max(.8,r*.025),'rgba(126,182,210,.26)');
+ }
+ if(r>40){ctx.beginPath();ctx.ellipse(x-r*.25,y-r*.53,r*.29,r*.07,-.4,0,Math.PI*2);ctx.fillStyle='rgba(255,255,255,.66)';ctx.fill();}
+ ctx.restore();
+}
+function cmPeanut(x,y,r,p){
+ const stretch=cmMix(0,.50,cmUnit(p,.12,.76)),neck=cmMix(r,r*.025,cmUnit(p,.46,.82)),a=r*(1+stretch);
+ const g=ctx.createLinearGradient(x-a,y-r,x+a,y+r);g.addColorStop(0,'#e3f6ff');g.addColorStop(.44,'#fafdff');g.addColorStop(1,'#a9d8ed');
+ ctx.beginPath();ctx.moveTo(x-a,y);ctx.bezierCurveTo(x-a,y-r*1.20,x-a*.50,y-r*1.10,x,y-neck);ctx.bezierCurveTo(x+a*.50,y-r*1.10,x+a,y-r*1.20,x+a,y);ctx.bezierCurveTo(x+a,y+r*1.20,x+a*.50,y+r*1.10,x,y+neck);ctx.bezierCurveTo(x-a*.50,y+r*1.10,x-a,y+r*1.20,x-a,y);ctx.closePath();ctx.fillStyle=g;ctx.fill();ctx.strokeStyle='#518db7';ctx.lineWidth=Math.max(1.5,r*.018);ctx.stroke();
+ if(p>.46){ctx.save();ctx.globalAlpha=cmUnit(p,.46,.65)*.65;ctx.beginPath();ctx.ellipse(x,y,r*.07,Math.max(2,neck),0,0,Math.PI*2);ctx.strokeStyle='#ecab48';ctx.lineWidth=Math.max(1.1,r*.018);ctx.stroke();ctx.restore();}
+ if(r>38)for(let i=0;i<10;i++){const xx=x+(i%2?-1:1)*a*(.25+(i%4)*.13),yy=y+Math.sin(i*2.1)*r*.68;cmDot(xx,yy,Math.max(1,r*.019),'rgba(126,182,210,.30)');}
+}
+function cmFibre(px,py,cx,cy,r){
+ if(!showDetails||r<24)return;
+ ctx.save();ctx.strokeStyle='rgba(220,172,52,.62)';ctx.lineWidth=Math.max(1,r*.012);
+ ctx.beginPath();ctx.moveTo(px,py);ctx.quadraticCurveTo((px+cx)/2,cy-r*.12,cx,cy);ctx.stroke();ctx.restore();
+}
+function cmPole(x,y,r){if(!showDetails||r<24)return;cmDot(x,y,Math.max(2,r*.035),'#f6cd59','#c48f28',1);for(let j=0;j<6;j++){const a=j*Math.PI/3;ctx.beginPath();ctx.moveTo(x+Math.cos(a)*r*.05,y+Math.sin(a)*r*.05);ctx.lineTo(x+Math.cos(a)*r*.085,y+Math.sin(a)*r*.085);ctx.strokeStyle='#e4b33b';ctx.lineWidth=1;ctx.stroke();}}
+/* A division is drawn as one changing membrane, segregation, furrow, then two drifting cells.
+   kind I moves intact duplicated homologues; kind II/M moves separated sister chromatids. */
+function cmSplit(x,y,r,u,kind,col=C.red,spread=r*1.05,angle=0,seed=0){
+ u=cmUnit(u);ctx.save();ctx.translate(x,y);ctx.rotate(angle);
+ const finish=cmUnit(u,.81,1),sep=cmMix(0,r*.79,cmUnit(u,.20,.72)),drift=cmMix(r*.80,spread,finish),daughterR=r*.64;
+ if(u<.81){if(u<.09)cmCell(0,0,r,seed);else cmPeanut(0,0,r,u);}else{cmCell(-drift,0,daughterR,seed);cmCell(drift,0,daughterR,seed+1);}
+ const pole=Math.min(r*1.2,cmMix(r*.60,r*1.15,cmUnit(u,.06,.66)));
+ if(u<.81){cmPole(-pole,0,r);cmPole(pole,0,r);}
+ const fs=u<.81?sep:drift;
+ const len=r*(kind==='I'?.70:kind==='M'?.52:.60),scale= u<.81?1:cmMix(1,.85,finish);
+ if(kind==='I'){
+  const off=cmMix(r*.19,r*.79,cmUnit(u,.16,.72)),pos=u<.81?off:drift;
+  if(u<.80){cmFibre(-pole,0,-pos,0,r);cmFibre(pole,0,pos,0,r);}
+  cmChrom(-pos,0,len*scale,C.red,true);cmChrom(pos,0,len*scale,C.blue,true);
+ }else{
+  const colours=kind==='M'?[C.red,C.blue]:[col];
+  colours.forEach((color,i)=>{
+   const yy=colours.length===2?(i?1:-1)*r*.31:0;
+   if(u<.20){cmFibre(-pole,0,0,yy,r);cmFibre(pole,0,0,yy,r);cmChrom(0,yy,len*scale,color,true);}
+   else for(const side of [-1,1]){if(u<.80)cmFibre(side*pole,0,side*fs,yy,r);cmChrom(side*fs,yy,len*scale,color,false,-side*(1-finish));}
+  });
+ }
+ if(sceneVariant%2&&r>30){ctx.beginPath();ctx.ellipse(0,0,r*1.66,r*1.18,0,0,Math.PI*2);ctx.strokeStyle='rgba(230,177,45,.5)';ctx.lineWidth=2;ctx.setLineDash([5,7]);ctx.stroke();ctx.setLineDash([]);}
+ ctx.restore();
+}
+function cmField(){
+ const bg=ctx.createLinearGradient(0,80,960,420);bg.addColorStop(0,'#f7fbff');bg.addColorStop(.5,'#ffffff');bg.addColorStop(1,'#f0f8ff');ctx.fillStyle=bg;ctx.fillRect(32,80,896,350);
+ ctx.save();ctx.strokeStyle='#e3eef8';ctx.lineWidth=1;for(let i=0;i<4;i++){ctx.beginPath();ctx.arc(480,257,145+i*45,0,Math.PI*2);ctx.stroke();}ctx.restore();
+}
+function cmRows(){
+ const focus=sceneVariant%2!==0,n=focus?1:sample;
+ return {n,ys:n===1?[256]:n===3?[142,258,374]:[111,184,257,330,403],r:n===1?132:n===3?43:27,focus};
+}
+function cmStatus(label){text(label,480,43,23,C.ink,'center',700);text('One chromosome pair is tracked; other chromosomes are omitted.',480,480,16,C.muted);}
+function cmMitosis(){
+ cmField();const row=cmRows();cmStatus('One original cell at a time');
+ row.ys.forEach((y,i)=>{
+  if(row.n>1){text(String(i+1),69,y,15,C.muted,'center',700);ctx.save();ctx.strokeStyle='#deebf5';ctx.setLineDash([3,7]);ctx.beginPath();ctx.moveTo(90,y);ctx.lineTo(885,y);ctx.stroke();ctx.restore();}
+  cmSplit(480,y,row.r,t,'M',C.red,row.n===1?194:150,0,i);
+ });
+ if(showDetails){const label=t<.20?'Copied chromosomes line up':t<.72?'Matching copies move apart':t<.81?'The cell membrane pinches inward':'The daughter cells are separate';text(label,480,445,19,C.ink,'center',600);}
+ if(row.focus&&sample>1)text('Magnified: the same sequence repeats for every original cell.',480,78,15,C.muted);
+}
+function cmMeiosis(){
+ cmField();const row=cmRows();cmStatus('Track a complete division sequence');
+ const first=cmUnit(t,0,.49),second=cmUnit(t,.49,1),spread=164;
+ row.ys.forEach((y,i)=>{
+  if(row.n>1)text(String(i+1),69,y,15,C.muted,'center',700);
+  if(t<.49)cmSplit(480,y,row.r,first,'I',C.red,spread,0,i);
+  else{
+   const rr=row.r*.64;
+   cmSplit(480-spread,y,rr,second,'II',C.red,row.n===1?108:82,0,i);
+   cmSplit(480+spread,y,rr,second,'II',C.blue,row.n===1?108:82,0,i+2);
+  }
+ });
+ if(showDetails)text(t<.49?'First division: duplicated partners separate':'Second division: joined copies separate',480,445,19,C.ink,'center',600);
+ if(row.focus&&sample>1)text('Magnified: the same sequence repeats for every original cell.',480,78,15,C.muted);
+}
+function cmCopyCell(x,y,r,col,progress,seed){
+ cmCell(x,y,r,seed);const p=cmUnit(progress);if(p<.68){cmChrom(x-r*.13,y,r*.76,col,false);cmChrom(x+cmMix(-r*.13,r*.13,p),y,r*.76,col,false,0,cmUnit(p,.04,.60));if(showDetails&&r>35){ctx.save();ctx.setLineDash([3,5]);ctx.strokeStyle='#e6b23d';ctx.lineWidth=1.3;ctx.strokeRect(x-r*.35,y-r*.55,r*.70,r*1.1);ctx.restore();}}
+ else cmChrom(x,y,r*.77,col,true);
+}
+function cmSequential(){
+ cmField();let label;
+ if(t<.28){label='Follow the first division';cmSplit(480,256,140,cmUnit(t,0,.28),'I',C.red,150);}
+ else if(t<.55){label='Then follow the second division';const u=cmUnit(t,.28,.55);cmSplit(330,256,89.6,u,'II',C.red,88);cmSplit(630,256,89.6,u,'II',C.blue,88);}
+ else if(t<.73){
+  label='DNA is copied before another division';const u=cmUnit(t,.55,.73),xs0=[242,418,542,718],xs1=[190,385,575,770];
+  for(let i=0;i<4;i++)cmCopyCell(cmMix(xs0[i],xs1[i],cmUnit(u,0,.4)),256,57.34,i<2?C.red:C.blue,u,i);
+ }else{
+  label='Each resulting cell now divides by mitosis';const u=cmUnit(t,.73,1),xs=[190,385,575,770];
+  for(let i=0;i<4;i++)cmSplit(xs[i],256,57.34,u,'II',i<2?C.red:C.blue,92,Math.PI/2,i);
+ }
+ cmStatus(label);
+ const labels=['First division','Second division','Copy DNA again','Mitosis'],starts=[0,.28,.55,.73];
+ for(let i=0;i<4;i++){
+  const active=t>=starts[i]&&(i===3||t<starts[i+1]);const xx=150+i*220;
+  ctx.fillStyle=active?'#dceaff':'#eff4f8';ctx.beginPath();ctx.roundRect(xx-100,407,200,35,10);ctx.fill();
+  text(labels[i],xx,424,16,active?C.blue:C.muted,'center',active?700:500);
+ }
+ if(showDetails)text('One example original cell • use only the final cells when counting',480,456,17,C.ink,'center',600);
+}
+SCENES[9]=cmMitosis;SCENES[10]=cmMeiosis;SCENES[11]=cmSequential;
+
+for (const index of [9,10,11]) CELL_ACTIONS[index]=variant=>countingActionLabel(index,variant);
+
+
 function resize(){const rect=canvas.getBoundingClientRect(),dpr=Math.min(window.devicePixelRatio||1,1.5);canvas.width=Math.round(rect.width*dpr);canvas.height=Math.round(rect.height*dpr);const scale=Math.min(canvas.width/W,canvas.height/H),offsetX=(canvas.width-W*scale)/2,offsetY=(canvas.height-H*scale)/2;ctx.setTransform(scale,0,0,scale,offsetX,offsetY);draw();}
-function setPlay(value){playing=value;$('play').textContent=value?'Ⅱ Pause':'▶ Play';$('play').setAttribute('aria-pressed',String(value));last=0;if(value&&!raf)raf=requestAnimationFrame(tick);}
+function setPlay(value){playing=value;$('play').textContent=value?'Pause':'Play';$('play').setAttribute('aria-pressed',String(value));last=0;if(value&&!raf)raf=requestAnimationFrame(tick);}
 function tick(now){raf=0;if(!playing||document.hidden)return;if(!last)last=now;let dt=Math.min(100,now-last);last=now;t=Math.min(1,t+dt/14000*speed);if(now-renderAt>32||t>=1){draw();renderAt=now}if(t>=1){setPlay(false)}else raf=requestAnimationFrame(tick);}
-function selectQuestion(next,focus=false){setPlay(false);q=clamp(next,0,11);t=0;extraOpen=false;if(!saved.seen.includes(q))saved.seen.push(q);$('qnumber').textContent=String(q+1);$('eyebrow').textContent=`Question ${q+1} of 12`;$('prompt').textContent=DATA[q].prompt;$('scene-title').textContent=DATA[q].title;$('scene-subtitle').textContent=DATA[q].subtitle;$('canvas-description').textContent=DATA[q].description;canvas.setAttribute('aria-label',DATA[q].description);$('hint').textContent=DATA[q].hint;$('extra-hint').textContent=DATA[q].extra;$('extra-hint').hidden=true;$('hint-toggle').setAttribute('aria-expanded','false');$('hint-toggle').textContent='One more hint';$('science').textContent=DATA[q].science;$('notes').value=saved.notes[q]||'';$('previous').disabled=q===0;$('next').disabled=q===11;$('sample-control').hidden=!(q===9||q===10);document.querySelectorAll('.qbutton').forEach((b,i)=>{b.classList.toggle('active',i===q);b.classList.toggle('seen',saved.seen.includes(i));b.setAttribute('aria-current',i===q?'step':'false')});try{history.replaceState(null,'',`#q=${q+1}`)}catch(e){}persist();draw();if(focus)$('prompt').scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});}
+function selectQuestion(next,focus=false){setPlay(false);q=clamp(next,0,11);t=0;sceneVariant=0;extraOpen=false;if(!saved.seen.includes(q))saved.seen.push(q);$('qnumber').textContent=String(q+1);$('eyebrow').textContent=`Question ${q+1} of 12`;$('prompt').textContent=DATA[q].prompt;$('scene-title').textContent=DATA[q].title;$('scene-subtitle').textContent=DATA[q].subtitle;$('canvas-description').textContent=DATA[q].description;canvas.setAttribute('aria-label',DATA[q].description);$('hint').textContent=DATA[q].hint;$('extra-hint').textContent=DATA[q].extra;$('extra-hint').hidden=true;$('hint-toggle').setAttribute('aria-expanded','false');$('hint-toggle').textContent='One more hint';$('science').textContent=DATA[q].science;$('notes').value=saved.notes[q]||'';$('previous').disabled=q===0;$('next').disabled=q===11;$('sample-control').hidden=!(q===9||q===10);document.querySelectorAll('.qbutton').forEach((b,i)=>{b.classList.toggle('active',i===q);b.classList.toggle('seen',saved.seen.includes(i));b.setAttribute('aria-current',i===q?'step':'false')});try{history.replaceState(null,'',`#q=${q+1}`)}catch(e){}persist();draw();if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&!document.hidden)setPlay(true);if(focus)$('prompt').scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});}
 for(let i=0;i<12;i++){const b=document.createElement('button');b.className='qbutton';b.textContent=String(i+1);b.title=`Question ${i+1}`;b.setAttribute('aria-label',`Question ${i+1}: ${DATA[i].prompt}`);b.addEventListener('click',()=>selectQuestion(i,true));$('questions').appendChild(b)}
-$('play').addEventListener('click',()=>{if(t>=1)t=0;setPlay(!playing);draw()});$('step').addEventListener('click',()=>{setPlay(false);t=t>=1?0:Math.min(1,(Math.floor(t*4+1e-6)+1)/4);draw()});$('replay').addEventListener('click',()=>{setPlay(false);t=0;draw()});$('timeline').addEventListener('input',e=>{setPlay(false);t=Number(e.target.value)/1000;draw()});$('speed').addEventListener('input',e=>{speed=Number(e.target.value);$('speed-value').textContent=speed+'×'});$('sample').addEventListener('change',e=>{sample=Number(e.target.value);draw()});$('hint-toggle').addEventListener('click',()=>{extraOpen=!extraOpen;$('extra-hint').hidden=!extraOpen;$('hint-toggle').setAttribute('aria-expanded',String(extraOpen));$('hint-toggle').textContent=extraOpen?'Hide extra hint':'One more hint'});$('notes').addEventListener('input',()=>{saved.notes[q]=$('notes').value;persist()});$('previous').addEventListener('click',()=>selectQuestion(q-1,true));$('next').addEventListener('click',()=>selectQuestion(q+1,true));$('share').addEventListener('click',async()=>{const link=location.href;try{await navigator.clipboard.writeText(link);toast('Question link copied')}catch(e){const a=document.createElement('textarea');a.value=link;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();try{document.execCommand('copy');toast('Question link copied')}catch(e){toast('Copy the address in your browser to share this question')}a.remove()}});$('fullscreen').addEventListener('click',async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch(e){toast('Use your browser’s full-screen option')}});document.addEventListener('fullscreenchange',()=>{$('fullscreen').textContent=document.fullscreenElement?'Exit full screen':'Full screen';resize()});document.addEventListener('visibilitychange',()=>{if(document.hidden){setPlay(false)}});document.addEventListener('keydown',e=>{if(['TEXTAREA','INPUT','SELECT'].includes(document.activeElement.tagName))return;if(e.key==='ArrowRight'&&q<11){e.preventDefault();selectQuestion(q+1)}if(e.key==='ArrowLeft'&&q>0){e.preventDefault();selectQuestion(q-1)}if(e.code==='Space'&&document.activeElement.tagName!=='BUTTON'){e.preventDefault();if(t>=1)t=0;setPlay(!playing)}});window.addEventListener('hashchange',()=>{const n=Number(new URLSearchParams(location.hash.slice(1)).get('q'));if(n>=1&&n<=12&&n-1!==q)selectQuestion(n-1)});window.addEventListener('resize',resize);selectQuestion(q);resize();
+function setFocusView(enabled){document.body.classList.toggle('focus-mode',enabled);$('fullscreen').textContent=enabled?'Exit view':'Full screen';resize();}
+$('scene-action').addEventListener('click',()=>{sceneVariant=(sceneVariant+1)%4;if(q===0){t=.16;draw();setPlay(!matchMedia('(prefers-reduced-motion: reduce)').matches);}else{t=Math.max(t,.45);draw();}});
+$('details').addEventListener('change',e=>{showDetails=e.target.checked;draw();});
+$('play').addEventListener('click',()=>{if(t>=1)t=0;setPlay(!playing);draw()});$('step').addEventListener('click',()=>{setPlay(false);t=t>=1?0:Math.min(1,(Math.floor(t*4+1e-6)+1)/4);draw()});$('replay').addEventListener('click',()=>{t=0;draw();setPlay(!matchMedia('(prefers-reduced-motion: reduce)').matches)});$('timeline').addEventListener('input',e=>{setPlay(false);t=Number(e.target.value)/1000;draw()});$('speed').addEventListener('input',e=>{speed=Number(e.target.value);$('speed-value').textContent=speed+'×'});$('sample').addEventListener('change',e=>{sample=Number(e.target.value);draw()});$('hint-toggle').addEventListener('click',()=>{extraOpen=!extraOpen;$('extra-hint').hidden=!extraOpen;$('hint-toggle').setAttribute('aria-expanded',String(extraOpen));$('hint-toggle').textContent=extraOpen?'Hide extra hint':'One more hint'});$('notes').addEventListener('input',()=>{saved.notes[q]=$('notes').value;persist()});$('previous').addEventListener('click',()=>selectQuestion(q-1,true));$('next').addEventListener('click',()=>selectQuestion(q+1,true));$('share').addEventListener('click',async()=>{const link=location.href;try{await navigator.clipboard.writeText(link);toast('Question link copied')}catch(e){const a=document.createElement('textarea');a.value=link;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();try{document.execCommand('copy');toast('Question link copied')}catch(e){toast('Copy the address in your browser to share this question')}a.remove()}});$('fullscreen').addEventListener('click',async()=>{const enable=!document.body.classList.contains('focus-mode');setFocusView(enable);try{if(enable&&!document.fullscreenElement)await document.documentElement.requestFullscreen();else if(!enable&&document.fullscreenElement)await document.exitFullscreen();}catch(e){/* The expanded classroom view remains available. */}});document.addEventListener('fullscreenchange',()=>setFocusView(Boolean(document.fullscreenElement)));document.addEventListener('visibilitychange',()=>{if(document.hidden){setPlay(false)}});document.addEventListener('keydown',e=>{if(['TEXTAREA','INPUT','SELECT'].includes(document.activeElement.tagName))return;if(e.key==='ArrowRight'&&q<11){e.preventDefault();selectQuestion(q+1)}if(e.key==='ArrowLeft'&&q>0){e.preventDefault();selectQuestion(q-1)}if(e.code==='Space'&&document.activeElement.tagName!=='BUTTON'){e.preventDefault();if(t>=1)t=0;setPlay(!playing)}});window.addEventListener('hashchange',()=>{const n=Number(new URLSearchParams(location.hash.slice(1)).get('q'));if(n>=1&&n<=12&&n-1!==q)selectQuestion(n-1)});window.addEventListener('resize',resize);selectQuestion(q);resize();
 </script>
 </body>
 </html>
