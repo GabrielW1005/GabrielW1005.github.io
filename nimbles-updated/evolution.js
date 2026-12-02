@@ -1,4 +1,4 @@
-import {TRAITS,ANIMALS,SEASONS,geneLevel,clamp} from './data.js?v=20261201ecology';
+import {TRAITS,ANIMALS,SEASONS,geneLevel,clamp} from './data.js?v=20261202expedition';
 
 const DETAILS={
  coat:['Patterned coat','An inherited coat color strengthens an unlocked Camouflage trait in matching habitats.','The same color can stand out after travel or seasonal change. Camouflage unlocks separately.','◒'],
@@ -18,6 +18,9 @@ export const MUTATIONS=[
  ...TRAITS.map(t=>{const d=DETAILS[t.key];return{id:t.key,key:t.key,name:d[0],description:d[1],tradeoff:d[2],icon:d[3],maxLevel:2,cost:2,kind:'trait'};}),
  {id:'asexual',key:'asexual',name:'Asexual budding',description:'Unlock one-parent budding. A clone copies its parent’s alleles and sex, except mutation.',tradeoff:'Budding costs one parent more energy and produces little new genetic variation.',icon:'◎',maxLevel:1,cost:3,kind:'ability'},
  {id:'fertility',key:'fertility',name:'Faster recovery',description:'Shorten the time between reproductive attempts for the lineage.',tradeoff:'Pregnancy and budding require more energy, so food becomes more important.',icon:'♥',maxLevel:2,cost:3,kind:'ability'},
+ {id:'longevity',key:'longevity',name:'Longer lifespan',description:'Future Nimbles have a longer natural lifespan, giving more time to reproduce and explore.',tradeoff:'Longer-lived bodies require more daily food; new offspring gain the lifespan benefit.',icon:'⌛',maxLevel:2,cost:4,kind:'ability'},
+ {id:'coldTolerance',key:'coldTolerance',name:'Cold resilience',description:'Improve the lineage’s tolerance of freezing temperatures alongside inherited fur and body reserves.',tradeoff:'Cold resilience adds food upkeep and slightly increases heat retention.',icon:'❄',maxLevel:2,cost:3,kind:'ability'},
+ {id:'heatTolerance',key:'heatTolerance',name:'Heat resilience',description:'Improve heat tolerance and reduce direct overheating damage alongside large ears and sparse fur.',tradeoff:'Cooling adaptations use more water and food; they do not replace drinking.',icon:'☀',maxLevel:2,cost:3,kind:'ability'},
  {id:'seasonalBreeding',key:'seasonalBreeding',name:'Extended breeding season',description:'Widen the female fertile window, especially during winter.',tradeoff:'Breeding in a scarce season adds an energy cost.',icon:'☼',maxLevel:1,cost:3,kind:'ability'}
 ];
 const mutationById=new Map(MUTATIONS.map(m=>[m.id,m]));
@@ -37,23 +40,33 @@ export function chooseMutation(state,id){
  if(!e.choicesPending)return{ok:false,reason:'Wait for the next mutation opportunity.'};
  if(!available(state,m))return{ok:false,reason:'This mutation is already at its maximum level.'};
  const cost=mutationCost(state,id);if(e.points<cost)return{ok:false,reason:`Save ${cost} mutation points to choose this adaptation.`};
- const investment=Object.values(e.levels).reduce((a,b)=>a+b,0);if(investment>=18)return{ok:false,reason:'The lineage has reached its 18-level mutation budget.'};
- e.points-=cost;e.levels[id]=getMutationLevel(state,id)+1;e.choicesPending=false;e.history.push({id,level:e.levels[id],cost,time:state.time});e.history=e.history.slice(-36);
+ e.points-=cost;e.levels[id]=getMutationLevel(state,id)+1;if(m.kind==='trait'&&e.targets?.[id]!==undefined)e.targets[id]=e.levels[id];e.choicesPending=false;e.history.push({id,level:e.levels[id],cost,time:state.time});e.history=e.history.slice(-36);
  const text=m.kind==='trait'?`${m.name} selected: directed mutation will appear in new offspring; adult DNA stays unchanged.`:`${m.name} unlocked for this fictional lineage.`;
+ state.events.unshift({text,time:state.time});state.events=state.events.slice(0,8);return{ok:true,reason:text};
+}
+export function setTraitTarget(state,id,target){
+ const e=state?.evolution,m=mutationById.get(id),level=getMutationLevel(state,id);
+ if(!e||!m||m.kind!=='trait'||level<=0)return{ok:false,reason:'Research this trait before retuning it.'};
+ if(!e.choicesPending)return{ok:false,reason:'Retune at the next mutation opportunity.'};
+ if(!Number.isInteger(target)||target<0||target>level)return{ok:false,reason:'Choose a target between zero and the researched trait level.'};
+ if(e.points<1)return{ok:false,reason:'Retuning costs one mutation point.'};
+ const current=e.targets?.[id]??level;if(target===current)return{ok:false,reason:'This is already the target for future offspring.'};
+ e.points--;e.targets??={};e.targets[id]=target;e.choicesPending=false;e.retunes??=[];e.retunes.push({id,target,cost:1,time:state.time});e.retunes=e.retunes.slice(-36);
+ const text=`${m.name} retuned to level ${target} for future offspring. Existing animals keep their inherited DNA.`;
  state.events.unshift({text,time:state.time});state.events=state.events.slice(0,8);return{ok:true,reason:text};
 }
 export function bankMutation(state){if(!state?.evolution?.choicesPending)return false;state.evolution.choicesPending=false;return true;}
 export function traitStats(entity,state){
  const level=k=>geneLevel(entity,k),spec=ANIMALS[entity.type],isNimble=entity.type==='nimble',size=level('size'),armor=level('armor'),fat=level('fat'),legs=level('legs'),fur=level('fur'),ears=level('ears');
  const baseMass=isNimble?1:({croc:5,wolf:2.8,fox:1.4,hawk:.7,rabbit:.45,fish:.12,frog:.1,beetle:.035,grasshopper:.025}[entity.type]||1);
- const mass=baseMass*(1+size*.48+armor*.17+fat*.22);
+ const mass=baseMass*(1+size*.48+armor*.17+fat*.22),coldAdapt=isNimble?getMutationLevel(state,'coldTolerance'):0,heatAdapt=isNimble?getMutationLevel(state,'heatTolerance'):0,longevity=isNimble?getMutationLevel(state,'longevity'):0;
  return{
   speed:Math.max(15,(isNimble?76:spec?.speed||50)+legs*13-size*7-armor*6-fat*3),
   maxHp:Math.round((isNimble?100:spec?.hp||50)*(1+size*.26+armor*.12)),
   maxEnergy:100+fat*23+size*12,
-  foodNeed:(isNimble?.21:.15)+size*.15+legs*.045+armor*.045+fur*.028+level('horns')*.035+level('claws')*.045+level('webbing')*.018+level('tail')*.016+level('camo')*.045,
-  mass,insulation:fur*8+fat*2+size*1.8-ears*1.3,
-  heatPenalty:fur*4+fat*1.5+size*2-ears*5,
+  foodNeed:(isNimble?.21:.15)+size*.15+legs*.045+armor*.045+fur*.028+level('horns')*.035+level('claws')*.045+level('webbing')*.018+level('tail')*.016+level('camo')*.045+(coldAdapt+heatAdapt)*.025+longevity*.035,
+  mass,insulation:fur*8+fat*2+size*1.8-ears*1.3+coldAdapt*5,
+  heatPenalty:fur*4+fat*1.5+size*2-ears*5+coldAdapt*.7-heatAdapt*4,waterNeed:.18+heatAdapt*.035,
   attack:isNimble?3+level('claws')*10+level('horns')*8+size*5:(spec?.damage||3)*(1+level('claws')*.16+size*.12),
   defense:Math.min(.48,armor*.17+size*.035)
  };
@@ -65,8 +78,23 @@ export function fertileWindow(entity,state){
  const cycle=[44,50,56,64][season],window=[34,29,24,14][season]+(extended?18:0);
  return ((state?.time||0)+(entity.id%3)*1.5)%cycle<window;
 }
-export function breedingReady(entity,state){
- if(!entity||entity.type!=='nimble'||entity.hp<=0||entity.age<18||entity.cooldown>0||entity.rejectionCooldown>0||entity.pregnancy||(entity.hydration??100)<35)return false;
- const st=traitStats(entity,state);return entity.hp>=st.maxHp*.55&&entity.energy>=st.maxEnergy*.66&&(state?.mode==='asexual'||fertileWindow(entity,state));
+export function individualBreedingStatus(entity,state){
+ if(!entity||entity.type!=='nimble'||entity.hp<=0)return{ok:false,reason:'Choose a living Nimble.'};
+ if(entity.age<18)return{ok:false,reason:`Juvenile · matures in ${Math.ceil(18-entity.age)} seconds.`};
+ if(entity.pregnancy)return{ok:false,reason:`Offspring developing · ${Math.ceil(entity.pregnancy.remaining)} seconds until birth.`};
+ if(entity.cooldown>0)return{ok:false,reason:`Recovering after breeding · ${Math.ceil(entity.cooldown)} seconds.`};
+ if(entity.rejectionCooldown>0)return{ok:false,reason:`Resting after courtship · ${Math.ceil(entity.rejectionCooldown)} seconds.`};
+ if(entity.lifespan&&entity.age>=entity.lifespan*.88)return{ok:false,reason:'Elder · breeding years have ended; younger generations carry the lineage.'};
+ const st=traitStats(entity,state);
+ if(entity.hp<st.maxHp*.55)return{ok:false,reason:'Needs health · recover above 55% before breeding.'};
+ if(entity.energy<st.maxEnergy*.66)return{ok:false,reason:'Needs food · fill stored energy above 66%.'};
+ if((entity.hydration??100)<35)return{ok:false,reason:'Needs water · hydration must reach 35%.'};
+ if(state?.mode!=='asexual'&&!fertileWindow(entity,state)){
+  const season=state?.season?.index||0,cycle=[44,50,56,64][season],phase=((state?.time||0)+(entity.id%3)*1.5)%cycle;
+  return{ok:false,reason:`Outside fertile window · next window in ${Math.ceil(cycle-phase)} seconds.`};
+ }
+ return{ok:true,reason:'Physically ready to breed.'};
 }
+export function breedingReady(entity,state){return individualBreedingStatus(entity,state).ok;}
+
 export function getTemperature(state){const season=SEASONS[state?.season?.index||0];return(state?.habitat?.temp||0)+season.temperature+(state?.weather?.type==='heat'?8:state?.weather?.type==='snow'?-6:0);}

@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
-import {createState,step,validateState,createChild,queueBreeding,setWeather} from './sim.js?v=20261201ecology';
-import {TRAITS,ANIMALS} from './data.js?v=20261201ecology';
-import {traitStats,chooseMutation,breedingReady} from './evolution.js?v=20261201ecology';
-import {camouflageStrength,detectionRange,resourceSummary} from './ecology.js?v=20261201ecology';
+import {createState,step,validateState,createChild,queueBreeding,setWeather} from './sim.js?v=20261202expedition';
+import {TRAITS,ANIMALS} from './data.js?v=20261202expedition';
+import {traitStats,chooseMutation,breedingReady} from './evolution.js?v=20261202expedition';
+import {camouflageStrength,detectionRange,resourceSummary} from './ecology.js?v=20261202expedition';
 
 const originalRandom=Math.random,started=performance.now();
 let seed=860123;
@@ -109,7 +109,7 @@ try{
  function competition(count){const s=isolated();s.world.bushes=[[-25,-25],[25,-25],[-25,25],[25,25]].map(([dx,dy])=>({x:1200+dx,y:1200+dy,food:9}));for(let i=0;i<count;i++){const e=animal(s,'nimble',1200+(i%5)*4,1200+Math.floor(i/5)*4);e.energy=25;}run(s,110);return{s,summary:resourceSummary(s),energy:s.entities.filter(e=>e.hp>0).reduce((sum,e)=>sum+e.energy,0)/count};}
  const sparse=competition(2),crowded=competition(20);
  assert(crowded.summary.foodRatio<sparse.summary.foodRatio,'More consumers deplete the same finite food supply.');
- assert(crowded.energy<sparse.energy*.6,'Scarcity lowers per-animal energy before the 24-Nimble hard cap.');
+ assert(crowded.energy<sparse.energy*.6,'Scarcity lowers per-animal energy before the 32-Nimble hard cap.');
  assert(crowded.summary.hungry>sparse.summary.hungry,'The crowded colony reports more hungry animals.');
 
  // Older saves gain default hydration/stock/camouflage data without losing the lineage.

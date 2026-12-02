@@ -1,4 +1,4 @@
-import {ANIMALS,geneLevel,clamp} from './data.js?v=20261201ecology';
+import {ANIMALS,geneLevel,clamp} from './data.js?v=20261202expedition';
 
 // One visibility rule is shared by the simulation and renderer. Transparency is
 // a teaching cue for concealment, rather than literal or invulnerable invisibility.

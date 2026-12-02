@@ -1,33 +1,39 @@
-# Nimbles Updated — An evolving world
+# Nimbles Updated — Expeditions
 
 Live game: https://gabrielw1005.github.io/nimbles-updated/
 
-This standalone folder is served by the existing GitHub Pages repository. Other app folders and the original Reproduction Survival game are independent.
+This self-contained browser game is served from the existing GitHub Pages repository. The original Reproduction Survival game and other app folders are independent. There are no external runtime libraries or account requirements.
 
-The browser game has no external libraries or accounts. It opens with two primitive founders, four prey animals, and no predators. Wildlife and threats arrive gradually. Nimbles autonomously forage, flee, court, accept/reject mates, develop offspring, and breed. WASD and arrow keys pan the camera, even while paused. Selecting an individual enables optional click-to-move orders, dash, defense, and pairing.
+## Starting and exploring
 
-Mate selection uses clickable portraits with visible traits, energy, health, and readiness. The cell explorer labels inherited results and links directly to working mutation choices when an opportunity is available, or shows the next-choice countdown.
+New expedition setup offers all ten habitats, three survival difficulties, biome-based founder recommendations, and custom shared female/male starting genomes. Coat color is free; other starting trait levels have an eight-point budget. A setup draft does not replace a saved lineage until Begin expedition.
 
-The main decisions are periodic mutation opportunities. Points buy traits and reproduction abilities, with tier limits and an18-level lineage budget. Larger bodies, armor, fur, and fast limbs have food, weight, heat, or movement costs. Directed mutations affect new offspring; adult genomes remain unchanged.
+New regions are 6400 × 4400, four times the previous map area. Only the founding area is revealed. Living Nimbles reveal terrain as they travel; camera movement and wildlife do not. Explored terrain is remembered while animals outside current colony sight are hidden. Scout frontier gives one Nimble an exploration destination, with danger and urgent hunger/thirst taking priority. WASD/arrows pan the camera; dragging, zooming, click-to-move, dash, defense, and follow remain available.
 
-Every species now spends stored food energy and hydration. Land grazers consume finite berries, fish and frogs share finite aquatic food, and carnivores gain energy from successful kills. Animals seek pond water automatically; heat and movement increase water demand. Regrowth, rain, heat, seasons, consumption, and crowding change shared stocks. Starvation and dehydration affect speed, reproduction, health, and survival; wildlife immigration also depends on available resources. The Ecosystem view reports food, water, and population pressure.
+Eight landmarks and rotating field studies award research points. Studies can be changed, continue after all ground is mapped, and track meals, offspring, weather, drinking, defense, and wildlife reproduction. Journal shows discoveries and goals. Colony lists every living Nimble for inspection. Travel begins a new region and preserves the surviving lineage, pending Nimble offspring, seasons, and research.
 
-Combat includes real contact damage, hunting, fleeing, energy-limited pursuit, dash, and horn/claw defense with knockback. Eating, drinking, strikes, defensive shields, and chase trails have visible animations.
+## Breeding and life cycles
 
-Camouflage is an optional inherited mutation with food upkeep. A shared detection rule controls both AI visibility and body transparency for Nimbles, prey, and predators. Stillness and matched coats strengthen concealment; activity weakens it and combat reveals the animal. Selected outlines remain visible, portraits remain opaque, and close detection still works.
+The inspector and mate picker use the same readiness rules as conception: health, food, water, maturity, recovery, fertile windows, compatible partners, pregnancy, elder stage, colony capacity, and reserved birth spaces. Canceled or broken courtships clear both partners. Corpses do not occupy birth capacity. Pending Nimble and wildlife pregnancies reserve space against other population growth.
 
-Spring, summer, autumn, and winter alter temperature, food regrowth, breeding windows, and landscape appearance across ten habitat types. Wild prey and predators reproduce from surviving parents, inherit alleles, and mutate randomly. Immigration is distinct from reproduction and marked as such.
+Every animal has a finite lifespan, maturity, reproductive recovery, gestation, and inheritance. Wild offspring develop before birth and inherit paired alleles from surviving parents, with random mutations. Natural aging and death free capacity for following generations. Old saves gain lifespans with a fertile grace period; existing lifespans remain unchanged.
 
-Sexual inheritance uses one allele from each parent. The parental mean is an expected additive phenotype across offspring; individual offspring can vary. Asexual budding copies a parent’s alleles and sex, except mutation. Nimbles are fictional dual-mode organisms. Choosing directed mutations is a game intervention, not how natural mutations arise.
+Sexual inheritance selects one allele from each parent. Asexual budding copies one parent except mutations. Periodic research unlocks traits and abilities with per-adaptation tiers, without the previous total eighteen-level stop. Retuning an unlocked trait costs one point at an opportunity and changes only future offspring: for example, a cold-adapted lineage can shed costly fur for heat. Lifespan and thermal-tolerance abilities also have food/water tradeoffs. Nimbles are fictional organisms and directed mutation is a game intervention.
 
-## Performance
+## Ecosystem and survival
 
-New lineages cap at24 Nimbles and64 total entities. The simulation uses bounded fixed steps; terrain is cached, offscreen objects are culled, weather particles are limited, and display pixel density is capped. Low graphics targets30 rendering fps with fewer effects; actual performance depends on the device. Hidden pages stop simulation and rendering.
+All eleven animal types use stored food and hydration. Land grazers and Nimbles share finite berries; fish and frogs consume finite aquatic food; predators recover food from successful kills. Rain, heat, seasons, population pressure, and regrowth change supplies. Immigration and wild breeding depend on resources. Starvation, dehydration, overheating, cold injury, predation, and old age are explicit outcomes. Shelter, insulation, ears, size, activity, difficulty, and thermal adaptation influence exposure.
 
-## Saves
+Camouflage is an optional inherited mutation with upkeep. Shared rules control transparency and detection in both directions. Stillness and matching coat colors strengthen concealment; activity weakens it, combat reveals the animal, and close detection remains possible.
 
-Complete version2 snapshots include seasons, points, levels, wildlife genetics, courtships, and developing offspring. Autosave uses `nimbles-updated-v2`, leaving earlier device saves untouched. Earlier local saves can be imported from the menu. Download/open files and compressed URL-fragment snapshots support moving progress. Imported legacy colonies retain their existing population rather than silently losing animals.
+Eating, drinking, bites, claw slashes, horn defense, chase trails, pregnancy/newborns, thermal stress, and fading fallen animals are visible. Selected creatures show health, food, water, speed, traits, age/lifespan, and exact breeding status.
 
-## Checks
+## Performance and saves
 
-Run `node checks.mjs` and `node ecology-checks.mjs`. The suite covers quiet starts, charged mutation choices, ability locks, inheritance, trait tradeoffs, seasonal effects, autonomous and queued manual reproduction, exactly-once births after save/resume, wildlife generations, habitat transfers, legacy migration, corrupt-save rejection, and ten-minute simulations in every habitat.
+New games cap at 32 living Nimbles and 88 living-plus-reserved animal slots. Short-lived corpses are bounded separately. Fixed simulation steps, bounded terrain, offscreen culling, terrain cache capped at 2300 pixels, limited particles, capped display density, and a 4 Hz coarse exploration mask keep work controlled. Low graphics targets 30 rendering fps; actual performance depends on the device. Hidden tabs stop simulation and rendering.
+
+Autosave, downloadable saves, and compressed progress links retain complete game state, including exploration, discoveries, researched targets, pregnancies, and lifetimes. Existing version 1/2 saves and their 3200 × 2200 maps remain valid. Travel or New expedition creates a larger region. Setup does not overwrite progress before Begin expedition.
+
+## Validation
+
+Run `node checks.mjs`, `node ecology-checks.mjs`, and `node expedition-checks.mjs`. They cover migration, exact breeding readiness, reserved births, courtship cleanup, lifecycle timing, paid retuning, thermal adaptation, starvation/thirst, shared food, pursuit/defense, camouflage, fog, discoveries/repeatable goals, founder budgets, and bounded ten-minute simulations across all ten maps.
