@@ -6,13 +6,13 @@
   <meta name="theme-color" content="#17222e">
   <meta name="description" content="Homework 3: six interactive balance problems. Include the beam's mass, choose a support point, and test your prediction with physics.">
   <title>Homework 3 · Balance Lab</title>
-  <link rel="stylesheet" href="style.css?v=20261202-1">
+  <link rel="stylesheet" href="style.css?v=20261202-2">
 </head>
 <body>
   <header class="app-header">
     <div class="brand"><span class="brand-symbol" aria-hidden="true">⌖</span><h1>Homework 3 <span>Balance Lab</span></h1></div>
     <label class="problem-picker"><span class="sr-only">Choose a practice problem</span><select id="problemSelect" aria-label="Choose a practice problem"></select></label>
-    <div class="header-actions"><a id="worksheetLink" class="header-link" href="worksheet.pdf?v=2" target="_blank" rel="noopener">Worksheet PDF</a><button id="shareButton" type="button">Save / share</button><button id="fullscreenButton" type="button">Full screen</button><button id="helpButton" type="button" class="icon-button" aria-label="How the lab works">?</button></div>
+    <div class="header-actions"><a id="worksheetLink" class="header-link" href="worksheet.pdf?v=20261202-2" target="_blank" rel="noopener">Worksheet PDF</a><button id="shareButton" type="button">Save / share</button><button id="fullscreenButton" type="button">Full screen</button><button id="helpButton" type="button" class="icon-button" aria-label="How the lab works">?</button></div>
   </header>
 
   <main class="lab-layout">
@@ -60,10 +60,10 @@
   <dialog id="helpDialog" aria-labelledby="helpTitle">
     <div class="dialog-header"><h2 id="helpTitle">How the lab works</h2><button id="closeHelp" type="button" class="close-button" aria-label="Close help">×</button></div>
     <p>Work through the six practice problems with your worksheet. Enter a prediction, then test it. Back and Next keep your chosen values.</p>
-    <p>The bars and plates have uniform density. The bar's own mass counts in the balance. The simulation uses gravitational torque and rotational inertia about an ideal pivot.</p>
-    <p>For a horizontal plate, switch to top view to choose a support point on the grid. In 3D, drag to rotate the view or choose a camera angle. The opacity slider lets you see the support through the plate.</p>
+    <p>In Problem 1, the area of each square load shows its mass. A 1 × 1 grid square represents 1 kg. Each load acts at its center, and the bar’s own weight acts at its midpoint.</p>
+    <p>In Problems 2–5, choose the horizontal support position for a uniform upright plate. In Problem 6, choose both x and y on the top-view grid. Test balance releases the horizontal plate in 3D. Drag to rotate the camera, pinch to zoom, or adjust opacity to see the support through the plate.</p>
     <p>The supports are ideal joints. Slipping and surface collisions are not modeled. Failed tests stop at a finite tilt so the setup stays in view.</p>
   </dialog>
-  <script type="module" src="app.js?v=20261202-1"></script>
+  <script type="module" src="app.js?v=20261202-2"></script>
 </body>
 </html>

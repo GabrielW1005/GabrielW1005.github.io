@@ -16,38 +16,51 @@
   },
   {
     "id": 2,
-    "type": "loadPosition",
-    "title": "Position the sliding load",
-    "length": 16,
-    "barMass": 8,
-    "pivot": 10,
-    "known": [
-      {
-        "mass": 3,
-        "x": 2
-      }
+    "type": "plateX",
+    "title": "Balance a right-hand L",
+    "rects": [
+      [
+        0,
+        0,
+        14,
+        2
+      ],
+      [
+        12,
+        2,
+        2,
+        7
+      ]
     ],
-    "unknownMass": 8
-  },
-  {
-    "id": 3,
-    "type": "beamPivot",
-    "title": "Place the fulcrum",
-    "length": 18,
-    "barMass": 12,
-    "known": [
-      {
-        "mass": 8,
-        "x": 0
-      },
-      {
-        "mass": 16,
-        "x": 18
-      }
+    "polygon": [
+      [
+        0,
+        0
+      ],
+      [
+        14,
+        0
+      ],
+      [
+        14,
+        9
+      ],
+      [
+        12,
+        9
+      ],
+      [
+        12,
+        2
+      ],
+      [
+        0,
+        2
+      ]
     ]
   },
   {
-    "id": 4,
+    "id": 3,
     "type": "plateX",
     "title": "Balance a staircase",
     "rects": [
@@ -106,25 +119,90 @@
     ]
   },
   {
-    "id": 5,
-    "type": "plateXY",
-    "title": "Balance an offset plate",
+    "id": 4,
+    "type": "plateX",
+    "title": "Balance unequal towers",
     "rects": [
       [
         0,
         0,
-        8,
+        10,
         2
       ],
       [
-        4,
+        0,
         2,
-        4,
+        2,
         4
       ],
       [
+        7,
+        2,
+        3,
+        8
+      ]
+    ],
+    "polygon": [
+      [
+        0,
+        0
+      ],
+      [
+        10,
+        0
+      ],
+      [
+        10,
+        10
+      ],
+      [
+        7,
+        10
+      ],
+      [
+        7,
+        2
+      ],
+      [
+        2,
+        2
+      ],
+      [
+        2,
+        6
+      ],
+      [
+        0,
+        6
+      ]
+    ]
+  },
+  {
+    "id": 5,
+    "type": "plateX",
+    "title": "Balance a four-piece E",
+    "rects": [
+      [
+        0,
+        0,
+        2,
+        10
+      ],
+      [
+        2,
+        0,
+        12,
+        2
+      ],
+      [
+        2,
         4,
-        6,
+        4,
+        2
+      ],
+      [
+        2,
+        8,
         8,
         2
       ]
@@ -135,32 +213,48 @@
         0
       ],
       [
-        8,
+        14,
         0
       ],
       [
-        8,
-        6
-      ],
-      [
-        12,
-        6
-      ],
-      [
-        12,
-        8
-      ],
-      [
-        4,
-        8
-      ],
-      [
-        4,
+        14,
         2
+      ],
+      [
+        2,
+        2
+      ],
+      [
+        2,
+        4
+      ],
+      [
+        6,
+        4
+      ],
+      [
+        6,
+        6
+      ],
+      [
+        2,
+        6
+      ],
+      [
+        2,
+        8
+      ],
+      [
+        10,
+        8
+      ],
+      [
+        10,
+        10
       ],
       [
         0,
-        2
+        10
       ]
     ]
   },

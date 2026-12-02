@@ -1,24 +1,26 @@
-import * as P from './physics.js';
-import {createRenderer} from './render.js';
+import * as P from './physics.js?v=20261202-2';
+import {createRenderer} from './render.js?v=20261202-2';
 
 const $=id=>document.getElementById(id);
-const response=await fetch('./problems.json?v=20261202-1');
+const response=await fetch('./problems.json?v=20261202-2');
 if(!response.ok)throw Error('The homework data could not be loaded.');
 const data=await response.json();
 const problems=Array.isArray(data)?data:data.problems;
 const canvas=$('canvas');
 const renderer=createRenderer(canvas);
 const storageKey='homework-3-balance-v1';
-const blank=()=>({lab:'homework-3-balance',version:1,current:problems[0].id,values:{},solved:[]});
+const blank=()=>({lab:'homework-3-balance',version:2,current:problems[0].id,values:{},solved:[]});
 const clamp=(n,lo,hi)=>Math.max(lo,Math.min(hi,n));
 const format=n=>Number(n.toFixed(6)).toString();
 const presets={perspective:[.58,.66],front:[0,.18],side:[Math.PI/2,.18],overhead:[0,1.45]};
 
 function restore(raw){
-  if(!raw||raw.lab!=='homework-3-balance'||raw.version!==1||typeof raw.values!=='object'||!raw.values||!Array.isArray(raw.solved))throw Error('Invalid backup');
+  if(!raw||raw.lab!=='homework-3-balance'||![1,2].includes(raw.version)||typeof raw.values!=='object'||!raw.values||!Array.isArray(raw.solved))throw Error('Invalid backup');
   const clean=blank();
   for(const p of problems){
     if(p.id===raw.current)clean.current=p.id;
+    // The first and last tasks are the same in both editions.
+    if(raw.version===1&&p.id!==1&&p.id!==6)continue;
     if(raw.solved.includes(p.id))clean.solved.push(p.id);
     const input=raw.values[p.id];
     if(input&&Number.isFinite(input.x)){
@@ -306,45 +308,35 @@ function supported(){
 function makeModel(){
   if(problem.type==='plateX')return P.createLamina({rects:plateRects(),pivot:{x:values.x,y:0}});
   if(problem.type==='plateXY')return P.createPlate({rects:plateRects(),support:{x:values.x,y:values.y}});
-  const loads=problem.known.map(load=>({...load}));
-  if(problem.type==='mass')loads.push({x:problem.unknownX,mass:values.x});
-  if(problem.type==='loadPosition')loads.push({x:values.x,mass:problem.unknownMass});
-  const pivot=problem.type==='beamPivot'?values.x:problem.pivot;
-  return P.createBeam({length:problem.length,barMass:problem.barMass,pivot,loads});
+  const loads=[...problem.known,{x:problem.unknownX,mass:values.x}];
+  return P.createBeam({length:problem.length,barMass:problem.barMass,pivot:problem.pivot,loads});
 }
 function describe(){
   const p=problem,plate=p.type==='plateX'||p.type==='plateXY';
   $('stageBadge').textContent=plate?(p.type==='plateXY'?'HORIZONTAL PLATE':'UPRIGHT PLATE'):'BALANCE BEAM';
-  $('modelNote').textContent=plate?(p.type==='plateXY'?'Uniform flat plate on a point support.':'Uniform upright plate on a pivot.'):'Uniform bar with attached loads.';
+  $('modelNote').textContent=plate?(p.type==='plateXY'?'Uniform flat plate on a point support.':'Uniform upright plate on a pivot.'):'Each 1 × 1 square of load area represents 1 kg.';
   const rows=[];
   if(plate){
-    rows.push(row('Grid','1 square = 1 unit'));
-    const b=plateRects()[0];
+    rows.push(row('Grid','Each square is 1 × 1 unit'));
+    const rects=plateRects();
+    const b=p.type==='plateXY'?rects[0]:rects.find(r=>r.y===0);
     const xMax=Math.max(...p.polygon.map(q=>q[0]));
     const yMax=Math.max(...p.polygon.map(q=>q[1]));
     fields=[{key:'x',label:'Support x',unit:'grid units',min:0,max:xMax,step:1,initial:b.x+1}];
     if(p.type==='plateXY')fields.push({key:'y',label:'Support y',unit:'grid units',min:0,max:yMax,step:1,initial:b.y+1});
   }else{
     rows.push(row('Bar',`${p.length} m long · ${p.barMass} kg`));
-    if(p.type!=='beamPivot')rows.push(row('Fulcrum',`x = ${p.pivot} m`));
+    rows.push(row('Fulcrum',`x = ${p.pivot} m`));
     for(const l of p.known)rows.push(row('Attached load',`${l.mass} kg at x = ${l.x} m`));
-    if(p.type==='mass'){
-      rows.push(row('Adjustable mass',`at x = ${p.unknownX} m`));
-      fields=[{key:'x',label:'Unknown mass',unit:'kg',min:0,max:Math.max(40,2*p.barMass,...p.known.map(l=>2*l.mass)),step:1,initial:1}];
-    }else{
-      if(p.type==='loadPosition')rows.push(row('Movable load',`${p.unknownMass} kg`));
-      const label=p.type==='loadPosition'?'Load position x':'Fulcrum position x';
-      fields=[{key:'x',label,unit:'m',min:0,max:p.length,step:1,initial:1}];
-    }
+    rows.push(row('Adjustable mass',`at x = ${p.unknownX} m`));
+    fields=[{key:'x',label:'Unknown mass',unit:'kg',min:0,max:40,step:1,initial:1}];
   }
   $('dataTable').replaceChildren(...rows);
 }
 const prompts={
   mass:'Find the mass that balances the beam. Include the bar’s own weight at its midpoint.',
-  loadPosition:'Where should the movable load go to balance the beam? Measure x from the left end.',
-  beamPivot:'Place the fulcrum so the beam balances with both loads attached. Measure x from the left end.',
   plateX:'Find the horizontal center of mass of the upright plate. Place the support along the bottom edge, then release it.',
-  plateXY:'Find the x and y coordinates of the balance point. Place the support under the plate, then test it in 3D.'
+  plateXY:'Find both coordinates of the balance point. Tap the top-view grid or enter x and y, then test your support in 3D.'
 };
 function load(id){
   stop();trial='setup';pointers.clear();pinched=false;gesture=null;
@@ -361,7 +353,7 @@ function load(id){
   $('backButton').disabled=order===0;$('nextButton').disabled=order===problems.length-1;
   buildControls();
   [yaw,pitch]=presets.perspective;$('cameraPresets').value='perspective';$('zoom').value=1;
-  setView(problem.type==='plateXY');sim=makeModel();
+  $('showGrid').checked=true;setView(false);sim=makeModel();
   feedback('Choose your prediction, then test it.');save();draw();
 }
 for(const [i,p] of problems.entries()){

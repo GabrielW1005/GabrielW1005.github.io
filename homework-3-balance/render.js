@@ -1,4 +1,4 @@
-import {createCamera,pyramidFaces} from './camera.js';
+import {createCamera,pyramidFaces} from './camera.js?v=20261202-2';
 
 const COLORS=['#6ee7d0','#93b8ff','#f2c57c'];
 const ROTATE=(q,v)=>{
@@ -10,6 +10,15 @@ const ROTATE=(q,v)=>{
 const number=(v,d=2)=>Math.abs(v)<1e-9?'0':Number(v.toFixed(d)).toLocaleString('en-US');
 const getRects=p=>(p.rects||p.rectangles||[]).map(r=>Array.isArray(r)?{x:r[0],y:r[1],w:r[2],h:r[3]}:r);
 
+/** Square AREA encodes load mass. Its center is the actual point-mass location.
+ * The square is a diagram symbol, not extra rigid-body material or inertia. */
+export function beamLoadGeometry(load,pivot,angle=0){
+  const side=Math.sqrt(Math.max(0,load.mass)),half=side/2,co=Math.cos(angle),si=Math.sin(angle);
+  const rotate=(x,y)=>[pivot+(x-pivot)*co-y*si,(x-pivot)*si+y*co];
+  return {side,center:rotate(load.x,0),vertices:[[-half,-half],[half,-half],[half,half],[-half,half]].map(([dx,dy])=>rotate(load.x+dx,dy))};
+}
+
+
 /**
  * All coordinates returned by screenToSupport are in the worksheet's world
  * grid. Call with pointer coordinates relative to canvas.getBoundingClientRect.
@@ -19,6 +28,7 @@ const getRects=p=>(p.rects||p.rectangles||[]).map(r=>Array.isArray(r)?{x:r[0],y:
 export function createRenderer(canvas){
   const ctx=canvas.getContext('2d');
   let W=800,H=600,lastTransform=null;
+  const beamEnvelopes=new Map();
   function resize(){
     const b=canvas.getBoundingClientRect();W=b.width||canvas.width||800;H=b.height||canvas.height||600;
     const ratio=Math.min(globalThis.devicePixelRatio||1,2);canvas.width=Math.round(W*ratio);canvas.height=Math.round(H*ratio);ctx.setTransform(ratio,0,0,ratio,0,0);
@@ -33,58 +43,85 @@ export function createRenderer(canvas){
   function arrow(a,b,color='#f2c57c'){if(!a||!b)return;line(a,b,color,2);const theta=Math.atan2(b[1]-a[1],b[0]-a[0]);line(b,[b[0]-9*Math.cos(theta-.4),b[1]-9*Math.sin(theta-.4)],color,2);line(b,[b[0]-9*Math.cos(theta+.4),b[1]-9*Math.sin(theta+.4)],color,2);}
   function triangle(p){poly([p,[p[0]-17,p[1]+31],[p[0]+17,p[1]+31]],'#304c64','#c7dae8',1.6);}
   function bounds(rs){return {minX:Math.min(0,...rs.map(r=>r.x)),maxX:Math.max(1,...rs.map(r=>r.x+r.w)),minY:Math.min(0,...rs.map(r=>r.y)),maxY:Math.max(1,...rs.map(r=>r.y+r.h))};}
-  function flatTransform(rs,zoom=1){
-    const b=bounds(rs),spanX=b.maxX-b.minX,spanY=b.maxY-b.minY,s=Math.min((W-135)/spanX,(H-200)/spanY)*zoom;
-    const cx=(b.minX+b.maxX)/2,cy=(b.minY+b.maxY)/2,ox=W/2-cx*s,oy=H*.46+cy*s;
+  function transformForBounds(b,zoom=1){
+    const spanX=Math.max(1,b.maxX-b.minX),spanY=Math.max(1,b.maxY-b.minY),s=Math.min((W-120)/spanX,(H-165)/spanY)*zoom;
+    const cx=(b.minX+b.maxX)/2,cy=(b.minY+b.maxY)/2,ox=W/2-cx*s,oy=H*.47+cy*s;
     return {...b,s,ox,oy,point:(x,y)=>[ox+x*s,oy-y*s]};
   }
-  function grid(t,enabled=true){
+  function flatTransform(rs,zoom=1,extra=[]){
+    const b=bounds(rs);
+    if(extra.length){b.minX=Math.min(b.minX,...extra.map(v=>v[0]));b.maxX=Math.max(b.maxX,...extra.map(v=>v[0]));b.minY=Math.min(b.minY,...extra.map(v=>v[1]));b.maxY=Math.max(b.maxY,...extra.map(v=>v[1]));}
+    return transformForBounds(b,zoom);
+  }
+  function grid(t,enabled=true,units=''){
     if(!enabled)return;
-    const labelStep=t.s<25?2:1;
+    const labelStep=t.s<23?2:1;
     for(let x=Math.ceil(t.minX);x<=t.maxX;x++){
-      line(t.point(x,t.minY),t.point(x,t.maxY),x===0?'#8aa0b4':'#263d50',x===0?1.4:1);
-      if(x%labelStep===0)text(x,...t.point(x,t.minY-.45),'#9fb2c4',14);
+      line(t.point(x,t.minY),t.point(x,t.maxY),x===0?'#8aa0b4':'#293f51',x===0?1.4:1);
+      if(x%labelStep===0)text(x,...t.point(x,t.minY-.48),'#9fb2c4',14);
     }
     for(let y=Math.ceil(t.minY);y<=t.maxY;y++){
-      line(t.point(t.minX,y),t.point(t.maxX,y),y===0?'#8aa0b4':'#263d50',y===0?1.4:1);
-      if(y!==0&&y%labelStep===0)text(y,...t.point(t.minX-.42,y),'#9fb2c4',14);
+      line(t.point(t.minX,y),t.point(t.maxX,y),y===0?'#8aa0b4':'#293f51',y===0?1.4:1);
+      if(y%labelStep===0)text(y,...t.point(t.minX-.48,y),'#9fb2c4',14);
     }
-    text('x',...t.point(t.maxX+.55,t.minY),'#e0eaf3',17);text('y',...t.point(t.minX,t.maxY+.55),'#e0eaf3',17);
+    const xAxisY=t.minY<=0&&t.maxY>=0?0:t.minY,yAxisX=t.minX<=0&&t.maxX>=0?0:t.minX;
+    text(units?`x (${units})`:'x',...t.point(t.maxX+.6,xAxisY),'#e0eaf3',16);
+    text(units?`y (${units})`:'y',...t.point(yAxisX,t.maxY+.55),'#e0eaf3',16);
   }
   function drawBeam(p,values,s,o){
-    const L=s.length,scale=Math.min((W-160)/L,(H-195)/5)*o.zoom,pivot=s.pivot,base=[W/2+(pivot-L/2)*scale,H*.43],a=s.angle||0;
-    const point=x=>[base[0]+(x-pivot)*scale*Math.cos(a),base[1]-(x-pivot)*scale*Math.sin(a)];
-    const unit=p.unitPosition||'m',mode=p.mode||p.type||p.kind;
-    // This baseline always denotes initial x coordinates, not a moving ruler.
-    const baseline=H*.73;
-    if(o.showGrid){
-      line([W/2-L*scale/2,baseline],[W/2+L*scale/2,baseline],'#6c8194');
-      const step=scale<26?2:1;
-      for(let x=0;x<=L;x++){const sx=W/2+(x-L/2)*scale;line([sx,baseline-4],[sx,baseline+4],'#a2b4c5');if(x%step===0||x===L)text(x,sx,baseline+22,'#a9bacb',14);}
-      text(`x (${unit}) · positions before release`,W/2,baseline+51,'#9db2c5',15);
+    const L=s.length,pivot=s.pivot,a=s.angle||0,unit=p.unitPosition||'m',mode=p.mode||p.type||p.kind;
+    const symbols=s.loads.map(load=>beamLoadGeometry(load,pivot,a));
+    const maximumMass=o.massMax??p.massMax??40;
+    const rotated=(x,y=0)=>[pivot+(x-pivot)*Math.cos(a)-y*Math.sin(a),(x-pivot)*Math.sin(a)+y*Math.cos(a)];
+    const barCorners=[[0,-.11],[L,-.11],[L,.11],[0,.11]].map(v=>rotated(...v));
+    // Fixed world-grid framing includes every legal input and every release
+    // pose through the 60-degree stop. It never follows or rotates with a load.
+    const pivots=/pivot|fulcrum/i.test(String(mode))?[0,L]:[pivot];
+    const referenceLoads=s.loads.map((load,i)=>{
+      const adjustable=i===s.loads.length-1;
+      return {mass:mode==='mass'&&adjustable?maximumMass:load.mass,positions:/position/i.test(String(mode))&&adjustable?[0,L]:[load.x]};
+    });
+    const frameKey=JSON.stringify([L,pivots,referenceLoads]);
+    let b=beamEnvelopes.get(frameKey);
+    if(!b){
+      const reference=[];
+      for(const referencePivot of pivots)for(let degrees=-60;degrees<=60;degrees+=5){
+        const theta=degrees*Math.PI/180,co=Math.cos(theta),si=Math.sin(theta);
+        for(const [x,y]of [[0,-.11],[L,-.11],[L,.11],[0,.11]])reference.push([referencePivot+(x-referencePivot)*co-y*si,(x-referencePivot)*si+y*co]);
+        for(const load of referenceLoads)for(const x of load.positions)reference.push(...beamLoadGeometry({x,mass:load.mass},referencePivot,theta).vertices);
+      }
+      // One unit of padding covers labels and the tiny last-step overshoot.
+      b={minX:Math.min(...reference.map(v=>v[0]))-1,maxX:Math.max(...reference.map(v=>v[0]))+1,minY:Math.min(...reference.map(v=>v[1]))-1,maxY:Math.max(...reference.map(v=>v[1]))+1};
+      beamEnvelopes.set(frameKey,b);
     }
-    line(point(0),point(L),'#7396b2',13);line(point(0),point(L),'#c6dae8',2);
+    const t=transformForBounds(b,o.zoom),point=x=>t.point(...rotated(x)),base=point(pivot);
+    grid(t,o.showGrid,unit);
+    poly(barCorners.map(v=>t.point(...v)),'#779ab3','#c6dae8',1.4);
     triangle(base);
     const largest=Math.max(s.barMass,...s.loads.map(l=>l.mass),1),forceScale=68/largest;
     const nearbyLoads=s.loads.some((l,i)=>s.loads.some((other,j)=>j<i&&Math.hypot(point(l.x)[0]-point(other.x)[0],point(l.x)[1]-point(other.x)[1])<105));
     s.loads.forEach((l,i)=>{
-      const q=point(l.x),variable=i===s.loads.length-1&&!/pivot|fulcrum/.test(String(mode).toLowerCase()),color=variable?COLORS[0]:COLORS[1],radius=Math.min(29,9+Math.sqrt(Math.max(0,l.mass))*2.1);
-      const stagger=nearbyLoads?(i%2)*28:0;
-      dot(q,radius,color);text(`${number(l.mass)} kg`,q[0],q[1]-radius-26-stagger,color,18);text(`x = ${number(l.x)} ${unit}`,q[0],q[1]+radius+24+stagger,'#d1e0ec',15);
+      const symbol=symbols[i],q=t.point(...symbol.center),variable=i===s.loads.length-1&&!/pivot|fulcrum/.test(String(mode).toLowerCase()),color=variable?COLORS[0]:COLORS[1],vertices=symbol.vertices.map(v=>t.point(...v));
+      if(l.mass>0)poly(vertices,color+'35',color,2);else cross(q,color,5);
+      cross(q,color,4);
+      const stagger=nearbyLoads?(i%2)*26:0,top=Math.min(...vertices.map(v=>v[1])),bottom=Math.max(...vertices.map(v=>v[1]));
+      text(`${number(l.mass)} kg`,q[0],top-21-stagger,color,18);text(`start x = ${number(l.x)} ${unit}`,q[0],bottom+22+stagger,'#d1e0ec',15);
       if(o.showForces&&l.mass>0)arrow(q,[q[0],q[1]+l.mass*forceScale]);
     });
     const center=point(L/2);dot(center,4,COLORS[2]);
-    const midpointCrowded=s.loads.some(l=>Math.hypot(point(l.x)[0]-center[0],point(l.x)[1]-center[1])<85);
-    if(midpointCrowded)text(`bar: ${number(s.barMass)} kg · midpoint x = ${number(L/2)}`,center[0],center[1]-88,COLORS[2],16);
-    else{text(`bar: ${number(s.barMass)} kg`,center[0],center[1]-45,COLORS[2],17);text(`midpoint x = ${number(L/2)}`,center[0],center[1]-70,'#b8c9d8',14);}
+    // The bar's own mass is independent of the square-area convention.
+    const barLabel=[W/2,76];text(`bar: ${number(s.barMass)} kg · start midpoint x = ${number(L/2)} ${unit}`,barLabel[0],barLabel[1],COLORS[2],16);
+    line(center,[barLabel[0],barLabel[1]+12],COLORS[2],1,[3,4]);
     if(o.showForces&&s.barMass>0)arrow(center,[center[0],center[1]+s.barMass*forceScale]);
-    text(`fulcrum x = ${number(pivot)} ${unit}`,base[0],base[1]+68,'#dce8f1',16);
-    lastTransform={kind:'beam',xFromScreen:x=>(x-W/2)/scale+L/2};
-    return {kind:'beam',tilt:Math.abs(a),readout:`Tilt ${number(a*180/Math.PI,1)}° · uniform bar + attached loads`};
+    text(`fulcrum x = ${number(pivot)} ${unit}`,base[0],base[1]+55,'#dce8f1',16);
+    lastTransform={kind:'beam',...t,xFromScreen:x=>(x-t.ox)/t.s,symbols,referenceGrid:b};
+    return {kind:'beam',tilt:Math.abs(a),readout:`Tilt ${number(a*180/Math.PI,1)}° · load square area = mass in kg`};
   }
   function drawLamina(p,values,s,o){
-    const rs=s.rects?.length?s.rects:getRects(p),t=flatTransform(rs,o.zoom),pivot=s.pivot||{x:values.x,y:0},a=s.angle||0;
-    const point=(x,y)=>{const dx=x-pivot.x,dy=y-pivot.y;return t.point(pivot.x+dx*Math.cos(a)-dy*Math.sin(a),pivot.y+dx*Math.sin(a)+dy*Math.cos(a));};
+    const rs=s.rects?.length?s.rects:getRects(p),pivot=s.pivot||{x:values.x,y:0},a=s.angle||0;
+    const world=(x,y)=>{const dx=x-pivot.x,dy=y-pivot.y;return[pivot.x+dx*Math.cos(a)-dy*Math.sin(a),pivot.y+dx*Math.sin(a)+dy*Math.cos(a)];};
+    const pose=rs.flatMap(r=>[[r.x,r.y],[r.x+r.w,r.y],[r.x+r.w,r.y+r.h],[r.x,r.y+r.h]].map(v=>world(...v))),t=flatTransform(rs,o.zoom,pose);
+    const point=(x,y)=>t.point(...world(x,y));
     grid(t,o.showGrid);
     rs.forEach((r,i)=>{const color=COLORS[i%COLORS.length];poly([[r.x,r.y],[r.x+r.w,r.y],[r.x+r.w,r.y+r.h],[r.x,r.y+r.h]].map(v=>point(...v)),color+'2b',color);});
     if(o.showForces){const maxArea=Math.max(...rs.map(r=>r.w*r.h));rs.forEach((r,i)=>{const q=point(r.x+r.w/2,r.y+r.h/2);dot(q,3,COLORS[i%3]);arrow(q,[q[0],q[1]+64*r.w*r.h/maxArea]);});}
@@ -106,6 +143,16 @@ export function createRenderer(canvas){
     const camera=createCamera({width:W,height:H,yaw:o.yaw,pitch:o.pitch,scale,distance:span*3,center:[(b.minX+b.maxX)/2,(b.minY+b.maxY)/2,-height*.23],screenCenter:[W*.49,H*.49]});
     const thick=.12,q=s.q||[1,0,0,0],world=(x,y,z=thick)=>{const v=ROTATE(q,[x-support.x,y-support.y,z]);return[v[0]+support.x,v[1]+support.y,v[2]];};
     const project=(x,y,z=thick)=>camera.project(world(x,y,z));
+    if(o.showGrid){
+      const z=0,minX=Math.floor(b.minX)-1,maxX=Math.ceil(b.maxX)+1,minY=Math.floor(b.minY)-1,maxY=Math.ceil(b.maxY)+1;
+      for(let x=minX;x<=maxX;x++)line(camera.project([x,minY,z]),camera.project([x,maxY,z]),x===0?'#829aaf':'#324b60',x===0?1.5:1);
+      for(let y=minY;y<=maxY;y++)line(camera.project([minX,y,z]),camera.project([maxX,y,z]),y===0?'#829aaf':'#324b60',y===0?1.5:1);
+      const step=scale<28?2:1;
+      for(let x=Math.ceil(b.minX);x<=b.maxX;x++)if(x%step===0){const a=camera.project([x,minY-.4,z]);if(a)text(x,...a,'#b3c7d7',14);}
+      for(let y=Math.ceil(b.minY);y<=b.maxY;y++)if(y%step===0){const a=camera.project([minX-.4,y,z]);if(a)text(y,...a,'#b3c7d7',14);}
+      const xa=camera.project([maxX+.65,0,z]),ya=camera.project([0,maxY+.65,z]);if(xa)text('x',...xa,'#e0eaf3',17);if(ya)text('y',...ya,'#e0eaf3',17);
+      text('Fixed reference grid · z = 0',W/2,31,'#a6bbce',15);
+    }
     const faces=pyramidFaces({x:support.x,y:support.y,height,halfWidth:height*.34}).map((f,i)=>({...f,fill:['#91a6b9','#506f8c','#bccbd6','#708ca4','#354d62'][i],stroke:'#c7d9e6',alpha:1}));
     const outline=p.polygon||p.outline;
     if(outline){outline.forEach((v,i)=>{const next=outline[(i+1)%outline.length];faces.push({vertices:[world(...v,0),world(...next,0),world(...next,thick),world(...v,thick)],fill:'#a9c8da',stroke:'#b7d0df',alpha:Math.min(1,o.opacity+.2)});});}
@@ -113,16 +160,14 @@ export function createRenderer(canvas){
     faces.sort((a,b)=>camera.faceDepth(b.vertices)-camera.faceDepth(a.vertices));
     for(const f of faces){ctx.save();ctx.globalAlpha=f.alpha;poly(f.vertices.map(camera.project),f.fill,f.stroke);ctx.restore();}
     if(o.showGrid){
-      const inside=(x,y)=>rs.some(r=>x>=r.x&&x<=r.x+r.w&&y>=r.y&&y<=r.y+r.h);
-      for(let x=Math.ceil(b.minX);x<=b.maxX;x++)for(let y=Math.ceil(b.minY);y<=b.maxY;y++)if(inside(x,y))dot(project(x,y,thick+.015),1.4,'#d1e0ea');
-      const step=scale<30?2:1;
-      for(let x=Math.ceil(b.minX);x<=b.maxX;x++)if(x%step===0){const a=project(x,b.minY-.55);if(a)text(x,...a,'#b3c7d7',14);}
-      for(let y=Math.ceil(b.minY);y<=b.maxY;y++)if(y!==0&&y%step===0){const a=project(b.minX-.5,y);if(a)text(y,...a,'#b3c7d7',14);}
-      const xa=project(b.maxX+.6,b.minY),ya=project(b.minX,b.maxY+.7);if(xa)text('x',...xa,'#dfebf3',17);if(ya)text('y',...ya,'#dfebf3',17);
+      for(const r of rs){
+        for(let x=Math.ceil(r.x);x<=r.x+r.w;x++)line(project(x,r.y,thick+.01),project(x,r.y+r.h,thick+.01),'#b3cedb66',.7);
+        for(let y=Math.ceil(r.y);y<=r.y+r.h;y++)line(project(r.x,y,thick+.01),project(r.x+r.w,y,thick+.01),'#b3cedb66',.7);
+      }
     }
     if(o.showForces){const maxArea=Math.max(...rs.map(r=>r.w*r.h));rs.forEach((r,i)=>{const g=world(r.x+r.w/2,r.y+r.h/2),a=camera.project(g),end=camera.project([g[0],g[1],g[2]-2.5*r.w*r.h/maxArea]);if(a){dot(a,3,COLORS[i%3]);arrow(a,end);}});}
     const tip=camera.project([support.x,support.y,0]),foot=camera.project([support.x,support.y,-height]);dot(tip,4,COLORS[0]);if(foot)text(`fulcrum (${number(support.x)}, ${number(support.y)})`,foot[0],foot[1]+26,COLORS[0],16);
-    lastTransform={kind:'3d',camera};
+    lastTransform={kind:'3d',camera,referenceGrid:{...b,z:0}};
     const normal=ROTATE(q,[0,0,1]),tilt=Math.acos(Math.max(-1,Math.min(1,normal[2])));
     return {kind:'3d',tilt,readout:`Tilt ${number(tilt*180/Math.PI,1)}° · drag to rotate the camera`};
   }
