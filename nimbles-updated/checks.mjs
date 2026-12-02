@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
-import {createState,step,validateState,createChild,addChild,queueBreeding,setWeather,defend,dash} from './sim.js?v=20261202expedition';
-import {HABITATS,TRAITS,ANIMALS} from './data.js?v=20261202expedition';
-import {MUTATIONS,getMutationLevel,mutationCost,mutationChoices,chooseMutation,bankMutation,traitStats,canReproduce,breedingReady,getTemperature} from './evolution.js?v=20261202expedition';
+import {createState,step,validateState,createChild,addChild,queueBreeding,setWeather,defend,dash} from './sim.js?v=20261202biodiversity';
+import {HABITATS,TRAITS,ANIMALS,PLANTS} from './data.js?v=20261202biodiversity';
+import {MUTATIONS,getMutationLevel,mutationCost,mutationChoices,chooseMutation,bankMutation,traitStats,canReproduce,breedingReady,getTemperature} from './evolution.js?v=20261202biodiversity';
 
 const started=performance.now(),originalRandom=Math.random;
 let seed=918273;
@@ -13,7 +13,7 @@ function run(s,seconds,{mutations=false,checkpoint=false,onStep}={}){
  for(let i=0;i<Math.ceil(seconds/.1);i++){
   step(s,.1,{});
   if(mutations&&s.evolution.choicesPending){const choices=mutationChoices(s);const choice=choices.find(c=>mutationCost(s,c.id)<=s.evolution.points);if(choice)assert(chooseMutation(s,choice.id).ok);else bankMutation(s);}
-  if(checkpoint&&i%600===0){const restored=validateState(copy(s));assert.equal(restored.version,2);assert.equal(restored.habitat,HABITATS[s.level]);assert.equal(restored.stats.births,s.stats.births);}
+  if(checkpoint&&i%600===0){const restored=validateState(copy(s));assert.equal(restored.version,2);assert.equal(restored.habitat,HABITATS[s.level]);assert.equal(restored.stats.births,s.stats.births);const living=s.entities.filter(e=>e.hp>0);assert(living.length+living.filter(e=>e.pregnancy||e.wildPregnancy).length<=88);assert(live(s).length+live(s).filter(e=>e.pregnancy).length<=32);assert(s.world.bushes.every(p=>p.food>=0&&p.food<=PLANTS[p.kind||'berry'].capacity));assert(s.world.ponds.every(p=>p.water>=0&&p.water<=p.waterCapacity&&p.aquaticFood>=0&&p.aquaticFood<=p.foodCapacity));}
   onStep?.(s);
  }
  return s;
@@ -45,7 +45,7 @@ try {
  // Autonomous courtship and pregnancy produce one birth, and their pending state survives saving.
  const family=fresh();let pregnancySnapshot=null;run(family,80,{onStep:s=>{if(!pregnancySnapshot&&live(s).some(e=>e.pregnancy))pregnancySnapshot=copy(s);}});assert(family.stats.courtships>0,'A well-fed male initiates courtship.');assert(family.stats.births>=1,'The founders produce their first offspring within eighty seconds.');assert(pregnancySnapshot,'A pregnancy is represented explicitly.');const resumed=validateState(pregnancySnapshot);assert(live(resumed).some(e=>e.pregnancy?.child));const before=resumed.stats.births;resumed.autoBreed=false;run(resumed,12);assert.equal(resumed.stats.births,before+1,'A saved pregnancy completes once.');
  const fatherLost=validateState(copy(pregnancySnapshot)),expectant=live(fatherLost).find(e=>e.pregnancy),fatherId=expectant.pregnancy.fatherId,previousBirths=fatherLost.stats.births;fatherLost.autoBreed=false;const father=fatherLost.entities.find(e=>e.id===fatherId);father.energy=0;father.hp=.01;father.auto=false;run(fatherLost,12);assert.equal(fatherLost.stats.births,previousBirths+1,'A fertilized pregnancy does not depend on the father surviving.');assert(fatherLost.entities.some(e=>e.origin==='born'&&e.parents.includes(fatherId)),'The offspring retains paternal ancestry after the father is lost.');
- let observedRejections=family.stats.rejections;for(let i=0;i<4&&observedRejections===0;i++){const trial=fresh();run(trial,100);observedRejections+=trial.stats.rejections;}assert(observedRejections>0,'Some courtships are rejected and retried.');
+ const declined=fresh();declined.entities=live(declined);const decliningFemale=live(declined).find(e=>e.sex==='F'),retryingMale=live(declined).find(e=>e.sex==='M');for(const e of [decliningFemale,retryingMale]){prepare(e,declined);e.auto=false;}retryingMale.x=decliningFemale.x+40;retryingMale.y=decliningFemale.y;decliningFemale.energy=30;decliningFemale.courtPartner=retryingMale.id;retryingMale.courtPartner=decliningFemale.id;decliningFemale.courtTime=retryingMale.courtTime=1.95;run(declined,.1);assert.equal(declined.stats.rejections,1,'A female who loses readiness during courtship can reject the attempt.');assert(retryingMale.rejectionCooldown>0);assert.equal(decliningFemale.courtPartner,null);assert.equal(retryingMale.courtPartner,null);decliningFemale.energy=traitStats(decliningFemale,declined).maxEnergy;run(declined,14);assert(declined.stats.courtships>1,'The pair retries courtship after its rejection recovery.');
 
  // Manual breeding queues the engine-owned pregnancy before any explanatory animation opens.
  const manual=fresh(),manualFemale=live(manual).find(e=>e.sex==='F'),manualMale=live(manual).find(e=>e.sex==='M');prepare(manualFemale,manual);prepare(manualMale,manual);manualFemale.courtPartner=manualMale.id;manualMale.courtPartner=manualFemale.id;manualFemale.courtTime=manualMale.courtTime=1.2;
@@ -68,7 +68,7 @@ try {
 
  const summary=[];
  for(let level=0;level<HABITATS.length;level++){
-  const s=createState(level);run(s,600,{mutations:true,checkpoint:true});const restored=validateState(copy(s));assert.equal(restored.habitat,HABITATS[level]);assert(s.entities.filter(e=>e.hp>0).length<=88);assert(live(s).length<=32);assert(s.entities.every(e=>Number.isFinite(e.x)&&Number.isFinite(e.y)&&Number.isFinite(e.hp)&&Number.isFinite(e.energy)&&e.x>=0&&e.x<=s.world.w&&e.y>=0&&e.y<=s.world.h));assert(s.effects.length<=40);assert(s.events.length<=8);assert(s.season.cycle>=1);summary.push({habitat:HABITATS[level].name,nimbles:live(s).length,births:s.stats.births,wildBirths:s.stats.wildBirths,wildGeneration:s.stats.wildGeneration});
+  const s=createState(level);run(s,600,{mutations:true,checkpoint:true});const restored=validateState(copy(s));assert.equal(restored.habitat,HABITATS[level]);const livingEntities=s.entities.filter(e=>e.hp>0),reserved=livingEntities.filter(e=>e.pregnancy||e.wildPregnancy).length;assert(livingEntities.length+reserved<=88);assert(live(s).length+live(s).filter(e=>e.pregnancy).length<=32);assert(s.entities.every(e=>Number.isFinite(e.x)&&Number.isFinite(e.y)&&Number.isFinite(e.hp)&&Number.isFinite(e.energy)&&e.x>=0&&e.x<=s.world.w&&e.y>=0&&e.y<=s.world.h));assert(s.effects.length<=40);assert(s.events.length<=8);assert(s.season.cycle>=1);summary.push({habitat:HABITATS[level].name,nimbles:live(s).length,births:s.stats.births,wildBirths:s.stats.wildBirths,wildGeneration:s.stats.wildGeneration});
  }
- console.table(summary);console.log(`PASS: v2 quiet opening; charged choices and ability locks; inheritance/clones/directed mutations; trait tradeoffs; real seasons; autonomous courtship/pregnancy/rejections; queued manual breeding and habitat-transfer identity; wildlife reproduction/death; v1 migration; corrupt saves; ten-minute bounded simulations in all ten habitats. ${((performance.now()-started)/1000).toFixed(1)}s`);
+ console.table(summary);console.log(`PASS: v2 quiet opening; charged choices and ability locks; inheritance/clones/directed mutations; trait tradeoffs; real seasons; autonomous courtship/pregnancy/rejections; queued manual breeding and habitat-transfer identity; wildlife reproduction/death; v1 migration; corrupt saves; ten-minute bounded simulations in all ${HABITATS.length} habitats. ${((performance.now()-started)/1000).toFixed(1)}s`);
 } finally {Math.random=originalRandom;}

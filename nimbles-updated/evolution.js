@@ -1,6 +1,9 @@
-import {TRAITS,ANIMALS,SEASONS,geneLevel,clamp} from './data.js?v=20261202expedition';
+import {TRAITS,ANIMALS,SEASONS,geneLevel,clamp} from './data.js?v=20261202biodiversity';
 
 const DETAILS={
+ spines:['Defensive spines','Future offspring grow visible quills that reduce damage and prick attackers at close range.','Quills add food upkeep and weight, reducing speed.','✹'],
+ venom:['Venom bite','Successful bites can poison a target briefly, shown by green droplets and a fading toxin effect.','Venom glands use extra food; poison takes time and does not stop a chase immediately.','♧'],
+ sail:['Cooling crest','A colorful dorsal crest sheds heat and makes thermal adaptations visible.','Exposed crests lose heat in cold weather and increase water needs.','◭'],
  coat:['Patterned coat','An inherited coat color strengthens an unlocked Camouflage trait in matching habitats.','The same color can stand out after travel or seasonal change. Camouflage unlocks separately.','◒'],
  camo:['Camouflage','An offspring blends into its habitat, shown by transparency. Hunters detect it at shorter distances, and concealed hunters can approach prey more closely.','Concealment needs energy. Moving weakens it; eating and fighting reveal the animal, and nearby enemies can still detect it.','◌'],
  fur:['Insulating fur','An offspring grows a thicker visible coat and loses less heat in cold weather.','Thick fur traps heat and costs energy to maintain.','❋'],
@@ -16,6 +19,9 @@ const DETAILS={
 };
 export const MUTATIONS=[
  ...TRAITS.map(t=>{const d=DETAILS[t.key];return{id:t.key,key:t.key,name:d[0],description:d[1],tradeoff:d[2],icon:d[3],maxLevel:2,cost:2,kind:'trait'};}),
+ {id:'leap',key:'leap',name:'Spring leap',description:'Leap away from danger with a visible arc and a short burst of speed, including over shallow water.',tradeoff:'Leaping spends food energy and water, then needs a recovery cooldown.',icon:'↗',maxLevel:2,cost:3,kind:'ability'},
+ {id:'burrow',key:'burrow',name:'Emergency burrow',description:'Dig into dry ground to hide briefly and absorb less damage. A visible soil mound marks the hiding place.',tradeoff:'Digging costs food, prevents feeding while hidden, and cannot be used in water.',icon:'⌄',maxLevel:2,cost:3,kind:'ability'},
+ {id:'alarm',key:'alarm',name:'Alarm call',description:'Send a visible sound pulse that briefly startles nearby hunters and helps the colony escape.',tradeoff:'Calling uses food energy and has a cooldown; it reveals a concealed caller.',icon:'◔',maxLevel:2,cost:3,kind:'ability'},
  {id:'asexual',key:'asexual',name:'Asexual budding',description:'Unlock one-parent budding. A clone copies its parent’s alleles and sex, except mutation.',tradeoff:'Budding costs one parent more energy and produces little new genetic variation.',icon:'◎',maxLevel:1,cost:3,kind:'ability'},
  {id:'fertility',key:'fertility',name:'Faster recovery',description:'Shorten the time between reproductive attempts for the lineage.',tradeoff:'Pregnancy and budding require more energy, so food becomes more important.',icon:'♥',maxLevel:2,cost:3,kind:'ability'},
  {id:'longevity',key:'longevity',name:'Longer lifespan',description:'Future Nimbles have a longer natural lifespan, giving more time to reproduce and explore.',tradeoff:'Longer-lived bodies require more daily food; new offspring gain the lifespan benefit.',icon:'⌛',maxLevel:2,cost:4,kind:'ability'},
@@ -56,19 +62,20 @@ export function setTraitTarget(state,id,target){
  state.events.unshift({text,time:state.time});state.events=state.events.slice(0,8);return{ok:true,reason:text};
 }
 export function bankMutation(state){if(!state?.evolution?.choicesPending)return false;state.evolution.choicesPending=false;return true;}
+export const dietOf=entity=>['herbivore','carnivore','omnivore'].includes(entity?.diet)?entity.diet:ANIMALS[entity?.type]?.diet||'omnivore';
 export function traitStats(entity,state){
  const level=k=>geneLevel(entity,k),spec=ANIMALS[entity.type],isNimble=entity.type==='nimble',size=level('size'),armor=level('armor'),fat=level('fat'),legs=level('legs'),fur=level('fur'),ears=level('ears');
- const baseMass=isNimble?1:({croc:5,wolf:2.8,fox:1.4,hawk:.7,rabbit:.45,fish:.12,frog:.1,beetle:.035,grasshopper:.025}[entity.type]||1);
+ const baseMass=isNimble?1:spec?.mass||({croc:5,wolf:2.8,fox:1.4,hawk:.7,rabbit:.45,fish:.12,frog:.1,beetle:.035,grasshopper:.025}[entity.type]||1);
  const mass=baseMass*(1+size*.48+armor*.17+fat*.22),coldAdapt=isNimble?getMutationLevel(state,'coldTolerance'):0,heatAdapt=isNimble?getMutationLevel(state,'heatTolerance'):0,longevity=isNimble?getMutationLevel(state,'longevity'):0;
  return{
-  speed:Math.max(15,(isNimble?76:spec?.speed||50)+legs*13-size*7-armor*6-fat*3),
+  speed:Math.max(15,(isNimble?76:spec?.speed||50)+legs*13-size*7-armor*6-fat*3-level('spines')*3),
   maxHp:Math.round((isNimble?100:spec?.hp||50)*(1+size*.26+armor*.12)),
   maxEnergy:100+fat*23+size*12,
-  foodNeed:(isNimble?.21:.15)+size*.15+legs*.045+armor*.045+fur*.028+level('horns')*.035+level('claws')*.045+level('webbing')*.018+level('tail')*.016+level('camo')*.045+(coldAdapt+heatAdapt)*.025+longevity*.035,
-  mass,insulation:fur*8+fat*2+size*1.8-ears*1.3+coldAdapt*5,
-  heatPenalty:fur*4+fat*1.5+size*2-ears*5+coldAdapt*.7-heatAdapt*4,waterNeed:.18+heatAdapt*.035,
-  attack:isNimble?3+level('claws')*10+level('horns')*8+size*5:(spec?.damage||3)*(1+level('claws')*.16+size*.12),
-  defense:Math.min(.48,armor*.17+size*.035)
+  foodNeed:(isNimble?.21:.15)+size*.15+legs*.045+armor*.045+fur*.028+level('horns')*.035+level('claws')*.045+level('webbing')*.018+level('tail')*.016+level('camo')*.045+level('spines')*.035+level('venom')*.055+level('sail')*.025+(isNimble&&dietOf(entity)==='omnivore'?.015:0)+(coldAdapt+heatAdapt)*.025+longevity*.035,
+  mass,insulation:fur*8+fat*2+size*1.8-ears*1.3+coldAdapt*5-level('sail')*2,
+  heatPenalty:fur*4+fat*1.5+size*2-ears*5+coldAdapt*.7-heatAdapt*4-level('sail')*4,waterNeed:.18+heatAdapt*.035+level('sail')*.025,
+  attack:isNimble?(dietOf(entity)==='carnivore'?9:3)+level('claws')*10+level('horns')*8+size*5:(spec?.damage||3)*(1+level('claws')*.16+size*.12),
+  defense:Math.min(.58,armor*.17+size*.035+level('spines')*.055+(spec?.spines||0)*.035)
  };
 }
 export function canReproduce(state,mode='sexual'){return mode==='sexual'||(mode==='asexual'&&getMutationLevel(state,'asexual')>0);}
