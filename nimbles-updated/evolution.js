@@ -1,4 +1,4 @@
-import {TRAITS,ANIMALS,SEASONS,geneLevel,clamp} from './data.js?v=20261203major';
+import {TRAITS,ANIMALS,SEASONS,geneLevel,clamp} from './data.js?v=20261203pages';
 
 const DETAILS={
  spines:['Defensive spines','Future offspring grow visible quills that reduce damage and prick attackers at close range.','Quills add food upkeep and weight, reducing speed.','✹'],

@@ -1,9 +1,9 @@
-import {HABITATS,TRAITS,ANIMALS,PLANTS,TREE_TYPES,SEASONS,SEASON_LENGTH,geneLevel,clamp,rng} from './data.js?v=20261203major';
-import {MUTATIONS,getMutationLevel,traitStats,canReproduce,breedingReady,individualBreedingStatus,dietOf,growthProfile,developmentPhase,fertileWindow,getTemperature} from './evolution.js?v=20261203major';
+import {HABITATS,TRAITS,ANIMALS,PLANTS,TREE_TYPES,SEASONS,SEASON_LENGTH,geneLevel,clamp,rng} from './data.js?v=20261203pages';
+import {MUTATIONS,getMutationLevel,traitStats,canReproduce,breedingReady,individualBreedingStatus,dietOf,growthProfile,developmentPhase,fertileWindow,getTemperature} from './evolution.js?v=20261203pages';
 
-import {detectionRange} from './ecology.js?v=20261203major';
-import {createWorld,initExploration,initExpedition,updateExpedition,revealExploration,validateExploration,validateExpedition} from './expedition.js?v=20261203major';
-import {runtimeFor,beginRuntimeStep,cachedTraitStats} from './performance.js?v=20261203major';
+import {detectionRange} from './ecology.js?v=20261203pages';
+import {createWorld,initExploration,initExpedition,updateExpedition,revealExploration,validateExploration,validateExpedition} from './expedition.js?v=20261203pages';
+import {runtimeFor,beginRuntimeStep,cachedTraitStats} from './performance.js?v=20261203pages';
 
 const TAU=Math.PI*2,MAX_NIMBLES=32,MAX_ENTITIES=88;
 export {dietOf,growthProfile,developmentPhase};

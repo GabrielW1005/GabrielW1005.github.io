@@ -1,9 +1,9 @@
-import {camouflageStrength} from './ecology.js?v=20261203major';
-import {isExplored,visibleToColony} from './expedition.js?v=20261203major';
-import {traitStats,growthProfile} from './evolution.js?v=20261203major';
-import {ANIMALS,PLANTS,TREE_TYPES} from './data.js?v=20261203major';
-import {drawWildlife,WILDLIFE_RADII} from './wildlife-art.js?v=20261203major';
-import {drawPlant,drawTree} from './flora-art.js?v=20261203major';
+import {camouflageStrength} from './ecology.js?v=20261203pages';
+import {isExplored,visibleToColony} from './expedition.js?v=20261203pages';
+import {traitStats,growthProfile} from './evolution.js?v=20261203pages';
+import {ANIMALS,PLANTS,TREE_TYPES} from './data.js?v=20261203pages';
+import {drawWildlife,WILDLIFE_RADII} from './wildlife-art.js?v=20261203pages';
+import {drawPlant,drawTree} from './flora-art.js?v=20261203pages';
 
 const TAU = Math.PI * 2;
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));

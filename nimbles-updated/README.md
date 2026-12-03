@@ -69,3 +69,9 @@ Run `node checks.mjs`, `node ecology-checks.mjs`, `node expedition-checks.mjs`, 
 The major-update checks exercise gradual growth, inherited physical scale, food-web role changes, queued breeding, cancellation, old-save migration, and developmental forms. Performance checks verify exact indexed results and reuse bounds; a representative spread-query fixture visits 10,748 candidates instead of 750,000 full-scan candidates. This is a search-work comparison, not a student-device FPS benchmark.
 
 `node ui-checks.mjs fresh|saved|pending|dead` checks the real module graph with a minimal DOM fixture, including every chapter/phase, glossary search, title gating, cancel preservation, pending mutations/extinction, and imported saves. Live browser verification covers the actual interface and Canvas presentation.
+
+## One-screen interfaces
+
+New game is explicitly labeled in the title menu and game toolbar. Every interface uses fixed viewport bounds with Back/Next pages rather than scrolling. Founder setup is a step-by-step wizard with paginated environment choices and trait editing. Biology separates diagrams, chapter terms, animal details, field notes, and searchable vocabulary into bounded screens. Long menus, wildlife cards, mutations, colony lists, mate selection, DNA tables, journals, and the creature inspector use measured pagination that retains original controls and form values. Reproduction separates its animation and results into two screens.
+
+The standing interface requirement is recorded in AGENTS.md. Do not reintroduce interface scrolling or hide overflowing content. Camera pan/zoom inside the habitat remains available. Run node screen-pages-checks.mjs, node biology-ui-checks.mjs, node onboarding-menu-checks.mjs, node viewport-checks.mjs, and the four ui-checks.mjs scenarios after interface changes; use the viewport diagnostic against every page during browser review.

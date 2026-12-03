@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
-import {createState,step,validateState,createChild,queueBreeding,setWeather} from './sim.js?v=20261203major';
-import {TRAITS,ANIMALS} from './data.js?v=20261203major';
-import {traitStats,chooseMutation,breedingReady} from './evolution.js?v=20261203major';
-import {camouflageStrength,detectionRange,resourceSummary} from './ecology.js?v=20261203major';
+import {createState,step,validateState,createChild,queueBreeding,setWeather} from './sim.js?v=20261203pages';
+import {TRAITS,ANIMALS} from './data.js?v=20261203pages';
+import {traitStats,chooseMutation,breedingReady} from './evolution.js?v=20261203pages';
+import {camouflageStrength,detectionRange,resourceSummary} from './ecology.js?v=20261203pages';
 
 const originalRandom=Math.random,started=performance.now();
 let seed=860123;

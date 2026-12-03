@@ -1,0 +1,11 @@
+# Standing interface requirement
+
+Gabriel Woodsum requires app and game interfaces to fit one screen with no vertical or horizontal interface scrolling. Apply this to start menus, selection screens, settings, inspectors, explanations, diagrams, and results.
+
+Use separate pages, tabs, or windows with clearly visible Back and Next buttons when content cannot fit. Keep all content and controls reachable at readable sizes on school Chromebooks and touchscreens. Do not satisfy this requirement merely by clipping overflowing content, shrinking text excessively, or hiding controls.
+
+Pan and zoom within the habitat or a graph remain supported. They do not replace interface pagination.
+
+Games need a clearly labeled New game button. Preserve the existing save until the user explicitly begins a new game.
+
+Check 1366 × 768, 1280 × 720, and narrow touch layouts after interface changes. Reuse existing nodes when paginating selections so event handlers, form values, and pending choices remain intact.
