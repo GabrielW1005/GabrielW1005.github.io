@@ -334,6 +334,9 @@ dialog textarea { display: block; width: 100%; border: 1px solid var(--border); 
   .zoom-controls input { width: 48px; }
   .zoom-controls label { display: none; }
 }
+@media (max-width: 390px) {
+  .view-controls { flex-direction: column; }
+}
 @media (max-width: 740px) and (max-height: 500px) and (min-aspect-ratio: 3/2) {
   .stage { --headroom: 0px; }
   .view-controls { flex-direction: row; top: 6px; }

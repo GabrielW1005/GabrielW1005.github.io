@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#17222e">
   <meta name="description" content="Test your predictions for lever balance, center of mass and orbits.">
   <title>Balance Lab</title>
-  <link rel="stylesheet" href="style.css?v=20261203-pan1">
+  <link rel="stylesheet" href="style.css?v=20261203-reset1">
 </head>
 <body>
   <header class="app-header">
@@ -52,6 +52,7 @@
         </div>
         <nav class="navigation" aria-label="Activity navigation">
           <button id="backButton" type="button">Back</button>
+          <button id="resetButton" type="button">Reset</button>
           <button id="nextButton" type="button">Next</button>
         </nav>
         <div id="feedback" class="feedback" role="status" aria-live="polite" aria-atomic="true"></div>
@@ -69,7 +70,6 @@
   </main>
 
   <footer class="toolbar" aria-label="Graph controls">
-    <button id="resetButton" type="button">Reset</button>
     <span id="graphPanHint" class="graph-pan-hint">Drag the grid to move. Arrow keys or WASD also work.</span>
     <span id="saveStatus" class="save-status" role="status">Progress saves on this device</span>
     <div class="zoom-controls">
