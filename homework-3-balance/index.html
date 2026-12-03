@@ -6,48 +6,69 @@
   <meta name="theme-color" content="#17222e">
   <meta name="description" content="Explore lever balance, center of mass and orbits with Part 1 and Part 2.">
   <title>Balance Lab</title>
-  <link rel="stylesheet" href="style.css?v=20261203-parts1">
+  <link rel="stylesheet" href="style.css?v=20261203-graph2">
 </head>
 <body>
   <header class="app-header">
     <div class="brand"><span class="brand-symbol" aria-hidden="true">⌖</span><h1>Balance Lab</h1></div>
     <label class="set-picker"><span class="sr-only">Worksheet set</span><select id="setSelect" aria-label="Worksheet set"><option value="part1" selected>Part 1</option><option value="part2">Part 2</option></select></label>
     <label class="problem-picker"><span class="sr-only">Choose a problem</span><select id="problemSelect" aria-label="Choose a problem"></select></label>
-    <div class="header-actions"><a id="worksheetLink" class="header-link" href="part-1.pdf?v=20261203-parts1" target="_blank" rel="noopener">Worksheet PDF</a><button id="shareButton" type="button">Save / share</button><button id="fullscreenButton" type="button">Full screen</button><button id="helpButton" type="button" class="icon-button" aria-label="How the lab works">?</button></div>
+    <button id="fullscreenButton" class="wide-fullscreen" type="button">Full screen</button>
+    <details class="tools-menu">
+      <summary aria-label="Lab tools">Tools<span class="chevron" aria-hidden="true"></span></summary>
+      <div class="tools-list">
+        <a id="worksheetLink" href="part-1.pdf?v=20261203-parts1" target="_blank" rel="noopener">Worksheet PDF</a>
+        <button id="shareButton" type="button">Save / share</button>
+        <button id="helpButton" type="button">How the lab works</button>
+        <div class="display-options"><label><input id="showGrid" type="checkbox" checked>Grid</label><label><input id="showForces" type="checkbox">Gravity</label></div>
+      </div>
+    </details>
   </header>
 
   <main class="lab-layout">
     <section class="stage" aria-label="Interactive physics simulation">
-      <canvas id="canvas" aria-label="Interactive physics model. Enter a prediction and test it."></canvas>
-      <div class="stage-topline"><span id="stageBadge" class="stage-badge">Balance lab</span><button id="pauseButton" class="stage-button" type="button" hidden>Pause orbit</button><button id="viewToggle" class="stage-button" type="button" hidden>Top view</button></div>
-      <div id="cameraControls" class="camera-controls" hidden>
-        <div class="camera-view-row"><select id="cameraPresets" aria-label="Camera angle"><option value="perspective">Perspective</option><option value="front">Front</option><option value="side">Side</option><option value="overhead">Overhead</option></select><button id="cameraReset" type="button">Reset view</button></div>
-        <label id="opacityControl" class="opacity-control" for="plateOpacity"><span>Plate opacity</span><input id="plateOpacity" aria-label="Plate opacity" type="range" min="0.15" max="1" step="0.05" value="0.5"></label>
-        <p id="cameraHint" class="camera-hint">Drag to rotate · pinch to zoom</p>
-      </div>
-      <div class="stage-bottomline"><div id="readout" class="readout" aria-live="off"></div><p id="modelNote" class="model-note"></p></div>
-    </section>
+      <canvas id="canvas" aria-label="Interactive physics model. Scroll or pinch on the graph to zoom."></canvas>
 
-    <aside class="task-panel" aria-labelledby="problemTitle">
-      <div class="task-body">
-        <div class="task-kicker"><span id="problemTag"></span><span id="progressCount"></span></div>
-        <h2 id="problemTitle">Find the balance</h2>
-        <p id="problemText" class="problem-text"></p>
-        <div id="dataTable" class="data-table"></div>
-        <div class="prediction-title">Test your prediction</div><div id="controls" class="answer-controls"></div>
+      <div class="view-controls">
+        <span id="stageBadge" class="stage-badge">Balance lab</span>
+        <button id="viewToggle" type="button" hidden>3D view</button>
+        <button id="pauseButton" type="button" hidden>Pause orbit</button>
+        <details id="cameraControls" class="camera-menu" hidden>
+          <summary>Camera<span class="chevron" aria-hidden="true"></span></summary>
+          <div class="camera-options">
+            <select id="cameraPresets" aria-label="Camera angle"><option value="perspective">Perspective</option><option value="front">Front</option><option value="side">Side</option><option value="overhead">Overhead</option></select>
+            <button id="cameraReset" type="button">Reset view</button>
+            <label id="opacityControl" class="opacity-control" for="plateOpacity">Plate opacity<input id="plateOpacity" type="range" min="0.15" max="1" step="0.05" value="0.5"></label>
+            <p id="cameraHint">Drag to rotate · pinch to zoom</p>
+          </div>
+        </details>
       </div>
-      <div class="task-actions">
-        <button id="testButton" type="button" class="primary test-button">Test balance</button>
-        <div id="feedback" class="feedback" role="status" aria-live="polite" aria-atomic="true">Choose your prediction, then test it.</div>
-        <div class="navigation"><button id="backButton" type="button">Back</button><button id="resetButton" type="button">Reset</button><button id="nextButton" type="button">Next</button></div>
-      </div>
-    </aside>
+
+      <aside class="prediction" aria-labelledby="predictionTitle">
+        <h2 id="predictionTitle">Test your prediction</h2>
+        <div class="prediction-row">
+          <div id="controls" class="answer-controls"></div>
+          <button id="testButton" class="primary" type="button">Test balance</button>
+          <button id="detailsToggle" class="details-toggle" type="button" aria-label="Values and formulas" aria-controls="problemDetails" aria-expanded="false" title="Values and formulas"><span class="chevron" aria-hidden="true"></span></button>
+        </div>
+        <div id="feedback" class="feedback" role="status" aria-live="polite" aria-atomic="true"></div>
+        <section id="problemDetails" class="problem-details" aria-labelledby="problemTitle" hidden>
+          <div class="task-kicker"><span id="problemTag"></span><span id="progressCount"></span></div>
+          <h3 id="problemTitle">Find the balance</h3>
+          <p id="problemText"></p>
+          <div id="dataTable" class="data-table"></div>
+          <div id="adjustments" class="adjustments"></div>
+        </section>
+      </aside>
+
+      <div class="stage-notes"><div id="readout" aria-live="off"></div><p id="modelNote"></p></div>
+    </section>
   </main>
 
-  <footer class="toolbar" aria-label="Display settings">
-    <div class="display-options"><label class="toggle"><input id="showGrid" type="checkbox" checked><span>Grid</span></label><label class="toggle"><input id="showForces" type="checkbox"><span>Gravity</span></label></div>
+  <footer class="toolbar" aria-label="Display and navigation">
+    <div class="navigation"><button id="backButton" type="button">Back</button><button id="resetButton" type="button">Reset</button><button id="nextButton" type="button">Next</button></div>
     <span id="saveStatus" class="save-status" role="status">Progress saves on this device</span>
-    <div class="range-control zoom-controls"><label for="zoom">Zoom</label><button id="zoomOut" type="button" aria-label="Zoom out">−</button><input id="zoom" aria-label="Simulation zoom" type="range" min="0.5" max="2" step="0.05" value="1"><button id="zoomIn" type="button" aria-label="Zoom in">+</button></div>
+    <div class="zoom-controls"><label for="zoom">Zoom</label><button id="zoomOut" type="button" aria-label="Zoom out">−</button><input id="zoom" aria-label="Simulation zoom" type="range" min="0.5" max="2" step="any" value="1"><button id="zoomIn" type="button" aria-label="Zoom in">+</button></div>
   </footer>
 
   <dialog id="saveDialog" aria-labelledby="saveTitle">
@@ -60,11 +81,12 @@
 
   <dialog id="helpDialog" aria-labelledby="helpTitle">
     <div class="dialog-header"><h2 id="helpTitle">How the lab works</h2><button id="closeHelp" type="button" class="close-button" aria-label="Close help">×</button></div>
-    <p>Choose a worksheet number. Enter a prediction and test it. Reset returns the model to its starting position.</p>
+    <p>Choose a problem, enter your prediction, and select Test. Open the arrow beside Test for the values and formulas.</p>
     <p>For levers, include the bar’s weight at its midpoint. For plates, each piece’s weight acts at its marked center.</p>
-    <p>In the two-coordinate problems, tap the top-view grid to place the support before release. Switch between top view and 3D at any time. Drag in 3D to rotate and use the zoom buttons, slider or pinch gesture to change the scale.</p>
+    <p>In the two-coordinate problems, tap the top-view grid to place the support before release. Switch between top view and 3D at any time. Drag in 3D to rotate.</p>
+    <p>On any graph, scroll a mouse wheel, scroll with two fingers, or pinch to zoom. You can also use the zoom controls at the bottom.</p>
     <p>For orbits, measure x from the grid origin. The bodies move under their mutual gravitational attraction. Your marker stays where you placed it.</p>
   </dialog>
-  <script type="module" src="app.js?v=20261203-parts1"></script>
+  <script type="module" src="app.js?v=20261203-graph2"></script>
 </body>
 </html>

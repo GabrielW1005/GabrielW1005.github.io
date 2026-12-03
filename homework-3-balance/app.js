@@ -84,6 +84,7 @@ let problem,values={},fields=[],sim,view3d=false,placed=false,motion='setup',fra
 let preferred3D=false;
 let yaw=presets.perspective[0],pitch=presets.perspective[1];
 let pointers=new Map(),gesture=null,pinched=false;
+let nativePinchZoom=null;
 
 function save(){
   saved.current=problem.id;
@@ -127,14 +128,15 @@ function quantizeEntry(field,raw){
   return snapped(n,field);
 }
 function buildControls(){
-  const panel=$('controls');panel.replaceChildren();
+  const panel=$('controls'),adjustments=$('adjustments');
+  panel.replaceChildren();adjustments.replaceChildren();
   panel.classList.toggle('coordinates',fields.length>1);
   for(const f of fields){
     const wrapper=document.createElement('div'),name=document.createElement('label'),units=document.createElement('small');
     wrapper.className='answer-control';
     name.htmlFor='value-'+f.key;name.append(variable(f.symbol,f.sub));
     if(f.unit){units.textContent=' ('+f.unit+')';name.append(units);}
-    const stepper=document.createElement('div');stepper.className='number-stepper';
+    const adjustment=document.createElement('div');adjustment.className='adjustment';
     const input=document.createElement('input');input.id=name.htmlFor;input.type='text';input.inputMode='decimal';input.autocomplete='off';input.value=values[f.key];
     function button(sign){
       const b=document.createElement('button');b.type='button';b.textContent=sign<0?'−':'+';
@@ -142,7 +144,6 @@ function buildControls(){
       b.addEventListener('click',()=>updateValues({[f.key]:snapped(values[f.key]+sign*f.step,f)}));
       return b;
     }
-    stepper.append(button(-1),input,button(1));
     const range=document.createElement('input');range.id='range-'+f.key;range.className='value-range';range.type='range';
     range.min=f.min;range.max=f.max;range.step=f.step;range.value=values[f.key];range.setAttribute('aria-label','Adjust '+f.label.toLowerCase());
     range.addEventListener('input',()=>updateValues({[f.key]:Number(range.value)}));
@@ -155,7 +156,9 @@ function buildControls(){
         e.preventDefault();updateValues({[f.key]:snapped(values[f.key]+(e.key==='ArrowUp'?1:-1)*f.step,f)});
       }
     });
-    wrapper.append(name,stepper,range);panel.append(wrapper);
+    wrapper.append(name,input);panel.append(wrapper);
+    adjustment.append(variable(f.symbol,f.sub),button(-1),range,button(1));
+    adjustments.append(adjustment);
   }
 }
 function stop(){
@@ -265,7 +268,10 @@ function pinchDistance(){
   const [a,b]=pointers.values();return Math.hypot(a.x-b.x,a.y-b.y);
 }
 function beginGesture(){
-  if(pointers.size>=2){pinched=true;gesture={distance:pinchDistance(),zoom:Number($('zoom').value)};}
+  if(pointers.size>=2){
+    nativePinchZoom=null;
+    pinched=true;gesture={distance:pinchDistance(),zoom:Number($('zoom').value)};
+  }
   else if(pointers.size===1){const [a]=pointers.values();gesture={...a,yaw,pitch};}
   else{pinched=false;gesture=null;}
 }
@@ -288,13 +294,18 @@ canvas.addEventListener('pointermove',e=>{
   if(!pointers.has(e.pointerId))return;
   e.preventDefault();const pos=position(e);pointers.set(e.pointerId,pos);
   if(pointers.size>=2){
-    if(gesture.distance>0)$('zoom').value=clamp(gesture.zoom*pinchDistance()/gesture.distance,Number($('zoom').min),Number($('zoom').max));
-    draw();return;
+    const distance=pinchDistance();
+    if(gesture.distance>0)setZoom(gesture.zoom*distance/gesture.distance);
+    else gesture.distance=distance;
+    return;
   }
   if(view3d&&!pinched){
     yaw=gesture.yaw-(pos.x-gesture.x)*.008;pitch=clamp(gesture.pitch+(pos.y-gesture.y)*.007,.1,1.45);
     $('cameraPresets').value='perspective';draw();
-  }else if(!pinched)place(pos);
+  }else if(!pinched&&e.pointerType!=='touch'){
+    // Touch placement waits for release so a second finger can start a pinch.
+    place(pos);
+  }
 });
 function endGesture(e){
   if(!pointers.has(e.pointerId))return;
@@ -303,6 +314,43 @@ function endGesture(e){
 }
 for(const event of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(event,endGesture);
 
+canvas.addEventListener('wheel',event=>{
+  const mode=event.deltaMode;
+  if(!event.deltaY)return;
+  event.preventDefault();
+  if(pointers.size>=2||nativePinchZoom!==null)return;
+  // Line and page wheels report different units than precision touchpads.
+  const unit=mode===1?16:mode===2?canvas.getBoundingClientRect().height:1;
+  const pixels=event.deltaY*unit;
+  const speed=event.ctrlKey ? 0.01 : 0.002;
+  setZoom(Number($('zoom').value)*Math.exp(-pixels*speed));
+},{passive:false});
+
+// Safari on macOS can report a trackpad pinch as a gesture instead of a wheel.
+canvas.addEventListener('gesturestart',event=>{
+  event.preventDefault();
+  nativePinchZoom=pointers.size<2?Number($('zoom').value):null;
+  if(pointers.size)pinched=true;
+},{passive:false});
+canvas.addEventListener('gesturechange',event=>{
+  event.preventDefault();
+  if(nativePinchZoom!==null&&event.scale>0)setZoom(nativePinchZoom*event.scale);
+},{passive:false});
+canvas.addEventListener('gestureend',event=>{
+  event.preventDefault();
+  nativePinchZoom=null;
+},{passive:false});
+
+function showDetails(open){
+  $('detailsToggle').setAttribute('aria-expanded',String(open));
+  $('problemDetails').hidden=!open;
+}
+$('detailsToggle').addEventListener('click',()=>showDetails($('problemDetails').hidden));
+document.addEventListener('keydown',event=>{
+  if(event.key==='Escape'&&!$('problemDetails').hidden&&!document.querySelector('dialog[open]')){
+    showDetails(false);$('detailsToggle').focus();
+  }
+});
 $('testButton').addEventListener('click',test);
 $('resetButton').addEventListener('click',reset);
 $('pauseButton').addEventListener('click',()=>{
@@ -321,12 +369,13 @@ function go(delta){
 $('viewToggle').addEventListener('click',()=>{
   preferred3D=!view3d;setView(preferred3D);draw();
 });
-function changeZoom(amount){
-  const slider=$('zoom');slider.value=clamp(Number(slider.value)+amount,Number(slider.min),Number(slider.max)).toFixed(2);
+function setZoom(value){
+  const slider=$('zoom');
+  slider.value=clamp(value,Number(slider.min),Number(slider.max));
   draw();
 }
-$('zoomOut').addEventListener('click',()=>changeZoom(-.15));
-$('zoomIn').addEventListener('click',()=>changeZoom(.15));
+$('zoomOut').addEventListener('click',()=>setZoom(Number($('zoom').value)-.15));
+$('zoomIn').addEventListener('click',()=>setZoom(Number($('zoom').value)+.15));
 $('cameraPresets').addEventListener('change',()=>{[yaw,pitch]=presets[$('cameraPresets').value];draw();});
 $('cameraReset').addEventListener('click',()=>{[yaw,pitch]=presets.perspective;$('cameraPresets').value='perspective';$('zoom').value=1;draw();});
 for(const id of ['plateOpacity','showGrid','showForces','zoom'])$(id).addEventListener('input',draw);
@@ -523,8 +572,9 @@ function describe(){
   rows.push(formulaBox(p));$('dataTable').replaceChildren(...rows);
 }
 function load(id){
-  stop();motion='setup';pointers.clear();pinched=false;gesture=null;
+  stop();motion='setup';pointers.clear();pinched=false;gesture=null;nativePinchZoom=null;
   problem=problems.find(p=>String(p.id)===String(id))||problems[0];
+  showDetails(false);
   describe();
   const last=saved.values[problem.id];values={};placed=problem.type==='mass'||last?.placed===true;
   for(const f of fields){
