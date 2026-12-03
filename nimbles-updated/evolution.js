@@ -1,4 +1,4 @@
-import {TRAITS,ANIMALS,SEASONS,geneLevel,clamp} from './data.js?v=20261202biodiversity';
+import {TRAITS,ANIMALS,SEASONS,geneLevel,clamp} from './data.js?v=20261203major';
 
 const DETAILS={
  spines:['Defensive spines','Future offspring grow visible quills that reduce damage and prick attackers at close range.','Quills add food upkeep and weight, reducing speed.','✹'],
@@ -62,19 +62,35 @@ export function setTraitTarget(state,id,target){
  state.events.unshift({text,time:state.time});state.events=state.events.slice(0,8);return{ok:true,reason:text};
 }
 export function bankMutation(state){if(!state?.evolution?.choicesPending)return false;state.evolution.choicesPending=false;return true;}
-export const dietOf=entity=>['herbivore','carnivore','omnivore'].includes(entity?.diet)?entity.diet:ANIMALS[entity?.type]?.diet||'omnivore';
+export function developmentPhase(entity){
+ const fraction=Math.max(0,entity?.age??36)/(ANIMALS[entity?.type]?.maturity||18),type=entity?.type;
+ if(['bee','butterfly','beetle'].includes(type))return fraction<.49?'larva':fraction<.72?'pupa':'adult-form';
+ if(type==='grasshopper')return fraction<.72?'nymph':'adult-form';
+ if(type==='frog'||type==='glowtoad')return fraction<.62?'tadpole':'adult-form';
+ return fraction<1?'young':'adult-form';
+}
+export const dietOf=entity=>['frog','glowtoad'].includes(entity?.type)&&developmentPhase(entity)==='tadpole'?'omnivore':['herbivore','carnivore','omnivore'].includes(entity?.diet)?entity.diet:ANIMALS[entity?.type]?.diet||'omnivore';
+// These are model dimensions for a fictional ecosystem, not measured wildlife
+// lengths or real-time developmental durations. The same growth curve drives
+// the drawing, body mass, movement, food budget, and vulnerability.
+export function growthProfile(entity,out={}){
+ const spec=ANIMALS[entity?.type],maturity=spec?.maturity||18,age=Math.max(0,Number(entity?.age)||0),fraction=clamp(age/maturity,0,1),scale=.38+.62*(fraction*fraction*(3-2*fraction));
+ const size=geneLevel(entity||{},'size'),armor=geneLevel(entity||{},'armor'),fat=geneLevel(entity||{},'fat'),spines=geneLevel(entity||{},'spines'),adultMass=(entity?.type==='nimble'?1:spec?.mass||1)*(1+size*.48+armor*.17+fat*.22+spines*.06);
+ out.stage=age<(entity?.lifespan||Infinity)*.88?(fraction<.15?'newborn':fraction<.55?'juvenile':fraction<1?'adolescent':'adult'):'elder';
+ out.maturity=maturity;out.scale=scale;out.massFraction=scale*scale*scale;out.ageFraction=fraction;out.development=developmentPhase(entity);out.adultBodyLengthCm=35*Math.cbrt(adultMass);out.bodyLengthCm=out.adultBodyLengthCm*scale;return out;
+}
 export function traitStats(entity,state){
  const level=k=>geneLevel(entity,k),spec=ANIMALS[entity.type],isNimble=entity.type==='nimble',size=level('size'),armor=level('armor'),fat=level('fat'),legs=level('legs'),fur=level('fur'),ears=level('ears');
  const baseMass=isNimble?1:spec?.mass||({croc:5,wolf:2.8,fox:1.4,hawk:.7,rabbit:.45,fish:.12,frog:.1,beetle:.035,grasshopper:.025}[entity.type]||1);
- const mass=baseMass*(1+size*.48+armor*.17+fat*.22),coldAdapt=isNimble?getMutationLevel(state,'coldTolerance'):0,heatAdapt=isNimble?getMutationLevel(state,'heatTolerance'):0,longevity=isNimble?getMutationLevel(state,'longevity'):0;
+ const fraction=clamp((entity.age??36)/(spec?.maturity||18),0,1),scale=.38+.62*(fraction*fraction*(3-2*fraction)),massFraction=scale**3,adultMass=baseMass*(1+size*.48+armor*.17+fat*.22+level('spines')*.06),mass=adultMass*massFraction,coldAdapt=isNimble?getMutationLevel(state,'coldTolerance'):0,heatAdapt=isNimble?getMutationLevel(state,'heatTolerance'):0,longevity=isNimble?getMutationLevel(state,'longevity'):0;
  return{
-  speed:Math.max(15,(isNimble?76:spec?.speed||50)+legs*13-size*7-armor*6-fat*3-level('spines')*3),
-  maxHp:Math.round((isNimble?100:spec?.hp||50)*(1+size*.26+armor*.12)),
-  maxEnergy:100+fat*23+size*12,
-  foodNeed:(isNimble?.21:.15)+size*.15+legs*.045+armor*.045+fur*.028+level('horns')*.035+level('claws')*.045+level('webbing')*.018+level('tail')*.016+level('camo')*.045+level('spines')*.035+level('venom')*.055+level('sail')*.025+(isNimble&&dietOf(entity)==='omnivore'?.015:0)+(coldAdapt+heatAdapt)*.025+longevity*.035,
+  speed:Math.max(10,((isNimble?76:spec?.speed||50)+legs*13-size*7-armor*6-fat*3-level('spines')*3)*(.45+.55*scale)),
+  maxHp:Math.max(2,Math.round((isNimble?100:spec?.hp||50)*(1+size*.26+armor*.12)*(.3+.7*massFraction**.4))),
+  maxEnergy:(100+fat*23+size*12)*(.35+.65*massFraction**.4),
+  foodNeed:((isNimble?.21:.15*baseMass**.45)+size*.15+legs*.045+armor*.045+fur*.028+level('horns')*.035+level('claws')*.045+level('webbing')*.018+level('tail')*.016+level('camo')*.045+level('spines')*.035+level('venom')*.055+level('sail')*.025+(isNimble&&dietOf(entity)==='omnivore'?.015:0)+(coldAdapt+heatAdapt)*.025+longevity*.035)*(.22+.78*massFraction**.65)+.025*(1-fraction),
   mass,insulation:fur*8+fat*2+size*1.8-ears*1.3+coldAdapt*5-level('sail')*2,
-  heatPenalty:fur*4+fat*1.5+size*2-ears*5+coldAdapt*.7-heatAdapt*4-level('sail')*4,waterNeed:.18+heatAdapt*.035+level('sail')*.025,
-  attack:isNimble?(dietOf(entity)==='carnivore'?9:3)+level('claws')*10+level('horns')*8+size*5:(spec?.damage||3)*(1+level('claws')*.16+size*.12),
+  heatPenalty:fur*4+fat*1.5+size*2-ears*5+coldAdapt*.7-heatAdapt*4-level('sail')*4,waterNeed:(.18+heatAdapt*.035+level('sail')*.025)*(.45+.55*scale),
+  attack:(isNimble?(dietOf(entity)==='carnivore'?9:3)+level('claws')*10+level('horns')*8+size*5:(spec?.damage??3)*(1+level('claws')*.16+size*.12))*(.3+.7*scale),
   defense:Math.min(.58,armor*.17+size*.035+level('spines')*.055+(spec?.spines||0)*.035)
  };
 }

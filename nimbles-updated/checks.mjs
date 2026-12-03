@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
-import {createState,step,validateState,createChild,addChild,queueBreeding,setWeather,defend,dash} from './sim.js?v=20261202biodiversity';
-import {HABITATS,TRAITS,ANIMALS,PLANTS} from './data.js?v=20261202biodiversity';
-import {MUTATIONS,getMutationLevel,mutationCost,mutationChoices,chooseMutation,bankMutation,traitStats,canReproduce,breedingReady,getTemperature} from './evolution.js?v=20261202biodiversity';
+import {createState,step,validateState,createChild,addChild,queueBreeding,setWeather,defend,dash} from './sim.js?v=20261203major';
+import {HABITATS,TRAITS,ANIMALS,PLANTS} from './data.js?v=20261203major';
+import {MUTATIONS,getMutationLevel,mutationCost,mutationChoices,chooseMutation,bankMutation,traitStats,canReproduce,breedingReady,getTemperature} from './evolution.js?v=20261203major';
 
 const started=performance.now(),originalRandom=Math.random;
 let seed=918273;
@@ -19,7 +19,7 @@ function run(s,seconds,{mutations=false,checkpoint=false,onStep}={}){
  return s;
 }
 function fresh(){const s=createState(0);s.mutation=false;return s;}
-function prepare(e,s){e.age=40;e.hp=traitStats(e,s).maxHp;e.energy=traitStats(e,s).maxEnergy;e.cooldown=0;e.rejectionCooldown=0;e.courtPartner=null;e.courtTime=0;e.gestation=0;e.pregnancy=null;}
+function prepare(e,s){e.age=40;e.hp=traitStats(e,s).maxHp;e.growthHpMax=e.hp;e.energy=traitStats(e,s).maxEnergy;e.cooldown=0;e.rejectionCooldown=0;e.courtPartner=null;e.courtTime=0;e.gestation=0;e.pregnancy=null;}
 function fund(s,points=20){s.evolution.points=points;s.evolution.totalPoints=Math.max(points,s.evolution.totalPoints);s.evolution.choicesPending=true;}
 try {
  assert(MUTATIONS.length>=13);for(const card of MUTATIONS){assert.equal(typeof card.id,'string');assert.equal(typeof card.description,'string');assert.equal(typeof card.tradeoff,'string');assert(card.maxLevel>=1);assert(card.cost>0);}

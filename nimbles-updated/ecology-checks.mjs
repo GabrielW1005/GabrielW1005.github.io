@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
-import {createState,step,validateState,createChild,queueBreeding,setWeather} from './sim.js?v=20261202biodiversity';
-import {TRAITS,ANIMALS} from './data.js?v=20261202biodiversity';
-import {traitStats,chooseMutation,breedingReady} from './evolution.js?v=20261202biodiversity';
-import {camouflageStrength,detectionRange,resourceSummary} from './ecology.js?v=20261202biodiversity';
+import {createState,step,validateState,createChild,queueBreeding,setWeather} from './sim.js?v=20261203major';
+import {TRAITS,ANIMALS} from './data.js?v=20261203major';
+import {traitStats,chooseMutation,breedingReady} from './evolution.js?v=20261203major';
+import {camouflageStrength,detectionRange,resourceSummary} from './ecology.js?v=20261203major';
 
 const originalRandom=Math.random,started=performance.now();
 let seed=860123;
@@ -24,7 +24,7 @@ function isolated(){
 function animal(s,type,x=1200,y=1200){
  const template=createState().entities.find(e=>e.type==='nimble');
  const e={...copy(template),id:s.nextId++,type,diet:type==='nimble'?'omnivore':ANIMALS[type]?.diet,x,y,spawnX:x,spawnY:y,vx:0,vy:0,angle:0,age:40,sex:'F',genes:Object.fromEntries(TRAITS.map(t=>[t.key,[0,0]])),hydration:100,energy:80,auto:true,cooldown:0,rejectionCooldown:0,courtPartner:null,courtTime:0,pregnancy:null,gestation:0,deathAt:null,attack:0,flash:0,feedCooldown:0,huntCooldown:0,hitCooldown:0,defendCooldown:0,dashCooldown:100,phaseTime:0,fleeUntil:0,eatTime:0,defendTime:0,drinkTime:0,wildCooldown:100,aiTimer:10,target:null,wander:null};
- e.hp=traitStats(e,s).maxHp;s.entities.push(e);return e;
+ e.hp=traitStats(e,s).maxHp;e.growthHpMax=e.hp;s.entities.push(e);return e;
 }
 function barren(s){s.world.bushes=[];for(const p of s.world.ponds){p.aquaticFood=0;p.water=0;}setWeather(s,'heat');}
 function fullParents(s){const a=animal(s,'nimble',1200,1200),b=animal(s,'nimble',1240,1200);a.sex='F';b.sex='M';for(const e of [a,b]){e.energy=traitStats(e,s).maxEnergy;e.hydration=100;}return[a,b];}
@@ -90,7 +90,7 @@ try{
  run(hunt,.1);assert(victim.hp<=0);assert(hunter.energy>40);assert(hunter.eatTime>0);assert(hunt.stats.attacks>0);assert(hunt.stats.meals>0);
  const afterMeal=hunter.energy;run(hunt,.4);assert(hunter.energy<=afterMeal,'A corpse cannot award the kill meal twice.');
  const damage=isolated(),attacker=animal(damage,'wolf'),target=animal(damage,'nimble',1210,1200);attacker.energy=40;target.auto=false;const hp=target.hp;run(damage,.1);assert(target.hp<hp);assert(target.flash>0);
- const defense=isolated(),defender=animal(defense,'nimble'),danger=animal(defense,'fox',1240,1200);defender.genes.horns=[1,1];defender.genes.claws=[1,0];defender.energy=100;danger.energy=40;const predatorHp=danger.hp;
+ const defense=isolated(),defender=animal(defense,'nimble'),danger=animal(defense,'wolf',1240,1200);defender.genes.horns=[1,1];defender.genes.claws=[1,0];defender.energy=100;danger.energy=40;const predatorHp=danger.hp;
  run(defense,.1);assert(defense.stats.defends>0);assert(defender.defendTime>0);assert(danger.hp<predatorHp);assert(danger.fleeUntil>defense.time);assert(danger.vx>0,'The strike knocks the predator away.');
  function chase(fast){const s=isolated(),wolf=animal(s,'wolf'),hopper=animal(s,'frog',1270,1200);wolf.energy=70;hopper.energy=100;if(fast)hopper.genes.legs=[1,1];run(s,8);return{s,wolf,hopper};}
  const slower=chase(false),faster=chase(true);assert(slower.hopper.hp<=0,'A faster hunter catches slow prey.');assert(faster.hopper.hp>0,'Swift prey escapes the same hunter.');assert(dist(faster.wolf,faster.hopper)>70);

@@ -1,16 +1,18 @@
-import {HABITATS,TRAITS,ANIMALS,PLANTS,TREE_TYPES,SEASONS,SEASON_LENGTH,geneLevel,clamp,rng} from './data.js?v=20261202biodiversity';
-import {MUTATIONS,getMutationLevel,traitStats,canReproduce,breedingReady,individualBreedingStatus,dietOf,fertileWindow,getTemperature} from './evolution.js?v=20261202biodiversity';
+import {HABITATS,TRAITS,ANIMALS,PLANTS,TREE_TYPES,SEASONS,SEASON_LENGTH,geneLevel,clamp,rng} from './data.js?v=20261203major';
+import {MUTATIONS,getMutationLevel,traitStats,canReproduce,breedingReady,individualBreedingStatus,dietOf,growthProfile,developmentPhase,fertileWindow,getTemperature} from './evolution.js?v=20261203major';
 
-import {detectionRange} from './ecology.js?v=20261202biodiversity';
-import {createWorld,initExploration,initExpedition,updateExpedition,revealExploration,validateExploration,validateExpedition} from './expedition.js?v=20261202biodiversity';
+import {detectionRange} from './ecology.js?v=20261203major';
+import {createWorld,initExploration,initExpedition,updateExpedition,revealExploration,validateExploration,validateExpedition} from './expedition.js?v=20261203major';
+import {runtimeFor,beginRuntimeStep,cachedTraitStats} from './performance.js?v=20261203major';
 
 const TAU=Math.PI*2,MAX_NIMBLES=32,MAX_ENTITIES=88;
-export {dietOf};
+export {dietOf,growthProfile,developmentPhase};
 const eatsPlants=e=>dietOf(e)!=='carnivore',eatsMeat=e=>dietOf(e)!=='herbivore';
 const plantSpec=p=>PLANTS[p?.kind||'berry']||PLANTS.berry;
 const aquatic=e=>ANIMALS[e.type]?.aquatic===true||e.type==='fish'||e.type==='frog';
 const plantEfficiency=e=>dietOf(e)==='herbivore'?1.1:.9;
 const meatEfficiency=e=>dietOf(e)==='carnivore'?1.1:.9;
+const pollinator=e=>ANIMALS[e.type]?.pollinator&&developmentPhase(e)==='adult-form';
 const WEATHER=new Set(['clear','rain','storm','snow','heat','fog']);
 const severe=t=>['storm','snow','heat'].includes(t);
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
@@ -19,8 +21,10 @@ const prey=e=>ANIMALS[e.type]?.role==='prey';
 const livingNimbles=s=>s.entities.filter(e=>e.type==='nimble'&&e.hp>0);
 const blankGenes=()=>Object.fromEntries(TRAITS.map(t=>[t.key,[0,0]]));
 const copyGenes=genes=>Object.fromEntries(TRAITS.map(t=>[t.key,[...(genes?.[t.key]||[0,0])]]));
+let activeState=null;
+const statsFor=(s,e)=>activeState===s?cachedTraitStats(s,e,traitStats):traitStats(e,s);
 function event(s,text){s.events.unshift({text,time:s.time});s.events=s.events.slice(0,8);}
-function effect(s,e,text,color='#fff2bd'){s.effects.push({x:e.x,y:e.y-23,text,color,life:1.7});if(s.effects.length>40)s.effects.splice(0,s.effects.length-40);}
+function effect(s,e,text,color='#fff2bd'){runtimeFor(s).effects.add(s.effects,e.x,e.y-23,text,color,1.7);}
 function caps(s){return{nimbles:Math.max(MAX_NIMBLES,s.legacy?.nimbleCap||0),entities:Math.max(MAX_ENTITIES,s.legacy?.entityCap||0)};}
 function trimCorpses(s,extra=1){if(s.entities.length+extra<=150)return;const dead=s.entities.filter(e=>e.hp<=0).sort((a,b)=>(a.deathAt||0)-(b.deathAt||0)),remove=new Set(dead.slice(0,s.entities.length+extra-150).map(e=>e.id));s.entities=s.entities.filter(e=>!remove.has(e.id));}
 const aliveCount=s=>s.entities.reduce((n,e)=>n+(e.hp>0?1:0),0);
@@ -33,6 +37,26 @@ const DIFFICULTY={gentle:{metabolism:.8,thermal:.65,regrowth:1.25,grace:150,thre
 const difficulty=s=>DIFFICULTY[s.difficulty]||DIFFICULTY.balanced;
 const baseLifespan=type=>ANIMALS[type]?.lifespan||({nimble:900,fox:900,wolf:1050,hawk:1000,snake:950,croc:1200,rabbit:570,fish:600,frog:660,beetle:240,grasshopper:210}[type]||720);
 export function lifeHistory(type){return{maturity:ANIMALS[type]?.maturity||18,gestation:ANIMALS[type]?.gestation||({beetle:6,grasshopper:6,fish:8,frog:8,rabbit:10,fox:12,wolf:14,hawk:12,snake:10,croc:14,nimble:10}[type]||10),recovery:ANIMALS[type]?.recovery||(predator({type})?85:55),lifespan:baseLifespan(type)};}
+function huntResult(out,ok,reason,relativeMass=0){if(!out)return ok;out.ok=ok;out.reason=reason;out.relativeMass=relativeMass;return out;}
+function huntCapability(s,hunter,target,out){
+ if(!hunter||!target||hunter.id===target.id||hunter.hp<=0||target.hp<=0||hunter.type===target.type)return huntResult(out,false,'Choose a different living species.');
+ if(developmentPhase(hunter)==='pupa')return huntResult(out,false,'A pupa develops using stored food and does not hunt.');
+ if(!eatsMeat(hunter))return huntResult(out,false,'This herbivore gains no food from animal prey.');
+ const hs=statsFor(s,hunter),ts=statsFor(s,target),claws=geneLevel(hunter,'claws'),venom=geneLevel(hunter,'venom')+(developmentPhase(hunter)==='adult-form'?(ANIMALS[hunter.type]?.venom||0):0),size=geneLevel(hunter,'size');
+ if(hunter.type==='nimble'&&claws<=0&&dietOf(hunter)!=='carnivore'&&venom<=0)return huntResult(out,false,'Hunting needs carnivore teeth, claws, or a venom adaptation.');
+ if(hunter.type!=='nimble'&&target.type!=='nimble'&&!(ANIMALS[hunter.type]?.menu||[]).includes(target.type))return huntResult(out,false,'This species does not hunt that food.');
+ if(hunter.type!=='nimble'&&target.type==='nimble'&&!predator(hunter))return huntResult(out,false,'This small hunter does not hunt Nimbles.');
+ const relativeMass=ts.mass/Math.max(.001,hs.mass),capacity=1.45+claws*.55+size*.18+venom*.3+(ANIMALS[hunter.type]?.bird?.65:0),power=hs.mass**.55*(hs.attack+8)*(1+hs.defense*.4),resistance=ts.mass**.55*(ts.attack+8)*(1+ts.defense*.4);
+ if(relativeMass>capacity)return huntResult(out,false,'That animal is too large for this hunter’s current body and adaptations.',relativeMass);
+ if((predator(target)||target.type==='nimble')&&power<resistance*.92&&relativeMass>.65)return huntResult(out,false,'That animal is strong enough to make this hunt too dangerous.',relativeMass);
+ return huntResult(out,true,'Current size, diet, and hunting adaptations make this a possible prey animal.',relativeMass);
+}
+const canHunt=(s,hunter,target)=>huntCapability(s,hunter,target,null);
+export function huntingStatus(s,hunter,target,out={}){return huntCapability(s,hunter,target,out);}
+export function foodWebRole(s,e){
+ let preyCount=0,threatCount=0;for(const other of s?.entities||[]){if(other.hp<=0||other.id===e?.id)continue;if(canHunt(s,e,other))preyCount++;if(canHunt(s,other,e))threatCount++;}
+ return{preyCount,threatCount,canHunt:preyCount>0,vulnerable:threatCount>0,label:preyCount&&threatCount?'Hunter and potential prey':preyCount?'Hunter':threatCount?'Potential prey':eatsMeat(e)?'No suitable prey in this ecosystem':'Plant and fungal consumer'};
+}
 function naturalLifespan(s,type,random=Math.random){return Math.round(baseLifespan(type)*(.92+random()*.16)*(type==='nimble'?1+getMutationLevel(s,'longevity')*.2:1));}
 export function breedingStatus(s,mode,parentA,parentB=null){
  mode=mode==='asexual'?'asexual':'sexual';if(!s)return{ok:false,reason:'Open a habitat first.'};
@@ -57,24 +81,65 @@ export function colonyBreedingStatus(s,e){
  if(mate)return breedingStatus(s,'sexual',e,mate);
  return{ok:false,reason:candidates.length?'No ready mate of the other sex. Let partners mature, feed, drink, recover, or enter a fertile window.':'No opposite-sex mate is alive. Unlock budding or begin a new founder pair.'};
 }
+// Manual requests retain a selected pairing through temporary recovery, food,
+// water, maturity, season, and capacity waits. They reserve no unborn animal;
+// conception still passes the same guards as automatic reproduction.
+export function queuedBreedingStatus(s,e){
+ const id=typeof e==='number'?e:e?.id,request=s?.breedingQueue?.find(q=>q.parentAId===id||q.parentBId===id);
+ if(!request)return{ok:false,queued:false,reason:'No breeding request is queued.'};
+ const a=s.entities.find(n=>n.id===request.parentAId&&n.hp>0),b=request.parentBId==null?null:s.entities.find(n=>n.id===request.parentBId&&n.hp>0);
+ const ready=breedingStatus(s,request.mode,a,b);return{ok:true,queued:true,request,ready:ready.ok,reason:ready.ok?'Queued pairing is ready to begin.':`Queued · ${ready.reason}`};
+}
+export function cancelBreedingRequest(s,requestOrId){
+ const id=typeof requestOrId==='number'?requestOrId:requestOrId?.id;if(!s?.breedingQueue||!Number.isInteger(id))return false;
+ const before=s.breedingQueue.length;s.breedingQueue=s.breedingQueue.filter(q=>q.id!==id);return s.breedingQueue.length<before;
+}
+export function requestBreeding(s,mode,parentA,parentB=null){
+ if(!s)return{ok:false,queued:false,reason:'Open a habitat first.'};mode=mode==='asexual'?'asexual':'sexual';
+ if(!canReproduce(s,mode))return{ok:false,queued:false,reason:'Unlock Asexual budding before one-parent reproduction.'};
+ let a=s.entities.find(e=>e.id===parentA?.id&&e.type==='nimble'&&e.hp>0),b=mode==='sexual'?s.entities.find(e=>e.id===parentB?.id&&e.type==='nimble'&&e.hp>0):null;
+ if(!a||(mode==='sexual'&&!b))return{ok:false,queued:false,reason:'Choose living Nimbles from this colony.'};
+ if(mode==='sexual'&&(a.id===b.id||a.sex===b.sex))return{ok:false,queued:false,reason:'Sexual reproduction needs one female and one male.'};
+ if(mode==='sexual'&&a.sex==='M')[a,b]=[b,a];
+ if([a,b].some(e=>e&&e.age>=e.lifespan*.88))return{ok:false,queued:false,reason:'An elder has finished its reproductive life. Choose a younger parent.'};
+ s.breedingQueue??=[];const ids=mode==='sexual'?[a.id,b.id]:[a.id],same=s.breedingQueue.find(q=>q.mode===mode&&q.parentAId===a.id&&q.parentBId===(b?.id??null));
+ if(same)return queuedBreedingStatus(s,a);
+ const involved=new Set([a.id,b?.id]);for(const e of s.entities)if(involved.has(e.id)||involved.has(e.courtPartner)){e.courtPartner=null;e.courtTime=0;}
+ // Replacing a parent's earlier request is explicit in the resulting status.
+ const replaced=s.breedingQueue.some(q=>ids.includes(q.parentAId)||ids.includes(q.parentBId));
+ s.breedingQueue=s.breedingQueue.filter(q=>!ids.includes(q.parentAId)&&!ids.includes(q.parentBId));
+ const child=queueBreeding(s,mode,a,b);if(child)return{ok:true,queued:false,child,reason:mode==='asexual'?'Budding has begun.':'The selected parents have conceived an offspring.'};
+ if(s.breedingQueue.length>=64)return{ok:false,queued:false,reason:'The request list is full. Cancel an earlier pairing first.'};
+ const id=(s.nextBreedingRequestId||1);s.nextBreedingRequestId=id+1;s.breedingQueue.push({id,mode,parentAId:a.id,parentBId:b?.id??null,createdAt:s.time});
+ const status=queuedBreedingStatus(s,a);return{...status,reason:`${replaced?'Earlier pairing replaced. ':''}${status.reason}`};
+}
+function updateBreedingQueue(s){
+ if(!s.breedingQueue?.length)return;
+ for(let i=s.breedingQueue.length-1;i>=0;i--){const q=s.breedingQueue[i],a=s.entities.find(e=>e.id===q.parentAId&&e.hp>0),b=q.parentBId==null?null:s.entities.find(e=>e.id===q.parentBId&&e.hp>0);
+  if(!a||(q.mode==='sexual'&&!b)||[a,b].some(e=>e&&e.age>=e.lifespan*.88)){s.breedingQueue.splice(i,1);continue;}
+  if(!breedingStatus(s,q.mode,a,b).ok)continue;
+  if(queueBreeding(s,q.mode,a,b)){s.breedingQueue.splice(i,1);event(s,'A queued pairing began reproduction when its parents and the habitat were ready.');}
+ }
+}
 function nearest(e,items,test=()=>true){let best=null,d=Infinity;for(const item of items){if(!test(item))continue;const dd=(item.x-e.x)**2+(item.y-e.y)**2;if(dd<d){d=dd;best=item;}}return best;}
+function localNearest(s,e,radius,test){return activeState===s?runtimeFor(s).entities.nearest(e.x,e.y,radius,test):nearest(e,s.entities,item=>distance(e,item)<=radius&&test(item));}
 function insidePond(s,e,expand=1){return s.world.ponds.find(p=>((e.x-p.x)/(p.rx*expand))**2+((e.y-p.y)/(p.ry*expand))**2<1);}
 function sheltered(s,e){return s.world.shelters.some(p=>distance(p,e)<p.r*.84);}
 function makeEntity(s,type,x,y,random=Math.random){
  const e={id:s.nextId++,type,diet:ANIMALS[type]?.diet||'omnivore',leapTime:0,burrowTime:0,alarmTime:0,poisonTime:0,poisonDamage:0,flashTime:0,leapCooldown:0,burrowCooldown:0,alarmCooldown:0,flashCooldown:0,x,y,vx:0,vy:0,angle:random()*TAU,hp:100,energy:90,hydration:100,lifespan:naturalLifespan(s,type,random),causeOfDeath:'',heatStress:0,coldStress:0,eatTime:0,defendTime:0,drinkTime:0,age:30,sex:random()<.5?'F':'M',genes:blankGenes(),action:'roaming',attack:0,flash:0,cooldown:0,defendCooldown:0,dashCooldown:0,hitCooldown:0,huntCooldown:0,feedCooldown:0,aiTimer:random()*3,auto:true,generation:1,spawnX:x,spawnY:y,phaseTime:0,fleeUntil:0,dashTime:0,rejectionCooldown:0,courtPartner:null,courtTime:0,pregnancy:null,wildPregnancy:null,gestation:0,wildCooldown:0,deathAt:null,origin:'founder',parents:[]};
- e.hp=traitStats(e,s).maxHp;return e;
+ e.hp=statsFor(s,e).maxHp;e.growthHpMax=e.hp;return e;
 }
 function randomPoint(s,random=Math.random,margin=90){return{x:margin+random()*(s.world.w-margin*2),y:margin+random()*(s.world.h-margin*2)};}
 function wildlifePoint(s,type,random=Math.random){
  if(ANIMALS[type]?.aquatic||['fish','frog','croc'].includes(type)){const p=s.world.ponds[Math.floor(random()*s.world.ponds.length)],a=random()*TAU,r=(type==='croc'?.9:.72)*Math.sqrt(random());return{x:p.x+Math.cos(a)*p.rx*r,y:p.y+Math.sin(a)*p.ry*r};}
  const colony=livingNimbles(s),center=colony[Math.floor(random()*Math.max(1,colony.length))]||{x:s.world.w/2,y:s.world.h/2};const a=random()*TAU,r=(predator({type})?620:160)+random()*(predator({type})?380:350);return{x:clamp(center.x+Math.cos(a)*r,90,s.world.w-90),y:clamp(center.y+Math.sin(a)*r,90,s.world.h-90)};
 }
-function makeImmigrant(s,type,sex=null){if(!wildlifeRoom(s))return null;trimCorpses(s);const p=wildlifePoint(s,type),e=makeEntity(s,type,p.x,p.y);e.origin='immigrant';e.age=30;e.sex=sex||((s.wildlife.arrivals[type]||0)%2?'M':'F');s.wildlife.arrivals[type]=(s.wildlife.arrivals[type]||0)+1;for(const t of TRAITS){const chance=t.key==='camo'&&predator(e)?.22:.035;e.genes[t.key]=[Math.random()<chance?1:0,Math.random()<chance?1:0]};e.hp=traitStats(e,s).maxHp;e.energy=85;e.wildCooldown=15+Math.random()*15;s.entities.push(e);return e;}
+function makeImmigrant(s,type,sex=null){if(!wildlifeRoom(s))return null;trimCorpses(s);const p=wildlifePoint(s,type),e=makeEntity(s,type,p.x,p.y);e.origin='immigrant';e.age=30;e.sex=sex||((s.wildlife.arrivals[type]||0)%2?'M':'F');s.wildlife.arrivals[type]=(s.wildlife.arrivals[type]||0)+1;for(const t of TRAITS){const chance=t.key==='camo'&&predator(e)?.22:.035;e.genes[t.key]=[Math.random()<chance?1:0,Math.random()<chance?1:0]};e.hp=statsFor(s,e).maxHp;e.energy=85;e.wildCooldown=15+Math.random()*15;s.entities.push(e);return e;}
 export function createState(level=0,previous=null,setup={}){
  level=clamp(Math.floor(Number(level)||0),0,HABITATS.length-1);const seed=Math.floor(Math.random()*0x7fffffff),random=rng(seed),time=previous?.time||0;
  const chosenDifficulty=['gentle','balanced','harsh'].includes(setup.difficulty)?setup.difficulty:previous?.difficulty||'balanced';
  const world=createWorld(level,seed),cx=world.w/2,cy=world.h/2;
- const s={version:2,time,habitatAge:0,difficulty:chosenDifficulty,level,unlocked:Math.max(level,previous?.unlocked||0),habitat:HABITATS[level],weather:{type:'clear',intensity:0,remaining:65,age:0,cycle:0},season:previous?.season?{...previous.season}:{index:0,name:'Spring',age:0,cycle:0},evolution:previous?.evolution?structuredClone(previous.evolution):{points:1,totalPoints:1,choicesPending:false,nextAt:20,round:0,levels:{},history:[]},wildlife:{nextPreyAt:time+22,nextPredatorAt:time+DIFFICULTY[chosenDifficulty].grace,nextReproduceAt:time+35,immigrationAt:{},arrivals:{}},world,entities:[],effects:[],beacon:null,stats:{births:0,kills:0,forage:0,defends:0,elapsed:0,weatherTime:0,deaths:0,generation:previous?.stats?.generation||1,courtships:0,rejections:0,wildBirths:0,wildGeneration:previous?.stats?.wildGeneration||1,immigrations:0,meals:0,drinks:0,starvation:0,dehydration:0,attacks:0,oldAge:0,cold:0,overheating:0,poison:0,pollinations:0},events:[],nextId:Math.max(1,previous?.nextId||1),completed:false,autoBreed:previous?.autoBreed!==false,mode:previous?.mode==='asexual'?'asexual':'sexual',mutation:previous?.mutation!==false};
+ const s={version:2,breedingQueue:[],nextBreedingRequestId:previous?.nextBreedingRequestId||1,time,habitatAge:0,difficulty:chosenDifficulty,level,unlocked:Math.max(level,previous?.unlocked||0),habitat:HABITATS[level],weather:{type:'clear',intensity:0,remaining:65,age:0,cycle:0},season:previous?.season?{...previous.season}:{index:0,name:'Spring',age:0,cycle:0},evolution:previous?.evolution?structuredClone(previous.evolution):{points:1,totalPoints:1,choicesPending:false,nextAt:20,round:0,levels:{},history:[]},wildlife:{nextPreyAt:time+22,nextPredatorAt:time+DIFFICULTY[chosenDifficulty].grace,nextReproduceAt:time+35,immigrationAt:{},arrivals:{}},world,entities:[],effects:[],beacon:null,stats:{births:0,kills:0,forage:0,defends:0,elapsed:0,weatherTime:0,deaths:0,generation:previous?.stats?.generation||1,courtships:0,rejections:0,wildBirths:0,wildGeneration:previous?.stats?.wildGeneration||1,immigrations:0,meals:0,drinks:0,starvation:0,dehydration:0,attacks:0,oldAge:0,cold:0,overheating:0,poison:0,pollinations:0},events:[],nextId:Math.max(1,previous?.nextId||1),completed:false,autoBreed:previous?.autoBreed!==false,mode:previous?.mode==='asexual'?'asexual':'sexual',mutation:previous?.mutation!==false};
  const survivors=previous?livingNimbles(previous):[];
  if(survivors.length){
   for(let i=0;i<survivors.length;i++){const old=survivors[i],e=structuredClone(old);e.x=cx-50+(i%5)*34;e.y=cy+10+Math.floor(i/5)*30;e.spawnX=e.x;e.spawnY=e.y;e.vx=e.vy=0;e.target=null;e.wander=null;e.courtPartner=null;e.courtTime=0;e.action=e.pregnancy?'expecting':'roaming';e.origin='traveler';e.gestation=e.pregnancy?.remaining||0;e.lifespan??=Math.max(baseLifespan(e.type),e.age+180,e.age/.7);s.entities.push(e);s.nextId=Math.max(s.nextId,e.id+1,(e.pregnancy?.child?.id||0)+1);}
@@ -82,8 +147,9 @@ export function createState(level=0,previous=null,setup={}){
  }
  else{
   const requested=setup.founderGenes||{},chosen={},chosenDiet=['herbivore','carnivore','omnivore'].includes(setup.diet)?setup.diet:'omnivore';let budget=8;for(const t of TRAITS){let level=clamp(Math.floor(Number(requested[t.key])||0),0,2);if(t.key!=='coat'){level=Math.min(level,budget);budget-=level;}chosen[t.key]=level;}
-  for(let i=0;i<2;i++){const e=makeEntity(s,'nimble',cx-25+i*58,cy+35+i*12,random);e.sex=i?'M':'F';e.diet=chosenDiet;e.age=36;e.energy=94;e.cooldown=26;for(const t of TRAITS){const lv=chosen[t.key];e.genes[t.key]=lv===2?[1,1]:lv===1?[1,0]:[0,0];}if(requested.coat===undefined)e.genes.coat=i?[0,1]:[0,0];e.hp=traitStats(e,s).maxHp;e.energy=traitStats(e,s).maxEnergy*.94;s.entities.push(e);}
+  for(let i=0;i<2;i++){const e=makeEntity(s,'nimble',cx-25+i*58,cy+35+i*12,random);e.sex=i?'M':'F';e.diet=chosenDiet;e.age=36;e.energy=94;e.cooldown=26;for(const t of TRAITS){const lv=chosen[t.key];e.genes[t.key]=lv===2?[1,1]:lv===1?[1,0]:[0,0];}if(requested.coat===undefined)e.genes.coat=i?[0,1]:[0,0];e.hp=statsFor(s,e).maxHp;e.growthHpMax=e.hp;e.energy=statsFor(s,e).maxEnergy*.94;s.entities.push(e);}
  }
+ if(previous?.breedingQueue)s.breedingQueue=previous.breedingQueue.filter(q=>s.entities.some(e=>e.id===q.parentAId&&e.hp>0)&&(q.parentBId==null||s.entities.some(e=>e.id===q.parentBId&&e.hp>0))).map(q=>({...q}));
  for(let i=0;i<4;i++)makeImmigrant(s,i===0&&s.entities[0]?.diet==='carnivore'?'beetle':s.habitat.prey[i%s.habitat.prey.length]);
  s.exploration=initExploration(s.world,{x:cx,y:cy});s.expedition=initExpedition(s);revealExploration(s,.25);
  s.stats.immigrations=0;event(s,'Two founders, a sheltered starting patch, and a world to discover. Explore to find new resources and research.');if(previous)event(s,`${s.habitat.name}: the surviving lineage brings its alleles and mutation research.`);return s;
@@ -97,7 +163,7 @@ function offspringGenes(s,parentA,parentB,mode,directed=true){const inherited={}
 export function createChild(s,mode,parentA,parentB=null){
  mode=mode==='asexual'?'asexual':'sexual';if(!breedingStatus(s,mode,parentA,parentB).ok)return null;
  const child=makeEntity(s,'nimble',parentA.x,parentA.y);Object.assign(child,offspringGenes(s,parentA,parentB,mode));child.diet=mode==='asexual'||!parentB||dietOf(parentA)===dietOf(parentB)?dietOf(parentA):Math.random()<.5?dietOf(parentA):dietOf(parentB);child.age=0;child.origin='born';child.generation=Math.max(parentA.generation||1,parentB?.generation||1)+1;child.birthMode=mode;child.parents=mode==='sexual'?[parentA.id,parentB.id]:[parentA.id];child.cooldown=35;if(mode==='asexual')child.sex=parentA.sex;
- child.hp=traitStats(child,s).maxHp;child.energy=traitStats(child,s).maxEnergy*.78;return child;
+ child.hp=statsFor(s,child).maxHp;child.growthHpMax=child.hp;child.energy=statsFor(s,child).maxEnergy*.78;return child;
 }
 // Queue one saved conception immediately. The simulation alone completes its birth;
 // an explanatory animation may be skipped, closed, saved, or resumed independently.
@@ -128,16 +194,16 @@ function die(s,e,cause='lost'){e.causeOfDeath=cause;if(e.hp<=0&&e.deathAt!==null
 function poison(s,target,power){if(!target||target.hp<=0||power<=0)return;target.poisonTime=Math.max(target.poisonTime||0,4);target.poisonDamage=Math.max(target.poisonDamage||0,Math.min(5,power*1.15));effect(s,target,'Venom','#95db79');}
 function strike(s,attacker,target,amount){
  if(!target||target.hp<=0||target.hitCooldown>0||attacker.hp<=0)return false;
- const stats=traitStats(target,s),evasion=geneLevel(target,'tail')*.055;if(Math.random()<evasion){target.hitCooldown=.45;effect(s,target,'Dodge','#d7f4d7');return false;}
+ const stats=statsFor(s,target),evasion=geneLevel(target,'tail')*.055;if(Math.random()<evasion){target.hitCooldown=.45;effect(s,target,'Dodge','#d7f4d7');return false;}
  const dealt=amount*(1-stats.defense)*((target.burrowTime||0)>0?.35:1);target.hp=Math.max(0,target.hp-dealt);target.flash=.35;target.hitCooldown=.9;attacker.attack=.35;s.stats.attacks=(s.stats.attacks||0)+1;effect(s,target,`−${Math.round(dealt)}`,'#ffd0b7');
- const venom=geneLevel(attacker,'venom')+(ANIMALS[attacker.type]?.venom||0);if(target.hp>0&&venom)poison(s,target,venom);
+ const venom=geneLevel(attacker,'venom')+(developmentPhase(attacker)==='adult-form'?(ANIMALS[attacker.type]?.venom||0):0);if(target.hp>0&&venom)poison(s,target,venom);
  const targetSpec=ANIMALS[target.type],spines=geneLevel(target,'spines'),counter=spines*2.5+(targetSpec?.defenseDamage??(targetSpec?.spines||0)*2.5);if(counter&&distance(attacker,target)<65){attacker.hp=Math.max(0,attacker.hp-counter);attacker.flash=.25;target.defendTime=.7;target.attack=.35;effect(s,attacker,target.type==='boar'?'Tusks':'Quills','#f3db8d');if(attacker.hp<=0)die(s,attacker,target.type==='boar'?'defensive tusks':'defensive spines');}
- if(ANIMALS[target.type]?.venom&&distance(attacker,target)<65)poison(s,attacker,ANIMALS[target.type].venom);
- if(target.hp<=0){die(s,target,'predation');if(attacker.hp>0&&eatsMeat(attacker)){attacker.energy=Math.min(traitStats(attacker,s).maxEnergy,attacker.energy+(ANIMALS[target.type]?.energy||27)*meatEfficiency(attacker));attacker.hydration=Math.min(100,(attacker.hydration??100)+5);attacker.eatTime=2;attacker.action='eating';s.stats.meals=(s.stats.meals||0)+1;}if(attacker.type==='nimble'&&prey(target)){s.stats.kills++;effect(s,attacker,'Food captured','#e8f3b4');}}
+ if(developmentPhase(target)==='adult-form'&&ANIMALS[target.type]?.venom&&distance(attacker,target)<65)poison(s,attacker,ANIMALS[target.type].venom);
+ if(target.hp<=0){die(s,target,'predation');if(attacker.hp>0&&eatsMeat(attacker)){attacker.energy=Math.min(statsFor(s,attacker).maxEnergy,attacker.energy+(ANIMALS[target.type]?.energy||27)*meatEfficiency(attacker));attacker.hydration=Math.min(100,(attacker.hydration??100)+5);attacker.eatTime=2;attacker.action='eating';s.stats.meals=(s.stats.meals||0)+1;}if(attacker.type==='nimble'&&target.type!=='nimble'){s.stats.kills++;effect(s,attacker,'Food captured','#e8f3b4');}}
  return true;
 }
 export function defend(s,e){if(!e||e.type!=='nimble'||e.hp<=0||e.defendCooldown>0||(e.burrowTime||0)>0)return false;const horns=geneLevel(e,'horns'),claws=geneLevel(e,'claws');e.defendCooldown=5-horns*.5;e.attack=.5;e.defendTime=.7;e.energy=Math.max(0,e.energy-3);let hits=0;
- for(const p of s.entities){if(!predator(p)||p.hp<=0||distance(e,p)>66+horns*17)continue;const d=Math.max(1,distance(e,p)),power=75+horns*95+claws*25;p.vx+=(p.x-e.x)/d*power;p.vy+=(p.y-e.y)/d*power;strike(s,e,p,traitStats(e,s).attack);p.fleeUntil=s.time+2+horns*1.5;p.action='repelled';p.target=null;p.phaseTime=0;hits++;}
+ for(const p of s.entities){if(!predator(p)||p.hp<=0||distance(e,p)>66+horns*17)continue;const d=Math.max(1,distance(e,p)),power=75+horns*95+claws*25;p.vx+=(p.x-e.x)/d*power;p.vy+=(p.y-e.y)/d*power;strike(s,e,p,statsFor(s,e).attack);p.fleeUntil=s.time+2+horns*1.5;p.action='repelled';p.target=null;p.phaseTime=0;hits++;}
  if(hits){s.stats.defends+=hits;effect(s,e,horns?'Horn charge':'Defensive strike','#ffe6b0');if(s.time-(s.lastRepelEvent||-99)>6){event(s,'A predator was repelled. Defensive traits trade speed and food for protection.');s.lastRepelEvent=s.time;}}return true;}
 export function dash(s,e,direction=null){if(!e||e.type!=='nimble'||e.hp<=0||e.dashCooldown>0||(e.burrowTime||0)>0||e.energy<9||(e.hydration??100)<10)return false;e.dashCooldown=6;e.dashTime=.8;e.energy-=8;const a=Number.isFinite(direction)?direction:e.target?Math.atan2(e.target.y-e.y,e.target.x-e.x):e.angle;e.vx+=Math.cos(a)*110;e.vy+=Math.sin(a)*110;e.action='dashing';effect(s,e,'Dash','#d5f4e1');return true;}
 export function useAbility(s,e,id){
@@ -156,10 +222,11 @@ export function useAbility(s,e,id){
 }
 
 export function setWeather(s,type){if(!WEATHER.has(type))return false;s.weather={type,intensity:{clear:0,rain:.6,storm:1,snow:.85,heat:.85,fog:.65}[type],remaining:type==='clear'?45:50,age:0,cycle:s.weather?.cycle||0};event(s,{clear:'The sky clears.',rain:'Rain refreshes berry patches and ripples the ponds.',storm:'Storm warning: shelter reduces exposure and protects against hawks.',snow:'Snow falls. Insulation conserves energy; food grows slowly.',heat:'Heat wave: shade and large ears reduce heat stress.',fog:'Fog lowers visibility. Large ears help detect nearby hunters.'}[type]);return true;}
-function move(s,e,dx,dy,speed,dt){const len=Math.hypot(dx,dy),stats=traitStats(e,s),stamina=(.45+.55*clamp(e.energy/(stats.maxEnergy*.25),0,1))*(.55+.45*clamp((e.hydration??100)/30,0,1)),accel=6/Math.sqrt(Math.max(.5,stats.mass)),blend=1-Math.exp(-accel*dt),tx=len>1?dx/len*speed*stamina:0,ty=len>1?dy/len*speed*stamina:0;e.vx+=(tx-e.vx)*blend;e.vy+=(ty-e.vy)*blend;e.x=clamp(e.x+e.vx*dt,28,s.world.w-28);e.y=clamp(e.y+e.vy*dt,28,s.world.h-28);if(Math.hypot(e.vx,e.vy)>3){const desired=Math.atan2(e.vy,e.vx),diff=Math.atan2(Math.sin(desired-e.angle),Math.cos(desired-e.angle));e.angle+=diff*Math.min(1,dt*(5+geneLevel(e,'tail')*2));}}
+function move(s,e,dx,dy,speed,dt){const len=Math.hypot(dx,dy),stats=statsFor(s,e),stamina=(.45+.55*clamp(e.energy/(stats.maxEnergy*.25),0,1))*(.55+.45*clamp((e.hydration??100)/30,0,1)),accel=6/Math.sqrt(Math.max(.5,stats.mass)),blend=1-Math.exp(-accel*dt),tx=len>1?dx/len*speed*stamina:0,ty=len>1?dy/len*speed*stamina:0;e.vx+=(tx-e.vx)*blend;e.vy+=(ty-e.vy)*blend;e.x=clamp(e.x+e.vx*dt,28,s.world.w-28);e.y=clamp(e.y+e.vy*dt,28,s.world.h-28);if(Math.hypot(e.vx,e.vy)>3){const desired=Math.atan2(e.vy,e.vx),diff=Math.atan2(Math.sin(desired-e.angle),Math.cos(desired-e.angle));e.angle+=diff*Math.min(1,dt*(5+geneLevel(e,'tail')*2));}}
 function wander(s,e,dt,speed,radius=120){e.aiTimer=Math.max(0,e.aiTimer-dt);if(e.aiTimer<=0||!e.wander){const a=Math.random()*TAU,r=40+Math.random()*radius;e.wander={x:clamp(e.x+Math.cos(a)*r,50,s.world.w-50),y:clamp(e.y+Math.sin(a)*r,50,s.world.h-50)};e.aiTimer=4+Math.random()*7;}const d=distance(e,e.wander);move(s,e,d<18?0:e.wander.x-e.x,d<18?0:e.wander.y-e.y,speed,dt);}
 function metabolism(s,e,dt,safe){
- const st=traitStats(e,s),temp=getTemperature(s),cold=Math.max(0,9-temp-st.insulation),heat=Math.max(0,temp-29+st.heatPenalty),d=difficulty(s),moving=Math.hypot(e.vx,e.vy)>14,effort=['chasing','hunting','lunging','fleeing','dashing','swooping'].includes(e.action)?.16:0;
+ const st=statsFor(s,e),temp=getTemperature(s),cold=Math.max(0,9-temp-st.insulation),heat=Math.max(0,temp-29+st.heatPenalty),d=difficulty(s),moving=Math.hypot(e.vx,e.vy)>14,effort=['chasing','hunting','lunging','fleeing','dashing','swooping'].includes(e.action)?.16:0;
+ if(e.growthHpMax>0&&st.maxHp!==e.growthHpMax)e.hp=Math.min(st.maxHp,e.hp*st.maxHp/e.growthHpMax);e.growthHpMax=st.maxHp;
  const exposure=(cold*.027+heat*.035+(s.weather.type==='storm'?.18:0))*(safe?.2:1);
  e.energy=clamp(e.energy-dt*(st.foodNeed*(moving?1.38:1)+exposure+effort)*d.metabolism,0,st.maxEnergy);
  e.hydration=clamp((e.hydration??100)-dt*((st.waterNeed??.18)+(moving?.08:0)+Math.max(0,temp-24)*.018+geneLevel(e,'size')*.025)*d.metabolism,0,100);
@@ -181,47 +248,44 @@ function seekWater(s,e,dt,speed){
  if(norm<=1.22){const gain=Math.min(24*dt,100-e.hydration,(pond.water??160)/.12);pond.water=Math.max(0,(pond.water??160)-gain*.12);e.hydration+=gain;e.action='drinking';e.drinkTime=.5;move(s,e,0,0,0,dt);if((e.drinkCooldown||0)<=0){s.stats.drinks=(s.stats.drinks||0)+1;e.drinkCooldown=4;effect(s,e,'Water','#a7d8ff');}return true;}
  const angle=Math.atan2((e.y-pond.y)/pond.ry,(e.x-pond.x)/pond.rx),point={x:pond.x+Math.cos(angle)*pond.rx*1.03,y:pond.y+Math.sin(angle)*pond.ry*1.03};e.action='seeking water';move(s,e,point.x-e.x,point.y-e.y,speed*.85,dt);return true;
 }
-const floraGridCache=new WeakMap();
-function floraNear(s,x,y,radius){
- const size=200,world=s.world;let cache=floraGridCache.get(world);if(!cache||cache.sources!==world.bushes){const bins=new Map();for(const p of world.bushes){const key=Math.floor(p.x/size)+','+Math.floor(p.y/size);if(!bins.has(key))bins.set(key,[]);bins.get(key).push(p);}cache={sources:world.bushes,bins};floraGridCache.set(world,cache);}
- const out=[];for(let cy=Math.floor((y-radius)/size);cy<=Math.floor((y+radius)/size);cy++)for(let cx=Math.floor((x-radius)/size);cx<=Math.floor((x+radius)/size);cx++)for(const p of cache.bins.get(cx+','+cy)||[])if((p.x-x)**2+(p.y-y)**2<=radius*radius)out.push(p);return out;
-}
+function floraNear(s,x,y,radius){const rt=runtimeFor(s);if(rt.floraSource!==s.world.bushes||rt.flora.items.length!==s.world.bushes.length){rt.flora.rebuild(s.world.bushes);rt.floraSource=s.world.bushes;}return rt.flora.query(x,y,radius,rt.nearPlants);}
 function pollinateAt(s,e){
+ if(developmentPhase(e)!=='adult-form')return;
  const near=floraNear(s,e.x,e.y,150);if(!near.some(p=>plantSpec(p).pollinated&&distance(e,p)<55))return;
  for(const p of near)if(plantSpec(p).pollinated)p.pollination=1;
  if((e.pollinateCooldown||0)<=0){e.pollinateCooldown=8;s.stats.pollinations=(s.stats.pollinations||0)+1;effect(s,e,'Pollination','#f3d884');}
- if(e.energy>=traitStats(e,s).maxEnergy*.88){e.action='pollinating';}
+ if(e.energy>=statsFor(s,e).maxEnergy*.88){e.action='pollinating';}
 }
 function updatePollinators(s,dt){
  s.pollinationTimer=(s.pollinationTimer||0)+dt;if(s.pollinationTimer<.25)return;s.pollinationTimer=0;
- for(const e of s.entities)if(e.hp>0&&ANIMALS[e.type]?.pollinator)pollinateAt(s,e);
+ for(const e of s.entities)if(e.hp>0&&pollinator(e))pollinateAt(s,e);
 }
 
 function plantAllowed(e,p){
  if(!eatsPlants(e))return false;const kind=p.kind||'berry';
- if(ANIMALS[e.type]?.pollinator)return ['flower','apple','banana','succulent'].includes(kind);
+ if(pollinator(e))return ['flower','apple','banana','succulent'].includes(kind);
  if(e.type==='parrot')return ['apple','banana','berry','blueberry','flower'].includes(kind);
  if(e.type==='deer'||e.type==='thornback')return ['grass','berry','blueberry','succulent','flower'].includes(kind);
  return true;
 }
 function plantSource(s,e){
- let best=null,score=Infinity;for(const p of s.world.bushes){if(p.food<(e.type==='nimble'?1:.6)||!plantAllowed(e,p))continue;let d=(p.x-e.x)**2+(p.y-e.y)**2;const fruit=['apple','banana'].includes(p.kind);if(e.type==='monkey'&&fruit)d*=.25;if(e.type==='boar'&&p.kind==='mushroom')d*=.4;if(ANIMALS[e.type]?.pollinator&&p.kind==='flower')d*=.2;if(d<score){score=d;best=p;}}
+ let best=null,score=Infinity;for(const p of s.world.bushes){if(p.food<(e.type==='nimble'?1:.6)||!plantAllowed(e,p))continue;let d=(p.x-e.x)**2+(p.y-e.y)**2;const fruit=['apple','banana'].includes(p.kind);if(e.type==='monkey'&&fruit)d*=.25;if(e.type==='boar'&&p.kind==='mushroom')d*=.4;if(pollinator(e)&&p.kind==='flower')d*=.2;if(d<score){score=d;best=p;}}
  return best;
 }
 function eatPlants(s,e,dt,speed,waterFood=false){
- const st=traitStats(e,s);if(!eatsPlants(e)||e.energy>=st.maxEnergy*.88&&e.eatTime<=0)return false;
+ const st=statsFor(s,e);if(!eatsPlants(e)||e.energy>=st.maxEnergy*.88&&e.eatTime<=0)return false;
  const source=waterFood?nearest(e,s.world.ponds,p=>(p.aquaticFood??18)>=(e.type==='nimble'?1:.6)):plantSource(s,e);if(!source)return false;
  const reached=waterFood?((e.x-source.x)/(source.rx*.9))**2+((e.y-source.y)/(source.ry*.9))**2<=1:distance(e,source)<30;
- e.action=reached?(ANIMALS[e.type]?.pollinator?'pollinating':'eating'):e.type==='monkey'&&distance(e,source)<80&&['apple','banana'].includes(source.kind)?'climbing':'foraging';
- if(reached){move(s,e,0,0,0,dt);if(e.feedCooldown<=0){const bite=e.type==='nimble'?1:.6;if(waterFood)source.aquaticFood=Math.max(0,source.aquaticFood-bite);else source.food=Math.max(0,source.food-bite);const spec=waterFood?{nutrition:20,waterGain:1}:plantSpec(source);const gain=spec.nutrition*bite*plantEfficiency(e);e.energy=Math.min(st.maxEnergy,e.energy+gain);e.hydration=Math.min(100,e.hydration+(spec.waterGain??1));e.feedCooldown=e.type==='nimble'?2.1:2.8;e.eatTime=1.2;s.stats.meals=(s.stats.meals||0)+1;if(e.type==='nimble'){s.stats.forage++;effect(s,e,`+${Math.round(gain)} ${spec.name||'food'}`,'#edf3bb');}if(ANIMALS[e.type]?.pollinator){pollinateAt(s,e);}}return true;}
+ e.action=reached?(pollinator(e)?'pollinating':'eating'):e.type==='monkey'&&distance(e,source)<80&&['apple','banana'].includes(source.kind)?'climbing':'foraging';
+ if(reached){move(s,e,0,0,0,dt);if(e.feedCooldown<=0){const bite=e.type==='nimble'?1:.6;if(waterFood)source.aquaticFood=Math.max(0,source.aquaticFood-bite);else source.food=Math.max(0,source.food-bite);const spec=waterFood?{nutrition:20,waterGain:1}:plantSpec(source);const gain=spec.nutrition*bite*plantEfficiency(e);e.energy=Math.min(st.maxEnergy,e.energy+gain);e.hydration=Math.min(100,e.hydration+(spec.waterGain??1));e.feedCooldown=e.type==='nimble'?2.1:2.8;e.eatTime=1.2;s.stats.meals=(s.stats.meals||0)+1;if(e.type==='nimble'){s.stats.forage++;effect(s,e,`+${Math.round(gain)} ${spec.name||'food'}`,'#edf3bb');}if(pollinator(e)){pollinateAt(s,e);}}return true;}
  move(s,e,source.x-e.x,source.y-e.y,speed*.65,dt);return true;
 }
 
-function nimbleStep(s,e,dt,input,group,predators,preys){const safe=sheltered(s,e),st=metabolism(s,e,dt,safe);if(e.hp<=0)return;let speed=st.speed*(e.age<18?.8:1);if(insidePond(s,e,s.weather.type==='storm'?1.12:1)&&e.leapTime<=0)speed*=.45+geneLevel(e,'webbing')*.24;if(e.dashTime>0)speed*=2.05;if(e.leapTime>0)speed*=1.9;
+function nimbleStep(s,e,dt,input,group,predators,preys){const safe=sheltered(s,e),st=metabolism(s,e,dt,safe);if(e.hp<=0)return;let speed=st.speed;if(insidePond(s,e,s.weather.type==='storm'?1.12:1)&&e.leapTime<=0)speed*=.45+geneLevel(e,'webbing')*.24;if(e.dashTime>0)speed*=2.05;if(e.leapTime>0)speed*=1.9;
  if(e.burrowTime>0){e.action='burrowing';move(s,e,0,0,0,dt);return;}
  if(input.selectedId===e.id&&Math.hypot(input.dx||0,input.dy||0)>.01){e.target=null;e.action='exploring';move(s,e,(input.dx||0)*100,(input.dy||0)*100,speed,dt);return;}
  if(!e.auto){e.action='resting';move(s,e,0,0,0,dt);return;}
- delete e.escapeAngle;const danger=nearest(e,predators,p=>p.hp>0&&p.fleeUntil<=s.time&&distance(e,p)<detectionRange(e,p,s,205));
+ delete e.escapeAngle;const danger=localNearest(s,e,260,p=>p.hp>0&&(p.fleeUntil||0)<=s.time&&canHunt(s,p,e)&&distance(e,p)<detectionRange(e,p,s,205));
  if(danger&&!safe){const d=distance(e,danger);e.escapeAngle=Math.atan2(e.y-danger.y,e.x-danger.x);if(d<190&&getMutationLevel(s,'alarm')>0&&e.alarmCooldown<=0)useAbility(s,e,'alarm');if(d<125&&getMutationLevel(s,'leap')>0&&e.leapCooldown<=0)useAbility(s,e,'leap');if(d<85&&getMutationLevel(s,'burrow')>0&&e.burrowCooldown<=0&&!insidePond(s,e)){useAbility(s,e,'burrow');if(e.burrowTime>0)return;}if(d<77&&e.defendCooldown<=0&&e.energy>5)defend(s,e);if(d<82&&e.dashCooldown<=0&&e.energy>28){e.angle=Math.atan2(e.y-danger.y,e.x-danger.x);dash(s,e,e.angle);}e.action='fleeing';const refuge=nearest(e,s.world.shelters);if(refuge&&distance(e,refuge)<200)move(s,e,refuge.x-e.x,refuge.y-e.y,speed*1.08,dt);else move(s,e,e.x-danger.x,e.y-danger.y,speed*1.08,dt);return;}
  if(seekWater(s,e,dt,speed))return;
  if(e.eatTime>0){e.action='eating';move(s,e,0,0,0,dt);return;}
@@ -229,7 +293,7 @@ function nimbleStep(s,e,dt,input,group,predators,preys){const safe=sheltered(s,e
  if(e.target&&e.energy>=st.maxEnergy*.25){const d=distance(e,e.target);e.action='exploring';if(d<22){e.target=null;move(s,e,0,0,0,dt);}else move(s,e,e.target.x-e.x,e.target.y-e.y,speed,dt);return;}
  if(e.courtPartner){const mate=group.find(n=>n.id===e.courtPartner&&n.hp>0&&n.courtPartner===e.id);if(mate){e.action=e.sex==='M'?'courting':'considering';const d=distance(e,mate);if(d>42)move(s,e,mate.x-e.x,mate.y-e.y,speed*.6,dt);else{const a=s.time*2.8+e.id;move(s,e,Math.cos(a)*18,Math.sin(a)*18,speed*.16,dt);}return;}e.courtPartner=null;e.courtTime=0;}
  const hungry=e.energy<st.maxEnergy*.88,claws=geneLevel(e,'claws');if(hungry){
-  const bush=eatsPlants(e)?plantSource(s,e):null,hunt=eatsMeat(e)&&(claws>0||dietOf(e)==='carnivore')?nearest(e,preys,p=>p.hp>0&&distance(e,p)<detectionRange(e,p,s,380)&&(!aquatic(p)||geneLevel(e,'webbing')>0||p.type==='frog')&&(!ANIMALS[p.type]?.bird||claws>1||geneLevel(e,'legs')>0)):null;
+  const bush=eatsPlants(e)?plantSource(s,e):null,hunt=eatsMeat(e)&&(claws>0||dietOf(e)==='carnivore'||geneLevel(e,'venom')>0)?localNearest(s,e,480,p=>p.hp>0&&canHunt(s,e,p)&&distance(e,p)<detectionRange(e,p,s,380)&&(!aquatic(p)||geneLevel(e,'webbing')>0||p.type==='frog')&&(!ANIMALS[p.type]?.bird||claws>1||geneLevel(e,'legs')>0)):null;
   if(hunt&&(!bush||distance(e,hunt)<distance(e,bush)*2.3)){e.action=e.leapTime>0?'leaping':'hunting';if(distance(e,hunt)<29+geneLevel(e,'size')*5&&e.huntCooldown<=0){e.huntCooldown=.8;strike(s,e,hunt,st.attack);}move(s,e,hunt.x-e.x,hunt.y-e.y,speed,dt);return;}
   if(bush&&eatPlants(s,e,dt,speed))return;
  }
@@ -240,12 +304,13 @@ function nimbleStep(s,e,dt,input,group,predators,preys){const safe=sheltered(s,e
  e.action=e.pregnancy?'expecting':'roaming';wander(s,e,dt,speed*.28,95);
 }
 function animalStep(s,e,dt,group,predators,preys){const st=metabolism(s,e,dt,sheltered(s,e)),spec=ANIMALS[e.type];if(e.hp<=0)return;let speed=st.speed;
- if(prey(e)){
-  const danger=nearest(e,s.entities,p=>p.hp>0&&p.id!==e.id&&(p.fleeUntil||0)<=s.time&&(predator(p)||(eatsMeat(p)&&p.energy<traitStats(p,s).maxEnergy*.9&&(p.type==='nimble'?(geneLevel(p,'claws')>0||dietOf(p)==='carnivore'):(ANIMALS[p.type]?.menu||[]).includes(e.type))))&&distance(e,p)<detectionRange(e,p,s,165));
+ if(developmentPhase(e)==='pupa'){e.action='pupating';move(s,e,0,0,0,dt);return;}
+ const danger=localNearest(s,e,220,p=>p.hp>0&&p.id!==e.id&&(p.fleeUntil||0)<=s.time&&p.energy<statsFor(s,p).maxEnergy*.9&&canHunt(s,p,e)&&distance(e,p)<detectionRange(e,p,s,165));
+ if(prey(e)||danger){
   if(danger){if(e.type==='glowtoad'&&e.flashCooldown<=0&&distance(e,danger)<130){e.flashTime=1.1;e.flashCooldown=12;danger.fleeUntil=Math.max(danger.fleeUntil||0,s.time+1.2);effect(s,e,'Glow flash','#bceef0');}e.action=e.flashTime>0?'flashing':'fleeing';const wiggle=e.type==='rabbit'?Math.sin(s.time*7+e.id)*.55:0,a=Math.atan2(e.y-danger.y,e.x-danger.x)+wiggle;move(s,e,Math.cos(a)*100,Math.sin(a)*100,speed,dt);}
   else if((e.coldStress||e.heatStress)>4&&nearest(e,s.world.shelters)&&!sheltered(s,e)){const refuge=nearest(e,s.world.shelters);e.action='sheltering';move(s,e,refuge.x-e.x,refuge.y-e.y,speed*.75,dt);}
   else if(!seekWater(s,e,dt,speed)){
-   if(e.eatTime>0){e.action=ANIMALS[e.type]?.pollinator?'pollinating':'eating';move(s,e,0,0,0,dt);}else{let meal=null;if(eatsMeat(e)&&e.energy<st.maxEnergy*.88&&(ANIMALS[e.type]?.menu||[]).length&&(dietOf(e)==='carnivore'||e.energy<55))meal=nearest(e,preys,p=>p.id!==e.id&&(ANIMALS[e.type].menu||[]).includes(p.type)&&p.hp>0&&distance(e,p)<detectionRange(e,p,s,210));if(meal){e.action='hunting';if(distance(e,meal)<30)strike(s,e,meal,st.attack);move(s,e,meal.x-e.x,meal.y-e.y,speed*.9,dt);}else if(!eatPlants(s,e,dt,speed,aquatic(e))){e.action=ANIMALS[e.type]?.bird?'flying':'roaming';wander(s,e,dt,speed*.26,90);}}
+   if(e.eatTime>0){e.action=pollinator(e)?'pollinating':'eating';move(s,e,0,0,0,dt);}else{let meal=null;if(eatsMeat(e)&&e.energy<st.maxEnergy*.88&&(ANIMALS[e.type]?.menu||[]).length&&(dietOf(e)==='carnivore'||e.energy<55))meal=localNearest(s,e,270,p=>p.id!==e.id&&canHunt(s,e,p)&&p.hp>0&&distance(e,p)<detectionRange(e,p,s,210));if(meal){e.action='hunting';if(distance(e,meal)<30)strike(s,e,meal,st.attack);move(s,e,meal.x-e.x,meal.y-e.y,speed*.9,dt);}else if(!eatPlants(s,e,dt,speed,aquatic(e))){e.action=ANIMALS[e.type]?.bird?'flying':'roaming';wander(s,e,dt,speed*.26,90);}}
   }
   if(e.type==='fish'){const pond=nearest(e,s.world.ponds),norm=((e.x-pond.x)/(pond.rx*.93))**2+((e.y-pond.y)/(pond.ry*.93))**2;if(norm>1)move(s,e,pond.x-e.x,pond.y-e.y,speed,dt);}return;
  }
@@ -256,16 +321,16 @@ function animalStep(s,e,dt,group,predators,preys){const st=metabolism(s,e,dt,she
  // Satiated predators conserve energy instead of attacking without needing food.
  if(e.energy>st.maxEnergy*.9){e.action='resting';move(s,e,0,0,0,dt);return;}
  const menu=ANIMALS[e.type]?.menu|| (e.type==='croc'?['fish','frog','rabbit']:e.type==='hawk'?['rabbit','frog','grasshopper']:e.type==='snake'?['frog','rabbit','beetle']:['rabbit','frog','beetle','grasshopper']);
- let target=nearest(e,group,n=>n.hp>0&&!sheltered(s,n)&&distance(e,n)<detectionRange(e,n,s,spec.range));
- const food=nearest(e,preys,p=>p.hp>0&&menu.includes(p.type)&&distance(e,p)<detectionRange(e,p,s,spec.range));if(food&&(!target||distance(e,food)<distance(e,target)*.85))target=food;
+ let target=localNearest(s,e,spec.range*1.25,n=>n.type==='nimble'&&n.hp>0&&canHunt(s,e,n)&&!sheltered(s,n)&&distance(e,n)<detectionRange(e,n,s,spec.range));
+ const food=localNearest(s,e,spec.range*1.25,p=>p.hp>0&&menu.includes(p.type)&&canHunt(s,e,p)&&distance(e,p)<detectionRange(e,p,s,spec.range));if(food&&(!target||distance(e,food)<distance(e,target)*.85))target=food;
  if(e.type==='hawk'||e.type==='owl'){
   if(e.action==='warning'){e.phaseTime=Math.max(0,e.phaseTime-dt);move(s,e,(e.target?.x||e.x)+Math.cos(s.time*3)*50-e.x,(e.target?.y||e.y)+Math.sin(s.time*3)*50-e.y,speed*.65,dt);if(e.phaseTime<=0){e.action='swooping';e.phaseTime=1.8;}return;}
-  if(e.action==='swooping'&&e.target){e.phaseTime=Math.max(0,e.phaseTime-dt);const d=distance(e,e.target);move(s,e,e.target.x-e.x,e.target.y-e.y,speed*2.3,dt);if(d<43){const victim=s.entities.find(n=>n.id===e.targetId&&n.hp>0&&!sheltered(s,n));if(victim&&distance(e,victim)<52)strike(s,e,victim,st.attack);if(e.eatTime<=0)e.action='circling';e.aiTimer=6;e.target=null;}if(e.phaseTime<=0){e.action='circling';e.aiTimer=5;e.target=null;}return;}
+  if(e.action==='swooping'&&e.target){e.phaseTime=Math.max(0,e.phaseTime-dt);const d=distance(e,e.target);move(s,e,e.target.x-e.x,e.target.y-e.y,speed*2.3,dt);if(d<43){const victim=s.entities.find(n=>n.id===e.targetId&&n.hp>0&&!sheltered(s,n));if(victim&&canHunt(s,e,victim)&&distance(e,victim)<52)strike(s,e,victim,st.attack);if(e.eatTime<=0)e.action='circling';e.aiTimer=6;e.target=null;}if(e.phaseTime<=0){e.action='circling';e.aiTimer=5;e.target=null;}return;}
   e.aiTimer=Math.max(0,e.aiTimer-dt);if(target&&e.aiTimer<=0){e.action='warning';e.phaseTime=1.8;e.targetId=target.id;e.target={x:target.x,y:target.y};if(target.type==='nimble')effect(s,target,`${spec.name} overhead`,'#ffe3a5');return;}
   e.action='circling';const a=s.time*.13+e.id,center=target||{x:e.spawnX,y:e.spawnY};move(s,e,center.x+Math.cos(a)*150-e.x,center.y+Math.sin(a)*110-e.y,speed*.55,dt);return;
  }
- if(e.type==='fox'&&target?.type==='nimble'){let best=target,score=Infinity;for(const n of group){if(n.hp<=0||sheltered(s,n)||distance(e,n)>detectionRange(e,n,s,spec.range))continue;let neighbors=0;for(const other of group)if(n!==other&&distance(n,other)<110)neighbors++;const value=distance(e,n)+(n.age<18?-70:0)+neighbors*55;if(value<score){score=value;best=n;}}target=best;}
- if((e.type==='wolf'||e.type==='gloamhound')&&!target){const pack=nearest(e,predators,p=>p.type===e.type&&p.id!==e.id&&p.targetId&&p.action==='chasing');if(pack&&distance(e,pack)<420){const shared=s.entities.find(n=>n.id===pack.targetId&&n.hp>0);if(shared&&!(shared.type==='nimble'&&sheltered(s,shared))&&distance(e,shared)<detectionRange(e,shared,s,spec.range*1.2))target=shared;}}
+ if(e.type==='fox'&&target?.type==='nimble'){let best=target,score=Infinity;for(const n of group){if(n.hp<=0||!canHunt(s,e,n)||sheltered(s,n)||distance(e,n)>detectionRange(e,n,s,spec.range))continue;let neighbors=0;for(const other of group)if(n!==other&&distance(n,other)<110)neighbors++;const value=distance(e,n)+(n.age<18?-70:0)+neighbors*55;if(value<score){score=value;best=n;}}target=best;}
+ if((e.type==='wolf'||e.type==='gloamhound')&&!target){const pack=nearest(e,predators,p=>p.type===e.type&&p.id!==e.id&&p.targetId&&p.action==='chasing');if(pack&&distance(e,pack)<420){const shared=s.entities.find(n=>n.id===pack.targetId&&n.hp>0);if(shared&&canHunt(s,e,shared)&&!(shared.type==='nimble'&&sheltered(s,shared))&&distance(e,shared)<detectionRange(e,shared,s,spec.range*1.2))target=shared;}}
  if(e.type==='croc'){const pond=nearest(e,s.world.ponds);if(distance(e,pond)>Math.max(pond.rx,pond.ry)+95){e.action='returning to water';move(s,e,pond.x-e.x,pond.y-e.y,speed*.6,dt);return;}if(target&&!insidePond(s,target,1.6))target=null;speed*=insidePond(s,e)?1.2:.62;}
  if(e.type==='snake'){if(target&&distance(e,target)<110&&e.phaseTime<=0)e.phaseTime=1.3;if(e.phaseTime>0){e.phaseTime=Math.max(0,e.phaseTime-dt);speed*=1.9;}else{e.action='waiting';wander(s,e,dt,5,70);return;}}
  if(target){if(e.type==='tiger'&&distance(e,target)>125){e.action='stalking';speed*=.7;}else if(e.type==='tiger'){e.action='pouncing';speed*=1.45;e.leapTime=.25;}else if(e.type==='gloamhound'){e.action='gliding';speed*=1.17;e.leapTime=Math.sin(s.time*2+e.id)>.5?.25:0;}else e.action=e.type==='snake'?'lunging':'chasing';e.targetId=target.id;if(distance(e,target)<(e.type==='croc'?42:31)){strike(s,e,target,st.attack);if(e.eatTime>0){move(s,e,0,0,0,dt);return;}}move(s,e,target.x-e.x,target.y-e.y,speed,dt);return;}
@@ -276,18 +341,19 @@ function courtships(s,dt){
  const group=livingNimbles(s);for(const female of group){
   if(female.pregnancy){female.pregnancy.remaining=Math.max(0,female.pregnancy.remaining-dt);female.gestation=female.pregnancy.remaining;if(female.pregnancy.remaining<=0){const p=female.pregnancy,father=s.entities.find(n=>n.id===p.fatherId);if(!addChild(s,p.child,female,p.mode==='sexual'?father:null,p.mode)){female.pregnancy=null;female.gestation=0;female.cooldown=15;}}}
  }
- if(!s.autoBreed||!birthRoom(s).ok)return;
- if(s.mode==='asexual'&&canReproduce(s,'asexual')){for(const a of group){if(!breedingReady(a,s)||a.courtPartner)continue;const child=queueBreeding(s,'asexual',a);if(child)break;}return;}
- for(const male of group){if(male.sex!=='M')continue;
-  if(male.courtPartner){const female=group.find(n=>n.id===male.courtPartner);if(!female||female.hp<=0||female.pregnancy||male.rejectionCooldown>0||male.energy<traitStats(male,s).maxEnergy*.5||(male.hydration??100)<30){if(female?.courtPartner===male.id){female.courtPartner=null;female.courtTime=0;}male.courtPartner=null;male.courtTime=0;continue;}
+ updateBreedingQueue(s);if(!s.autoBreed||!birthRoom(s).ok)return;
+ const requested=new Set((s.breedingQueue||[]).flatMap(q=>[q.parentAId,q.parentBId]));
+ if(s.mode==='asexual'&&canReproduce(s,'asexual')){for(const a of group){if(!breedingReady(a,s)||a.courtPartner||requested.has(a.id))continue;const child=queueBreeding(s,'asexual',a);if(child)break;}return;}
+ for(const male of group){if(male.sex!=='M'||requested.has(male.id))continue;
+  if(male.courtPartner){const female=group.find(n=>n.id===male.courtPartner);if(!female||female.hp<=0||female.pregnancy||male.rejectionCooldown>0||male.energy<statsFor(s,male).maxEnergy*.5||(male.hydration??100)<30){if(female?.courtPartner===male.id){female.courtPartner=null;female.courtTime=0;}male.courtPartner=null;male.courtTime=0;continue;}
    if(distance(male,female)>85)continue;male.courtTime+=dt;female.courtTime=male.courtTime;
-   if(male.courtTime>=2){s.stats.courtships++;const attempt=s.stats.courtships,roll=((female.id*17+male.id*13+attempt*23)%100)/100,wellFed=female.energy>=traitStats(female,s).maxEnergy*.72,accepted=breedingReady(female,s)&&breedingReady(male,s)&&roll<(wellFed?.88:.7);
+   if(male.courtTime>=2){s.stats.courtships++;const attempt=s.stats.courtships,roll=((female.id*17+male.id*13+attempt*23)%100)/100,wellFed=female.energy>=statsFor(s,female).maxEnergy*.72,accepted=breedingReady(female,s)&&breedingReady(male,s)&&roll<(wellFed?.88:.7);
     male.courtPartner=null;female.courtPartner=null;male.courtTime=female.courtTime=0;
     if(accepted){const child=queueBreeding(s,'sexual',female,male);if(child)event(s,'Courtship accepted. The female is expecting an offspring.');}
     else{s.stats.rejections++;male.rejectionCooldown=8;female.rejectionCooldown=5;male.action='rejected';effect(s,female,'Not ready','#f4dfb6');event(s,'Courtship declined. Energy, the fertile window, and acceptance affect mating.');}
    }continue;
   }
-  if(!breedingReady(male,s))continue;const female=nearest(male,group,n=>n.sex==='F'&&breedingReady(n,s)&&!n.courtPartner);if(female&&distance(male,female)<80){male.courtPartner=female.id;female.courtPartner=male.id;male.courtTime=female.courtTime=0;effect(s,male,'♥','#ffd1d4');}
+  if(!breedingReady(male,s))continue;const female=nearest(male,group,n=>n.sex==='F'&&breedingReady(n,s)&&!n.courtPartner&&!requested.has(n.id));if(female&&distance(male,female)<80){male.courtPartner=female.id;female.courtPartner=male.id;male.courtTime=female.courtTime=0;effect(s,male,'♥','#ffd1d4');}
  }
 }
 function wildlifePregnancies(s,dt){
@@ -301,7 +367,7 @@ function wildlifeReproduction(s){
  for(const a of living){if(a.sex!=='F'||a.age<lifeHistory(a.type).maturity||a.wildCooldown>0||a.wildPregnancy||a.energy<72||(a.hydration??100)<40)continue;const current=s.entities.filter(e=>e.type!=='nimble'&&e.hp>0),same=current.filter(e=>e.type===a.type),pendingSame=current.filter(e=>e.type===a.type&&e.wildPregnancy).length;
   if(!resourceRoom(s,a.type)||a.age>=a.lifespan*.9||same.length+pendingSame>=(predator(a)?5:10)||(prey(a)&&current.filter(prey).length+pendingWildCount(s)>=32)||(predator(a)&&current.filter(predator).length+pendingSame>=Math.min(10,2+Math.floor(s.habitatAge/110)))||!wildlifeRoom(s))continue;
   const b=nearest(a,same,e=>e.sex==='M'&&e.age>=lifeHistory(e.type).maturity&&e.energy>64&&(e.hydration??100)>=40&&e.wildCooldown<=0&&e.age<e.lifespan*.9);if(!b||distance(a,b)>(prey(a)?650:950))continue;
-  const child=makeEntity(s,a.type,a.x,a.y);Object.assign(child,offspringGenes(s,a,b,'sexual',false));child.diet=Math.random()<.5?dietOf(a):dietOf(b);child.age=0;child.origin='born';child.parents=[a.id,b.id];child.generation=Math.max(a.generation,b.generation)+1;child.hp=traitStats(child,s).maxHp;child.energy=77;child.wildCooldown=45;
+  const child=makeEntity(s,a.type,a.x,a.y);Object.assign(child,offspringGenes(s,a,b,'sexual',false));child.diet=Math.random()<.5?dietOf(a):dietOf(b);child.age=0;child.origin='born';child.parents=[a.id,b.id];child.generation=Math.max(a.generation,b.generation)+1;child.hp=statsFor(s,child).maxHp;child.growthHpMax=child.hp;child.energy=statsFor(s,child).maxEnergy*.77;child.wildCooldown=45;
   // A short inherited lifetime variation can itself be selected over generations.
   child.lifespan=Math.round(clamp((a.lifespan+b.lifespan)/2*(.97+Math.random()*.06),baseLifespan(child.type)*.7,baseLifespan(child.type)*1.4));
   const history=lifeHistory(a.type);a.wildPregnancy={child,fatherId:b.id,remaining:history.gestation};a.energy-=18;b.energy-=12;a.wildCooldown=history.gestation+history.recovery;b.wildCooldown=history.gestation+history.recovery-10;a.action='expecting';conceived++;if(conceived>=2)break;
@@ -330,12 +396,15 @@ export function step(s,dt,input={}){
  updatePollinators(s,dt);const seasonGrowth=difficulty(s).regrowth*SEASONS[s.season.index].food*(s.weather.type==='rain'?1.5:s.weather.type==='heat'?.45:1);for(const b of s.world.bushes){const spec=plantSpec(b);b.pollination=Math.max(0,(b.pollination||0)-dt/50);b.food=Math.min(spec.capacity,b.food+dt*spec.regrowth*seasonGrowth*(1+(b.pollination||0)*.65));}
  for(const pond of s.world.ponds){const refill=s.weather.type==='rain'?1.1:s.weather.type==='storm'?1.5:.1,evaporation=s.weather.type==='heat'?.2:Math.max(0,getTemperature(s)-28)*.009;pond.waterCapacity??=160;pond.foodCapacity??=18;pond.water=clamp((pond.water??pond.waterCapacity)+dt*(refill-evaporation),0,pond.waterCapacity);pond.aquaticFood=clamp((pond.aquaticFood??pond.foodCapacity)+dt*.025*SEASONS[s.season.index].food*(pond.water/pond.waterCapacity),0,pond.foodCapacity);}
 
- for(const ef of s.effects){ef.life-=dt;ef.y-=dt*12;}s.effects=s.effects.filter(e=>e.life>0);
- const group=livingNimbles(s),predators=s.entities.filter(e=>predator(e)&&e.hp>0),preys=s.entities.filter(e=>prey(e)&&e.hp>0);
- for(const e of s.entities){if(e.hp<=0)continue;e.age+=dt;for(const key of ['attack','flash','cooldown','defendCooldown','dashCooldown','hitCooldown','dashTime','huntCooldown','feedCooldown','rejectionCooldown','wildCooldown','eatTime','defendTime','drinkTime','drinkCooldown','leapTime','burrowTime','alarmTime','poisonTime','leapCooldown','burrowCooldown','alarmCooldown','flashTime','flashCooldown','pollinateCooldown'])e[key]=Math.max(0,(e[key]||0)-dt);if(e.type==='nimble')nimbleStep(s,e,dt,input,group,predators,preys);else animalStep(s,e,dt,group,predators,preys);}
- updateExpedition(s,dt);courtships(s,dt);wildlifePregnancies(s,dt);s.entities=s.entities.filter(e=>e.hp>0||s.time-(e.deathAt??s.time)<5);
- populationSchedule(s);if(s.time>=s.wildlife.nextReproduceAt){s.wildlife.nextReproduceAt=s.time+8;wildlifeReproduction(s);}
- if(s.legacy){const n=livingNimbles(s).length;if(n<=MAX_NIMBLES&&s.entities.length<=MAX_ENTITIES)delete s.legacy;}
+ runtimeFor(s).effects.update(s.effects,dt);
+ for(const e of s.entities){if(e.hp<=0)continue;e.age+=dt;for(const key of ['attack','flash','cooldown','defendCooldown','dashCooldown','hitCooldown','dashTime','huntCooldown','feedCooldown','rejectionCooldown','wildCooldown','eatTime','defendTime','drinkTime','drinkCooldown','leapTime','burrowTime','alarmTime','poisonTime','leapCooldown','burrowCooldown','alarmCooldown','flashTime','flashCooldown','pollinateCooldown'])e[key]=Math.max(0,(e[key]||0)-dt);}
+ const runtime=beginRuntimeStep(s);activeState=s;const group=runtime.nimbles,predators=runtime.predators,preys=runtime.preys;
+ for(const e of s.entities){if(e.hp<=0)continue;if(e.type==='nimble')group.push(e);else if(predator(e))predators.push(e);else if(prey(e))preys.push(e);}
+ for(const e of s.entities){if(e.hp<=0)continue;if(e.type==='nimble')nimbleStep(s,e,dt,input,group,predators,preys);else animalStep(s,e,dt,group,predators,preys);runtime.entities.update(e);}
+ updateExpedition(s,dt);courtships(s,dt);wildlifePregnancies(s,dt);
+ let write=0;for(let read=0;read<s.entities.length;read++){const e=s.entities[read];if(e.hp>0||s.time-(e.deathAt??s.time)<5)s.entities[write++]=e;}s.entities.length=write;
+ if(s.time>=(runtime.nextPopulationAt||0)){runtime.nextPopulationAt=s.time+.25;populationSchedule(s);}if(s.time>=s.wildlife.nextReproduceAt){s.wildlife.nextReproduceAt=s.time+8;wildlifeReproduction(s);}
+ if(s.legacy){const n=livingNimbles(s).length;if(n<=MAX_NIMBLES&&s.entities.length<=MAX_ENTITIES)delete s.legacy;}activeState=null;
 }
 
 // Rebuild only supported data. Legacy saves retain their colony and gain v2 systems.
@@ -347,7 +416,7 @@ export function validateState(obj){
  const point=(p)=>{if(!p||typeof p!=='object')fail();return{x:num(p.x,0,worldWidth),y:num(p.y,0,worldHeight)};};const array=(v,max,fn)=>{if(!Array.isArray(v)||v.length>max)fail();return v.map(fn);};
  const genes=(g,old=false)=>{if(!g||typeof g!=='object')fail();return Object.fromEntries(TRAITS.map(t=>{const p=g[t.key]===undefined&&(old&&t.key==='size'||t.key==='camo'||t.optional===true||t.introduced===true)?[0,0]:g[t.key];if(!Array.isArray(p)||p.length!==2||p.some(x=>x!==0&&x!==1))fail();return[t.key,[...p]];}));};
  const world={w:worldWidth,h:worldHeight,seed:integer(w.seed,0,0xffffffff),ponds:array(w.ponds,16,p=>({...point(p),rx:num(p.rx,10,700),ry:num(p.ry,10,500),waterCapacity:num(p.waterCapacity,1,1000,160),water:num(p.water,0,p.waterCapacity??160,p.waterCapacity??160),foodCapacity:num(p.foodCapacity,1,100,18),aquaticFood:num(p.aquaticFood,0,p.foodCapacity??18,p.foodCapacity??18)})),shelters:array(w.shelters,30,p=>({...point(p),r:num(p.r,10,200)})),bushes:array(w.bushes,200,p=>{if(p.kind!==undefined&&!PLANTS[p.kind])fail();return{...point(p),kind:p.kind||'berry',food:num(p.food,0,12),pollination:num(p.pollination,0,1,0)};}),trees:array(w.trees,300,p=>{if(p.kind!==undefined&&!TREE_TYPES[p.kind])fail();return{...point(p),kind:p.kind||'oak',r:num(p.r,5,120)};}),rocks:array(w.rocks,160,p=>({...point(p),r:num(p.r,5,120),...(p.kind==='crystal'?{kind:'crystal'}:{})}))};if(!world.ponds.length||!world.shelters.length||!world.bushes.length)fail();
- const ids=new Set(),unbornIds=new Set();let maxId=0;const readEntity=(e,nested=false)=>{if(!e||(!ANIMALS[e.type]&&e.type!=='nimble'))fail();const id=integer(e.id,1,1e9);if(nested){if(ids.has(id)||unbornIds.has(id))fail();unbornIds.add(id);}else{if(ids.has(id)||unbornIds.has(id))fail();ids.add(id);maxId=Math.max(maxId,id);}if(e.sex!=='F'&&e.sex!=='M')fail();if(e.diet!==undefined&&!['herbivore','carnivore','omnivore'].includes(e.diet))fail();const out={...point(e),id,type:e.type,diet:dietOf(e),sex:e.sex,poisonDamage:num(e.poisonDamage,0,5,0),genes:genes(e.genes,legacy),vx:num(e.vx,-1500,1500,0),vy:num(e.vy,-1500,1500,0),angle:num(e.angle,-1e8,1e8,0),hp:num(e.hp,0,400),energy:num(e.energy,0,200),hydration:num(e.hydration,0,100,100),lifespan:num(e.lifespan,20,2e9,Math.max(baseLifespan(e.type),e.age+180,e.age/.7)),heatStress:num(e.heatStress,0,500,0),coldStress:num(e.coldStress,0,500,0),causeOfDeath:text(e.causeOfDeath,80),age:num(e.age,0,1e9),generation:integer(e.generation,1,1e6,1),action:text(e.action,40,'roaming'),auto:e.auto!==false,spawnX:num(e.spawnX,0,worldWidth,e.x),spawnY:num(e.spawnY,0,worldHeight,e.y),target:e.target?point(e.target):null,wander:e.wander?point(e.wander):null,origin:['born','founder','immigrant','traveler','legacy'].includes(e.origin)?e.origin:legacy?'legacy':'founder',parents:array(e.parents||[],2,v=>integer(v,1,1e9)),birthMode:e.birthMode==='asexual'?'asexual':'sexual',conceived:e.conceived===true,mutations:array(e.mutations||[],30,x=>text(x,55)),inheritedGenes:e.inheritedGenes?genes(e.inheritedGenes,legacy):genes(e.genes,legacy),pregnancy:null,wildPregnancy:null};
+ const ids=new Set(),unbornIds=new Set();let maxId=0;const readEntity=(e,nested=false)=>{if(!e||(!ANIMALS[e.type]&&e.type!=='nimble'))fail();const id=integer(e.id,1,1e9);if(nested){if(ids.has(id)||unbornIds.has(id))fail();unbornIds.add(id);}else{if(ids.has(id)||unbornIds.has(id))fail();ids.add(id);maxId=Math.max(maxId,id);}if(e.sex!=='F'&&e.sex!=='M')fail();if(e.diet!==undefined&&!['herbivore','carnivore','omnivore'].includes(e.diet))fail();const out={...point(e),id,type:e.type,diet:['herbivore','carnivore','omnivore'].includes(e.diet)?e.diet:ANIMALS[e.type]?.diet||'omnivore',sex:e.sex,poisonDamage:num(e.poisonDamage,0,5,0),genes:genes(e.genes,legacy),vx:num(e.vx,-1500,1500,0),vy:num(e.vy,-1500,1500,0),angle:num(e.angle,-1e8,1e8,0),hp:num(e.hp,0,400),energy:num(e.energy,0,200),hydration:num(e.hydration,0,100,100),lifespan:num(e.lifespan,20,2e9,Math.max(baseLifespan(e.type),e.age+180,e.age/.7)),heatStress:num(e.heatStress,0,500,0),coldStress:num(e.coldStress,0,500,0),causeOfDeath:text(e.causeOfDeath,80),age:num(e.age,0,1e9),generation:integer(e.generation,1,1e6,1),action:text(e.action,40,'roaming'),auto:e.auto!==false,spawnX:num(e.spawnX,0,worldWidth,e.x),spawnY:num(e.spawnY,0,worldHeight,e.y),target:e.target?point(e.target):null,wander:e.wander?point(e.wander):null,origin:['born','founder','immigrant','traveler','legacy'].includes(e.origin)?e.origin:legacy?'legacy':'founder',parents:array(e.parents||[],2,v=>integer(v,1,1e9)),birthMode:e.birthMode==='asexual'?'asexual':'sexual',conceived:e.conceived===true,mutations:array(e.mutations||[],30,x=>text(x,55)),inheritedGenes:e.inheritedGenes?genes(e.inheritedGenes,legacy):genes(e.genes,legacy),pregnancy:null,wildPregnancy:null};
   for(const key of ['attack','flash','cooldown','defendCooldown','dashCooldown','hitCooldown','dashTime','huntCooldown','feedCooldown','aiTimer','phaseTime','wildCooldown','rejectionCooldown','courtTime','gestation','eatTime','defendTime','drinkTime','drinkCooldown','leapTime','burrowTime','alarmTime','poisonTime','leapCooldown','burrowCooldown','alarmCooldown','flashTime','flashCooldown','pollinateCooldown'])out[key]=num(e[key],0,1e5,0);out.fleeUntil=num(e.fleeUntil,0,1e9,0);out.targetId=e.targetId==null?null:integer(e.targetId,1,1e9);out.courtPartner=e.courtPartner==null?null:integer(e.courtPartner,1,1e9);out.deathAt=e.deathAt==null?(out.hp<=0?time:null):num(e.deathAt,0,time);
   if(e.pregnancy&&!nested){const p=e.pregnancy;if(!['sexual','asexual'].includes(p.mode))fail();const child=readEntity(p.child,true);if(child.type!=='nimble')fail();maxId=Math.max(maxId,child.id);out.pregnancy={child,fatherId:p.fatherId==null?null:integer(p.fatherId,1,1e9),remaining:num(p.remaining,0,20),mode:p.mode};out.gestation=out.pregnancy.remaining;}if(e.wildPregnancy&&!nested){const p=e.wildPregnancy,child=readEntity(p.child,true);if(child.type!==e.type||e.type==='nimble')fail();maxId=Math.max(maxId,child.id);out.wildPregnancy={child,fatherId:p.fatherId==null?null:integer(p.fatherId,1,1e9),remaining:num(p.remaining,0,60)};}return out;};
  const entities=obj.entities.map(e=>readEntity(e)),nimbleCount=entities.filter(e=>e.type==='nimble'&&e.hp>0).length;if(nimbleCount>48)fail();
@@ -357,9 +426,10 @@ export function validateState(obj){
  let season;if(legacy)season={index:0,name:'Spring',age:0,cycle:0};else{const p=obj.season;if(!p)fail();const index=integer(p.index,0,3);season={index,name:SEASONS[index].name,age:num(p.age,0,SEASON_LENGTH),cycle:integer(p.cycle,0,1e8)};}
  const readTimes=(o,maxValue)=>{if(!o||typeof o!=='object'||Array.isArray(o))fail();const result={};for(const key of Object.keys(ANIMALS))if(o[key]!==undefined)result[key]=num(o[key],0,maxValue);return result;};
  const wildlife=legacy?{nextPreyAt:time+25,nextPredatorAt:time+90,nextReproduceAt:time+15,immigrationAt:{},arrivals:{}}:(()=>{const p=obj.wildlife;if(!p)fail();return{nextPreyAt:num(p.nextPreyAt,0,1e9),nextPredatorAt:num(p.nextPredatorAt,0,1e9),nextReproduceAt:num(p.nextReproduceAt,0,1e9),immigrationAt:readTimes(p.immigrationAt||{},1e9),arrivals:readTimes(p.arrivals||{},1e8)};})();
- const s={version:2,pollinationTimer:num(obj.pollinationTimer,0,.25,0),difficulty:['gentle','balanced','harsh'].includes(obj.difficulty)?obj.difficulty:'balanced',time,habitatAge:num(obj.habitatAge,0,1e9,legacy?0:time),level,unlocked:integer(obj.unlocked,level,HABITATS.length-1,level),habitat:HABITATS[level],world,entities,evolution,season,wildlife,stats,effects:array(obj.effects||[],80,e=>({x:num(e.x,0,worldWidth),y:num(e.y,-200,worldHeight),text:text(e.text,90),color:/^#[0-9a-f]{3,8}$/i.test(e.color)?e.color:'#fff2bd',life:num(e.life,0,10)})).slice(-40),events:array(obj.events||[],8,e=>({text:text(e.text,220),time:num(e.time,0,1e9)})),beacon:obj.beacon?point(obj.beacon):null,nextId:integer(obj.nextId,maxId+1,1e9),completed:obj.completed===true,autoBreed:legacy?true:obj.autoBreed!==false,mode:obj.mode==='asexual'?'asexual':'sexual',mutation:obj.mutation!==false,weather:{type:obj.weather.type,intensity:num(obj.weather.intensity,0,1),remaining:num(obj.weather.remaining,0,180),age:num(obj.weather.age,0,1e9),cycle:integer(obj.weather.cycle,0,1e8,0)}};
+ const s={version:2,breedingQueue:[],nextBreedingRequestId:integer(obj.nextBreedingRequestId,1,1e9,1),pollinationTimer:num(obj.pollinationTimer,0,.25,0),difficulty:['gentle','balanced','harsh'].includes(obj.difficulty)?obj.difficulty:'balanced',time,habitatAge:num(obj.habitatAge,0,1e9,legacy?0:time),level,unlocked:integer(obj.unlocked,level,HABITATS.length-1,level),habitat:HABITATS[level],world,entities,evolution,season,wildlife,stats,effects:array(obj.effects||[],80,e=>({x:num(e.x,0,worldWidth),y:num(e.y,-200,worldHeight),text:text(e.text,90),color:/^#[0-9a-f]{3,8}$/i.test(e.color)?e.color:'#fff2bd',life:num(e.life,0,10)})).slice(-40),events:array(obj.events||[],8,e=>({text:text(e.text,220),time:num(e.time,0,1e9)})),beacon:obj.beacon?point(obj.beacon):null,nextId:integer(obj.nextId,maxId+1,1e9),completed:obj.completed===true,autoBreed:legacy?true:obj.autoBreed!==false,mode:obj.mode==='asexual'?'asexual':'sexual',mutation:obj.mutation!==false,weather:{type:obj.weather.type,intensity:num(obj.weather.intensity,0,1),remaining:num(obj.weather.remaining,0,180),age:num(obj.weather.age,0,1e9),cycle:integer(obj.weather.cycle,0,1e8,0)}};
  if(legacy){if(obj.mode==='asexual')s.evolution.levels.asexual=1;s.legacy={nimbleCap:Math.max(MAX_NIMBLES,nimbleCount),entityCap:Math.max(MAX_ENTITIES,entities.length)};event(s,'Version 1 progress imported. The original colony is preserved; new mutation, season, and mating systems are active.');}
  else if(obj.legacy){s.legacy={nimbleCap:integer(obj.legacy.nimbleCap,24,48),entityCap:integer(obj.legacy.entityCap,64,150)};}else if(nimbleCount>MAX_NIMBLES||entities.filter(e=>e.hp>0).length>MAX_ENTITIES)fail();
+ const usedParents=new Set(),usedRequests=new Set();s.breedingQueue=array(obj.breedingQueue||[],64,q=>{const id=integer(q.id,1,1e9),parentAId=integer(q.parentAId,1,1e9),parentBId=q.parentBId==null?null:integer(q.parentBId,1,1e9),mode=q.mode;if(!['sexual','asexual'].includes(mode)||usedRequests.has(id)||usedParents.has(parentAId)||(parentBId!==null&&usedParents.has(parentBId))||(mode==='sexual'&&(parentBId===null||parentAId===parentBId))||(mode==='asexual'&&parentBId!==null))fail();usedRequests.add(id);usedParents.add(parentAId);if(parentBId!==null)usedParents.add(parentBId);return{id,mode,parentAId,parentBId,createdAt:num(q.createdAt,0,time)};}).filter(q=>{const a=entities.find(e=>e.id===q.parentAId&&e.type==='nimble'&&e.hp>0),b=q.parentBId==null?null:entities.find(e=>e.id===q.parentBId&&e.type==='nimble'&&e.hp>0);return a&&(q.mode==='asexual'||b&&a.sex!==b.sex);});s.nextBreedingRequestId=Math.max(s.nextBreedingRequestId,...s.breedingQueue.map(q=>q.id+1));for(const e of entities)e.growthHpMax=statsFor(s,e).maxHp;
  s.exploration=validateExploration(obj.exploration,world,{x:entities.find(e=>e.type==='nimble'&&e.hp>0)?.x??world.w/2,y:entities.find(e=>e.type==='nimble'&&e.hp>0)?.y??world.h/2});s.expedition=validateExpedition(obj.expedition,s);revealExploration(s,.25);
  for(const k of ['lastRepelEvent','lastWildEvent'])if(obj[k]!==undefined)s[k]=num(obj[k],-100,1e9);return s;
 }

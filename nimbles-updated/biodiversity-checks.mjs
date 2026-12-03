@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
-import {createState,step,validateState,createChild,queueBreeding,defend,useAbility,dietOf,lifeHistory,setWeather} from './sim.js?v=20261202biodiversity';
-import {HABITATS,TRAITS,ANIMALS,PLANTS,TREE_TYPES,geneLevel} from './data.js?v=20261202biodiversity';
-import {MUTATIONS,chooseMutation,traitStats} from './evolution.js?v=20261202biodiversity';
-import {camouflageStrength,detectionRange,resourceSummary} from './ecology.js?v=20261202biodiversity';
-import {MAP_PRESETS} from './expedition.js?v=20261202biodiversity';
-import {recommendedFounderProfile,STARTER_DIETS} from './onboarding.js?v=20261202biodiversity';
+import {createState,step,validateState,createChild,queueBreeding,defend,useAbility,dietOf,lifeHistory,setWeather} from './sim.js?v=20261203major';
+import {HABITATS,TRAITS,ANIMALS,PLANTS,TREE_TYPES,geneLevel} from './data.js?v=20261203major';
+import {MUTATIONS,chooseMutation,traitStats} from './evolution.js?v=20261203major';
+import {camouflageStrength,detectionRange,resourceSummary} from './ecology.js?v=20261203major';
+import {MAP_PRESETS} from './expedition.js?v=20261203major';
+import {recommendedFounderProfile,STARTER_DIETS} from './onboarding.js?v=20261203major';
 
 const started=performance.now(),originalRandom=Math.random;let seed=20262317;
 Math.random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
@@ -23,7 +23,7 @@ let template;
 function animal(s,type='nimble',x=2400,y=1800,diet=type==='nimble'?'omnivore':ANIMALS[type]?.diet){
  template??=copy(createState().entities.find(e=>e.type==='nimble'));
  const e={...copy(template),id:s.nextId++,type,diet,x,y,spawnX:x,spawnY:y,vx:0,vy:0,angle:0,age:40,lifespan:lifeHistory(type).lifespan,sex:'F',genes:Object.fromEntries(TRAITS.map(t=>[t.key,[0,0]])),hydration:100,energy:100,auto:true,cooldown:0,rejectionCooldown:0,courtPartner:null,courtTime:0,pregnancy:null,wildPregnancy:null,gestation:0,deathAt:null,causeOfDeath:'',attack:0,flash:0,feedCooldown:0,huntCooldown:0,hitCooldown:0,defendCooldown:0,dashCooldown:100,phaseTime:0,fleeUntil:0,eatTime:0,defendTime:0,drinkTime:0,wildCooldown:100,aiTimer:10,target:null,wander:null,leapTime:0,burrowTime:0,alarmTime:0,poisonTime:0,poisonDamage:0,leapCooldown:0,burrowCooldown:0,alarmCooldown:0};
- e.hp=traitStats(e,s).maxHp;e.energy=traitStats(e,s).maxEnergy;s.entities.push(e);return e;
+ e.hp=traitStats(e,s).maxHp;e.growthHpMax=e.hp;e.energy=traitStats(e,s).maxEnergy;s.entities.push(e);return e;
 }
 function parents(s,diet='omnivore'){const a=animal(s,'nimble',2400,1800,diet),b=animal(s,'nimble',2440,1800,diet);b.sex='M';return[a,b];}
 function fund(s){s.evolution.points=100;s.evolution.totalPoints=100;s.evolution.choicesPending=true;}
@@ -74,14 +74,14 @@ try{
 
  // New allele-based traits inherit, charge research points, and change real stats.
  for(const key of ['spines','venom','sail']){
-  const s=isolated(),[a,b]=parents(s);fund(s);const before=s.evolution.points,adultGenes=copy(a.genes);assert(chooseMutation(s,key).ok);assert(s.evolution.points<before);assert.deepEqual(a.genes,adultGenes);const child=createChild(s,'sexual',a,b);assert(child);assert(geneLevel(child,key)>0);assert(traitStats(child,s).foodNeed>traitStats(a,s).foodNeed);
+  const s=isolated(),[a,b]=parents(s);fund(s);const before=s.evolution.points,adultGenes=copy(a.genes);assert(chooseMutation(s,key).ok);assert(s.evolution.points<before);assert.deepEqual(a.genes,adultGenes);const child=createChild(s,'sexual',a,b);assert(child);assert(geneLevel(child,key)>0);assert(traitStats(child,s).foodNeed>traitStats({...a,age:child.age},s).foodNeed,'The adaptation adds upkeep when compared at the same developmental age.');
  }
  const statsWorld=isolated(),normal=animal(statsWorld),quilled=copy(normal),crested=copy(normal);quilled.genes.spines=[1,1];crested.genes.sail=[1,1];
  assert(traitStats(quilled,statsWorld).defense>traitStats(normal,statsWorld).defense);assert(traitStats(crested,statsWorld).heatPenalty<traitStats(normal,statsWorld).heatPenalty);assert(traitStats(crested,statsWorld).waterNeed>traitStats(normal,statsWorld).waterNeed);
  const spineWorld=isolated(),spiny=animal(spineWorld),bitingWolf=animal(spineWorld,'wolf',2410,1800);spiny.auto=false;spiny.genes.spines=[1,1];bitingWolf.energy=40;const wolfHp=bitingWolf.hp;run(spineWorld,.1);assert(spiny.hp<traitStats(spiny,spineWorld).maxHp);assert(bitingWolf.hp<wolfHp,'Contact with spines injures the attacker.');
  for(const type of ['boar','thornback']){const s=isolated(),hunter=animal(s,'wolf'),defender=animal(s,type,2410,1800);hunter.energy=40;const before=hunter.hp;run(s,.1);assert(hunter.hp<before,`${type} has real passive defensive damage.`);assert(defender.defendTime>0,`${type} exposes a defensive animation.`);}
  const stingWorld=isolated(),stung=animal(stingWorld,'fox'),bee=animal(stingWorld,'bee',2410,1800);stung.energy=40;run(stingWorld,.1);assert(stung.poisonTime>0,'A defensive bee sting causes timed venom.');
- const poisonWorld=isolated(),venomous=animal(poisonWorld,'nimble',2400,1800,'carnivore'),bitten=animal(poisonWorld,'boar',2410,1800);venomous.energy=40;venomous.genes.venom=[1,1];bitten.hp=80;run(poisonWorld,.1);assert(bitten.poisonTime>0&&bitten.poisonDamage>0,'A venomous bite creates timed poison damage.');const poisonHp=bitten.hp;venomous.auto=false;venomous.x=4000;run(poisonWorld,.5);assert(bitten.hp<poisonHp,'Poison continues after the hunter leaves.');bitten.hp=.001;run(poisonWorld,.5);assert(bitten.hp<=0);assert.match(bitten.causeOfDeath,/poison|venom/i);
+ const poisonWorld=isolated(),venomous=animal(poisonWorld,'nimble',2400,1800,'carnivore'),bitten=animal(poisonWorld,'boar',2410,1800);venomous.energy=40;venomous.genes.venom=[1,1];venomous.genes.size=[1,0];bitten.hp=80;run(poisonWorld,.1);assert(bitten.poisonTime>0&&bitten.poisonDamage>0,'A venomous bite creates timed poison damage against size-eligible prey.');const poisonHp=bitten.hp;venomous.auto=false;venomous.x=4000;run(poisonWorld,.5);assert(bitten.hp<poisonHp,'Poison continues after the hunter leaves.');bitten.hp=.001;run(poisonWorld,.5);assert(bitten.hp<=0);assert.match(bitten.causeOfDeath,/poison|venom/i);
 
  // A carnivorous prey species needs actual meals before producing more consumers.
  const frogHabitat=isolated(),frogMother=animal(frogHabitat,'frog'),frogFather=animal(frogHabitat,'frog',2420,1800);frogFather.sex='M';frogMother.wildCooldown=frogFather.wildCooldown=0;frogHabitat.habitatAge=650;frogHabitat.wildlife.nextReproduceAt=0;run(frogHabitat,.1);assert.equal(frogMother.wildPregnancy,null,'Aquatic plant stocks cannot justify a carnivorous frog conception.');for(let i=0;i<3;i++)animal(frogHabitat,'beetle',4000+i*20,3000);frogHabitat.wildlife.nextReproduceAt=0;run(frogHabitat,.1);assert(frogMother.wildPregnancy,'Eligible insects support an otherwise ready frog pair.');

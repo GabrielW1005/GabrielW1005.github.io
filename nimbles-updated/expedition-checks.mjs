@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
-import {createState,step,validateState,createChild,queueBreeding,addChild,breedingStatus,colonyBreedingStatus,setWeather,lifeHistory} from './sim.js?v=20261202biodiversity';
-import {TRAITS,ANIMALS,HABITATS,PLANTS} from './data.js?v=20261202biodiversity';
-import {traitStats,breedingReady,chooseMutation,setTraitTarget,MUTATIONS} from './evolution.js?v=20261202biodiversity';
-import {MAP_PRESETS,DIFFICULTIES,initExploration,revealExploration,isExplored,visibleToColony,explorationPercent,initExpedition,updateExpedition,expeditionSummary,EXPEDITION_GOALS} from './expedition.js?v=20261202biodiversity';
+import {createState,step,validateState,createChild,queueBreeding,addChild,breedingStatus,colonyBreedingStatus,setWeather,lifeHistory} from './sim.js?v=20261203major';
+import {TRAITS,ANIMALS,HABITATS,PLANTS} from './data.js?v=20261203major';
+import {traitStats,breedingReady,chooseMutation,setTraitTarget,MUTATIONS} from './evolution.js?v=20261203major';
+import {MAP_PRESETS,DIFFICULTIES,initExploration,revealExploration,isExplored,visibleToColony,explorationPercent,initExpedition,updateExpedition,expeditionSummary,EXPEDITION_GOALS} from './expedition.js?v=20261203major';
 
 const originalRandom=Math.random,started=performance.now();let seed=20261202;
 Math.random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
@@ -17,10 +17,10 @@ function isolated(level=0,setup={}){
 function add(s,type='nimble',sex='F',x=2400,y=1800){
  const t=createState().entities.find(e=>e.type==='nimble');
  const e={...clone(t),id:s.nextId++,type,diet:type==='nimble'?'omnivore':ANIMALS[type]?.diet,sex,x,y,spawnX:x,spawnY:y,vx:0,vy:0,angle:0,age:40,lifespan:1000,genes:Object.fromEntries(TRAITS.map(t=>[t.key,[0,0]])),energy:100,hydration:100,auto:false,cooldown:0,rejectionCooldown:0,courtPartner:null,courtTime:0,pregnancy:null,gestation:0,deathAt:null,causeOfDeath:'',wildCooldown:0,feedCooldown:0,huntCooldown:0,defendCooldown:0,dashCooldown:100,hitCooldown:0,phaseTime:0,fleeUntil:0,eatTime:0,defendTime:0,drinkTime:0,attack:0,flash:0,target:null,wander:null};
- e.hp=traitStats(e,s).maxHp;e.energy=traitStats(e,s).maxEnergy;s.entities.push(e);return e;
+ e.hp=traitStats(e,s).maxHp;e.growthHpMax=e.hp;e.energy=traitStats(e,s).maxEnergy;s.entities.push(e);return e;
 }
 function parents(s){return[add(s,'nimble','F'),add(s,'nimble','M',2440,1800)];}
-function ready(e,s){e.age=40;e.lifespan=1000;e.hp=traitStats(e,s).maxHp;e.energy=traitStats(e,s).maxEnergy;e.hydration=100;e.cooldown=e.rejectionCooldown=0;e.pregnancy=null;e.gestation=0;e.courtPartner=null;e.courtTime=0;}
+function ready(e,s){e.age=40;e.lifespan=1000;e.hp=traitStats(e,s).maxHp;e.growthHpMax=e.hp;e.energy=traitStats(e,s).maxEnergy;e.hydration=100;e.cooldown=e.rejectionCooldown=0;e.pregnancy=null;e.gestation=0;e.courtPartner=null;e.courtTime=0;}
 try{
  // Individual physiology and the actual pair/global rules must give consistent answers.
  const s=isolated(),[a,b]=parents(s);assert(breedingReady(a,s));assert(breedingStatus(s,'sexual',a,b).ok);assert(colonyBreedingStatus(s,a).ok);

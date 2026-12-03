@@ -1,8 +1,12 @@
-# Nimbles Updated — Living Ecosystems
+# Nimbles Updated — Growth and Living Science
 
 Live game: https://gabrielw1005.github.io/nimbles-updated/
 
 This self-contained browser game is served from the existing GitHub Pages repository. The original Reproduction Survival game and other app folders are independent. There are no external runtime libraries or account requirements.
+
+## Start menu and founder choices
+
+Every visit begins at a title menu, including visits with an existing device save or a progress link. Continue resumes the saved colony. Choose environment & founders opens all thirteen environments and lets students customize, use recommendations, or generate random founders within the eight-point starting budget. Cancel returns to the title; no existing lineage is replaced before Begin expedition. Open a saved game imports earlier files. The biology atlas can be studied before starting.
 
 ## Starting and exploring
 
@@ -12,9 +16,19 @@ New regions are 6400 × 4400, four times the previous map area. Only the foundin
 
 Eight landmarks and rotating field studies award research points. Studies can be changed, continue after all ground is mapped, and track meals, offspring, weather, drinking, defense, and wildlife reproduction. Journal shows discoveries and goals. Colony lists every living Nimble for inspection. Travel begins a new region and preserves the surviving lineage, pending Nimble offspring, seasons, and research.
 
+## Growth and changing food-web roles
+
+A shared growth curve drives every animal’s visible length, current mass, movement, health capacity, and food/water requirements. Newborns begin at 38% of their adult linear size, grow smoothly through juvenile and adolescent stages, then become adults and eventually elders. Stored health percentage is preserved as a body grows; injuries do not disappear. Energy capacity increases without refilling stored food. A basic adult Nimble has a modeled length of 35 cm; the world ruler and inspector use the same fictional ecosystem scale, not real wildlife measurements or real developmental timing.
+
+Rabbit graphics have clear long ears, haunches, hindfeet, whiskers, and a white tail. Young animals have smaller bodies and altered proportions. Insects include larva/pupa or nymph forms, and frogs include aquatic tadpoles before adult form; pupae remain still and do not feed. Pollination and stinging require adult insects. These are compressed teaching models, with real life-cycle distinctions explained in the biology explorer.
+
+Hunter/prey suitability uses current relative mass, feeding adaptations, defense, and diet. Large adapted Nimbles can hunt former predators, while young or small Nimbles are vulnerable. Herbivores still gain no food from animals. Large bodies require more energy to sustain. Predator and prey are overlapping food-web roles, not permanent ranks.
+
 ## Breeding and life cycles
 
-The inspector and mate picker use the same readiness rules as conception: health, food, water, maturity, recovery, fertile windows, compatible partners, pregnancy, elder stage, colony capacity, and reserved birth spaces. Canceled or broken courtships clear both partners. Corpses do not occupy birth capacity. Pending Nimble and wildlife pregnancies reserve space against other population growth.
+Manual requests can be made before a pair is ready. They remain saved and wait for maturity, a fertile window, recovery, sufficient food/water/health, or available capacity. Students can cancel a request or replace a parent’s previous request. Dead or elder parents clear their request. Queued intent reserves no unborn animal; successful conception reserves the normal birth space. Automatic reproduction respects manually selected pairings and continues for other animals.
+
+The inspector and mate picker show the same readiness rules as conception: health, food, water, maturity, recovery, fertile windows, compatible partners, pregnancy, elder stage, colony capacity, and reserved birth spaces. Canceled or broken courtships clear both partners. Corpses do not occupy birth capacity. Pending Nimble and wildlife pregnancies reserve space against other population growth.
 
 Every animal has a finite lifespan, maturity, reproductive recovery, gestation, and inheritance. Wild offspring develop before birth and inherit paired alleles from surviving parents, with random mutations. Natural aging and death free capacity for following generations. Old saves gain lifespans with a fertile grace period; existing lifespans remain unchanged.
 
@@ -36,12 +50,22 @@ Eating, drinking, bites, claw slashes, horn defense, chase trails, pregnancy/new
 
 Menu → Life guide has illustrated animal, plant, tree, and adaptation cards. Click a visible food source to inspect its current stock and pollination. New species have distinct vector art and movement, feeding, hunting, and defense cues; the added adaptations appear on the body or as ability effects. `wildlife-art.js` and `flora-art.js` share the same drawing code between the world and guide portraits.
 
+## Biology explorer
+
+The uploaded nineteen McGraw Hill/Glencoe lessons inform nineteen illustrated chapters and 291 concise original term explanations. Topics cover cell division, organization, meiosis, asexual reproduction, Mendel, inheritance, DNA, animal diversity, invertebrates, chordates, support and movement, gas exchange and circulation, digestion and excretion, behavior, interactions/communication, reproduction and development, fossils, natural selection, and biological evidence. The game contains no copied source pages and adds no quiz requirement.
+
+Biology is available from the title, the habitat toolbar, the menu, and each selected animal. Context cards connect growth, energy, hydration, mating, alleles, threats, and seasonal selection pressures to the model. Species cards distinguish real body systems, such as insect tracheal tubes versus vertebrate lungs/gills, from fictional Nimble anatomy. Phase controls and optional animation illustrate processes at a magnified scale. Searchable scientific vocabulary stays available alongside the habitat. Science panels pause the habitat; diagrams draw only while visible, with a 20 fps animation ceiling and reduced-motion support.
+
 ## Performance and saves
 
-New games cap at 32 living Nimbles and 88 living-plus-reserved animal slots. Short-lived corpses are bounded separately. Fixed simulation steps, bounded terrain, offscreen culling, terrain cache capped at 2300 pixels, limited particles, capped display density, and a 4 Hz coarse exploration mask keep work controlled. Low graphics targets 30 rendering fps; actual performance depends on the device. Hidden tabs stop simulation and rendering.
+New games cap at 32 living Nimbles and 88 living-plus-reserved animal slots. Short-lived corpses are bounded separately. Fixed simulation steps, reusable typed-array spatial grids, local neighbor searches, cached trait calculations, reusable render poses/lists, a forty-object floating-effect pool, in-place cleanup, bounded terrain, offscreen culling, terrain cache capped at 2300 pixels, capped display density, and a 4 Hz coarse exploration mask keep work controlled. Runtime caches live outside serialized state. Hidden or menu-covered habitats do not redraw continuously; a paused habitat redraws when the view changes. Frame-budget hysteresis reduces display work under sustained load without changing survival rules. Low graphics targets 30 rendering fps; actual performance depends on the device. Hidden tabs stop simulation and rendering.
 
 Autosave, downloadable saves, and compressed progress links retain complete game state, including exploration, discoveries, researched targets, pregnancies, diets, and lifetimes. Existing version 1/2 saves remain valid; missing diets default to omnivore for Nimbles and the species diet for wildlife, missing flora kinds become berries, and optional new traits begin at zero. Existing map size and terrain remain intact. Travel or New expedition generates the larger region and new flora. Choose a new founder diet through Menu → New expedition; existing adults keep their inherited diet. Setup does not overwrite progress before Begin expedition.
 
 ## Validation
 
-Run `node checks.mjs`, `node ecology-checks.mjs`, `node expedition-checks.mjs`, and `node biodiversity-checks.mjs`. They cover migration, exact breeding readiness, reserved births, courtship cleanup, lifecycle timing, paid retuning, thermal adaptation, starvation/thirst, shared food, pursuit/defense, camouflage, fog, discoveries/repeatable goals, all 39 map/diet founder recommendations, diet inheritance, active ability costs/cooldowns, venom, finite flora/pollination, and bounded ten-minute simulations across all thirteen maps. Canvas smoke checks cover animal and plant portraits, finite drawing coordinates, low graphics, and reduced motion; these are not a hardware benchmark for student Chromebooks.
+Run `node checks.mjs`, `node ecology-checks.mjs`, `node expedition-checks.mjs`, `node biodiversity-checks.mjs`, `node major-update-checks.mjs`, `node performance-checks.mjs`, `node onboarding-menu-checks.mjs`, and `node art-smoke-checks.mjs`, and `node science-checks.mjs`. They cover migration, exact breeding readiness, reserved births, courtship cleanup, lifecycle timing, paid retuning, thermal adaptation, starvation/thirst, shared food, pursuit/defense, camouflage, fog, discoveries/repeatable goals, all 39 map/diet founder recommendations, diet inheritance, active ability costs/cooldowns, venom, finite flora/pollination, and bounded ten-minute simulations across all thirteen maps. Canvas smoke checks cover animal and plant portraits, finite drawing coordinates, low graphics, and reduced motion; these are not a hardware benchmark for student Chromebooks.
+
+The major-update checks exercise gradual growth, inherited physical scale, food-web role changes, queued breeding, cancellation, old-save migration, and developmental forms. Performance checks verify exact indexed results and reuse bounds; a representative spread-query fixture visits 10,748 candidates instead of 750,000 full-scan candidates. This is a search-work comparison, not a student-device FPS benchmark.
+
+`node ui-checks.mjs fresh|saved|pending|dead` checks the real module graph with a minimal DOM fixture, including every chapter/phase, glossary search, title gating, cancel preservation, pending mutations/extinction, and imported saves. Live browser verification covers the actual interface and Canvas presentation.
