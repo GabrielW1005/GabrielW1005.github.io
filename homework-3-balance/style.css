@@ -81,7 +81,6 @@ input[type=range] { cursor: pointer; margin: 0; }
 h1 { font-size: 1.15rem; letter-spacing: -.025em; font-weight: 650; margin: 0; }
 .problem-picker { min-width: 0; width: min(350px, 40vw); margin-right: auto; }
 .problem-picker select { width: 100%; text-overflow: ellipsis; }
-.set-picker { flex: none; }
 .tools-menu, .camera-menu { position: relative; }
 .tools-menu > summary, .camera-menu > summary {
   display: flex;
@@ -188,11 +187,14 @@ canvas {
   top: 10px;
   right: var(--edge);
   max-width: calc(100% - 2 * var(--edge));
-  display: grid;
-  justify-items: end;
+  max-height: calc(100% - 18px);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
   gap: 4px;
   pointer-events: none;
 }
+.prediction > :not(.problem-details) { flex-shrink: 0; }
 .prediction > h2 {
   margin: 0;
   font-size: .875rem;
@@ -202,7 +204,7 @@ canvas {
   text-shadow: 0 1px 3px #0c1822;
 }
 .prediction-row { display: flex; align-items: center; gap: 6px; }
-.prediction-row button, .answer-control { pointer-events: auto; }
+.prediction-row button, .navigation button, .answer-control { pointer-events: auto; }
 .answer-controls { display: flex; gap: 8px; }
 .answer-control { display: flex; align-items: center; gap: 5px; }
 .answer-control label { white-space: nowrap; color: #d3e3ed; }
@@ -235,18 +237,15 @@ canvas {
 .feedback.correct { color: #9df2d6; }
 .feedback.retry, .feedback.error { color: #ffbd9c; }
 .problem-details {
-  position: absolute;
-  right: 0;
-  top: calc(100% + 5px);
   width: min(350px, calc(100vw - 2 * var(--edge)));
-  max-height: calc(100vh - 235px);
-  max-height: calc(100dvh - 235px);
+  min-height: 0;
+  margin-top: 1px;
   overflow: auto;
   pointer-events: auto;
   padding: 14px;
   scrollbar-color: #597082 #1d303c;
 }
-.task-kicker { display: flex; align-items: center; justify-content: space-between; gap: 10px; color: var(--muted); font-size: .875rem; }
+.task-kicker { color: var(--muted); font-size: .875rem; }
 .problem-details h3 { margin: 4px 0; font-size: 1.13rem; font-weight: 620; }
 .problem-details p { margin: 4px 0 8px; font-size: .95rem; }
 .component-table { width: 100%; border-collapse: collapse; font-size: .875rem; font-variant-numeric: tabular-nums; }
@@ -266,6 +265,7 @@ canvas {
 
 .toolbar { border-top: 1px solid #2b404e; padding-bottom: max(6px, env(safe-area-inset-bottom)); }
 .navigation, .zoom-controls { display: flex; align-items: center; gap: 6px; }
+.navigation button { min-width: 60px; }
 .navigation button, .zoom-controls label { font-size: .9rem; }
 .save-status { margin-left: auto; color: #92a9b8; font-size: .85rem; }
 .zoom-controls { margin-left: auto; }
@@ -292,7 +292,7 @@ dialog textarea { display: block; width: 100%; border: 1px solid var(--border); 
 @media (max-width: 740px) {
   /* Keep the viewport-wide graph under the controls at the sides. Reserve
      the top on smaller graphs so prediction inputs never cover its labels. */
-  .stage { --headroom: 74px; }
+  .stage { --headroom: 120px; }
   canvas { top: var(--headroom); height: calc(100% - var(--headroom)); }
   .brand { display: none; }
   .problem-picker { flex: 1; width: auto; }
@@ -312,7 +312,6 @@ dialog textarea { display: block; width: 100%; border: 1px solid var(--border); 
   .app-header select, .tools-menu > summary { font-size: .9rem; padding-left: 8px; }
   .tools-menu > summary { padding-right: 8px; }
   .view-controls { top: 76px; gap: 4px; }
-  .stage:has(#viewToggle:not([hidden])) { --headroom: 108px; }
   .camera-options { left: 0; }
   .feedback { max-width: min(100%, 340px); }
   .readout, .stage-notes { font-size: .8rem; }
@@ -334,5 +333,4 @@ dialog textarea { display: block; width: 100%; border: 1px solid var(--border); 
   .view-controls { flex-direction: row; top: 6px; }
   .prediction { top: 4px; }
   .prediction > h2 { display: none; }
-  .problem-details { max-height: calc(100dvh - 195px); }
 }

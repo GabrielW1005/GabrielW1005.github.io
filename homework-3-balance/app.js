@@ -1,29 +1,30 @@
 import * as P from './physics.js?v=20261203-parts1';
-import {createRenderer} from './render.js?v=20261203-parts1';
+import {createRenderer} from './render.js?v=20261203-flow1';
 
 const $=id=>document.getElementById(id);
-const requestedPart=new URL(location.href).searchParams.get('set');
-const setName=['part2','homework'].includes(requestedPart)?'part2':'part1';
-const setTitle=setName==='part1'?'Part 1':'Part 2';
 const response=await fetch('./parts.json?v=20261203-parts1');
 if(!response.ok)throw Error('The worksheet data could not be loaded.');
 const sets=await response.json();
-const problems=sets[setName];
+// Keep the printed worksheet IDs for PDF links and existing student progress.
+const problems=[];
+for(const [worksheet,items] of Object.entries(sets)){
+  for(const item of items){
+    problems.push({...item,id:problems.length+1,worksheet,worksheetId:item.id});
+  }
+}
 const canvas=$('canvas');
 const renderer=createRenderer(canvas);
-const storageKey='balance-lab-parts-v4-'+setName;
-const blank=()=>({lab:'balance-lab',version:4,set:setName,current:problems[0].id,values:{},solved:[]});
-$('setSelect').value=setName;
-document.title=setTitle+' · Balance Lab';
-$('worksheetLink').href=(setName==='part1'?'part-1.pdf':'part-2.pdf')+'?v=20261203-parts1';
+const activityKey='balance-lab-current-activity-v5';
+const worksheetKey=name=>'balance-lab-parts-v4-'+name;
+let storageWritable=true;
+const worksheetFiles={part1:'part-1.pdf',part2:'part-2.pdf'};
+function blankWorksheet(name){
+  return {lab:'balance-lab',version:4,set:name,current:sets[name][0].id,values:{},solved:[]};
+}
 const clamp=(n,lo,hi)=>Math.max(lo,Math.min(hi,n));
 const format=n=>Number(n.toFixed(6)).toString();
 const presets={perspective:[.58,.66],front:[0,.18],side:[Math.PI/2,.18],overhead:[0,1.45]};
 
-function validBackup(raw){
-  return raw&&raw.lab==='balance-lab'&&raw.version===4&&['part1','part2'].includes(raw.set)
-    &&raw.values&&typeof raw.values==='object'&&!Array.isArray(raw.values)&&Array.isArray(raw.solved);
-}
 function previousHomework(raw){
   if(!raw||raw.lab!=='homework-3-balance'||![1,2].includes(raw.version))return false;
   const isProblem=id=>Number.isInteger(id)&&id>=1&&id<=6;
@@ -42,43 +43,88 @@ function archivedUrl(raw){
   if(oldParts)url.searchParams.set('set',raw.set);
   url.hash='progress='+btoa(JSON.stringify(raw));return url.href;
 }
-function restore(raw){
-  if(!validBackup(raw)||raw.set!==setName)throw Error('This progress file belongs to a different worksheet edition.');
-  const clean=blank();
-  for(const p of problems){
-    if(p.id===raw.current)clean.current=p.id;
-    if(raw.solved.includes(p.id))clean.solved.push(p.id);
-    const input=raw.values[p.id];
+function restoreWorksheet(raw,name){
+  if(!raw||raw.lab!=='balance-lab'||raw.version!==4||raw.set!==name||!Object.hasOwn(sets,name)
+    ||!raw.values||typeof raw.values!=='object'||Array.isArray(raw.values)||!Array.isArray(raw.solved)){
+    throw Error('Unrecognized worksheet progress.');
+  }
+  const clean=blankWorksheet(name);
+  for(const item of sets[name]){
+    if(item.id===raw.current)clean.current=item.id;
+    if(raw.solved.includes(item.id))clean.solved.push(item.id);
+    const input=raw.values[item.id];
     if(input&&Number.isFinite(input.x)){
-      clean.values[p.id]={x:input.x,placed:input.placed===true};
-      if(Number.isFinite(input.y))clean.values[p.id].y=input.y;
+      clean.values[item.id]={x:input.x,placed:input.placed===true};
+      if(Number.isFinite(input.y))clean.values[item.id].y=input.y;
     }
   }
   return clean;
 }
-function urlForSet(name){
+function readWorksheet(name){
+  if(!storageWritable)return null;
+  try{return restoreWorksheet(JSON.parse(localStorage.getItem(worksheetKey(name))),name);}
+  catch{return null;}
+}
+function worksheetActivity(sheet){
+  return problems.find(p=>p.worksheet===sheet.set&&p.worksheetId===sheet.current).id;
+}
+function appUrl(){
   const url=new URL(location.href);
-  url.searchParams.set('set',name);url.hash='';
+  url.searchParams.delete('set');url.hash='';
   return url;
 }
 function progressUrl(progress){
-  const url=urlForSet(progress.set);
+  const url=appUrl();
   url.hash='progress='+btoa(JSON.stringify(progress));return url.href;
 }
-let saved=blank(),shareMessage='';
-try{saved=restore(JSON.parse(localStorage.getItem(storageKey)));}catch{}
+
+const requestedSet=new URL(location.href).searchParams.get('set');
+const worksheetAlias={part1:'part1',classwork:'part1',part2:'part2',homework:'part2'};
+const requestedWorksheet=Object.hasOwn(worksheetAlias,requestedSet)?worksheetAlias[requestedSet]:null;
+const worksheets={};
+let firstStored;
+for(const name of Object.keys(sets)){
+  const previous=readWorksheet(name);
+  worksheets[name]=previous||blankWorksheet(name);
+  if(previous&&!firstStored)firstStored=previous;
+}
+let lastActivity;
+try{lastActivity=problems.find(p=>p.id===Number(localStorage.getItem(activityKey)));}catch{}
+const initialWorksheet=worksheets[requestedWorksheet]||firstStored||worksheets.part1;
+const saved={lab:'balance-lab',version:5,
+  current:!requestedWorksheet&&lastActivity?lastActivity.id:worksheetActivity(initialWorksheet),worksheets};
+function restoreProgress(raw){
+  let imported={},current;
+  if(raw?.lab==='balance-lab'&&raw.version===5&&problems.some(p=>p.id===raw.current)){
+    // Validate the entire backup before changing either worksheet.
+    for(const name of Object.keys(sets))imported[name]=restoreWorksheet(raw.worksheets?.[name],name);
+    current=raw.current;
+  }else{
+    const sheet=restoreWorksheet(raw,raw?.set);
+    imported[sheet.set]=sheet;current=worksheetActivity(sheet);
+  }
+  Object.assign(worksheets,imported);saved.current=current;
+  try{
+    for(const [name,sheet] of Object.entries(imported)){
+      localStorage.setItem(worksheetKey(name),JSON.stringify(sheet));
+    }
+  }catch{storageWritable=false;$('saveStatus').textContent='Use Save / share to keep your progress.';}
+}
+let shareMessage='',archiveRedirect=null;
 if(location.hash.startsWith('#progress=')){
   let incoming=null;
   try{incoming=JSON.parse(atob(location.hash.slice(10)));}catch{}
-  const archive=archivedUrl(incoming);
-  if(archive){
-    location.replace(archive);
+  archiveRedirect=archivedUrl(incoming);
+  if(archiveRedirect){
+    location.replace(archiveRedirect);
   }else{
     try{
-      saved=restore(incoming);shareMessage='Shared progress restored.';
+      restoreProgress(incoming);shareMessage='Shared progress restored.';
     }catch{shareMessage='This progress link belongs to a different worksheet edition.';}
-    history.replaceState(null,'',urlForSet(setName).href);
+    history.replaceState(null,'',appUrl().href);
   }
+}else if(requestedWorksheet){
+  history.replaceState(null,'',appUrl().href);
 }
 let problem,values={},fields=[],sim,view3d=false,placed=false,motion='setup',frame=0,lastTime=null;
 let preferred3D=false;
@@ -86,12 +132,32 @@ let yaw=presets.perspective[0],pitch=presets.perspective[1];
 let pointers=new Map(),gesture=null,pinched=false;
 let nativePinchZoom=null;
 
+function markSolved(){
+  const completed=worksheets[problem.worksheet].solved;
+  if(!completed.includes(problem.worksheetId))completed.push(problem.worksheetId);
+}
 function save(){
   saved.current=problem.id;
-  saved.values[problem.id]={...values,placed};
-  try{localStorage.setItem(storageKey,JSON.stringify(saved));}
-  catch{$('saveStatus').textContent='Use Save / share to keep your progress.';}
-  $('progressCount').textContent=`${saved.solved.length} / ${problems.length} complete`;
+  const sheet=worksheets[problem.worksheet],latest=readWorksheet(problem.worksheet);
+  if(latest){
+    Object.assign(sheet.values,latest.values);
+    sheet.solved=[...new Set([...sheet.solved,...latest.solved])];
+  }
+  sheet.current=problem.worksheetId;
+  sheet.values[sheet.current]={...values,placed};
+  try{
+    localStorage.setItem(worksheetKey(sheet.set),JSON.stringify(sheet));
+    localStorage.setItem(activityKey,String(problem.id));
+  }catch{storageWritable=false;$('saveStatus').textContent='Use Save / share to keep your progress.';}
+  const completed=Object.values(worksheets).reduce((total,w)=>total+w.solved.length,0);
+  $('progressCount').textContent=`${completed} / ${problems.length} complete`;
+}
+function exportProgress(){
+  save();
+  for(const name of Object.keys(worksheets)){
+    if(name!==problem.worksheet)worksheets[name]=readWorksheet(name)||worksheets[name];
+  }
+  return saved;
 }
 function feedback(text,kind=''){
   $('feedback').className='feedback '+kind;
@@ -210,7 +276,7 @@ function test(){
   updateValues(next);
   if(problem.type==='orbit'){
     const expected=P.barycenter(sim).pos[0],match=Math.abs(expected-values.x)<1e-8;
-    if(match&&!saved.solved.includes(problem.id))saved.solved.push(problem.id);
+    if(match)markSolved();
     feedback(match?'Your point matches the barycenter.':'Your point misses the barycenter.',match?'correct':'retry');
     motion='orbiting';save();draw();frame=requestAnimationFrame(step);return;
   }
@@ -225,7 +291,7 @@ function test(){
   const magnitude=horizontal?Math.hypot(...torque):Math.abs(torque);
   if(magnitude<1e-8){
     motion='balanced';
-    if(!saved.solved.includes(problem.id))saved.solved.push(problem.id);
+    markSolved();
     feedback('Balanced. The model stays level when released.','correct');
     save();draw();return;
   }
@@ -360,11 +426,11 @@ $('pauseButton').addEventListener('click',()=>{
   draw();
 });
 $('problemSelect').addEventListener('change',()=>load($('problemSelect').value));
-$('setSelect').addEventListener('change',()=>{save();location.assign(urlForSet($('setSelect').value).href);});
 $('backButton').addEventListener('click',()=>go(-1));
 $('nextButton').addEventListener('click',()=>go(1));
 function go(delta){
-  const target=problems[problems.indexOf(problem)+delta];if(target)load(target.id);
+  const index=(problems.indexOf(problem)+delta+problems.length)%problems.length;
+  load(problems[index].id);
 }
 $('viewToggle').addEventListener('click',()=>{
   preferred3D=!view3d;setView(preferred3D);draw();
@@ -387,15 +453,15 @@ $('fullscreenButton').addEventListener('click',async()=>{
 });
 document.addEventListener('fullscreenchange',()=>{$('fullscreenButton').textContent=document.fullscreenElement?'Exit full screen':'Full screen';});
 $('shareButton').addEventListener('click',()=>{
-  save();$('progressText').value=progressUrl(saved);$('saveMessage').textContent='';$('saveDialog').showModal();
+  $('progressText').value=progressUrl(exportProgress());$('saveMessage').textContent='';$('saveDialog').showModal();
 });
 $('copyLinkButton').addEventListener('click',async()=>{
   try{await navigator.clipboard.writeText($('progressText').value);$('saveMessage').textContent='Link copied.';}
   catch{$('progressText').select();$('saveMessage').textContent='Copy the selected link.';}
 });
 $('downloadButton').addEventListener('click',()=>{
-  save();const a=document.createElement('a');
-  a.href=URL.createObjectURL(new Blob([JSON.stringify(saved)],{type:'application/json'}));a.download=setName+'-balance-progress.json';a.click();
+  const backup=exportProgress(),a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(backup)],{type:'application/json'}));a.download='balance-lab-progress.json';a.click();
   setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 });
 $('loadButton').addEventListener('click',()=>$('loadFile').click());
@@ -405,10 +471,7 @@ $('loadFile').addEventListener('change',async e=>{
     const backup=JSON.parse(await file.text());
     const archive=archivedUrl(backup);
     if(archive){save();location.assign(archive);return;}
-    if(validBackup(backup)&&backup.set!==setName){
-      save();location.assign(progressUrl(backup));return;
-    }
-    saved=restore(backup);load(saved.current);
+    restoreProgress(backup);load(saved.current);
     $('saveDialog').close();feedback('Progress restored.');
   }catch{$('saveMessage').textContent='Choose a progress backup from this worksheet edition.';}
   input.value='';
@@ -576,19 +639,20 @@ function load(id){
   problem=problems.find(p=>String(p.id)===String(id))||problems[0];
   showDetails(false);
   describe();
-  const last=saved.values[problem.id];values={};placed=problem.type==='mass'||last?.placed===true;
+  const sheet=readWorksheet(problem.worksheet)||worksheets[problem.worksheet];
+  worksheets[problem.worksheet]=sheet;
+  const last=sheet.values[problem.worksheetId];values={};placed=problem.type==='mass'||last?.placed===true;
   for(const f of fields){
     const candidate=last?.[f.key];
     values[f.key]=valid(candidate,f)?candidate:snapped(f.initial,f);
   }
-  const order=problems.indexOf(problem);
-  $('problemSelect').value=problem.id;$('problemTag').textContent=setTitle;
+  $('problemSelect').value=problem.id;
+  $('worksheetLink').href=worksheetFiles[problem.worksheet]+'?v=20261203-parts1';
   const item=problem.role==='example'?'Example':problem.tag+'.';
   $('problemTitle').textContent=item+' '+problem.title;
   const question=$('problemText');question.replaceChildren();
   question.append(problem.role==='example'?'Find ':'Plug in the numbers. Find ',problem.type==='mass'?variable('m',2):variable('x','c'));
   if(problem.type==='plateXY')question.append(' and ',variable('y','c'));question.append('.');
-  $('backButton').disabled=order===0;$('nextButton').disabled=order===problems.length-1;
   buildControls();setView(preferred3D);sim=makeModel();feedback('');save();draw();
 }
 for(const [section,title] of [['lever','Lever balance'],['x','Horizontal center of mass'],['bary','Barycenter'],['xy','Center of mass in x and y']]){
@@ -599,5 +663,7 @@ for(const [section,title] of [['lever','Lever balance'],['x','Horizontal center 
   }
   if(group.children.length)$('problemSelect').append(group);
 }
-load(saved.current);
-if(shareMessage)feedback(shareMessage);
+if(!archiveRedirect){
+  load(saved.current);
+  if(shareMessage)feedback(shareMessage);
+}

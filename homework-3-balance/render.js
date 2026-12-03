@@ -74,18 +74,60 @@ export function createRenderer(canvas){
     lastTransform={kind:'beam',...t,symbols,barCorners:bar,barCenter:center,referenceGrid:{minX:t.minX,maxX:t.maxX,minY:t.minY,maxY:t.maxY},positionPlan:plan,dimensionLanes,massCaptions,blockViews,xFromScreen:x=>(x-t.ox)/t.s};
     return{kind:'beam',tilt:Math.abs(a),barHeight:h,readout:`Tilt ${number(a*180/Math.PI,1)}°`};
   }
-  function laminaFrame(rs,pivot){const key=JSON.stringify(['x',rs,pivot]);if(!frames.has(key)){const all=[];for(let deg=-60;deg<=60;deg+=5){const co=Math.cos(deg*Math.PI/180),si=Math.sin(deg*Math.PI/180);for(const r of rs)for(const[x,y]of corners(r)){const dx=x-pivot.x,dy=y-pivot.y;all.push([pivot.x+dx*co-dy*si,pivot.y+dx*si+dy*co]);}}frames.set(key,padded(bounds(all),.75));}return frames.get(key);}
+  function laminaFrame(problem, rects, centerX) {
+    if (frames.has(problem)) return frames.get(problem);
+    const vertices = rects.flatMap(corners);
+    const {minX, maxX} = bounds(vertices);
+    const swept = [...vertices];
+    // A support left of the center tips clockwise; one to its right tips
+    // counterclockwise. At each angle the corner positions are linear in
+    // the support coordinate, so the endpoints bound every placement.
+    for (let degrees = -60; degrees <= 60; degrees += 5) {
+      const angle = degrees * Math.PI / 180;
+      const c = Math.cos(angle), s = Math.sin(angle);
+      const supports = degrees < 0 ? [minX, centerX] : [centerX, maxX];
+      for (const support of supports) {
+        for (const [x, y] of vertices) {
+          swept.push([support + (x - support) * c - y * s, (x - support) * s + y * c]);
+        }
+      }
+    }
+    const frame = padded(bounds(swept), .75);
+    frames.set(problem, frame);
+    return frame;
+  }
   function drawLamina(p,values,state,o){
     const rs=state.rects||rectsOf(p),pivot=state.pivot||{x:values.x,y:0},a=state.angle||0,co=Math.cos(a),si=Math.sin(a),world=(x,y)=>[pivot.x+(x-pivot.x)*co-(y-pivot.y)*si,pivot.y+(x-pivot.x)*si+(y-pivot.y)*co,0],parts=bodyParts(rs,world),positions=parts.map((part,i)=>({start:[part.cx,part.cy],labels:[`x${SUB[i]} = ${number(part.cx)}`],color:COLORS[i%COLORS.length]}));
-    const {t,plan}=layout2D(laminaFrame(rs,pivot),positions,o.zoom);drawGrid(t,o.showGrid);
+    const {t,plan}=layout2D(laminaFrame(p,rs,state.cx),positions,o.zoom);drawGrid(t,o.showGrid);
     rs.forEach((r,i)=>{const color=COLORS[i%COLORS.length];if(o.released)polygon(corners(r).map(v=>t.point(...v)),color+'08',color+'45');polygon(corners(r).map(v=>t.point(...world(...v))),color+'2e',color,1.5);dot(t.point(parts[i].worldX,parts[i].worldY),3,color);if(o.showForces){const c=t.point(parts[i].worldX,parts[i].worldY);arrow(c,[c[0],c[1]+55*parts[i].area/Math.max(...parts.map(v=>v.area))]);}});
     if(o.placed!==false)triangle(t.point(pivot.x,pivot.y));drawPositions(plan,t.plotBottom,o.released);
     lastTransform={kind:'x',...t,pieceInfo:parts,positionPlan:plan,world};return{kind:'x',pieceInfo:parts,tilt:Math.abs(a),readout:`Tilt ${number(a*180/Math.PI,1)}°`};
   }
-  function topFrame(rs,support){const key=JSON.stringify(['xy',rs,support]);if(!frames.has(key)){const all=[];for(const r of rs)for(const[x,y]of corners(r)){const dx=x-support.x,dy=y-support.y,radius=Math.hypot(dx,dy);all.push([x,y],[support.x+.75*dx-.25*radius,support.y+.75*dy-.25*radius],[support.x+.75*dx+.25*radius,support.y+.75*dy+.25*radius]);}frames.set(key,padded(bounds(all),1));}return frames.get(key);}
+  function topFrame(problem, rects) {
+    if (frames.has(problem)) return frames.get(problem);
+    const vertices = rects.flatMap(corners);
+    const {minX, maxX, minY, maxY} = bounds(vertices);
+    const swept = [...vertices];
+    // In top view a 60° tilt foreshortens one direction by half. The
+    // possible projections of a corner lie on a circle; its bounds are
+    // largest at an edge of the range of possible support positions.
+    for (const sx of [minX, maxX]) {
+      for (const sy of [minY, maxY]) {
+        for (const [x, y] of vertices) {
+          const dx = x - sx, dy = y - sy;
+          const radius = .25 * Math.hypot(dx, dy);
+          const cx = sx + .75 * dx, cy = sy + .75 * dy;
+          swept.push([cx - radius, cy - radius], [cx + radius, cy + radius]);
+        }
+      }
+    }
+    const frame = padded(bounds(swept), 1);
+    frames.set(problem, frame);
+    return frame;
+  }
   function drawPlate(p,values,state,o){
     const rs=state.rects||rectsOf(p),support=state.support||{x:values.x,y:values.y},q=state.q||[1,0,0,0],world=(x,y,z=0)=>{const v=rotateQ(q,[x-support.x,y-support.y,z]);return[v[0]+support.x,v[1]+support.y,v[2]];},parts=bodyParts(rs,world),positions=parts.map((part,i)=>({start:[part.cx,part.cy,0],labels:[`x${SUB[i]} = ${number(part.cx)}`,`y${SUB[i]} = ${number(part.cy)}`],color:COLORS[i%COLORS.length]})),normal=rotateQ(q,[0,0,1]),tilt=Math.acos(Math.max(-1,Math.min(1,normal[2])));
-    if(!o.view3d){const{t,plan}=layout2D(topFrame(rs,support),positions,o.zoom);drawGrid(t,o.showGrid);rs.forEach((r,i)=>{const color=COLORS[i%COLORS.length];if(o.released)polygon(corners(r).map(v=>t.point(...v)),color+'08',color+'45');polygon(corners(r).map(v=>t.point(...world(...v))),color+'31',color,1.5);dot(t.point(parts[i].worldX,parts[i].worldY),3,color);});if(o.placed!==false)cross(t.point(support.x,support.y),'#ffffff',7);drawPositions(plan,t.plotBottom,o.released);lastTransform={kind:'xy',...t,pieceInfo:parts,positionPlan:plan,world};return{kind:'xy',pieceInfo:parts,tilt,readout:`Top view  tilt ${number(tilt*180/Math.PI,1)}°`};}
+    if(!o.view3d){const{t,plan}=layout2D(topFrame(p,rs),positions,o.zoom);drawGrid(t,o.showGrid);rs.forEach((r,i)=>{const color=COLORS[i%COLORS.length];if(o.released)polygon(corners(r).map(v=>t.point(...v)),color+'08',color+'45');polygon(corners(r).map(v=>t.point(...world(...v))),color+'31',color,1.5);dot(t.point(parts[i].worldX,parts[i].worldY),3,color);});if(o.placed!==false)cross(t.point(support.x,support.y),'#ffffff',7);drawPositions(plan,t.plotBottom,o.released);lastTransform={kind:'xy',...t,pieceInfo:parts,positionPlan:plan,world};return{kind:'xy',pieceInfo:parts,tilt,readout:`Top view  tilt ${number(tilt*180/Math.PI,1)}°`};}
     const b=bounds(rs.flatMap(corners)),span=Math.hypot(b.maxX-b.minX,b.maxY-b.minY),height=Math.max(2,span*.16),thickness=.1;let reserve=140,cam,plan,plotBottom;
     for(let pass=0;pass<4;pass++){plotBottom=Math.max(135,H-reserve);const scale=Math.min((W-150)/(span*1.1),(plotBottom-55)/(span*.83))*o.zoom;cam=createCamera({width:W,height:H,yaw:o.yaw,pitch:o.pitch,scale,distance:span*3,center:[(b.minX+b.maxX)/2,(b.minY+b.maxY)/2,-height*.23],screenCenter:[W*.49,(55+plotBottom)/2]});plan=positionPlan(positions,p=>cam.project(p));reserve=54+plan.lanes*plan.lineHeight;}
     const project=(x,y,z=thickness)=>cam.project(world(x,y,z));

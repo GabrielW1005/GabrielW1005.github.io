@@ -4,14 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#17222e">
-  <meta name="description" content="Explore lever balance, center of mass and orbits with Part 1 and Part 2.">
+  <meta name="description" content="Test your predictions for lever balance, center of mass and orbits.">
   <title>Balance Lab</title>
-  <link rel="stylesheet" href="style.css?v=20261203-graph2">
+  <link rel="stylesheet" href="style.css?v=20261203-flow1">
 </head>
 <body>
   <header class="app-header">
     <div class="brand"><span class="brand-symbol" aria-hidden="true">⌖</span><h1>Balance Lab</h1></div>
-    <label class="set-picker"><span class="sr-only">Worksheet set</span><select id="setSelect" aria-label="Worksheet set"><option value="part1" selected>Part 1</option><option value="part2">Part 2</option></select></label>
     <label class="problem-picker"><span class="sr-only">Choose a problem</span><select id="problemSelect" aria-label="Choose a problem"></select></label>
     <button id="fullscreenButton" class="wide-fullscreen" type="button">Full screen</button>
     <details class="tools-menu">
@@ -51,9 +50,13 @@
           <button id="testButton" class="primary" type="button">Test balance</button>
           <button id="detailsToggle" class="details-toggle" type="button" aria-label="Values and formulas" aria-controls="problemDetails" aria-expanded="false" title="Values and formulas"><span class="chevron" aria-hidden="true"></span></button>
         </div>
+        <nav class="navigation" aria-label="Activity navigation">
+          <button id="backButton" type="button">Back</button>
+          <button id="nextButton" type="button">Next</button>
+        </nav>
         <div id="feedback" class="feedback" role="status" aria-live="polite" aria-atomic="true"></div>
         <section id="problemDetails" class="problem-details" aria-labelledby="problemTitle" hidden>
-          <div class="task-kicker"><span id="problemTag"></span><span id="progressCount"></span></div>
+          <div class="task-kicker" id="progressCount"></div>
           <h3 id="problemTitle">Find the balance</h3>
           <p id="problemText"></p>
           <div id="dataTable" class="data-table"></div>
@@ -65,8 +68,8 @@
     </section>
   </main>
 
-  <footer class="toolbar" aria-label="Display and navigation">
-    <div class="navigation"><button id="backButton" type="button">Back</button><button id="resetButton" type="button">Reset</button><button id="nextButton" type="button">Next</button></div>
+  <footer class="toolbar" aria-label="Graph controls">
+    <button id="resetButton" type="button">Reset</button>
     <span id="saveStatus" class="save-status" role="status">Progress saves on this device</span>
     <div class="zoom-controls"><label for="zoom">Zoom</label><button id="zoomOut" type="button" aria-label="Zoom out">−</button><input id="zoom" aria-label="Simulation zoom" type="range" min="0.5" max="2" step="any" value="1"><button id="zoomIn" type="button" aria-label="Zoom in">+</button></div>
   </footer>
@@ -87,6 +90,6 @@
     <p>On any graph, scroll a mouse wheel, scroll with two fingers, or pinch to zoom. You can also use the zoom controls at the bottom.</p>
     <p>For orbits, measure x from the grid origin. The bodies move under their mutual gravitational attraction. Your marker stays where you placed it.</p>
   </dialog>
-  <script type="module" src="app.js?v=20261203-graph2"></script>
+  <script type="module" src="app.js?v=20261203-flow1"></script>
 </body>
 </html>
