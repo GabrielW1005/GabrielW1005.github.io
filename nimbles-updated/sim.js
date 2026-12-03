@@ -222,8 +222,58 @@ export function useAbility(s,e,id){
 }
 
 export function setWeather(s,type){if(!WEATHER.has(type))return false;s.weather={type,intensity:{clear:0,rain:.6,storm:1,snow:.85,heat:.85,fog:.65}[type],remaining:type==='clear'?45:50,age:0,cycle:s.weather?.cycle||0};event(s,{clear:'The sky clears.',rain:'Rain refreshes berry patches and ripples the ponds.',storm:'Storm warning: shelter reduces exposure and protects against hawks.',snow:'Snow falls. Insulation conserves energy; food grows slowly.',heat:'Heat wave: shade and large ears reduce heat stress.',fog:'Fog lowers visibility. Large ears help detect nearby hunters.'}[type]);return true;}
-function move(s,e,dx,dy,speed,dt){const len=Math.hypot(dx,dy),stats=statsFor(s,e),stamina=(.45+.55*clamp(e.energy/(stats.maxEnergy*.25),0,1))*(.55+.45*clamp((e.hydration??100)/30,0,1)),accel=6/Math.sqrt(Math.max(.5,stats.mass)),blend=1-Math.exp(-accel*dt),tx=len>1?dx/len*speed*stamina:0,ty=len>1?dy/len*speed*stamina:0;e.vx+=(tx-e.vx)*blend;e.vy+=(ty-e.vy)*blend;e.x=clamp(e.x+e.vx*dt,28,s.world.w-28);e.y=clamp(e.y+e.vy*dt,28,s.world.h-28);if(Math.hypot(e.vx,e.vy)>3){const desired=Math.atan2(e.vy,e.vx),diff=Math.atan2(Math.sin(desired-e.angle),Math.cos(desired-e.angle));e.angle+=diff*Math.min(1,dt*(5+geneLevel(e,'tail')*2));}}
-function wander(s,e,dt,speed,radius=120){e.aiTimer=Math.max(0,e.aiTimer-dt);if(e.aiTimer<=0||!e.wander){const a=Math.random()*TAU,r=40+Math.random()*radius;e.wander={x:clamp(e.x+Math.cos(a)*r,50,s.world.w-50),y:clamp(e.y+Math.sin(a)*r,50,s.world.h-50)};e.aiTimer=4+Math.random()*7;}const d=distance(e,e.wander);move(s,e,d<18?0:e.wander.x-e.x,d<18?0:e.wander.y-e.y,speed,dt);}
+// Navigation intent lives outside saved state. Old saves start with fresh,
+// bounded commitments rather than retaining a destination that became invalid.
+function navigation(s,e){const runtime=runtimeFor(s);runtime.navigation??=new WeakMap();let nav=runtime.navigation.get(e);if(!nav){nav={};runtime.navigation.set(e,nav);}return nav;}
+function feedingNeeded(s,e){const nav=navigation(s,e),max=statsFor(s,e).maxEnergy;if(!eatsPlants(e)&&!eatsMeat(e))return false;if(e.energy<max*.88)nav.feeding=true;else if(e.energy>=max*.97){nav.feeding=false;nav.food=null;}return !!nav.feeding;}
+function waterNeeded(s,e){const nav=navigation(s,e);if((e.hydration??100)<55)nav.drinking=true;else if((e.hydration??100)>=92)nav.drinking=false;return !!nav.drinking;}
+function aquaticHome(s,e){const nav=navigation(s,e);if(!nav.pond||!s.world.ponds.includes(nav.pond))nav.pond=nearest(e,s.world.ponds);return nav.pond;}
+function waterBound(e){return e.type==='fish'||developmentPhase(e)==='tadpole';}
+function wetPoint(pond,x,y,fraction=.82){const nx=(x-pond.x)/(pond.rx*fraction),ny=(y-pond.y)/(pond.ry*fraction),norm=Math.hypot(nx,ny);return norm>1?{x:pond.x+(x-pond.x)/norm,y:pond.y+(y-pond.y)/norm}:{x,y};}
+function ambientStress(s,e,st){const temp=getTemperature(s);return Math.max(Math.max(0,9-temp-st.insulation)-15,Math.max(0,temp-29+st.heatPenalty)-11);}
+function shelterMove(s,e,dt,speed){const refuge=nearest(e,s.world.shelters);if(!refuge)return false;e.action='sheltering';const settled=Math.min(30,refuge.r*.5);move(s,e,distance(e,refuge)>settled?refuge.x-e.x:0,distance(e,refuge)>settled?refuge.y-e.y:0,speed*.75,dt);return true;}
+function move(s,e,dx,dy,speed,dt){
+ const stats=statsFor(s,e),nav=navigation(s,e),stamina=(.45+.55*clamp(e.energy/(stats.maxEnergy*.25),0,1))*(.55+.45*clamp((e.hydration??100)/30,0,1)),accel=6/Math.sqrt(Math.max(.5,stats.mass)),blend=1-Math.exp(-accel*dt),oldX=e.x,oldY=e.y;
+ let len=Math.hypot(dx,dy),tx=len>1?dx/len*speed*stamina*Math.min(1,len/30):0,ty=len>1?dy/len*speed*stamina*Math.min(1,len/30):0,pond=null,pondNorm=Infinity;
+ if(waterBound(e)){
+  pond=aquaticHome(s,e);
+  if(pond){const rx=pond.rx*.93,ry=pond.ry*.93,nx=(e.x-pond.x)/rx,ny=(e.y-pond.y)/ry;pondNorm=nx*nx+ny*ny;
+   if(pondNorm>1){const d=Math.max(1,distance(e,pond));tx=(pond.x-e.x)/d*speed*stamina;ty=(pond.y-e.y)/d*speed*stamina;}
+   else if(pondNorm>.72){const gx=nx/rx,gy=ny/ry,dot=tx*gx+ty*gy;if(dot>0){const normal=Math.hypot(gx,gy),ux=gx/normal,uy=gy/normal,out=tx*ux+ty*uy;tx-=ux*out;ty-=uy*out;if(Math.hypot(tx,ty)<speed*.2){const side=e.id%2?1:-1;tx=-uy*side*speed*stamina*.8;ty=ux*side*speed*stamina*.8;}tx-=ux*speed*.12;ty-=uy*speed*.12;}}
+  }
+ }
+ e.vx+=(tx-e.vx)*blend;e.vy+=(ty-e.vy)*blend;
+ e.x=clamp(oldX+e.vx*dt,28,s.world.w-28);e.y=clamp(oldY+e.vy*dt,28,s.world.h-28);
+ if(pond&&pondNorm<=1){const rx=pond.rx*.93,ry=pond.ry*.93,nx=(e.x-pond.x)/rx,ny=(e.y-pond.y)/ry;if(nx*nx+ny*ny>1){const ax=(oldX-pond.x)/rx,ay=(oldY-pond.y)/ry,dx=e.x-oldX,dy=e.y-oldY,bx=dx/rx,by=dy/ry,A=bx*bx+by*by,B=2*(ax*bx+ay*by),C=ax*ax+ay*ay-1,t=A>1e-12?clamp((-B+Math.sqrt(Math.max(0,B*B-4*A*C)))/(2*A),0,1):0;e.x=oldX+dx*t;e.y=oldY+dy*t;}}
+ // A blocked component is not movement. Rendering and subsequent steering use
+ // the actual displacement, so an animal cannot keep running into a wall.
+ e.vx=(e.x-oldX)/dt;e.vy=(e.y-oldY)/dt;
+ if(Math.hypot(e.vx,e.vy)>3){const desired=Math.atan2(e.vy,e.vx),diff=Math.atan2(Math.sin(desired-e.angle),Math.cos(desired-e.angle));e.angle+=diff*Math.min(1,dt*(5+geneLevel(e,'tail')*2));}
+}
+function rememberDanger(s,e,danger,requireHunger=false){
+ const nav=navigation(s,e);
+ if(danger){nav.threatPoint??={};nav.threatPoint.x=danger.x;nav.threatPoint.y=danger.y;nav.threatPoint.id=danger.id;nav.threatEntity=danger;nav.threatUntil=s.time+1.8;e.wander=null;e.aiTimer=0;return danger;}
+ const old=nav.threatEntity;
+ if(old&&old.hp>0&&(old.fleeUntil||0)<=s.time&&canHunt(s,old,e)&&(!requireHunger||old.energy<statsFor(s,old).maxEnergy*.9)&&s.time<(nav.threatUntil||0)&&distance(e,nav.threatPoint)<330)return nav.threatPoint;
+ nav.threatEntity=null;nav.threatUntil=0;return null;
+}
+function fleeMove(s,e,danger,speed,dt,wiggle=0){
+ const nav=navigation(s,e),margin=26,a=Math.atan2(e.y-danger.y,e.x-danger.x)+wiggle;let dx=Math.cos(a)*100,dy=Math.sin(a)*100;
+ const blockedX=e.x<=28+margin&&dx<0||e.x>=s.world.w-28-margin&&dx>0,blockedY=e.y<=28+margin&&dy<0||e.y>=s.world.h-28-margin&&dy>0;
+ if(nav.escapeGoal&&(nav.escapeThreat!==danger.id||s.time>nav.escapeUntil||distance(e,nav.escapeGoal)<24))nav.escapeGoal=null;
+ if(!nav.escapeGoal&&(blockedX||blockedY)){
+  let x=blockedX?0:dx,y=blockedY?0:dy;
+  if(Math.hypot(x,y)<15){if(blockedX&&!blockedY){x=0;y=e.y<s.world.h/2?100:-100;}else if(blockedY&&!blockedX){x=e.x<s.world.w/2?100:-100;y=0;}else if(e.id%2){x=e.x<s.world.w/2?100:-100;y=0;}else{x=0;y=e.y<s.world.h/2?100:-100;}}
+  const norm=Math.hypot(x,y);nav.escapeGoal={x:clamp(e.x+x/norm*260,28,s.world.w-28),y:clamp(e.y+y/norm*260,28,s.world.h-28)};nav.escapeThreat=danger.id;nav.escapeUntil=s.time+Math.max(3,320/Math.max(10,speed));
+ }
+ if(nav.escapeGoal){dx=nav.escapeGoal.x-e.x;dy=nav.escapeGoal.y-e.y;}
+ move(s,e,dx,dy,speed,dt);
+}
+function wander(s,e,dt,speed,radius=120){
+ e.aiTimer=Math.max(0,e.aiTimer-dt);if(e.aiTimer<=0||!e.wander){const a=Math.random()*TAU,r=40+Math.random()*radius;e.wander={x:clamp(e.x+Math.cos(a)*r,50,s.world.w-50),y:clamp(e.y+Math.sin(a)*r,50,s.world.h-50)};e.aiTimer=4+Math.random()*7;}
+ if(waterBound(e)){const pond=aquaticHome(s,e);if(pond)e.wander=wetPoint(pond,e.wander.x,e.wander.y);}
+ const d=distance(e,e.wander);move(s,e,d<18?0:e.wander.x-e.x,d<18?0:e.wander.y-e.y,speed,dt);
+}
 function metabolism(s,e,dt,safe){
  const st=statsFor(s,e),temp=getTemperature(s),cold=Math.max(0,9-temp-st.insulation),heat=Math.max(0,temp-29+st.heatPenalty),d=difficulty(s),moving=Math.hypot(e.vx,e.vy)>14,effort=['chasing','hunting','lunging','fleeing','dashing','swooping'].includes(e.action)?.16:0;
  if(e.growthHpMax>0&&st.maxHp!==e.growthHpMax)e.hp=Math.min(st.maxHp,e.hp*st.maxHp/e.growthHpMax);e.growthHpMax=st.maxHp;
@@ -242,8 +292,8 @@ function metabolism(s,e,dt,safe){
 }
 
 function seekWater(s,e,dt,speed){
- if((e.hydration??100)>=55&&!(['seeking water','drinking'].includes(e.action)&&e.hydration<92))return false;
- const pond=nearest(e,s.world.ponds,p=>(p.water??160)>=.2);if(!pond)return false;
+ if(!waterNeeded(s,e))return false;
+ const nav=navigation(s,e);let pond=waterBound(e)?aquaticHome(s,e):nav.water;if(waterBound(e)){if(!pond||(pond.water??160)<.2)return false;}else if(!pond||!s.world.ponds.includes(pond)||(pond.water??160)<.2){pond=nearest(e,s.world.ponds,p=>(p.water??160)>=.2);}nav.water=pond;if(!pond)return false;
  const norm=((e.x-pond.x)/pond.rx)**2+((e.y-pond.y)/pond.ry)**2;
  if(norm<=1.22){const gain=Math.min(24*dt,100-e.hydration,(pond.water??160)/.12);pond.water=Math.max(0,(pond.water??160)-gain*.12);e.hydration+=gain;e.action='drinking';e.drinkTime=.5;move(s,e,0,0,0,dt);if((e.drinkCooldown||0)<=0){s.stats.drinks=(s.stats.drinks||0)+1;e.drinkCooldown=4;effect(s,e,'Water','#a7d8ff');}return true;}
  const angle=Math.atan2((e.y-pond.y)/pond.ry,(e.x-pond.x)/pond.rx),point={x:pond.x+Math.cos(angle)*pond.rx*1.03,y:pond.y+Math.sin(angle)*pond.ry*1.03};e.action='seeking water';move(s,e,point.x-e.x,point.y-e.y,speed*.85,dt);return true;
@@ -269,12 +319,13 @@ function plantAllowed(e,p){
  return true;
 }
 function plantSource(s,e){
+ const nav=navigation(s,e),bite=e.type==='nimble'?1:.6;if(nav.food&&s.time-(nav.foodActiveAt??-Infinity)<5&&s.world.bushes.includes(nav.food)&&nav.food.food>=bite&&plantAllowed(e,nav.food)){nav.foodActiveAt=s.time;return nav.food;}
  let best=null,score=Infinity;for(const p of s.world.bushes){if(p.food<(e.type==='nimble'?1:.6)||!plantAllowed(e,p))continue;let d=(p.x-e.x)**2+(p.y-e.y)**2;const fruit=['apple','banana'].includes(p.kind);if(e.type==='monkey'&&fruit)d*=.25;if(e.type==='boar'&&p.kind==='mushroom')d*=.4;if(pollinator(e)&&p.kind==='flower')d*=.2;if(d<score){score=d;best=p;}}
- return best;
+ nav.food=best;nav.foodActiveAt=s.time;return best;
 }
 function eatPlants(s,e,dt,speed,waterFood=false){
- const st=statsFor(s,e);if(!eatsPlants(e)||e.energy>=st.maxEnergy*.88&&e.eatTime<=0)return false;
- const source=waterFood?nearest(e,s.world.ponds,p=>(p.aquaticFood??18)>=(e.type==='nimble'?1:.6)):plantSource(s,e);if(!source)return false;
+ const st=statsFor(s,e);if(!eatsPlants(e)||!feedingNeeded(s,e)&&e.eatTime<=0)return false;
+ const source=waterFood?(waterBound(e)?aquaticHome(s,e):nearest(e,s.world.ponds,p=>(p.aquaticFood??18)>=(e.type==='nimble'?1:.6))):plantSource(s,e);if(!source||waterFood&&(source.aquaticFood??18)<(e.type==='nimble'?1:.6))return false;
  const reached=waterFood?((e.x-source.x)/(source.rx*.9))**2+((e.y-source.y)/(source.ry*.9))**2<=1:distance(e,source)<30;
  e.action=reached?(pollinator(e)?'pollinating':'eating'):e.type==='monkey'&&distance(e,source)<80&&['apple','banana'].includes(source.kind)?'climbing':'foraging';
  if(reached){move(s,e,0,0,0,dt);if(e.feedCooldown<=0){const bite=e.type==='nimble'?1:.6;if(waterFood)source.aquaticFood=Math.max(0,source.aquaticFood-bite);else source.food=Math.max(0,source.food-bite);const spec=waterFood?{nutrition:20,waterGain:1}:plantSpec(source);const gain=spec.nutrition*bite*plantEfficiency(e);e.energy=Math.min(st.maxEnergy,e.energy+gain);e.hydration=Math.min(100,e.hydration+(spec.waterGain??1));e.feedCooldown=e.type==='nimble'?2.1:2.8;e.eatTime=1.2;s.stats.meals=(s.stats.meals||0)+1;if(e.type==='nimble'){s.stats.forage++;effect(s,e,`+${Math.round(gain)} ${spec.name||'food'}`,'#edf3bb');}if(pollinator(e)){pollinateAt(s,e);}}return true;}
@@ -285,19 +336,21 @@ function nimbleStep(s,e,dt,input,group,predators,preys){const safe=sheltered(s,e
  if(e.burrowTime>0){e.action='burrowing';move(s,e,0,0,0,dt);return;}
  if(input.selectedId===e.id&&Math.hypot(input.dx||0,input.dy||0)>.01){e.target=null;e.action='exploring';move(s,e,(input.dx||0)*100,(input.dy||0)*100,speed,dt);return;}
  if(!e.auto){e.action='resting';move(s,e,0,0,0,dt);return;}
- delete e.escapeAngle;const danger=localNearest(s,e,260,p=>p.hp>0&&(p.fleeUntil||0)<=s.time&&canHunt(s,p,e)&&distance(e,p)<detectionRange(e,p,s,205));
- if(danger&&!safe){const d=distance(e,danger);e.escapeAngle=Math.atan2(e.y-danger.y,e.x-danger.x);if(d<190&&getMutationLevel(s,'alarm')>0&&e.alarmCooldown<=0)useAbility(s,e,'alarm');if(d<125&&getMutationLevel(s,'leap')>0&&e.leapCooldown<=0)useAbility(s,e,'leap');if(d<85&&getMutationLevel(s,'burrow')>0&&e.burrowCooldown<=0&&!insidePond(s,e)){useAbility(s,e,'burrow');if(e.burrowTime>0)return;}if(d<77&&e.defendCooldown<=0&&e.energy>5)defend(s,e);if(d<82&&e.dashCooldown<=0&&e.energy>28){e.angle=Math.atan2(e.y-danger.y,e.x-danger.x);dash(s,e,e.angle);}e.action='fleeing';const refuge=nearest(e,s.world.shelters);if(refuge&&distance(e,refuge)<200)move(s,e,refuge.x-e.x,refuge.y-e.y,speed*1.08,dt);else move(s,e,e.x-danger.x,e.y-danger.y,speed*1.08,dt);return;}
+ delete e.escapeAngle;const danger=rememberDanger(s,e,localNearest(s,e,260,p=>p.hp>0&&(p.fleeUntil||0)<=s.time&&canHunt(s,p,e)&&distance(e,p)<detectionRange(e,p,s,205)));
+ const nav=navigation(s,e);if(safe&&e.energy<st.maxEnergy*.55)nav.survivalFood=true;if(safe&&(e.hydration??100)<35)nav.survivalWater=true;if(e.energy>=st.maxEnergy*.94)nav.survivalFood=false;if((e.hydration??100)>=92)nav.survivalWater=false;nav.survivalTrip=!!(nav.survivalFood||nav.survivalWater);
+ if(danger&&safe&&!nav.survivalTrip){shelterMove(s,e,dt,speed);return;}
+ if(danger&&!safe&&(!nav.survivalTrip||distance(e,danger)<85)){const d=distance(e,danger);e.escapeAngle=Math.atan2(e.y-danger.y,e.x-danger.x);if(d<190&&getMutationLevel(s,'alarm')>0&&e.alarmCooldown<=0)useAbility(s,e,'alarm');if(d<125&&getMutationLevel(s,'leap')>0&&e.leapCooldown<=0)useAbility(s,e,'leap');if(d<85&&getMutationLevel(s,'burrow')>0&&e.burrowCooldown<=0&&!insidePond(s,e)){useAbility(s,e,'burrow');if(e.burrowTime>0)return;}if(d<77&&e.defendCooldown<=0&&e.energy>5)defend(s,e);if(d<82&&e.dashCooldown<=0&&e.energy>28){e.angle=Math.atan2(e.y-danger.y,e.x-danger.x);dash(s,e,e.angle);}e.action='fleeing';const refuge=nearest(e,s.world.shelters);if(refuge&&distance(e,refuge)<200)move(s,e,refuge.x-e.x,refuge.y-e.y,speed*1.08,dt);else fleeMove(s,e,danger,speed*1.08,dt);return;}
  if(seekWater(s,e,dt,speed))return;
  if(e.eatTime>0){e.action='eating';move(s,e,0,0,0,dt);return;}
  // Exploration orders persist, but immediate threats and thirst take priority.
- if(e.target&&e.energy>=st.maxEnergy*.25){const d=distance(e,e.target);e.action='exploring';if(d<22){e.target=null;move(s,e,0,0,0,dt);}else move(s,e,e.target.x-e.x,e.target.y-e.y,speed,dt);return;}
+ if(e.target&&e.energy>=st.maxEnergy*.25){e.target.x=clamp(e.target.x,28,s.world.w-28);e.target.y=clamp(e.target.y,28,s.world.h-28);const d=distance(e,e.target);e.action='exploring';if(d<22){e.target=null;move(s,e,0,0,0,dt);}else move(s,e,e.target.x-e.x,e.target.y-e.y,speed,dt);return;}
  if(e.courtPartner){const mate=group.find(n=>n.id===e.courtPartner&&n.hp>0&&n.courtPartner===e.id);if(mate){e.action=e.sex==='M'?'courting':'considering';const d=distance(e,mate);if(d>42)move(s,e,mate.x-e.x,mate.y-e.y,speed*.6,dt);else{const a=s.time*2.8+e.id;move(s,e,Math.cos(a)*18,Math.sin(a)*18,speed*.16,dt);}return;}e.courtPartner=null;e.courtTime=0;}
- const hungry=e.energy<st.maxEnergy*.88,claws=geneLevel(e,'claws');if(hungry){
+ const hungry=feedingNeeded(s,e),claws=geneLevel(e,'claws');if(hungry){
   const bush=eatsPlants(e)?plantSource(s,e):null,hunt=eatsMeat(e)&&(claws>0||dietOf(e)==='carnivore'||geneLevel(e,'venom')>0)?localNearest(s,e,480,p=>p.hp>0&&canHunt(s,e,p)&&distance(e,p)<detectionRange(e,p,s,380)&&(!aquatic(p)||geneLevel(e,'webbing')>0||p.type==='frog')&&(!ANIMALS[p.type]?.bird||claws>1||geneLevel(e,'legs')>0)):null;
   if(hunt&&(!bush||distance(e,hunt)<distance(e,bush)*2.3)){e.action=e.leapTime>0?'leaping':'hunting';if(distance(e,hunt)<29+geneLevel(e,'size')*5&&e.huntCooldown<=0){e.huntCooldown=.8;strike(s,e,hunt,st.attack);}move(s,e,hunt.x-e.x,hunt.y-e.y,speed,dt);return;}
   if(bush&&eatPlants(s,e,dt,speed))return;
  }
- if((severe(s.weather.type)||getTemperature(s)<0||getTemperature(s)>35)&&e.energy>st.maxEnergy*.52){const refuge=nearest(e,s.world.shelters);e.action='sheltering';if(distance(e,refuge)>42)move(s,e,refuge.x-e.x,refuge.y-e.y,speed*.75,dt);else move(s,e,0,0,0,dt);return;}
+ if((severe(s.weather.type)||ambientStress(s,e,st)>4)&&e.energy>st.maxEnergy*.52&&shelterMove(s,e,dt,speed))return;
  if(s.beacon&&distance(e,s.beacon)>85){e.action='rallying';move(s,e,s.beacon.x-e.x,s.beacon.y-e.y,speed*.7,dt);return;}
  // Ready males approach receptive females instead of waiting for a random collision.
  if(s.autoBreed&&e.sex==='M'&&breedingReady(e,s)&&s.mode==='sexual'){const mate=nearest(e,group,n=>n.sex==='F'&&breedingReady(n,s)&&!n.courtPartner);if(mate&&distance(e,mate)>70){e.action='seeking mate';move(s,e,mate.x-e.x,mate.y-e.y,speed*.65,dt);return;}}
@@ -305,17 +358,17 @@ function nimbleStep(s,e,dt,input,group,predators,preys){const safe=sheltered(s,e
 }
 function animalStep(s,e,dt,group,predators,preys){const st=metabolism(s,e,dt,sheltered(s,e)),spec=ANIMALS[e.type];if(e.hp<=0)return;let speed=st.speed;
  if(developmentPhase(e)==='pupa'){e.action='pupating';move(s,e,0,0,0,dt);return;}
- const danger=localNearest(s,e,220,p=>p.hp>0&&p.id!==e.id&&(p.fleeUntil||0)<=s.time&&p.energy<statsFor(s,p).maxEnergy*.9&&canHunt(s,p,e)&&distance(e,p)<detectionRange(e,p,s,165));
+ const danger=rememberDanger(s,e,localNearest(s,e,220,p=>p.hp>0&&p.id!==e.id&&(p.fleeUntil||0)<=s.time&&p.energy<statsFor(s,p).maxEnergy*.9&&canHunt(s,p,e)&&distance(e,p)<detectionRange(e,p,s,165)),true);
  if(prey(e)||danger){
-  if(danger){if(e.type==='glowtoad'&&e.flashCooldown<=0&&distance(e,danger)<130){e.flashTime=1.1;e.flashCooldown=12;danger.fleeUntil=Math.max(danger.fleeUntil||0,s.time+1.2);effect(s,e,'Glow flash','#bceef0');}e.action=e.flashTime>0?'flashing':'fleeing';const wiggle=e.type==='rabbit'?Math.sin(s.time*7+e.id)*.55:0,a=Math.atan2(e.y-danger.y,e.x-danger.x)+wiggle;move(s,e,Math.cos(a)*100,Math.sin(a)*100,speed,dt);}
-  else if((e.coldStress||e.heatStress)>4&&nearest(e,s.world.shelters)&&!sheltered(s,e)){const refuge=nearest(e,s.world.shelters);e.action='sheltering';move(s,e,refuge.x-e.x,refuge.y-e.y,speed*.75,dt);}
+  if(danger){if(e.type==='glowtoad'&&e.flashCooldown<=0&&distance(e,danger)<130){e.flashTime=1.1;e.flashCooldown=12;danger.fleeUntil=Math.max(danger.fleeUntil||0,s.time+1.2);effect(s,e,'Glow flash','#bceef0');}e.action=e.flashTime>0?'flashing':'fleeing';const wiggle=e.type==='rabbit'?Math.sin(s.time*7+e.id)*.55:0,a=Math.atan2(e.y-danger.y,e.x-danger.x)+wiggle;fleeMove(s,e,danger,speed,dt,wiggle);}
+  else if(ambientStress(s,e,st)>4&&!feedingNeeded(s,e)&&!waterNeeded(s,e)&&shelterMove(s,e,dt,speed)){}
   else if(!seekWater(s,e,dt,speed)){
    if(e.eatTime>0){e.action=pollinator(e)?'pollinating':'eating';move(s,e,0,0,0,dt);}else{let meal=null;if(eatsMeat(e)&&e.energy<st.maxEnergy*.88&&(ANIMALS[e.type]?.menu||[]).length&&(dietOf(e)==='carnivore'||e.energy<55))meal=localNearest(s,e,270,p=>p.id!==e.id&&canHunt(s,e,p)&&p.hp>0&&distance(e,p)<detectionRange(e,p,s,210));if(meal){e.action='hunting';if(distance(e,meal)<30)strike(s,e,meal,st.attack);move(s,e,meal.x-e.x,meal.y-e.y,speed*.9,dt);}else if(!eatPlants(s,e,dt,speed,aquatic(e))){e.action=ANIMALS[e.type]?.bird?'flying':'roaming';wander(s,e,dt,speed*.26,90);}}
   }
-  if(e.type==='fish'){const pond=nearest(e,s.world.ponds),norm=((e.x-pond.x)/(pond.rx*.93))**2+((e.y-pond.y)/(pond.ry*.93))**2;if(norm>1)move(s,e,pond.x-e.x,pond.y-e.y,speed,dt);}return;
+  return;
  }
- if((e.coldStress||e.heatStress)>4&&e.energy>30){const refuge=nearest(e,s.world.shelters);if(refuge&&distance(e,refuge)>30){e.action='sheltering';move(s,e,refuge.x-e.x,refuge.y-e.y,speed*.75,dt);return;}}
- if(e.fleeUntil>s.time){const near=nearest(e,group);e.action='repelled';move(s,e,near?e.x-near.x:Math.cos(e.angle)*100,near?e.y-near.y:Math.sin(e.angle)*100,speed*1.12,dt);return;}
+ if(ambientStress(s,e,st)>4&&!feedingNeeded(s,e)&&!waterNeeded(s,e)&&shelterMove(s,e,dt,speed))return;
+ if(e.fleeUntil>s.time){const near=nearest(e,group);e.action='repelled';if(near)fleeMove(s,e,near,speed*1.12,dt);else move(s,e,Math.cos(e.angle)*100,Math.sin(e.angle)*100,speed*1.12,dt);return;}
  if(seekWater(s,e,dt,speed))return;
  if(e.eatTime>0){e.action='eating';move(s,e,0,0,0,dt);return;}
  // Satiated predators conserve energy instead of attacking without needing food.
