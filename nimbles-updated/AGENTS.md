@@ -6,6 +6,8 @@ Use separate pages, tabs, or windows with clearly visible Back and Next buttons 
 
 Pan and zoom within the habitat or a graph remain supported. They do not replace interface pagination.
 
+Keep parent selection, both portraits, readiness, and breeding queue actions together on one screen, even in a full colony. Preserve the aspect ratio of creature portraits when cards resize.
+
 Games need a clearly labeled New game button. Preserve the existing save until the user explicitly begins a new game.
 
 Check 1366 × 768, 1280 × 720, and narrow touch layouts after interface changes. Reuse existing nodes when paginating selections so event handlers, form values, and pending choices remain intact.

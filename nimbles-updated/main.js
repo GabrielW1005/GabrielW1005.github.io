@@ -1,11 +1,11 @@
-import {Renderer} from './render.js?v=20261203pages';
-import {ReproductionView} from './reproduction.js?v=20261203pages';
+import {Renderer} from './render.js?v=20261203portraits';
+import {ReproductionView} from './reproduction.js?v=20261203cell';
 import {HABITATS,TRAITS,ANIMALS,PLANTS,TREE_TYPES,geneLevel,clamp} from './data.js?v=20261203pages';
-import {createState,step,defend,dash,setWeather,validateState,queueBreeding,requestBreeding,queuedBreedingStatus,cancelBreedingRequest,growthProfile,foodWebRole,breedingStatus,colonyBreedingStatus,populationLimits,lifeHistory,dietOf,useAbility} from './sim.js?v=20261203motion';
+import {createState,step,defend,dash,setWeather,validateState,queueBreeding,requestBreeding,queuedBreedingStatus,cancelBreedingRequest,growthProfile,foodWebRole,breedingStatus,colonyBreedingStatus,populationLimits,lifeHistory,dietOf,useAbility} from './sim.js?v=20261203pair';
 import {MUTATIONS,getMutationLevel,mutationCost,mutationChoices,chooseMutation,setTraitTarget,bankMutation,traitStats,canReproduce,breedingReady,getTemperature} from './evolution.js?v=20261203pages';
 import {camouflageStrength,resourceSummary} from './ecology.js?v=20261203pages';
 import {MAP_PRESETS,expeditionSummary,isExplored,visibleToColony,skipExpeditionGoal} from './expedition.js?v=20261203pages';
-import {mountSetup} from './onboarding.js?v=20261203pages';
+import {mountSetup} from './onboarding.js?v=20261203pair';
 import {mountStartMenu} from './start-menu.js?v=20261203pages';
 import {ScreenPages} from './screen-pages.js?v=20261203pages';
 import {mountBiology} from './biology-ui.js?v=20261203pages';
@@ -41,11 +41,22 @@ function save(){if(!wasSaved)return false;try{localStorage.setItem(STORAGE,JSON.
 function prefs(){try{localStorage.setItem(PREFS,JSON.stringify(options));}catch{}}
 function showPanel(title,html,kind='menu',eyebrow='NIMBLES UPDATED'){
  biologyView?.dispose();biologyView=null;panelPages?.dispose();panelPages=null;keys.clear();panelKind=kind;
- $('panelTitle').textContent=title;$('panelEyebrow').textContent=eyebrow;$('panelBody').innerHTML=html;$('panelPager').hidden=kind==='science';
+ const usePages=kind!=='science'&&kind!=='pair';
+ $('closePanel').textContent=kind==='pair'?'Return to habitat':'×';$('closePanel').setAttribute('aria-label',kind==='pair'?'Return to habitat':'Close dialog');
+ $('panelDialog').classList.toggle('pair-dialog',kind==='pair');$('panelTitle').textContent=title;$('panelEyebrow').textContent=eyebrow;$('panelBody').innerHTML=html;$('panelPager').hidden=!usePages;
  if(!$('panelDialog').open)$('panelDialog').showModal();
- if(kind!=='science')panelPages=new ScreenPages({body:$('panelBody'),pager:$('panelPager')});
+ if(usePages)panelPages=new ScreenPages({body:$('panelBody'),pager:$('panelPager')});
 }
 function closePanel(){if(panelKind==='evolution'&&state.evolution.choicesPending){bankMutation(state);save();toast('Points saved for a later mutation opportunity.');}panelKind='';biologyView?.dispose();biologyView=null;panelPages?.dispose();panelPages=null;$('panelDialog').close();if(returnToTitle)openTitleMenu();}
+$('habitatUpdatesBtn').onclick=()=>{
+ const messages=[];
+ if(!$('weatherAlert').hidden)messages.push($('weatherAlert').textContent);
+ if($('toast').textContent)messages.push($('toast').textContent);
+ for(const event of (state.events||[]).slice(-2).reverse())messages.push(event.text);
+ const paragraphs=messages.map(message=>`<p>${esc(message)}</p>`);
+ if(!$('introTip').hidden)paragraphs.push(`<p>${$('introTip').querySelector('p').innerHTML}</p>`);
+ showPanel('Habitat updates',`<div class="guide-content">${paragraphs.join('')||'<p>No recent habitat updates.</p>'}</div>`,'updates');
+};
 $('closePanel').onclick=closePanel;$('panelDialog').addEventListener('cancel',e=>{e.preventDefault();closePanel();});
 function selectCreature(id){inspectPages?.dispose();inspectPages=null;selectedId=id;inspectorKey='';$('inspector').hidden=false;updateInspector();}
 function updateInspector(){const e=selected();if(!e){inspectPages?.dispose();inspectPages=null;$('inspector').hidden=true;return;}const st=traitStats(e,state),is=e.type==='nimble',name=is?`Nimble ${e.id}`:ANIMALS[e.type]?.name||e.type;const key=`${e.id}/${is}/${state.mode}/${canReproduce(state,'asexual')}/${Object.keys(ACTIVE_ABILITIES).map(id=>getMutationLevel(state,id)).join(',')}`;
@@ -82,31 +93,141 @@ function showEvolution(tab='choices'){evoTab=tab;const ev=state.evolution,pendin
 }
 $('evolveBtn').onclick=()=>showEvolution(state.evolution.choicesPending?'choices':'all');$('openEvolution').onclick=()=>$('evolveBtn').click();
 function showDNA(e){if(!e)return;const is=e.type==='nimble';showPanel(`${is?'Nimble '+e.id:ANIMALS[e.type]?.name} · traits`, `<div class="guide-content"><p>Sexual offspring inherit one allele from each parent. For these simplified additive traits, the parental average is an expectation across offspring. A particular baby can differ.</p><table class="guide-table"><tr><th>Trait</th><th>Alleles</th><th>Expression</th></tr>${TRAITS.map(t=>`<tr><td>${t.name}</td><td><span class="dna-pair">${(e.genes[t.key]||[0,0]).map(v=>`<span>${v?t.letter:t.letter.toLowerCase()}</span>`).join('')}</span></td><td>${t.names[geneLevel(e,t.key)]}</td></tr>`).join('')}</table><p>Mass ${traitStats(e,state).mass.toFixed(2)} units · baseline food ${(traitStats(e,state).foodNeed*60).toFixed(1)} energy per minute. Moving and temperature exposure add to that cost.</p><p class="tiny">Real inheritance often involves many genes and the environment. This teaching model uses paired alleles. Nimbles are fictional dual-mode organisms.</p></div>`,'dna','INHERITANCE & TRADEOFFS');}
-function pairPanel(preferredId=null){
- const adults=living(),asexual=state.mode==='asexual',females=adults.filter(e=>asexual||e.sex==='F'),males=adults.filter(e=>e.sex==='M');
- const first=group=>group.find(e=>e.id===preferredId)||group.find(e=>breedingReady(e,state))||group[0];
- let parentA=first(females)?.id,parentB=first(males)?.id;
- const status=e=>{const q=queuedBreedingStatus(state,e);return q.queued?q.reason:colonyBreedingStatus(state,e).reason;};
- const cards=(group,slot,title)=>`<fieldset class="mate-group"><legend>${title}</legend><div class="mate-list">${group.length?group.map(e=>{const traits=TRAITS.filter(t=>t.key==='size'||t.key==='coat'||geneLevel(e,t.key)>0);return `<button type="button" class="mate-card" data-parent="${slot}" data-nimble="${e.id}" aria-pressed="false" aria-label="Select Nimble ${e.id} as ${title.toLowerCase()}"><canvas width="176" height="110" data-mate-portrait="${e.id}" aria-label="Nimble ${e.id} portrait"></canvas><span class="mate-title"><b>Nimble ${e.id}</b><span>${e.sex==='F'?'♀':'♂'} · Gen ${e.generation||1} · ${DIET_LABELS[dietOf(e)]} · ${growthProfile(e).stage}</span><i class="mate-check" aria-hidden="true">✓</i></span><span class="mate-traits">${esc(traits.slice(0,3).map(t=>`${t.names[geneLevel(e,t.key)]}${t.key==='size'||t.key==='coat'?'':' '+t.name.toLowerCase()}`).join(' · ')+(traits.length>3?' · '+(traits.length-3)+' more traits':''))}</span><span class="mate-energy">${Math.round(e.energy)} energy · ${Math.round(e.hp)} health</span><span class="mate-status ${colonyBreedingStatus(state,e).ok?'ready':''}">${status(e)}</span></button>`;}).join(''):'<p class="tiny">No living Nimbles available for this role yet.</p>'}</div></fieldset>`;
- showPanel('Choose a breeding pair',`<p class="muted">Tap a Nimble picture to choose each parent. Courtship and breeding also happen automatically. Choose a pair now, including young Nimbles. If they need maturity, food, water, recovery, or a fertile window, the request waits and starts when conditions are suitable.</p><div class="pair-form"><label class="wide">Reproduction mode<select id="pairMode"><option value="sexual" ${!asexual?'selected':''}>Sexual · two parents</option><option value="asexual" ${asexual?'selected':''} ${!canReproduce(state,'asexual')?'disabled':''}>Asexual · ${canReproduce(state,'asexual')?'one parent':'unlock budding first'}</option></select></label>${cards(females,'a',asexual?'Parent':'Egg parent')}${!asexual?cards(males,'b','Sperm parent'):''}</div><div id="pairSelection" class="pair-info" role="status" aria-live="polite"></div><button id="manualBreed" class="primary wide" ${!females.length||!asexual&&!males.length?'disabled':''}>${asexual?'Begin budding':'Breed selected parents'}</button><div class="breeding-requests">${(state.breedingQueue||[]).length?'<h3>Waiting pairings</h3>':''}${(state.breedingQueue||[]).map(q=>`<div><p>Nimble ${q.parentAId}${q.parentBId?' + Nimble '+q.parentBId:''}: ${esc(queuedBreedingStatus(state,q.parentAId).reason)}</p><button data-cancel-request="${q.id}">Cancel request</button></div>`).join('')}</div><p class="tiny" style="margin:14px 0 0">Sexual offspring inherit one allele from each parent. New mutation purchases affect offspring conceived afterward.</p>`,'pair','OPTIONAL MANUAL CONTROL');
- const refresh=()=>{const ready=breedingStatus(state,state.mode,nimb(parentA),asexual?null:nimb(parentB));for(const card of $('panelBody').querySelectorAll('[data-parent]'))card.setAttribute('aria-pressed',String(Number(card.dataset.nimble)===(card.dataset.parent==='a'?parentA:parentB)));$('pairSelection').textContent=`${parentA?'Nimble '+parentA:''}${!asexual&&parentB?' + Nimble '+parentB:''}: ${ready.reason}`;$('pairSelection').classList.toggle('blocked',!ready.ok);$('manualBreed').disabled=!parentA||(!asexual&&!parentB);$('manualBreed').textContent=ready.ok?(asexual?'Begin budding':'Breed selected parents'):'Queue selected parents';};
- for(const card of $('panelBody').querySelectorAll('[data-parent]'))card.onclick=()=>{if(card.dataset.parent==='a')parentA=Number(card.dataset.nimble);else parentB=Number(card.dataset.nimble);refresh();};
- for(const canvas of $('panelBody').querySelectorAll('[data-mate-portrait]'))renderer.drawPortrait(canvas,nimb(Number(canvas.dataset.matePortrait)),{...options,reducedMotion:true,time:0});
- for(const b of $('panelBody').querySelectorAll('[data-cancel-request]'))b.onclick=()=>{cancelBreedingRequest(state,Number(b.dataset.cancelRequest));save();pairPanel(preferredId);};
- refresh();$('pairMode').onchange=e=>{state.mode=e.target.value;pairPanel(preferredId);save();};$('manualBreed').onclick=()=>beginManual(parentA,asexual?null:parentB);
+function pairPanel(preferredId=null,partnerId=null,comparison='appearance',mode=state.mode){
+ const colony=living(),asexual=mode==='asexual',budding=canReproduce(state,'asexual');
+ const roles=[{key:'a',label:asexual?'Budding parent':'Egg parent',group:colony.filter(e=>asexual||e.sex==='F')}];
+ if(!asexual)roles.push({key:'b',label:'Sperm parent',group:colony.filter(e=>e.sex==='M')});
+ const requests=state.breedingQueue||[];
+ const inheritance=asexual?'A bud inherits both alleles from its single parent.':'Sexual offspring inherit one allele per trait from each parent.';
+ let activeRequest;
+ const parentCard=({key,label,group})=>{
+  const browse=group.length>1;
+  return `<section class="pair-card" aria-labelledby="role-${key}">
+   <div class="pair-role"><label id="role-${key}" for="parent-${key}">${label}</label><span id="count-${key}"></span></div>
+   <div class="pair-photo">
+    ${group.length?`<canvas id="photo-${key}" data-mate-portrait role="img"></canvas>`:'<span class="pair-vacancy">No living parent</span>'}
+    ${browse?`<button type="button" class="pair-arrow previous" data-cycle="-1" data-slot="${key}" aria-label="Previous ${label.toLowerCase()}">‹</button>
+    <button type="button" class="pair-arrow following" data-cycle="1" data-slot="${key}" aria-label="Next ${label.toLowerCase()}">›</button>`:''}
+   </div>
+   <div class="pair-identity"><select id="parent-${key}" data-parent="${key}" ${group.length?'':'disabled'}>
+    ${group.length?group.map(e=>`<option value="${e.id}">Nimble ${e.id}</option>`).join(''):'<option>None available</option>'}
+   </select><p class="pair-stage" id="stage-${key}"></p><p class="pair-trait" id="trait-${key}"></p></div>
+  </section>`;
+ };
+ showPanel(asexual?'Choose a budding parent':'Choose a breeding pair',`<div class="pair-workspace">
+  <div class="pair-tools">
+   <label>Mode<select id="pairMode" aria-label="Reproduction mode"><option value="sexual">Sexual</option><option value="asexual" ${budding?'':'disabled'}>${budding?'Asexual budding':'Budding · locked'}</option></select></label>
+   <label>${asexual?'Inspect':'Compare'}<select id="pairCompare"><option value="appearance">Looks</option><option value="condition">Vitals</option><option value="diet">Diet</option>${TRAITS.map(t=>`<option value="${t.key}">${esc(t.name)}</option>`).join('')}</select></label>
+   ${requests.length?`<label class="pair-requests">Waiting (${requests.length})<select id="waitingPairs" aria-label="Waiting pairings"><option value="" disabled>View pair</option>${requests.map(q=>`<option value="${q.id}">${q.parentAId}${q.parentBId?' + '+q.parentBId:' · budding'}</option>`).join('')}</select></label>`:''}
+  </div>
+  <div class="pair-parents">${roles.map(parentCard).join('')}</div>
+  <div class="pair-outcome"><div class="pair-decision"><div class="pair-readiness"><b id="pairStatusLabel">Pair status</b><p id="pairSelection" role="status" aria-live="polite"></p></div>
+   <button id="manualBreed" class="primary">Queue selected parents</button></div>
+   <p class="pair-note" id="pairNote"></p></div><output id="pairAnnouncement" class="pair-sr" aria-live="polite"></output>
+ </div>`,'pair','REPRODUCTION');
+ $('pairMode').value=mode;
+ $('pairCompare').value=comparison;
+ const parent=key=>nimb(Number($('parent-'+key)?.value));
+ function updateCard({key,group}){
+  const e=parent(key);
+  if(!e)return;
+  $('count-'+key).textContent=`${group.indexOf(e)+1} / ${group.length}`;
+  $('stage-'+key).textContent=`${growthProfile(e).stage} · Gen ${e.generation||1}`;
+  const trait=TRAITS.find(t=>t.key===$('pairCompare').value);
+  let detail;
+  if(trait){
+   const alleles=(e.genes[trait.key]||[0,0]).map(v=>v?trait.letter:trait.letter.toLowerCase()).join(' / ');
+   detail=`${trait.names[geneLevel(e,trait.key)]} · ${alleles}`;
+  }else if($('pairCompare').value==='condition')detail=`${Math.round(e.hp)} health · ${Math.round(e.energy)} energy`;
+  else if($('pairCompare').value==='diet')detail=DIET_LABELS[dietOf(e)];
+  else detail=TRAITS.filter(t=>t.key==='size'||t.key==='coat').map(t=>t.names[geneLevel(e,t.key)]).join(' · ');
+  $('trait-'+key).textContent=detail;
+  const canvas=$('photo-'+key);
+  if(canvas.dataset.matePortrait!==String(e.id)){
+   canvas.dataset.matePortrait=e.id;
+   canvas.setAttribute('aria-label',`Nimble ${e.id}, ${growthProfile(e).stage}`);
+   renderer.drawPortrait(canvas,e,{...options,reducedMotion:true,time:0});
+  }
+ }
+ function refresh(){
+  roles.forEach(updateCard);
+  const a=parent('a'),b=asexual?null:parent('b'),complete=!!a&&(asexual||!!b);
+  const ready=breedingStatus(state,mode,a,b);
+  const elder=[a,b].find(e=>e&&e.age>=e.lifespan*.88);
+  activeRequest=complete&&requests.find(q=>q.mode===mode&&q.parentAId===a.id&&q.parentBId===(b?.id??null));
+  let reason=ready.reason;
+  if(!complete)reason=colony.length?(asexual?'Choose a living parent.':`A living ${a?'sperm':'egg'} parent is needed.`):'There are no living Nimbles in this colony.';
+  else if(elder)reason=`Nimble ${elder.id} is past breeding age. Choose a younger parent.`;
+  else if(reason.startsWith('Colony capacity:'))reason=reason.split('. ')[0]+'. This pair will wait for space.';
+  else if(reason.startsWith('Mate: '))reason=`Nimble ${b.id} · ${reason.slice(6)}`;
+  $('pairStatusLabel').textContent=activeRequest?'Request queued':!complete||elder?'Parent needed':ready.ok?'Ready now':'Starts when ready';
+  $('pairSelection').textContent=reason;
+  $('pairNote').textContent=activeRequest?(paused?'Return to the habitat and press Resume to advance the queue.':'The queue advances when you return to the habitat.'):inheritance;
+  $('pairSelection').parentElement.classList.toggle('ready',ready.ok&&!activeRequest);
+  if($('waitingPairs'))$('waitingPairs').value=activeRequest?String(activeRequest.id):'';
+  $('manualBreed').disabled=!activeRequest&&(!complete||!!elder);
+  $('manualBreed').classList.toggle('primary',!activeRequest);
+  $('manualBreed').textContent=activeRequest?'Cancel request':ready.ok?(asexual?'Begin budding':'Breed selected parents'):'Queue selected parents';
+ }
+ for(const role of roles){
+  const preferred=role.key==='b'?(partnerId??preferredId):preferredId;
+  const chosen=role.group.find(e=>e.id===preferred)||role.group.find(e=>breedingReady(e,state))||role.group[0];
+  const select=$('parent-'+role.key);
+  if(chosen)select.value=String(chosen.id);
+  select.onchange=refresh;
+ }
+ for(const arrow of $('panelBody').querySelectorAll('[data-cycle]'))arrow.onclick=()=>{
+  const select=$('parent-'+arrow.dataset.slot),length=select.options.length;
+  select.selectedIndex=(select.selectedIndex+Number(arrow.dataset.cycle)+length)%length;
+  refresh();
+  const role=roles.find(r=>r.key===arrow.dataset.slot);
+  $('pairAnnouncement').textContent=`Nimble ${select.value} selected as ${role.label.toLowerCase()}.`;
+ };
+ $('pairCompare').onchange=refresh;
+ $('pairMode').onchange=e=>{
+  const a=parent('a'),b=parent('b');state.mode=e.target.value;
+  pairPanel(a?.id,b?.id,$('pairCompare').value);$('pairMode').focus();save();
+ };
+ if($('waitingPairs'))$('waitingPairs').onchange=e=>{
+  const q=requests.find(q=>q.id===Number(e.target.value));
+  if(q){pairPanel(q.parentAId,q.parentBId,$('pairCompare').value,q.mode);$('waitingPairs').focus();}
+ };
+ $('manualBreed').onclick=()=>{
+  const a=parent('a'),b=asexual?null:parent('b'),view=$('pairCompare').value;
+  if(activeRequest){
+   cancelBreedingRequest(state,activeRequest);save();
+   pairPanel(a.id,b?.id,view,mode);
+   $('pairSelection').textContent='Request canceled. '+$('pairSelection').textContent;
+   $('manualBreed').focus();return;
+  }
+  const result=requestBreeding(state,mode,a,b);
+  if(!result.ok){$('pairSelection').textContent=result.reason;return;}
+  save();
+  if(result.child){panelKind='';$('panelDialog').close();startLab(mode,a,b,result.child,true);return;}
+  pairPanel(a.id,b?.id,view,mode);
+  $('pairSelection').textContent=result.reason.startsWith('Earlier pairing replaced.')?'Earlier pairing replaced. '+$('pairSelection').textContent:'Queued. '+$('pairSelection').textContent;
+  $('closePanel').focus();
+ };
+ refresh();
 }
-function beginManual(aId,bId){
- const a=nimb(aId),b=nimb(bId),mode=state.mode,result=requestBreeding(state,mode,a,b);
- if(!result.ok){$('pairSelection').textContent=result.reason;return;}
- panelKind='';$('panelDialog').close();save();
- if(result.child)startLab(mode,a,b,result.child,true);else{toast(result.reason);updateUI();}
-}
+let labChildId = null;
 function updateLabMutation(){
- if(!$('breedDialog').open)return;
- const pending=state.evolution.choicesPending;
- $('breedMutationStatus').textContent=pending?`${state.evolution.points} mutation points · one choice available. Choose a mutation for offspring conceived next.`:`Traits shown in the animation are inherited results. Next mutation choice in ${clock(state.evolution.nextAt-state.time)} · ${state.evolution.points} points saved.`;
- $('breedMutation').textContent=pending?'Choose a mutation':'View traits & abilities';
- $('breedMutation').classList.toggle('primary',pending);
+ if (!$('breedDialog').open) return;
+ const {choicesPending,points,nextAt} = state.evolution;
+ const status = choicesPending
+   ? `${points} points · Choose a mutation for future offspring.`
+   : `${points} ${points === 1 ? 'point' : 'points'} saved · Next choice in ${clock(nextAt-state.time)}.`;
+ $('breedMutationStatus').textContent = status;
+ $('breedMutation').textContent = choicesPending ? 'Choose a mutation' : 'View traits & abilities';
+ $('breedMutation').classList.toggle('primary', choicesPending);
+ if (labChildId === null) return;
+ const child = state.entities.find(e => e.id === labChildId);
+ const pregnancy = state.entities.find(e => e.pregnancy?.child.id === labChildId)?.pregnancy;
+ let result;
+ if (child?.hp > 0) result = `${DIET_LABELS[dietOf(child)]} Nimble ${child.id} joined the colony.`;
+ else if (pregnancy) result = `Nimble ${labChildId} is developing. Birth in ${clock(pregnancy.remaining)} of habitat time.`;
+ else result = `Nimble ${labChildId} did not survive.`;
+ if ($('breedResult').textContent !== result) $('breedResult').textContent = result;
 }
 function openLabMutations(){
  // Close the top-layer cell explorer before opening the interactive mutation panel.
@@ -115,10 +236,40 @@ function openLabMutations(){
  showEvolution(state.evolution.choicesPending?'choices':'all');
 }
 $('breedMutation').onclick=openLabMutations;
-let reproPage=0;
-function showReproPage(page){reproPage=page;$('reproPageAnimation').hidden=page!==0;$('reproPageResults').hidden=page!==1;$('reproBack').disabled=page===0;$('reproNext').disabled=page===1;$('reproPageLabel').textContent=(page?'Results':'Animation')+' · '+(page+1)+' / 2';if(page===0&&$('breedDialog').open)repro.draw();}
-$('reproBack').onclick=()=>showReproPage(0);$('reproNext').onclick=()=>showReproPage(1);
-function startLab(mode,a,b,child,queued=false){showReproPage(0);keys.clear();$('breedTitle').textContent=mode==='sexual'?'Two parents, a new combination':'One parent, a new beginning';$('skipBreed').textContent='Finish animation';$('breedResult').textContent=queued?'This developing offspring is saved. The habitat continues while we watch.':'Observation only. No offspring is added to your habitat.';$('breedDialog').showModal();updateLabMutation();repro.start(mode,a,b,child,()=>{if(queued){const born=state.entities.find(e=>e.id===child.id&&e.hp>0),pregnant=state.entities.find(e=>e.pregnancy?.child.id===child.id);if(born){selectCreature(born.id);$('breedResult').textContent=`${DIET_LABELS[dietOf(born)]} Nimble ${born.id} joined the colony. Inherited alleles mixed first; mutations were applied afterward.`;}else if(pregnant){$('breedResult').textContent=`The selected offspring is developing for ${clock(pregnant.pregnancy.remaining)} more simulation seconds. Returning to the habitat will let it continue.`;}else $('breedResult').textContent='This offspring could not complete development in the habitat.';save();}else $('breedResult').textContent=mode==='sexual'?'One fertilized egg develops by cell division; these cells belong to one developing organism. The model is simplified.':'DNA is copied and a bud develops without sperm–egg fusion. Nimbles are fictional dual-mode organisms.';$('skipBreed').textContent='Return to habitat';updateUI();});}
+function showLabStage({title, detail, rows, final, sexual, hasInheritedGenes, traitChanged}) {
+ $('cellStageTitle').textContent = title;
+ $('cellStageDetail').textContent = detail;
+ if (!rows) return;
+ $('cellTraitsTitle').textContent = final ? 'Offspring trait levels' : 'Inherited alleles';
+ const rowMarkup = ([label, values]) => `<tr><th scope="row">${label}</th>${values.map(value => `<td>${esc(String(value))}</td>`).join('')}</tr>`;
+ $('cellTraitRows').innerHTML = rows.map(rowMarkup).join('');
+ let note = 'Each capital letter adds one trait level.';
+ if (final && traitChanged) note = sexual ? 'Mean = expected average. An arrow marks a mutation.' : 'An arrow marks a mutation after copying.';
+ else if (final) note = sexual ? 'The parental mean predicts an average across offspring.' : 'A bud copies its parent’s alleles before any mutation.';
+ else if (sexual && !hasInheritedGenes) note = 'The original alleles were not recorded for this offspring.';
+ $('cellTraitNote').textContent = note;
+}
+function startLab(mode,a,b,child,queued=false) {
+ keys.clear();
+ labChildId = queued ? child.id : null;
+ $('breedTitle').textContent = mode === 'sexual' ? 'Sexual inheritance' : 'Asexual budding';
+ $('skipBreed').textContent = 'Finish animation';
+ $('breedResult').textContent = queued ? '' : 'Fictional model. No colony offspring.';
+ $('breedDialog').showModal();
+ updateLabMutation();
+ repro.start(mode,a,b,child,() => {
+   if (queued) {
+     const born = state.entities.find(e => e.id === child.id && e.hp > 0);
+     if (born) selectCreature(born.id);
+     save();
+   }
+   $('skipBreed').textContent = 'Return to habitat';
+   updateUI();
+ }, showLabStage);
+}
+new ResizeObserver(() => {
+ if ($('breedDialog').open && repro.done) repro.draw();
+}).observe($('reproCanvas'));
 function cellLab(mode='sexual'){const parents=living();if(!parents.length)return;const a=parents.find(e=>e.sex==='F')||parents[0],b=parents.find(e=>e.sex==='M')||a;const child={...a,id:'model',age:0,genes:Object.fromEntries(TRAITS.map(t=>[t.key,mode==='sexual'?[a.genes[t.key]?.[0]||0,b.genes[t.key]?.[1]||0]:[...(a.genes[t.key]||[0,0])]])),mutations:[]};child.inheritedGenes=structuredClone(child.genes);startLab(mode,a,b,child,false);}
 $('labBtn').onclick=()=>{showPanel('Inside a new beginning',`<p class="muted">Watch a magnified teaching model without changing the colony. Routine births happen automatically in the habitat.</p><div class="menu-grid"><button id="sexualLab" class="menu-item"><b>Fertilization & inheritance</b><span>Sperm, egg, inherited alleles, and the first cell divisions.</span></button><button id="asexualLab" class="menu-item"><b>Asexual budding</b><span>DNA copying and a new bud, without sperm–egg fusion.</span></button></div>`,'lab');$('sexualLab').onclick=()=>{closePanel();cellLab('sexual');};$('asexualLab').onclick=()=>{closePanel();cellLab('asexual');};};
 $('breedBtn').onclick=()=>pairPanel();$('skipBreed').onclick=()=>{if(repro.active)repro.finish();else $('breedDialog').close();};$('breedDialog').addEventListener('cancel',e=>{e.preventDefault();if(repro.active)repro.finish();$('breedDialog').close();});
@@ -201,7 +352,7 @@ function frame(now){
  const simStart=performance.now();
  if(!blocked){accumulator+=dt*speed;let n=0;while(accumulator>=1/30&&n++<6){step(state,1/30);accumulator-=1/30;if(state.evolution.choicesPending)break;}if(n>=6)accumulator=0;}else accumulator=0;
  const simCost=performance.now()-simStart;
- if(repro.active){repro.update(dt);if(reproPage===0)repro.draw();}
+ if(repro.active){repro.update(dt);if(repro.active)repro.draw();}
  if(panelKind==='science'&&$('panelDialog').open)biologyView?.draw(now);
  if(follow&&!occluded){const e=nimb();if(e){camera.x+=(e.x-camera.x)*Math.min(1,dt*5);camera.y+=(e.y-camera.y)*Math.min(1,dt*5);}}
  if(displayBudget.low!==(options.quality==='low'))displayBudget.setLow(options.quality==='low');

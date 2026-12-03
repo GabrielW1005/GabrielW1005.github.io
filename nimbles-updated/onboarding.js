@@ -62,7 +62,7 @@ export function mountSetup(container,{onStart,onCancel,drawPortrait}={}){
  const prefix=`founder-setup-${++mountedCount}`;
  let level=MAP_PRESETS[0]?.level??0,difficulty=DIFFICULTIES.some(d=>d.id==='balanced')?'balanced':DIFFICULTIES[0]?.id||'gentle',diet='omnivore',profile=recommendedFounderProfile(level,diet),custom=false,randomized=false,starting=false,active=true,page='world',customizing=false,mapPage=0;
  const width=()=>Number(globalThis.innerWidth||globalThis.window?.innerWidth)||1280,height=()=>Number(globalThis.innerHeight||globalThis.window?.innerHeight)||720;
- const mapCapacityForView=()=>width()<520||height()<600?2:4,traitCapacityForView=()=>height()<560&&width()<650?1:width()<650||height()<650?2:3;
+ const mapCapacityForView=()=>width()<520||height()<600?2:4,traitCapacityForView=()=>height()<610&&width()<650?1:width()<650||height()<650?2:3;
  let mapCapacity=mapCapacityForView(),traitCapacity=traitCapacityForView();
  const q=selector=>container.querySelector(selector),preset=()=>MAP_PRESETS.find(m=>m.level===level)||MAP_PRESETS[0],habitat=()=>HABITATS[level]||HABITATS[0],recommendation=()=>recommendedFounderProfile(level,diet);
  const traitPages=()=>Array.from({length:Math.ceil(TRAITS.length/traitCapacity)},(_,i)=>'traits-'+i),flow=()=>['world','conditions','wildlife','founders',...(customizing?traitPages():[]),'review'];

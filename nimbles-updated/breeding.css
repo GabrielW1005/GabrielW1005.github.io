@@ -1,0 +1,137 @@
+/* The parent slots stay mounted while the player browses the colony. */
+#panelDialog.pair-dialog[open] {
+  width: min(806px, calc(100dvw - 24px));
+  height: min(660px, calc(100dvh - 24px));
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 16px;
+  padding: 22px;
+}
+.pair-workspace {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 16px;
+  height: 100%;
+}
+.pair-tools { display: flex; align-items: end; gap: 10px; min-width: 0; }
+.pair-tools label { display: grid; gap: 4px; min-width: 0; font-size: 13px; font-weight: 650; color: #405777; }
+.pair-workspace select { min-width: 0; font-size: 15px; max-width: 100%; }
+.pair-tools select { min-height: 42px; padding: 7px 10px; }
+.pair-tools label { flex: 0 1 176px; }
+.pair-tools .pair-requests { margin-left: auto; }
+.pair-parents { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 14px; min-height: 0; }
+.pair-card {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  min-width: 0;
+  min-height: 0;
+  border: 1px solid #ccd8e9;
+  border-radius: 14px;
+  background: white;
+}
+.pair-role { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 9px 14px; color: #263f66; }
+.pair-role label { font-size: 16px; font-weight: 750; }
+.pair-role span { font-size: 12px; color: #4f6481; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.pair-photo { position: relative; display: grid; place-items: center; min-width: 0; min-height: 0; background: #f2eddb; }
+.pair-photo canvas { display: block; width: 100%; height: 100%; object-fit: contain; min-height: 0; }
+.pair-vacancy { font-size: 14px; padding: 6px; color: #56647a; text-align: center; }
+.pair-arrow {
+  position: absolute;
+  top: 50%;
+  translate: 0 -50%;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 44px;
+  padding: 0;
+  background: #fffffff2;
+  color: #254b79;
+  border: 1px solid #b4c3d3;
+  border-radius: 9px;
+  font: 27px/1 system-ui, sans-serif;
+}
+.pair-arrow.previous { left: 7px; }
+.pair-arrow.following { right: 7px; }
+.pair-identity { display: grid; gap: 4px; padding: 10px 14px 12px; min-width: 0; }
+.pair-identity select { width: 100%; min-height: 42px; padding: 7px 9px; font-weight: 700; }
+.pair-stage, .pair-trait { margin: 0; font-size: 14px; line-height: 1.28; overflow-wrap: anywhere; }
+.pair-stage { color: #546985; }
+.pair-stage::first-letter { text-transform: uppercase; }
+.pair-trait { color: #253e64; font-weight: 600; }
+.pair-outcome { display: grid; gap: 9px; align-content: start; }
+.pair-decision { display: flex; align-items: center; gap: 14px; justify-content: space-between; padding: 12px 14px; border: 1px solid #ccd9ed; border-radius: 12px; background: #eef4fc; }
+.pair-readiness { min-width: 0; }
+.pair-readiness b { display: block; margin: 0 0 4px; color: #624d25; font-size: 15px; }
+.pair-readiness.ready b { color: #275e45; }
+#pairSelection, .pair-note { margin: 0; font-size: 14px; line-height: 1.35; color: #3c516e; }
+#manualBreed { flex-shrink: 0; min-height: 44px; padding: 9px 15px; font-size: 15px; }
+.pair-note { color: #51637d; font-size: 13px; }
+@media (max-width: 580px) {
+  #panelDialog.pair-dialog[open] { width: calc(100dvw - 12px); height: min(615px, calc(100dvh - 12px)); padding: 12px; gap: 10px; }
+  .pair-workspace { gap: 10px; }
+  .pair-tools, .pair-parents { gap: 7px; }
+  .pair-tools label { flex: 1 1 0; }
+  .pair-tools select { padding: 5px; font-size: 14px; }
+  .pair-role { padding: 8px; gap: 3px; }
+  .pair-role label { font-size: 14px; }
+  .pair-role span { font-size: 11px; }
+  .pair-identity { padding: 8px; }
+  .pair-identity select { font-size: 14px; padding: 5px; }
+  .pair-stage, .pair-trait { font-size: 13px; }
+  .pair-arrow { top: auto; bottom: 3px; translate: none; width: 36px; height: 40px; min-height: 40px; }
+  .pair-arrow.previous { left: 3px; }
+  .pair-arrow.following { right: 3px; }
+  .pair-decision { display: grid; gap: 8px; padding: 10px; justify-content: stretch; }
+  .pair-outcome { gap: 6px; }
+}
+/* A landscape phone has room beside the portraits for the controls and decision. */
+@media (min-width: 500px) and (max-height: 500px) {
+  #panelDialog.pair-dialog[open] { width: min(960px, calc(100dvw - 12px)); max-width: calc(100dvw - 12px); height: calc(100dvh - 12px); max-height: calc(100dvh - 12px); padding: 10px 14px; gap: 8px; }
+  .pair-dialog .dialog-header { padding-bottom: 5px; }
+  .pair-dialog .dialog-header .eyebrow { display: none; }
+  .pair-dialog .dialog-header h2 { margin: 0; }
+  .pair-workspace { grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr) minmax(230px, 35%); gap: 8px 12px; }
+  .pair-parents { grid-column: 1; grid-row: 1 / 3; gap: 8px; }
+  .pair-tools { grid-column: 2; }
+  .pair-outcome { display: contents; }
+  .pair-decision { grid-column: 2; grid-row: 2; align-self: start; }
+  .pair-note { grid-column: 1 / -1; grid-row: 3; }
+  .pair-tools { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
+  .pair-tools .pair-requests { grid-column: 1 / -1; display: flex; align-items: center; gap: 6px; margin-left: 0; }
+  .pair-tools .pair-requests select { flex: 1; }
+  .pair-tools select { width: 100%; min-height: 36px; padding: 4px; font-size: 14px; }
+  .pair-tools label { font-size: 12px; }
+  .pair-role { padding: 6px 9px; }
+  .pair-identity { padding: 6px 8px; gap: 3px; }
+  .pair-identity select { min-height: 36px; }
+  .pair-readiness b { margin-bottom: 2px; font-size: 14px; }
+  .pair-decision { display: grid; gap: 6px; padding: 7px; justify-content: stretch; }
+  #manualBreed { min-height: 40px; padding: 6px 7px; }
+  .pair-outcome { gap: 6px; }
+  .pair-note, #pairSelection { font-size: 13px; }
+}
+
+@media (max-width: 480px) {
+  #panelDialog.pair-dialog[open] { height: min(670px, calc(100dvh - 12px)); }
+  .pair-dialog .dialog-header .eyebrow { display: none; }
+  .pair-dialog .dialog-header h2 { margin: 0; }
+  .pair-role { position: relative; }
+  .pair-role span { position: absolute; z-index: 1; right: 4px; top: calc(100% + 4px); border-radius: 4px; padding: 1px 4px; background: #fffefaeb; color: #334763; }
+  .pair-tools label { font-size: 13px; }
+}
+@media (max-width: 499px) and (max-height: 590px) {
+  #panelDialog.pair-dialog[open] { gap: 7px; padding: 9px; }
+  .pair-workspace { gap: 7px; }
+  .pair-dialog .dialog-header { padding-bottom: 4px; }
+  .pair-role { padding: 6px 7px; }
+  .pair-identity { padding: 5px 7px; gap: 2px; }
+  .pair-tools select, .pair-identity select { min-height: 38px; }
+  .pair-decision { padding: 7px; gap: 5px; }
+  .pair-readiness b { font-size: 14px; margin-bottom: 1px; }
+  .pair-outcome { gap: 4px; }
+}
+
+.pair-dialog #closePanel { height: auto; width: auto; min-height: 40px; flex-shrink: 0; padding: 6px 10px; font-size: 14px; font-weight: 650; background: white; color: #3c5376; border: 1px solid #ccd8e9; }
+.pair-sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (max-width: 420px) {
+  .pair-dialog #closePanel { max-width: 95px; padding: 5px 7px; font-size: 13px; line-height: 1.2; }
+}

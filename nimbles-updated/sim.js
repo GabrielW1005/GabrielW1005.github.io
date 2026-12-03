@@ -3,7 +3,7 @@ import {MUTATIONS,getMutationLevel,traitStats,canReproduce,breedingReady,individ
 
 import {detectionRange} from './ecology.js?v=20261203pages';
 import {createWorld,initExploration,initExpedition,updateExpedition,revealExploration,validateExploration,validateExpedition} from './expedition.js?v=20261203pages';
-import {runtimeFor,beginRuntimeStep,cachedTraitStats} from './performance.js?v=20261203pages';
+import {SpatialIndex,runtimeFor,beginRuntimeStep,cachedTraitStats} from './performance.js?v=20261203pages';
 
 const TAU=Math.PI*2,MAX_NIMBLES=32,MAX_ENTITIES=88;
 export {dietOf,growthProfile,developmentPhase};
@@ -42,10 +42,11 @@ function huntCapability(s,hunter,target,out){
  if(!hunter||!target||hunter.id===target.id||hunter.hp<=0||target.hp<=0||hunter.type===target.type)return huntResult(out,false,'Choose a different living species.');
  if(developmentPhase(hunter)==='pupa')return huntResult(out,false,'A pupa develops using stored food and does not hunt.');
  if(!eatsMeat(hunter))return huntResult(out,false,'This herbivore gains no food from animal prey.');
- const hs=statsFor(s,hunter),ts=statsFor(s,target),claws=geneLevel(hunter,'claws'),venom=geneLevel(hunter,'venom')+(developmentPhase(hunter)==='adult-form'?(ANIMALS[hunter.type]?.venom||0):0),size=geneLevel(hunter,'size');
- if(hunter.type==='nimble'&&claws<=0&&dietOf(hunter)!=='carnivore'&&venom<=0)return huntResult(out,false,'Hunting needs carnivore teeth, claws, or a venom adaptation.');
  if(hunter.type!=='nimble'&&target.type!=='nimble'&&!(ANIMALS[hunter.type]?.menu||[]).includes(target.type))return huntResult(out,false,'This species does not hunt that food.');
  if(hunter.type!=='nimble'&&target.type==='nimble'&&!predator(hunter))return huntResult(out,false,'This small hunter does not hunt Nimbles.');
+ const claws=geneLevel(hunter,'claws'),venom=geneLevel(hunter,'venom')+(developmentPhase(hunter)==='adult-form'?(ANIMALS[hunter.type]?.venom||0):0),size=geneLevel(hunter,'size');
+ if(hunter.type==='nimble'&&claws<=0&&dietOf(hunter)!=='carnivore'&&venom<=0)return huntResult(out,false,'Hunting needs carnivore teeth, claws, or a venom adaptation.');
+ const hs=statsFor(s,hunter),ts=statsFor(s,target);
  const relativeMass=ts.mass/Math.max(.001,hs.mass),capacity=1.45+claws*.55+size*.18+venom*.3+(ANIMALS[hunter.type]?.bird?.65:0),power=hs.mass**.55*(hs.attack+8)*(1+hs.defense*.4),resistance=ts.mass**.55*(ts.attack+8)*(1+ts.defense*.4);
  if(relativeMass>capacity)return huntResult(out,false,'That animal is too large for this hunter’s current body and adaptations.',relativeMass);
  if((predator(target)||target.type==='nimble')&&power<resistance*.92&&relativeMass>.65)return huntResult(out,false,'That animal is strong enough to make this hunt too dangerous.',relativeMass);
@@ -124,6 +125,19 @@ function updateBreedingQueue(s){
 function nearest(e,items,test=()=>true){let best=null,d=Infinity;for(const item of items){if(!test(item))continue;const dd=(item.x-e.x)**2+(item.y-e.y)**2;if(dd<d){d=dd;best=item;}}return best;}
 function localNearest(s,e,radius,test){return activeState===s?runtimeFor(s).entities.nearest(e.x,e.y,radius,test):nearest(e,s.entities,item=>distance(e,item)<=radius&&test(item));}
 function insidePond(s,e,expand=1){return s.world.ponds.find(p=>((e.x-p.x)/(p.rx*expand))**2+((e.y-p.y)/(p.ry*expand))**2<1);}
+// Species, diet, adaptations and development cannot change during an animal's
+// movement turn. Index potential hunters once, then test mutable health, hunger,
+// concealment and relative strength at each encounter with the original rules.
+function potentialHunter(e){
+ if(e.hp<=0||!eatsMeat(e)||developmentPhase(e)==='pupa')return false;
+ if(e.type==='nimble')return dietOf(e)==='carnivore'||geneLevel(e,'claws')>0||geneLevel(e,'venom')>0;
+ const spec=ANIMALS[e.type];
+ return spec?.role==='predator'||!!spec?.menu?.length;
+}
+function nearestHunter(s,e,radius,test){
+ const hunters=runtimeFor(s).hunters;
+ return hunters.items.length?hunters.nearest(e.x,e.y,radius,test):null;
+}
 function sheltered(s,e){return s.world.shelters.some(p=>distance(p,e)<p.r*.84);}
 function makeEntity(s,type,x,y,random=Math.random){
  const e={id:s.nextId++,type,diet:ANIMALS[type]?.diet||'omnivore',leapTime:0,burrowTime:0,alarmTime:0,poisonTime:0,poisonDamage:0,flashTime:0,leapCooldown:0,burrowCooldown:0,alarmCooldown:0,flashCooldown:0,x,y,vx:0,vy:0,angle:random()*TAU,hp:100,energy:90,hydration:100,lifespan:naturalLifespan(s,type,random),causeOfDeath:'',heatStress:0,coldStress:0,eatTime:0,defendTime:0,drinkTime:0,age:30,sex:random()<.5?'F':'M',genes:blankGenes(),action:'roaming',attack:0,flash:0,cooldown:0,defendCooldown:0,dashCooldown:0,hitCooldown:0,huntCooldown:0,feedCooldown:0,aiTimer:random()*3,auto:true,generation:1,spawnX:x,spawnY:y,phaseTime:0,fleeUntil:0,dashTime:0,rejectionCooldown:0,courtPartner:null,courtTime:0,pregnancy:null,wildPregnancy:null,gestation:0,wildCooldown:0,deathAt:null,origin:'founder',parents:[]};
@@ -336,7 +350,10 @@ function nimbleStep(s,e,dt,input,group,predators,preys){const safe=sheltered(s,e
  if(e.burrowTime>0){e.action='burrowing';move(s,e,0,0,0,dt);return;}
  if(input.selectedId===e.id&&Math.hypot(input.dx||0,input.dy||0)>.01){e.target=null;e.action='exploring';move(s,e,(input.dx||0)*100,(input.dy||0)*100,speed,dt);return;}
  if(!e.auto){e.action='resting';move(s,e,0,0,0,dt);return;}
- delete e.escapeAngle;const danger=rememberDanger(s,e,localNearest(s,e,260,p=>p.hp>0&&(p.fleeUntil||0)<=s.time&&canHunt(s,p,e)&&distance(e,p)<detectionRange(e,p,s,205)));
+ // The food web permits only predator species to hunt a Nimble.
+ delete e.escapeAngle;
+ const approaching=predators.length?nearestHunter(s,e,260,p=>predator(p)&&p.hp>0&&(p.fleeUntil||0)<=s.time&&canHunt(s,p,e)&&distance(e,p)<detectionRange(e,p,s,205)):null;
+ const danger=rememberDanger(s,e,approaching);
  const nav=navigation(s,e);if(safe&&e.energy<st.maxEnergy*.55)nav.survivalFood=true;if(safe&&(e.hydration??100)<35)nav.survivalWater=true;if(e.energy>=st.maxEnergy*.94)nav.survivalFood=false;if((e.hydration??100)>=92)nav.survivalWater=false;nav.survivalTrip=!!(nav.survivalFood||nav.survivalWater);
  if(danger&&safe&&!nav.survivalTrip){shelterMove(s,e,dt,speed);return;}
  if(danger&&!safe&&(!nav.survivalTrip||distance(e,danger)<85)){const d=distance(e,danger);e.escapeAngle=Math.atan2(e.y-danger.y,e.x-danger.x);if(d<190&&getMutationLevel(s,'alarm')>0&&e.alarmCooldown<=0)useAbility(s,e,'alarm');if(d<125&&getMutationLevel(s,'leap')>0&&e.leapCooldown<=0)useAbility(s,e,'leap');if(d<85&&getMutationLevel(s,'burrow')>0&&e.burrowCooldown<=0&&!insidePond(s,e)){useAbility(s,e,'burrow');if(e.burrowTime>0)return;}if(d<77&&e.defendCooldown<=0&&e.energy>5)defend(s,e);if(d<82&&e.dashCooldown<=0&&e.energy>28){e.angle=Math.atan2(e.y-danger.y,e.x-danger.x);dash(s,e,e.angle);}e.action='fleeing';const refuge=nearest(e,s.world.shelters);if(refuge&&distance(e,refuge)<200)move(s,e,refuge.x-e.x,refuge.y-e.y,speed*1.08,dt);else fleeMove(s,e,danger,speed*1.08,dt);return;}
@@ -358,7 +375,7 @@ function nimbleStep(s,e,dt,input,group,predators,preys){const safe=sheltered(s,e
 }
 function animalStep(s,e,dt,group,predators,preys){const st=metabolism(s,e,dt,sheltered(s,e)),spec=ANIMALS[e.type];if(e.hp<=0)return;let speed=st.speed;
  if(developmentPhase(e)==='pupa'){e.action='pupating';move(s,e,0,0,0,dt);return;}
- const danger=rememberDanger(s,e,localNearest(s,e,220,p=>p.hp>0&&p.id!==e.id&&(p.fleeUntil||0)<=s.time&&p.energy<statsFor(s,p).maxEnergy*.9&&canHunt(s,p,e)&&distance(e,p)<detectionRange(e,p,s,165)),true);
+ const danger=rememberDanger(s,e,nearestHunter(s,e,220,p=>p.hp>0&&p.type!==e.type&&(p.fleeUntil||0)<=s.time&&p.energy<statsFor(s,p).maxEnergy*.9&&canHunt(s,p,e)&&distance(e,p)<detectionRange(e,p,s,165)),true);
  if(prey(e)||danger){
   if(danger){if(e.type==='glowtoad'&&e.flashCooldown<=0&&distance(e,danger)<130){e.flashTime=1.1;e.flashCooldown=12;danger.fleeUntil=Math.max(danger.fleeUntil||0,s.time+1.2);effect(s,e,'Glow flash','#bceef0');}e.action=e.flashTime>0?'flashing':'fleeing';const wiggle=e.type==='rabbit'?Math.sin(s.time*7+e.id)*.55:0,a=Math.atan2(e.y-danger.y,e.x-danger.x)+wiggle;fleeMove(s,e,danger,speed,dt,wiggle);}
   else if(ambientStress(s,e,st)>4&&!feedingNeeded(s,e)&&!waterNeeded(s,e)&&shelterMove(s,e,dt,speed)){}
@@ -451,9 +468,12 @@ export function step(s,dt,input={}){
 
  runtimeFor(s).effects.update(s.effects,dt);
  for(const e of s.entities){if(e.hp<=0)continue;e.age+=dt;for(const key of ['attack','flash','cooldown','defendCooldown','dashCooldown','hitCooldown','dashTime','huntCooldown','feedCooldown','rejectionCooldown','wildCooldown','eatTime','defendTime','drinkTime','drinkCooldown','leapTime','burrowTime','alarmTime','poisonTime','leapCooldown','burrowCooldown','alarmCooldown','flashTime','flashCooldown','pollinateCooldown'])e[key]=Math.max(0,(e[key]||0)-dt);}
- const runtime=beginRuntimeStep(s);activeState=s;const group=runtime.nimbles,predators=runtime.predators,preys=runtime.preys;
+ const runtime=beginRuntimeStep(s);
+ runtime.hunters??=new SpatialIndex(s.world.w,s.world.h);
+ runtime.hunters.rebuild(s.entities,potentialHunter);
+ activeState=s;const group=runtime.nimbles,predators=runtime.predators,preys=runtime.preys;
  for(const e of s.entities){if(e.hp<=0)continue;if(e.type==='nimble')group.push(e);else if(predator(e))predators.push(e);else if(prey(e))preys.push(e);}
- for(const e of s.entities){if(e.hp<=0)continue;if(e.type==='nimble')nimbleStep(s,e,dt,input,group,predators,preys);else animalStep(s,e,dt,group,predators,preys);runtime.entities.update(e);}
+ for(const e of s.entities){if(e.hp<=0)continue;if(e.type==='nimble')nimbleStep(s,e,dt,input,group,predators,preys);else animalStep(s,e,dt,group,predators,preys);runtime.entities.update(e);runtime.hunters.update(e);}
  updateExpedition(s,dt);courtships(s,dt);wildlifePregnancies(s,dt);
  let write=0;for(let read=0;read<s.entities.length;read++){const e=s.entities[read];if(e.hp>0||s.time-(e.deathAt??s.time)<5)s.entities[write++]=e;}s.entities.length=write;
  if(s.time>=(runtime.nextPopulationAt||0)){runtime.nextPopulationAt=s.time+.25;populationSchedule(s);}if(s.time>=s.wildlife.nextReproduceAt){s.wildlife.nextReproduceAt=s.time+8;wildlifeReproduction(s);}

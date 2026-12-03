@@ -56,3 +56,11 @@ dialog{overflow:hidden!important;max-width:calc(100dvw - 20px);max-height:calc(1
 #panelDialog[open],#breedDialog[open]{height:min(680px,calc(100dvh - 24px))}
 .inspector{height:min(620px,calc(100% - 26px));max-height:calc(100% - 26px)}
 @media(max-width:690px){#panelDialog[open],#breedDialog[open]{height:min(680px,calc(100dvh - 12px))}.inspector{height:min(620px,calc(100% - 14px));max-height:calc(100% - 14px)}}
+
+canvas.animal-portrait {
+  min-width: 0;
+  object-fit: contain;
+  object-position: center;
+  background: radial-gradient(ellipse at center, #f6e4a5, #f4eed9 55%, #eaf1f7);
+}
+#reproCanvas { object-fit: contain; }

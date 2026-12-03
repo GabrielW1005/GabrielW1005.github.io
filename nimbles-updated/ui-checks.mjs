@@ -31,5 +31,25 @@ if(mode==='fresh'){assert.equal(get('startMenuBody').querySelector('[data-start-
 if(mode==='pending'){act('startMenuBody','continue','data-start-menu-action');assert(!get('welcomeDialog').open);assert(get('panelDialog').open,'Pending mutation appears after Continue.');assert.match(get('panelTitle').textContent,/evolution|mutation|possibility/i);}
 if(mode==='dead'){act('startMenuBody','continue','data-start-menu-action');assert(get('panelDialog').open);assert.match(get('panelTitle').textContent,/new beginning/i);}
 if(mode==='saved'){const incoming=createState(10);incoming.evolution.choicesPending=false;const file={size:10000,text:async()=>JSON.stringify({app:'nimbles-updated',version:2,state:incoming})};await get('saveFile').onchange({target:{files:[file],value:'a.json'}});assert(!get('welcomeDialog').open&&!get('panelDialog').open);assert.equal(JSON.parse(store.get('nimbles-updated-v2')).state.level,10,'File load saves restored state even from title.');}
+if (mode === 'fresh') {
+ for (const [choice, firstRow] of [['sexualLab', 'Egg allele'], ['asexualLab', 'Parent DNA']]) {
+  get('labBtn').click();
+  get(choice).click();
+  assert(get('breedDialog').open);
+  assert.match(get('cellTraitRows').innerHTML, new RegExp(firstRow));
+  assert.match(get('breedResult').textContent, /model/i);
+  assert.equal(get('breedMutation').disabled || false, false);
+  get('skipBreed').click();
+  assert.match(get('cellTraitRows').innerHTML, /Offspring/);
+  assert.equal(get('skipBreed').textContent, 'Return to habitat');
+  if (choice === 'sexualLab') get('skipBreed').click();
+  else {
+   get('breedMutation').click();
+   assert(get('panelDialog').open, 'Mutation options open directly from the lab result.');
+   get('closePanel').click();
+  }
+  assert(!get('breedDialog').open);
+ }
+}
 assert.equal(missing.length,0,'No unhandled missing DOM IDs: '+missing.join(','));
 console.log('PASS actual module-graph bootstrap: '+mode+' title/setup/cancel/start/continue/file-load scenario.');

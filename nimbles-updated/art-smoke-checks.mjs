@@ -25,6 +25,15 @@ for(const quality of ['auto','low'])for(const reducedMotion of [false,true]){
 }
 assert.equal(saves,restores,'Canvas save/restore stays balanced at every life stage');
 const genes=Object.fromEntries(TRAITS.map(t=>[t.key,[0,0]])),e={id:'reuse',type:'nimble',age:4,genes,x:10,y:20,angle:0,hp:60};
+// Dialogs and wizard pages paint some portraits before their first layout.
+const portrait=canvas(),portraitScale=[],portraitContext=portrait.getContext('2d');
+portraitContext.scale=(x,y)=>portraitScale.push([x,y]);
+for(const [width,height] of [[0,0],[0,0],[440,88],[84,160]]){
+ portrait.getBoundingClientRect=()=>({width,height});
+ renderer.drawPortrait(portrait,e,{reducedMotion:true});
+ assert.equal(portrait.width/portrait.height,18/11,'Hidden and resized cards share the same intrinsic art proportions');
+}
+assert.ok(portraitScale.every(([x,y])=>x===y&&x===portraitScale[0][0]),'Card proportions cannot stretch a Nimble');
 const a=renderer.position(e,{reducedMotion:true}),b=renderer.position(e,{reducedMotion:true});assert.equal(a,b,'Interpolated pose is reused');e.hp=40;assert.equal(a.hp,40,'Reused pose reads live simulation fields');e.x=22;renderer.position(e,{reducedMotion:true});assert.equal(a.x,22);
 const profile=renderer.profileFor(a);assert.equal(profile.stage,growthProfile(e).stage,'Pose keeps source entity growth');
 for(const type of types){let last=0;for(let age=0;age<=18;age+=.25){const g=growthProfile({type,age,genes});assert.ok(g.bodyLengthCm>=last,'Growth never shrinks between stages');last=g.bodyLengthCm;}}
