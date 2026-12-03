@@ -1,8 +1,8 @@
 import * as P from './physics.js?v=20261203-parts1';
-import {createRenderer} from './render.js?v=20261203-pan1';
+import {createRenderer} from './render.js?v=20261203-fulcrum1';
 
 const $=id=>document.getElementById(id);
-const response=await fetch('./parts.json?v=20261203-parts1');
+const response=await fetch('./parts.json?v=20261203-start1');
 if(!response.ok)throw Error('The worksheet data could not be loaded.');
 const sets=await response.json();
 // Keep the printed worksheet IDs for PDF links and existing student progress.
@@ -236,7 +236,7 @@ function stop(){
 function draw(){
   if(!sim)return;
   const drawing=renderer.draw(problem,values,sim,{
-    placed,released:motion!=='setup',massMax:problem.type==='mass'?fields[0].max:undefined,view3d,zoom:Number($('zoom').value),showGrid:$('showGrid').checked,showForces:$('showForces').checked,
+    released:motion!=='setup',massMax:problem.type==='mass'?fields[0].max:undefined,view3d,zoom:Number($('zoom').value),showGrid:$('showGrid').checked,showForces:$('showForces').checked,
     yaw,pitch,panX,panY,opacity:Number($('plateOpacity').value)
   });
   // The value controls already show the student's guess. Read out measured
@@ -666,7 +666,7 @@ function describe(){
       ['Bar',given('m','b',p.barMass),given('x','b',p.length/2),given('d','b',Math.abs(p.length/2-pivot))],
       ['Load 2',given('m',2,'?'),given('x',2,p.unknownX),given('d',2,Math.abs(p.unknownX-pivot))]
     ]));
-    fields=[{key:'x',symbol:'m',sub:2,label:'unknown mass',unit:'kg',min:0,max:40,step:1,initial:p.role==='example'?workedBeamMass(p):4}];
+    fields=[{key:'x',symbol:'m',sub:2,label:'unknown mass',unit:'kg',min:0,max:40,step:1,initial:p.initialPrediction.mass}];
   }else{
     const parts=components(p);
     const entries=parts.map((t,i)=>{
@@ -676,16 +676,9 @@ function describe(){
     const headings=[orbit?'Body':'Piece','Mass'+(orbit?'':' (kg)'),'x'];
     if(xy)headings.push('y');
     rows.push(componentTable('',headings,entries));
-    let minX,maxX,startX,startY=0,maxY=0;
-    if(orbit){
-      minX=Math.min(0,...parts.map(t=>t.x));maxX=Math.max(...parts.map(t=>t.x));startX=minX;
-    }else{
-      const base=p.rects.find(r=>r[1]===0);
-      minX=Math.min(...p.polygon.map(q=>q[0]));maxX=Math.max(...p.polygon.map(q=>q[0]));startX=base[0];
-      maxY=Math.max(...p.polygon.map(q=>q[1]));startY=base[1];
-    }
-    fields=[{key:'x',symbol:'x',sub:'c',label:'predicted x',unit:'',min:minX,max:maxX,step:1,initial:startX}];
-    if(xy)fields.push({key:'y',symbol:'y',sub:'c',label:'predicted y',unit:'',min:0,max:maxY,step:1,initial:startY});
+    const xs=orbit?[0,...p.bodies.map(b=>b.x)]:p.polygon.map(point=>point[0]);
+    fields=[{key:'x',symbol:'x',sub:'c',label:'predicted x',unit:'',min:Math.min(...xs),max:Math.max(...xs),step:1,initial:p.initialPrediction.x}];
+    if(xy)fields.push({key:'y',symbol:'y',sub:'c',label:'predicted y',unit:'',min:0,max:Math.max(...p.polygon.map(point=>point[1])),step:1,initial:p.initialPrediction.y});
   }
   rows.push(formulaBox(p));$('dataTable').replaceChildren(...rows);
 }
@@ -697,9 +690,11 @@ function load(id){
   describe();
   const sheet=readWorksheet(problem.worksheet)||worksheets[problem.worksheet];
   worksheets[problem.worksheet]=sheet;
-  const last=sheet.values[problem.worksheetId];values={};placed=problem.type==='mass'||last?.placed===true;
+  // Old saves marked untouched placeholder coordinates as unplaced. Use the
+  // current starting prediction for those and keep the student's own guesses.
+  const last=sheet.values[problem.worksheetId];values={};placed=last?.placed===true;
   for(const f of fields){
-    const candidate=last?.[f.key];
+    const candidate=placed?last[f.key]:undefined;
     values[f.key]=valid(candidate,f)?candidate:snapped(f.initial,f);
   }
   $('problemSelect').value=problem.id;

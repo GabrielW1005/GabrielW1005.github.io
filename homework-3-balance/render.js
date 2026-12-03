@@ -1,6 +1,8 @@
 import {createCamera,pyramidFaces} from './camera.js?v=20261203-2';
 
 const COLORS=['#6ee7d0','#93b8ff','#f2c57c','#d5afff'];
+const SUPPORT_EDGE='#ffd6ab';
+const SUPPORT_FACES=['#dd925c','#a75d36','#f7b27c','#c6784a','#82472f'];
 const SUB=['₁','₂','₃','₄','₅','₆'];
 const number=(value,digits=2)=>Math.abs(value)<1e-9?'0':Number(value.toFixed(digits)).toLocaleString('en-US');
 const rotateQ=(q,v)=>{const[w,x,y,z]=q,[a,b,c]=v,tx=2*(y*c-z*b),ty=2*(z*a-x*c),tz=2*(x*b-y*a);return[a+w*tx+y*tz-z*ty,b+w*ty+z*tx-x*tz,c+w*tz+x*ty-y*tx];};
@@ -30,7 +32,12 @@ export function createRenderer(canvas){
   function labelWidth(value,size=16){return runs(value,size).reduce((sum,p)=>sum+p.width,0)+12;}
   function boxLabel(value,p,color='#dce8f1',size=16){if(!p)return;const parts=runs(value,size),width=parts.reduce((sum,v)=>sum+v.width,0);ctx.fillStyle='#101b27ed';ctx.fillRect(p[0]-width/2-5,p[1]-size*.7,width+10,size*1.4);ctx.fillStyle=color;ctx.textAlign='left';ctx.textBaseline='middle';let x=p[0]-width/2;for(const part of parts){ctx.font=`${part.fontSize}px system-ui, sans-serif`;ctx.fillText(part.text,x,p[1]+(part.sub?size*.27:0));x+=part.width;}}
   function arrow(a,b,color='#f2c57c'){if(!a||!b)return;line(a,b,color,2);const angle=Math.atan2(b[1]-a[1],b[0]-a[0]);line(b,[b[0]-8*Math.cos(angle-.4),b[1]-8*Math.sin(angle-.4)],color,2);line(b,[b[0]-8*Math.cos(angle+.4),b[1]-8*Math.sin(angle+.4)],color,2);}
-  function triangle(p,color='#d1e2ed'){polygon([p,[p[0]-15,p[1]+29],[p[0]+15,p[1]+29]],'#314b62',color,1.4);}
+  function triangle(p){polygon([p,[p[0]-15,p[1]+29],[p[0]+15,p[1]+29]],SUPPORT_FACES[1],SUPPORT_EDGE,2);}
+  function supportTip(p){
+    dot(p,5,'#40291f');
+    ring(p,5,SUPPORT_EDGE);
+    dot(p,2.3,'#fff1df');
+  }
   function transform(b, {zoom, panX, panY}, reserve) {
     const top = 64, bottom = Math.max(top + 70, H - reserve);
     const width = Math.max(1, b.maxX - b.minX), height = Math.max(1, b.maxY - b.minY);
@@ -140,19 +147,44 @@ export function createRenderer(canvas){
   }
   function drawPlate(p,values,state,o){
     const rs=state.rects||rectsOf(p),support=state.support||{x:values.x,y:values.y},q=state.q||[1,0,0,0],world=(x,y,z=0)=>{const v=rotateQ(q,[x-support.x,y-support.y,z]);return[v[0]+support.x,v[1]+support.y,v[2]];},parts=bodyParts(rs,world),positions=parts.map((part,i)=>({start:[part.cx,part.cy,0],labels:[`x${SUB[i]} = ${number(part.cx)}`,`y${SUB[i]} = ${number(part.cy)}`],color:COLORS[i%COLORS.length]})),normal=rotateQ(q,[0,0,1]),tilt=Math.acos(Math.max(-1,Math.min(1,normal[2])));
-    if(!o.view3d){const{t,plan}=layout2D(topFrame(p,rs),positions,o);drawGrid(t,o.showGrid);rs.forEach((r,i)=>{const color=COLORS[i%COLORS.length];if(o.released)polygon(corners(r).map(v=>t.point(...v)),color+'08',color+'45');polygon(corners(r).map(v=>t.point(...world(...v))),color+'31',color,1.5);dot(t.point(parts[i].worldX,parts[i].worldY),3,color);});if(o.placed!==false)cross(t.point(support.x,support.y),'#ffffff',7);drawPositions(plan,t.plotBottom,o.released,o.panX);lastTransform={kind:'xy',...t,supportPoint:o.placed?t.point(support.x,support.y):null,pieceInfo:parts,positionPlan:plan,world};return{kind:'xy',pieceInfo:parts,tilt,readout:`Top view  tilt ${number(tilt*180/Math.PI,1)}°`};}
-    const b=bounds(rs.flatMap(corners)),span=Math.hypot(b.maxX-b.minX,b.maxY-b.minY),height=Math.max(2,span*.16),thickness=.1;let reserve=140,cam,plan,plotBottom;
+    const b=bounds(rs.flatMap(corners)),span=Math.hypot(b.maxX-b.minX,b.maxY-b.minY);
+    const height=Math.max(2,span*.16), halfWidth=height*.34, thickness=.1;
+    const fulcrum=o.placed ? pyramidFaces({x:support.x,y:support.y,height,halfWidth}).map((face,i)=>({
+      ...face, fill:SUPPORT_FACES[i], stroke:SUPPORT_EDGE, alpha:1
+    })) : [];
+    if(!o.view3d){
+      const {t,plan}=layout2D(topFrame(p,rs),positions,o);
+      const tip=o.placed ? t.point(support.x,support.y) : null;
+      drawGrid(t,o.showGrid);
+      // Looking straight down, all four sloped sides meet at the contact point.
+      for(const face of fulcrum){
+        if(face.id!=='base')polygon(face.vertices.map(([x,y])=>t.point(x,y)),face.fill,face.stroke,1.5);
+      }
+      rs.forEach((r,i)=>{
+        const color=COLORS[i%COLORS.length];
+        if(o.released)polygon(corners(r).map(v=>t.point(...v)),color+'08',color+'45');
+        polygon(corners(r).map(v=>t.point(...world(...v))),color+'31',color,1.5);
+        dot(t.point(parts[i].worldX,parts[i].worldY),3,color);
+      });
+      drawPositions(plan,t.plotBottom,o.released,o.panX);
+      if(tip)supportTip(tip);
+      lastTransform={kind:'xy',...t,supportPoint:tip,supportHalfWidth:halfWidth*t.s,pieceInfo:parts,positionPlan:plan,world};
+      return{kind:'xy',pieceInfo:parts,tilt,readout:`Top view  tilt ${number(tilt*180/Math.PI,1)}°`};
+    }
+    let reserve=140,cam,plan,plotBottom;
     for(let pass=0;pass<4;pass++){plotBottom=Math.max(135,H-reserve);const scale=Math.min((W-150)/(span*1.1),(plotBottom-55)/(span*.83))*o.zoom;cam=createCamera({width:W,height:H,yaw:o.yaw,pitch:o.pitch,scale,distance:span*3,center:[(b.minX+b.maxX)/2,(b.minY+b.maxY)/2,-height*.23],screenCenter:[W*.49+o.panX,(55+plotBottom)/2+o.panY]});plan=positionPlan(positions,p=>cam.project(p));reserve=54+plan.lanes*plan.lineHeight;}
     plotBottom+=o.panY;
     const project=(x,y,z=thickness)=>cam.project(world(x,y,z));
     if(o.showGrid){const minX=Math.floor(b.minX)-1,maxX=Math.ceil(b.maxX)+1,minY=Math.floor(b.minY)-1,maxY=Math.ceil(b.maxY)+1;for(let x=minX;x<=maxX;x++)line(cam.project([x,minY,0]),cam.project([x,maxY,0]),x===0?'#829aad':'#324b60',x===0?1.4:1);for(let y=minY;y<=maxY;y++)line(cam.project([minX,y,0]),cam.project([maxX,y,0]),y===0?'#829aad':'#324b60',y===0?1.4:1);const step=Math.max(1,Math.ceil(28/cam.scale));for(let x=Math.ceil(b.minX);x<=b.maxX;x++)if(x%step===0)text(x,cam.project([x,minY-.4,0]),'#adc1d0',14);for(let y=Math.ceil(b.minY);y<=b.maxY;y++)if(y%step===0)text(y,cam.project([minX-.4,y,0]),'#adc1d0',14);text('x',cam.project([maxX+.6,0,0]),'#dce8f1',17);text('y',cam.project([0,maxY+.6,0]),'#dce8f1',17);}
-    const faces=o.placed!==false?pyramidFaces({x:support.x,y:support.y,height,halfWidth:height*.34}).map((f,i)=>({...f,fill:['#91a6b9','#506f8c','#bccbd6','#708ca4','#354d62'][i],stroke:'#c7d9e6',alpha:1})):[];
+    const faces=fulcrum;
     if(o.released)rs.forEach((r,i)=>polygon(corners(r).map(v=>cam.project([v[0],v[1],0])),COLORS[i%COLORS.length]+'06',COLORS[i%COLORS.length]+'38'));
     const plateFaces=[];
     const outline=p.polygon||p.outline;if(outline)outline.forEach((a,i)=>{const next=outline[(i+1)%outline.length];faces.push({plate:true,vertices:[world(...a,0),world(...next,0),world(...next,thickness),world(...a,thickness)],fill:'#a9c8da',stroke:'#bdd4e2',alpha:Math.min(1,o.opacity+.18)});});
     rs.forEach((r,i)=>faces.push({plate:true,vertices:corners(r).map(v=>world(...v,thickness)),fill:COLORS[i%COLORS.length],stroke:COLORS[i%COLORS.length],alpha:o.opacity}));faces.sort((a,b)=>cam.faceDepth(b.vertices)-cam.faceDepth(a.vertices));for(const f of faces){ctx.save();ctx.globalAlpha=f.alpha;const pixels=f.vertices.map(cam.project);polygon(pixels,f.fill,f.stroke);if(f.plate)plateFaces.push(pixels);ctx.restore();}
     if(o.showGrid)for(const r of rs){for(let x=Math.ceil(r.x);x<=r.x+r.w;x++)line(project(x,r.y),project(x,r.y+r.h),'#bfd7e566',.7);for(let y=Math.ceil(r.y);y<=r.y+r.h;y++)line(project(r.x,y),project(r.x+r.w,y),'#bfd7e566',.7);}
-    parts.forEach((part,i)=>{const center=cam.project([part.worldX,part.worldY,part.worldZ]);dot(center,3,COLORS[i%COLORS.length]);if(o.showForces)arrow(center,cam.project([part.worldX,part.worldY,part.worldZ-2*part.area/Math.max(...parts.map(v=>v.area))]));});if(o.placed!==false)dot(cam.project([support.x,support.y,0]),4,'#ffffff');drawPositions(plan,plotBottom,o.released,o.panX);
+    parts.forEach((part,i)=>{const center=cam.project([part.worldX,part.worldY,part.worldZ]);dot(center,3,COLORS[i%COLORS.length]);if(o.showForces)arrow(center,cam.project([part.worldX,part.worldY,part.worldZ-2*part.area/Math.max(...parts.map(v=>v.area))]));});
+    drawPositions(plan,plotBottom,o.released,o.panX);
+    if(o.placed)supportTip(cam.project([support.x,support.y,0]));
     lastTransform={kind:'3d',camera:cam,plateFaces,referenceGrid:{...b,z:0},pieceInfo:parts,positionPlan:plan,world,plotBottom};return{kind:'3d',pieceInfo:parts,tilt,readout:`3D view  tilt ${number(tilt*180/Math.PI,1)}°`};
   }
   function drawOrbit(p,values,state,o){
@@ -183,7 +215,8 @@ export function createRenderer(canvas){
       const dx = x - view.supportPoint[0], dy = y - view.supportPoint[1];
       const onTriangle = view.kind === 'x' && dy >= 0 && dy <= 38
         && Math.abs(dx) <= 9 + Math.min(dy, 29) * 15 / 29;
-      if (onTriangle || Math.hypot(dx, dy) <= 19) return 'support';
+      const onFootprint = view.kind === 'xy' && Math.max(Math.abs(dx), Math.abs(dy)) <= view.supportHalfWidth;
+      if (onTriangle || onFootprint || Math.hypot(dx, dy) <= 19) return 'support';
     }
     if (view.kind === '3d') {
       for (const face of view.plateFaces) {

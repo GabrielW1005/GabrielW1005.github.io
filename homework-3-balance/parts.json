@@ -17,7 +17,10 @@
       "tag": "Example",
       "role": "example",
       "section": "lever",
-      "title": "Balance a lever"
+      "title": "Balance a lever",
+      "initialPrediction": {
+        "mass": 9
+      }
     },
     {
       "type": "mass",
@@ -36,7 +39,10 @@
       "tag": "1",
       "role": "question",
       "section": "lever",
-      "title": "Find the missing mass"
+      "title": "Find the missing mass",
+      "initialPrediction": {
+        "mass": 4
+      }
     },
     {
       "type": "plateX",
@@ -84,7 +90,10 @@
       "tag": "Example",
       "role": "example",
       "section": "x",
-      "title": "Find the horizontal center"
+      "title": "Find the horizontal center",
+      "initialPrediction": {
+        "x": 3
+      }
     },
     {
       "type": "plateX",
@@ -146,7 +155,10 @@
       "tag": "2",
       "role": "question",
       "section": "x",
-      "title": "Two towers"
+      "title": "Two towers",
+      "initialPrediction": {
+        "x": 9
+      }
     },
     {
       "type": "plateX",
@@ -230,7 +242,10 @@
       "tag": "3",
       "role": "question",
       "section": "x",
-      "title": "Four-piece E"
+      "title": "Four-piece E",
+      "initialPrediction": {
+        "x": 7
+      }
     }
   ],
   "part2": [
@@ -254,7 +269,10 @@
       "tag": "Example",
       "role": "example",
       "section": "bary",
-      "title": "Planet and moon"
+      "title": "Planet and moon",
+      "initialPrediction": {
+        "x": 8
+      }
     },
     {
       "type": "orbit",
@@ -276,7 +294,10 @@
       "tag": "1",
       "role": "question",
       "section": "bary",
-      "title": "Moon and planet"
+      "title": "Moon and planet",
+      "initialPrediction": {
+        "x": 6
+      }
     },
     {
       "type": "orbit",
@@ -298,7 +319,10 @@
       "tag": "2",
       "role": "question",
       "section": "bary",
-      "title": "Star and planet"
+      "title": "Star and planet",
+      "initialPrediction": {
+        "x": 14
+      }
     },
     {
       "type": "plateXY",
@@ -354,7 +378,11 @@
       "tag": "Example",
       "role": "example",
       "section": "xy",
-      "title": "Find both coordinates"
+      "title": "Find both coordinates",
+      "initialPrediction": {
+        "x": 3,
+        "y": 2
+      }
     },
     {
       "type": "plateXY",
@@ -410,7 +438,11 @@
       "tag": "3",
       "role": "question",
       "section": "xy",
-      "title": "Uneven T"
+      "title": "Uneven T",
+      "initialPrediction": {
+        "x": 8,
+        "y": 2
+      }
     }
   ]
 }
