@@ -104,7 +104,7 @@ function beginManual(aId,bId){
 function updateLabMutation(){
  if(!$('breedDialog').open)return;
  const pending=state.evolution.choicesPending;
- $('breedMutationStatus').textContent=pending?`${state.evolution.points} mutation points · one choice available. Choose a mutation for offspring conceived next.`:`Inherited traits above are results, not selection buttons. Next mutation choice in ${clock(state.evolution.nextAt-state.time)} · ${state.evolution.points} points saved.`;
+ $('breedMutationStatus').textContent=pending?`${state.evolution.points} mutation points · one choice available. Choose a mutation for offspring conceived next.`:`Traits shown in the animation are inherited results. Next mutation choice in ${clock(state.evolution.nextAt-state.time)} · ${state.evolution.points} points saved.`;
  $('breedMutation').textContent=pending?'Choose a mutation':'View traits & abilities';
  $('breedMutation').classList.toggle('primary',pending);
 }
