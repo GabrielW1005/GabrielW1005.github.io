@@ -4,15 +4,16 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#17222e">
-  <meta name="description" content="Homework 3: six interactive balance problems. Include the beam's mass, choose a support point, and test your prediction with physics.">
-  <title>Homework 3 · Balance Lab</title>
-  <link rel="stylesheet" href="style.css?v=20261202-2">
+  <meta name="description" content="Test lever balance and center of mass with the classwork or homework diagrams.">
+  <title>Balance Lab</title>
+  <link rel="stylesheet" href="style.css?v=20261203-4">
 </head>
 <body>
   <header class="app-header">
-    <div class="brand"><span class="brand-symbol" aria-hidden="true">⌖</span><h1>Homework 3 <span>Balance Lab</span></h1></div>
-    <label class="problem-picker"><span class="sr-only">Choose a practice problem</span><select id="problemSelect" aria-label="Choose a practice problem"></select></label>
-    <div class="header-actions"><a id="worksheetLink" class="header-link" href="worksheet.pdf?v=20261202-2" target="_blank" rel="noopener">Worksheet PDF</a><button id="shareButton" type="button">Save / share</button><button id="fullscreenButton" type="button">Full screen</button><button id="helpButton" type="button" class="icon-button" aria-label="How the lab works">?</button></div>
+    <div class="brand"><span class="brand-symbol" aria-hidden="true">⌖</span><h1>Balance Lab</h1></div>
+    <label class="set-picker"><span class="sr-only">Worksheet set</span><select id="setSelect" aria-label="Worksheet set"><option value="classwork">Classwork</option><option value="homework" selected>Homework</option></select></label>
+    <label class="problem-picker"><span class="sr-only">Choose a problem</span><select id="problemSelect" aria-label="Choose a problem"></select></label>
+    <div class="header-actions"><a id="worksheetLink" class="header-link" href="worksheet.pdf?v=20261203-1" target="_blank" rel="noopener">Worksheet PDF</a><button id="shareButton" type="button">Save / share</button><button id="fullscreenButton" type="button">Full screen</button><button id="helpButton" type="button" class="icon-button" aria-label="How the lab works">?</button></div>
   </header>
 
   <main class="lab-layout">
@@ -29,7 +30,7 @@
 
     <aside class="task-panel" aria-labelledby="problemTitle">
       <div class="task-body">
-        <div class="task-kicker"><span id="problemTag">PRACTICE · 1 OF 6</span><span id="progressCount">0 / 6 complete</span></div>
+        <div class="task-kicker"><span id="problemTag"></span><span id="progressCount"></span></div>
         <h2 id="problemTitle">Find the balance</h2>
         <p id="problemText" class="problem-text"></p>
         <div id="dataTable" class="data-table"></div>
@@ -46,7 +47,7 @@
   <footer class="toolbar" aria-label="Display settings">
     <div class="display-options"><label class="toggle"><input id="showGrid" type="checkbox" checked><span>Grid</span></label><label class="toggle"><input id="showForces" type="checkbox"><span>Gravity</span></label></div>
     <span id="saveStatus" class="save-status" role="status">Progress saves on this device</span>
-    <label class="range-control"><span>Zoom</span><input id="zoom" aria-label="Simulation zoom" type="range" min="0.65" max="1.8" step="0.05" value="1"></label>
+    <div class="range-control zoom-controls"><label for="zoom">Zoom</label><button id="zoomOut" type="button" aria-label="Zoom out">−</button><input id="zoom" aria-label="Simulation zoom" type="range" min="0.5" max="2" step="0.05" value="1"><button id="zoomIn" type="button" aria-label="Zoom in">+</button></div>
   </footer>
 
   <dialog id="saveDialog" aria-labelledby="saveTitle">
@@ -59,11 +60,12 @@
 
   <dialog id="helpDialog" aria-labelledby="helpTitle">
     <div class="dialog-header"><h2 id="helpTitle">How the lab works</h2><button id="closeHelp" type="button" class="close-button" aria-label="Close help">×</button></div>
-    <p>Work through the six practice problems with your worksheet. Enter a prediction, then test it. Back and Next keep your chosen values.</p>
-    <p>In Problem 1, the area of each square load shows its mass. A 1 × 1 grid square represents 1 kg. Each load acts at its center, and the bar’s own weight acts at its midpoint.</p>
-    <p>In Problems 2–5, choose the horizontal support position for a uniform upright plate. In Problem 6, choose both x and y on the top-view grid. Test balance releases the horizontal plate in 3D. Drag to rotate the camera, pinch to zoom, or adjust opacity to see the support through the plate.</p>
-    <p>The supports are ideal joints. Slipping and surface collisions are not modeled. Failed tests stop at a finite tilt so the setup stays in view.</p>
+    <p>Choose the example, warm-up or practice number from your worksheet. Enter your prediction and press Test balance. Reset levels the model for another trial.</p>
+    <p>For beams, each 1 × 1 square of area represents 1 kg. Include the bar’s weight at its midpoint. For plates, each component’s weight acts at its marked center. The listed distances refer to the fulcrum on the worksheet.</p>
+    <p>In the two-coordinate problems, tap the top-view grid to place the support before release. Switch between top view and 3D at any time. Drag in 3D to rotate and use the zoom buttons, slider or pinch gesture to change the scale.</p>
+    <p>The model uses ideal pivots. The simulation stops at a large tilt so you can inspect the motion.</p>
+    <p class="other-labs"><a class="orbit-link" href="../center-of-mass-lab/?edition=original">Orbit activities</a><a class="orbit-link" href="./previous/">Previous homework</a></p>
   </dialog>
-  <script type="module" src="app.js?v=20261202-2"></script>
+  <script type="module" src="app.js?v=20261203-5"></script>
 </body>
 </html>

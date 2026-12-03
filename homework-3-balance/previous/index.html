@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#17222e">
+  <meta name="description" content="Homework 3: six interactive balance problems. Include the beam's mass, choose a support point, and test your prediction with physics.">
+  <title>Homework 3 · Balance Lab</title>
+  <link rel="stylesheet" href="style.css?v=20261202-2">
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand"><span class="brand-symbol" aria-hidden="true">⌖</span><h1>Homework 3 <span>Balance Lab</span></h1></div>
+    <label class="problem-picker"><span class="sr-only">Choose a practice problem</span><select id="problemSelect" aria-label="Choose a practice problem"></select></label>
+    <div class="header-actions"><a id="worksheetLink" class="header-link" href="worksheet.pdf?v=20261202-2" target="_blank" rel="noopener">Worksheet PDF</a><button id="shareButton" type="button">Save / share</button><button id="fullscreenButton" type="button">Full screen</button><button id="helpButton" type="button" class="icon-button" aria-label="How the lab works">?</button></div>
+  </header>
+
+  <main class="lab-layout">
+    <section class="stage" aria-label="Interactive physics simulation">
+      <canvas id="canvas" aria-label="Interactive balance simulation. Choose your predicted value using the controls, then test it."></canvas>
+      <div class="stage-topline"><span id="stageBadge" class="stage-badge">Balance lab</span><button id="viewToggle" class="stage-button" type="button" hidden>Top view</button></div>
+      <div id="cameraControls" class="camera-controls" hidden>
+        <div class="camera-view-row"><select id="cameraPresets" aria-label="Camera angle"><option value="perspective">Perspective</option><option value="front">Front</option><option value="side">Side</option><option value="overhead">Overhead</option></select><button id="cameraReset" type="button">Reset view</button></div>
+        <label id="opacityControl" class="opacity-control" for="plateOpacity"><span>Plate opacity</span><input id="plateOpacity" aria-label="Plate opacity" type="range" min="0.15" max="1" step="0.05" value="0.5"></label>
+        <p id="cameraHint" class="camera-hint">Drag to rotate · pinch to zoom</p>
+      </div>
+      <div class="stage-bottomline"><div id="readout" class="readout" aria-live="off"></div><p id="modelNote" class="model-note"></p></div>
+    </section>
+
+    <aside class="task-panel" aria-labelledby="problemTitle">
+      <div class="task-body">
+        <div class="task-kicker"><span id="problemTag">PRACTICE · 1 OF 6</span><span id="progressCount">0 / 6 complete</span></div>
+        <h2 id="problemTitle">Find the balance</h2>
+        <p id="problemText" class="problem-text"></p>
+        <div id="dataTable" class="data-table"></div>
+        <div id="controls" class="answer-controls"></div>
+      </div>
+      <div class="task-actions">
+        <button id="testButton" type="button" class="primary test-button">Test balance</button>
+        <div id="feedback" class="feedback" role="status" aria-live="polite" aria-atomic="true">Choose your prediction, then test it.</div>
+        <div class="navigation"><button id="backButton" type="button">Back</button><button id="resetButton" type="button">Reset</button><button id="nextButton" type="button">Next</button></div>
+      </div>
+    </aside>
+  </main>
+
+  <footer class="toolbar" aria-label="Display settings">
+    <div class="display-options"><label class="toggle"><input id="showGrid" type="checkbox" checked><span>Grid</span></label><label class="toggle"><input id="showForces" type="checkbox"><span>Gravity</span></label></div>
+    <span id="saveStatus" class="save-status" role="status">Progress saves on this device</span>
+    <label class="range-control"><span>Zoom</span><input id="zoom" aria-label="Simulation zoom" type="range" min="0.65" max="1.8" step="0.05" value="1"></label>
+  </footer>
+
+  <dialog id="saveDialog" aria-labelledby="saveTitle">
+    <div class="dialog-header"><h2 id="saveTitle">Save / share progress</h2><button id="closeSave" type="button" class="close-button" aria-label="Close save and share">×</button></div>
+    <p>Your progress saves automatically on this device. Use a progress link to continue on another device, or download a backup.</p>
+    <label for="progressText" class="field-label">Progress link</label><textarea id="progressText" rows="4" readonly spellcheck="false" aria-label="Shareable progress link"></textarea>
+    <p id="saveMessage" class="save-message" role="status"></p>
+    <div class="dialog-actions"><button id="copyLinkButton" type="button" class="primary">Copy link</button><button id="downloadButton" type="button">Download backup</button><button id="loadButton" type="button">Open backup</button><input id="loadFile" type="file" accept="application/json,.json" hidden></div>
+  </dialog>
+
+  <dialog id="helpDialog" aria-labelledby="helpTitle">
+    <div class="dialog-header"><h2 id="helpTitle">How the lab works</h2><button id="closeHelp" type="button" class="close-button" aria-label="Close help">×</button></div>
+    <p>Work through the six practice problems with your worksheet. Enter a prediction, then test it. Back and Next keep your chosen values.</p>
+    <p>In Problem 1, the area of each square load shows its mass. A 1 × 1 grid square represents 1 kg. Each load acts at its center, and the bar’s own weight acts at its midpoint.</p>
+    <p>In Problems 2–5, choose the horizontal support position for a uniform upright plate. In Problem 6, choose both x and y on the top-view grid. Test balance releases the horizontal plate in 3D. Drag to rotate the camera, pinch to zoom, or adjust opacity to see the support through the plate.</p>
+    <p>The supports are ideal joints. Slipping and surface collisions are not modeled. Failed tests stop at a finite tilt so the setup stays in view.</p>
+  </dialog>
+  <script type="module" src="app.js?v=20261202-2"></script>
+</body>
+</html>

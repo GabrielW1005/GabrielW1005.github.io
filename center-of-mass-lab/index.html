@@ -2,6 +2,14 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <script>
+    // Keep original orbit activities and previously shared sessions accessible.
+    if (new URLSearchParams(location.search).get('edition') !== 'original' && !location.hash.startsWith('#progress=')) {
+      const revised = new URL('../homework-3-balance/', location.href);
+      revised.searchParams.set('set', 'classwork');
+      location.replace(revised.href);
+    }
+  </script>
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#151b23">
   <meta name="description" content="Find the balance point. Explore heavy beams, uniform shapes, barycenters and a plate balancing in three dimensions.">
@@ -80,7 +88,7 @@
   <dialog id="helpDialog" aria-labelledby="helpTitle">
     <div class="dialog-header"><h2 id="helpTitle">How the lab works</h2><button id="closeHelp" type="button" class="close-button" aria-label="Close help">×</button></div>
     <p>Choose a problem, predict a mass or balance point, then test it. The problems follow the worksheet. Use the grid and the given measurements to work out your answer.</p>
-    <p class="source-links"><a href="Center_of_Mass_Worksheet.pdf?v=20261201-5" target="_blank">Worksheet PDF</a><a href="Center_of_Mass_Answer_Key.pdf?v=20261201-5" target="_blank">Worked answer key</a></p>
+    <p class="source-links"><a href="Original_Center_of_Mass_Worksheet.pdf" target="_blank">Worksheet PDF</a><a href="Center_of_Mass_Answer_Key.pdf?v=20261201-5" target="_blank">Worked answer key</a></p>
     <h3>Beams and shapes</h3>
     <p>Gravity acts on every mass, including the bar. The simulation calculates turning force and rotational acceleration about an ideal frictionless pivot. Plates have uniform density and thickness. A balanced object released from rest has no initial turning force.</p>
     <h3>Orbits</h3>

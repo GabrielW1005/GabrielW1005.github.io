@@ -37,23 +37,30 @@ export function composite(rects,density=1) {
   return {mass,cx,cy,Ixx,Iyy,Ixy,Izz:Ixx+Iyy};
 }
 
-export function createBeam({length,barMass,pivot,loads=[],g=9.81,angle=0,omega=0}) {
-  if (!(length>0) || barMass<0 || !Number.isFinite(pivot) || loads.some(r=>r.mass<0 || !Number.isFinite(r.x))) throw new RangeError('Invalid beam.');
-  const mass=barMass+loads.reduce((s,r)=>s+r.mass,0);
+/** Uniform bar and uniform square loads, held together while rotating.
+ * Areal density is 1 kg per square unit: barHeight = barMass / length;
+ * square side = sqrt(mass). The pivot touches the bar's underside at y=0.
+ * A raised block's own inertia and height both affect motion after release. */
+export function createBeam({length,barMass,pivot,loads=[],g=9.81,angle=0,omega=0,barHeight=barMass/length}) {
+  if (!(Number.isFinite(length)&&length>0) || !(Number.isFinite(barMass)&&barMass>=0) || !Number.isFinite(pivot) || !(Number.isFinite(barHeight)&&barHeight>=0) || loads.some(r=>!Number.isFinite(r.mass)||r.mass<0||!Number.isFinite(r.x))) throw new RangeError('Invalid beam.');
+  const blocks=loads.map(r=>{const side=Math.sqrt(r.mass);return {...r,side,y:barHeight+side/2};});
+  const mass=barMass+blocks.reduce((sum,r)=>sum+r.mass,0);
   if (!(mass>0)) throw new RangeError('Beam needs mass.');
-  const moment=barMass*(length/2-pivot)+loads.reduce((s,r)=>s+r.mass*(r.x-pivot),0);
-  const I=barMass*(length*length/12+(length/2-pivot)**2)+loads.reduce((s,r)=>s+r.mass*(r.x-pivot)**2,0);
+  const barCenterY=barHeight/2;
+  const moment=barMass*(length/2-pivot)+blocks.reduce((sum,r)=>sum+r.mass*(r.x-pivot),0);
+  const momentY=barMass*barCenterY+blocks.reduce((sum,r)=>sum+r.mass*r.y,0);
+  const I=barMass*((length*length+barHeight*barHeight)/12+(length/2-pivot)**2+barCenterY*barCenterY)+blocks.reduce((sum,r)=>sum+r.mass*(r.side*r.side/6+(r.x-pivot)**2+r.y*r.y),0);
   if (!(I>0)) throw new RangeError('Beam must have nonzero inertia.');
-  return {length,barMass,pivot,loads:loads.map(r=>({...r})),g,angle,omega,mass,moment,I,cx:pivot+moment/mass,time:0};
+  return {length,barMass,barHeight,barCenterY,pivot,loads:blocks,g,angle,omega,mass,moment,momentX:moment,momentY,I,cx:pivot+moment/mass,cy:momentY/mass,time:0};
 }
-export const beamTorque = state => -state.g*state.moment*Math.cos(state.angle);
-export const beamEnergy = state => .5*state.I*state.omega**2+state.g*state.moment*Math.sin(state.angle);
+export const beamTorque = state => -state.g*(state.moment*Math.cos(state.angle)-state.momentY*Math.sin(state.angle));
+export const beamEnergy = state => .5*state.I*state.omega**2+state.g*(state.moment*Math.sin(state.angle)+state.momentY*Math.cos(state.angle));
 
 /** Fixed-step RK4 with subdivisions makes UI frame rate irrelevant. */
 export function stepBeam(state,dt) {
   if (!Number.isFinite(dt) || dt<0) throw new RangeError('dt must be finite and nonnegative.');
   const n=Math.max(1,Math.ceil(dt/(1/240))),h=dt/n;
-  const acceleration=a=>-state.g*state.moment*Math.cos(a)/state.I;
+  const acceleration=a=>-state.g*(state.moment*Math.cos(a)-state.momentY*Math.sin(a))/state.I;
   for(let k=0;k<n;k++) {
     const a=state.angle,w=state.omega;
     const k1=[w,acceleration(a)],k2=[w+h*k1[1]/2,acceleration(a+h*k1[0]/2)],k3=[w+h*k2[1]/2,acceleration(a+h*k2[0]/2)],k4=[w+h*k3[1],acceleration(a+h*k3[0])];
