@@ -1,5 +1,5 @@
 import * as P from './physics.js?v=20261203-parts1';
-import {createRenderer} from './render.js?v=20261203-fulcrum1';
+import {createRenderer} from './render.js?v=20261203-triangle1';
 
 const $=id=>document.getElementById(id);
 const response=await fetch('./parts.json?v=20261203-start1');

@@ -68,12 +68,19 @@ export function createCamera({
     project,depth,ray,intersectPlane,faceDepth};
 }
 
-/** Stationary square pyramid in WORLD coordinates; do not rotate with plate. */
-export function pyramidFaces({x,y,z=0,height=3,halfWidth=1}) {
-  if(![x,y,z,height,halfWidth].every(Number.isFinite)||height<=0||halfWidth<=0)throw new RangeError('Invalid fulcrum dimensions.');
-  const apex=[x,y,z],base=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([dx,dy])=>[x+dx*halfWidth,y+dy*halfWidth,z-height]);
+/** A stationary cone whose tip touches the underside of the plate. */
+export function coneFaces({x,y,z=0,height=3,radius=1}) {
+  if (![x,y,z,height,radius].every(Number.isFinite) || height <= 0 || radius <= 0) {
+    throw new RangeError('Invalid fulcrum dimensions.');
+  }
+  const apex = [x,y,z];
+  const sides = 32;
+  const base = Array.from({length:sides}, (_, i) => {
+    const angle = 2 * Math.PI * i / sides;
+    return [x + radius*Math.cos(angle), y + radius*Math.sin(angle), z-height];
+  });
   return [
-    ...base.map((v,i)=>({id:`side-${i}`,vertices:[v,base[(i+1)%base.length],apex]})),
-    {id:'base',vertices:[...base].reverse()}
+    ...base.map((point,i) => ({id:`side-${i}`, vertices:[point,base[(i+1)%sides],apex]})),
+    {id:'base', vertices:base.slice().reverse()}
   ];
 }
