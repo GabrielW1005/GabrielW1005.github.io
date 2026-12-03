@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#076b9b"><title>Genetics Classroom · Interactive Lessons</title><meta name="description" content="A visual Grade 7 genetics presentation: Mendel and His Peas, Understanding Inheritance, and DNA and Genetics."><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="lessons/mendel.css"><link rel="stylesheet" href="lessons/inheritance.css"><link rel="stylesheet" href="lessons/dna.css"></head>
+<body>
+<a class="skip" href="#stage">Skip to the presentation</a>
+<header class="topbar"><a class="brand" href="#intro"><span aria-hidden="true" class="brand-symbol">G</span><span>Genetics <b>Classroom</b></span></a><div class="course-label">CHAPTER 5 · GRADE 7 LIFE SCIENCE</div><div class="top-actions"><button id="topics" class="btn compact">Topics</button><button id="motion" class="btn compact" aria-pressed="false">Pause motion</button><button id="full" class="btn compact">Full screen</button></div></header>
+<main id="main"><div class="slide-header"><div class="heading-main"><div id="lesson-label" class="lesson-label"></div><h1 id="title"></h1></div><p id="subtitle"></p></div><section id="stage" tabindex="-1" aria-label="Interactive teaching slide"></section></main>
+<footer class="nav-bar"><div class="source-info"><span id="page-label"></span><button class="text-button" id="notes">Key terms & teaching notes</button></div><div class="slide-counter" id="counter"></div><div class="nav-controls"><button class="btn" id="back">Back</button><button class="btn" id="replay">Replay</button><button class="btn primary" id="next">Next</button></div></footer>
+<div class="progress-line" aria-hidden="true"><span id="progress"></span></div>
+<div id="overlay" role="dialog" aria-modal="true" aria-labelledby="overlay-title" hidden><div class="overlay-top"><h2 id="overlay-title"></h2><button class="btn compact" id="close-overlay">Back to presentation</button></div><div id="overlay-content"></div><div class="overlay-nav" id="overlay-nav"></div></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script type="module" src="app.js"></script></body></html>
