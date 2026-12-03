@@ -165,3 +165,15 @@ export function stepOrbit(state,dt) {
   }
   state.time+=dt;return state;
 }
+
+/** Circular two-body motion in the stationary coordinate frame on a worksheet.
+ * Initial x coordinates are preserved exactly; neither body is held fixed. */
+export function createWorksheetOrbit(bodies,{G=1}={}) {
+  if(!Array.isArray(bodies)||bodies.length!==2||bodies.some(b=>!Number.isFinite(b.x)||!Number.isFinite(b.mass)||b.mass<=0||!Number.isFinite(b.radius)||b.radius<0))throw new RangeError('Two bodies need positive mass, a finite x coordinate, and nonnegative radius.');
+  const [a,b]=bodies,separation=Math.abs(b.x-a.x);
+  if(!(separation>0))throw new RangeError('Body centers must be distinct.');
+  const state=createOrbit({m1:a.mass,m2:b.mass,separation,G}),direction=Math.sign(b.x-a.x),offset=(a.mass*a.x+b.mass*b.x)/(a.mass+b.mass);
+  state.initialBodies=bodies.map(body=>({...body}));
+  state.bodies.forEach((body,i)=>{body.pos[0]=bodies[i].x;body.vel[1]*=direction;body.name=bodies[i].name;body.radius=bodies[i].radius;});
+  state.frameOffset=offset;state.kind='orbit';return state;
+}

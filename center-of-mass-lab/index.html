@@ -6,7 +6,7 @@
     // Keep original orbit activities and previously shared sessions accessible.
     if (new URLSearchParams(location.search).get('edition') !== 'original' && !location.hash.startsWith('#progress=')) {
       const revised = new URL('../homework-3-balance/', location.href);
-      revised.searchParams.set('set', 'classwork');
+      revised.searchParams.set('set', 'part1');
       location.replace(revised.href);
     }
   </script>

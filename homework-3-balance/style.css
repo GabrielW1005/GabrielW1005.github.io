@@ -37,3 +37,8 @@ body>header,body>main,body>footer,.lab-layout>*,.task-body,.task-actions,.answer
   .header-actions button,.header-actions .header-link{min-width:0;white-space:normal;text-align:center;justify-content:center;padding:4px}
   .header-actions .icon-button{width:44px;min-width:44px}
 }
+
+.prediction-title{font-size:.875rem;font-weight:650;color:#394f5d;border-top:1px solid #cbd9dc;padding-top:10px;margin:8px 0}
+.example-calculation{margin-top:5px}.example-calculation summary{width:fit-content;min-height:44px;align-content:center;cursor:pointer;font-weight:600;color:#246a59}.example-calculation summary:focus-visible{outline:3px solid #2ac2a2;outline-offset:2px}
+.example-calculation>div{margin:4px 0;line-height:1.4}.example-test{margin-top:4px}
+.variable{font-family:Cambria,Georgia,serif;font-size:1.07em;font-style:italic}.variable sub{font-style:normal;font-size:.72em;line-height:0}

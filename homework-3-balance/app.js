@@ -1,26 +1,27 @@
-import * as P from './physics.js?v=20261203-1';
-import {createRenderer} from './render.js?v=20261203-5';
+import * as P from './physics.js?v=20261203-parts1';
+import {createRenderer} from './render.js?v=20261203-parts1';
 
 const $=id=>document.getElementById(id);
-const setName=new URL(location.href).searchParams.get('set')==='classwork'?'classwork':'homework';
-const setTitle=setName==='classwork'?'Classwork':'Homework';
-const response=await fetch('./sets.json?v=20261203-1');
+const requestedPart=new URL(location.href).searchParams.get('set');
+const setName=['part2','homework'].includes(requestedPart)?'part2':'part1';
+const setTitle=setName==='part1'?'Part 1':'Part 2';
+const response=await fetch('./parts.json?v=20261203-parts1');
 if(!response.ok)throw Error('The worksheet data could not be loaded.');
 const sets=await response.json();
 const problems=sets[setName];
 const canvas=$('canvas');
 const renderer=createRenderer(canvas);
-const storageKey='balance-lab-20261203-'+setName;
-const blank=()=>({lab:'balance-lab',version:3,set:setName,current:problems[0].id,values:{},solved:[]});
+const storageKey='balance-lab-parts-v4-'+setName;
+const blank=()=>({lab:'balance-lab',version:4,set:setName,current:problems[0].id,values:{},solved:[]});
 $('setSelect').value=setName;
 document.title=setTitle+' · Balance Lab';
-$('worksheetLink').href=(setName==='classwork'?'classwork.pdf':'worksheet.pdf')+'?v=20261203-1';
+$('worksheetLink').href=(setName==='part1'?'part-1.pdf':'part-2.pdf')+'?v=20261203-parts1';
 const clamp=(n,lo,hi)=>Math.max(lo,Math.min(hi,n));
 const format=n=>Number(n.toFixed(6)).toString();
 const presets={perspective:[.58,.66],front:[0,.18],side:[Math.PI/2,.18],overhead:[0,1.45]};
 
 function validBackup(raw){
-  return raw&&raw.lab==='balance-lab'&&raw.version===3&&['classwork','homework'].includes(raw.set)
+  return raw&&raw.lab==='balance-lab'&&raw.version===4&&['part1','part2'].includes(raw.set)
     &&raw.values&&typeof raw.values==='object'&&!Array.isArray(raw.values)&&Array.isArray(raw.solved);
 }
 function previousHomework(raw){
@@ -30,9 +31,16 @@ function previousHomework(raw){
   if(!raw.values||typeof raw.values!=='object'||Array.isArray(raw.values))return false;
   return Object.entries(raw.values).every(([id,v])=>/^[1-6]$/.test(id)&&v&&Number.isFinite(v.x)&&(v.y===undefined||Number.isFinite(v.y)));
 }
-function previousUrl(progress){
-  const url=new URL('./previous/',location.href);
-  url.hash='progress='+btoa(JSON.stringify(progress));return url.href;
+function archivedUrl(raw){
+  const oldParts=raw&&raw.lab==='balance-lab'&&raw.version===3&&['classwork','homework'].includes(raw.set)
+    &&Number.isInteger(raw.current)&&raw.current>=1&&raw.current<=9
+    &&Array.isArray(raw.solved)&&raw.solved.every(n=>Number.isInteger(n)&&n>=1&&n<=9)
+    &&raw.values&&typeof raw.values==='object'&&!Array.isArray(raw.values)
+    &&Object.entries(raw.values).every(([id,v])=>/^[1-9]$/.test(id)&&v&&Number.isFinite(v.x)&&(v.y===undefined||Number.isFinite(v.y)));
+  if(!oldParts&&!previousHomework(raw))return null;
+  const url=new URL(oldParts?'./edition-20261203/':'./previous/',location.href);
+  if(oldParts)url.searchParams.set('set',raw.set);
+  url.hash='progress='+btoa(JSON.stringify(raw));return url.href;
 }
 function restore(raw){
   if(!validBackup(raw)||raw.set!==setName)throw Error('This progress file belongs to a different worksheet edition.');
@@ -42,7 +50,7 @@ function restore(raw){
     if(raw.solved.includes(p.id))clean.solved.push(p.id);
     const input=raw.values[p.id];
     if(input&&Number.isFinite(input.x)){
-      clean.values[p.id]={x:input.x};
+      clean.values[p.id]={x:input.x,placed:input.placed===true};
       if(Number.isFinite(input.y))clean.values[p.id].y=input.y;
     }
   }
@@ -62,8 +70,9 @@ try{saved=restore(JSON.parse(localStorage.getItem(storageKey)));}catch{}
 if(location.hash.startsWith('#progress=')){
   let incoming=null;
   try{incoming=JSON.parse(atob(location.hash.slice(10)));}catch{}
-  if(previousHomework(incoming)){
-    location.replace(previousUrl(incoming));
+  const archive=archivedUrl(incoming);
+  if(archive){
+    location.replace(archive);
   }else{
     try{
       saved=restore(incoming);shareMessage='Shared progress restored.';
@@ -71,14 +80,14 @@ if(location.hash.startsWith('#progress=')){
     history.replaceState(null,'',urlForSet(setName).href);
   }
 }
-let problem,values={},fields=[],sim,view3d=false,trial='setup',frame=0,lastTime=null;
+let problem,values={},fields=[],sim,view3d=false,placed=false,motion='setup',frame=0,lastTime=null;
 let preferred3D=false;
 let yaw=presets.perspective[0],pitch=presets.perspective[1];
 let pointers=new Map(),gesture=null,pinched=false;
 
 function save(){
   saved.current=problem.id;
-  saved.values[problem.id]={...values};
+  saved.values[problem.id]={...values,placed};
   try{localStorage.setItem(storageKey,JSON.stringify(saved));}
   catch{$('saveStatus').textContent='Use Save / share to keep your progress.';}
   $('progressCount').textContent=`${saved.solved.length} / ${problems.length} complete`;
@@ -110,7 +119,7 @@ function quantizeEntry(field,raw){
   const n=parseNumber(raw),input=$('value-'+field.key);
   if(!valid(n,field)){
     input.setAttribute('aria-invalid','true');
-    feedback(`Use a value from ${field.min} to ${field.max} in steps of ${field.step} ${field.unit}.`,'error');
+    feedback(`Use a value from ${field.min} to ${field.max} in steps of ${field.step}${field.unit?' '+field.unit:''}.`,'error');
     input.focus();
     return null;
   }
@@ -123,7 +132,8 @@ function buildControls(){
   for(const f of fields){
     const wrapper=document.createElement('div'),name=document.createElement('label'),units=document.createElement('small');
     wrapper.className='answer-control';
-    name.htmlFor='value-'+f.key;name.textContent=f.label+' ';units.textContent='('+f.unit+')';name.append(units);
+    name.htmlFor='value-'+f.key;name.append(variable(f.symbol,f.sub));
+    if(f.unit){units.textContent=' ('+f.unit+')';name.append(units);}
     const stepper=document.createElement('div');stepper.className='number-stepper';
     const input=document.createElement('input');input.id=name.htmlFor;input.type='text';input.inputMode='decimal';input.autocomplete='off';input.value=values[f.key];
     function button(sign){
@@ -155,12 +165,14 @@ function stop(){
 function draw(){
   if(!sim)return;
   const drawing=renderer.draw(problem,values,sim,{
-    massMax:problem.type==='mass'?fields[0].max:undefined,view3d,zoom:Number($('zoom').value),showGrid:$('showGrid').checked,showForces:$('showForces').checked,
+    placed,released:motion!=='setup',massMax:problem.type==='mass'?fields[0].max:undefined,view3d,zoom:Number($('zoom').value),showGrid:$('showGrid').checked,showForces:$('showForces').checked,
     yaw,pitch,opacity:Number($('plateOpacity').value)
   });
   // The value controls already show the student's guess. Read out measured
   // motion only after release, so model geometry stays uncluttered.
-  $('readout').textContent=trial==='setup'?'':drawing.readout;
+  $('readout').textContent=motion==='setup'?'':drawing.readout;
+  $('pauseButton').hidden=problem.type!=='orbit'||motion==='setup';
+  $('pauseButton').textContent=motion==='paused'?'Resume orbit':'Pause orbit';
 }
 function setView(use3D){
   view3d=problem.type==='plateXY'&&use3D;
@@ -170,6 +182,7 @@ function setView(use3D){
   $('viewToggle').setAttribute('aria-label',view3d?'Switch to top view':'Switch to 3D view');
 }
 function updateValues(change){
+  placed=true;
   Object.assign(values,change);
   for(const f of fields){
     if(!(f.key in change))continue;
@@ -177,11 +190,11 @@ function updateValues(change){
     input.value=format(values[f.key]);input.removeAttribute('aria-invalid');
     $('range-'+f.key).value=values[f.key];
   }
-  stop();trial='setup';
+  stop();motion='setup';
   sim=makeModel();feedback('Ready to test your prediction.');save();draw();
 }
 function reset(){
-  stop();trial='setup';sim=makeModel();
+  stop();motion='setup';sim=makeModel();
   feedback('Ready to test your prediction.');draw();
 }
 function test(){
@@ -192,6 +205,12 @@ function test(){
     next[f.key]=n;
   }
   updateValues(next);
+  if(problem.type==='orbit'){
+    const expected=P.barycenter(sim).pos[0],match=Math.abs(expected-values.x)<1e-8;
+    if(match&&!saved.solved.includes(problem.id))saved.solved.push(problem.id);
+    feedback(match?'Your point matches the barycenter.':'Your point misses the barycenter.',match?'correct':'retry');
+    motion='orbiting';save();draw();frame=requestAnimationFrame(step);return;
+  }
   if(!supported()){
     feedback('The support is in the empty space. Move it under the plate.','error');
     return;
@@ -202,7 +221,7 @@ function test(){
   const torque=horizontal?P.plateTorque(sim):problem.type==='plateX'?P.laminaTorque(sim):P.beamTorque(sim);
   const magnitude=horizontal?Math.hypot(...torque):Math.abs(torque);
   if(magnitude<1e-8){
-    trial='balanced';
+    motion='balanced';
     if(!saved.solved.includes(problem.id))saved.solved.push(problem.id);
     feedback('Balanced. The model stays level when released.','correct');
     save();draw();return;
@@ -219,21 +238,24 @@ function test(){
     if(Math.abs(normal[1])>threshold)signs.push(normal[1]>0?'increasing y':'decreasing y');
     direction='The plate tips toward '+signs.join(' and ')+'.';
   }else direction=torque>0?'The left side tips down.':'The right side tips down.';
-  feedback(direction,'retry');trial='moving';draw();frame=requestAnimationFrame(step);
+  feedback(direction,'retry');motion='moving';draw();frame=requestAnimationFrame(step);
 }
 function step(time){
   frame=0;
-  if(trial!=='moving')return;
+  if(motion!=='moving'&&motion!=='orbiting')return;
   const dt=lastTime===null?0:Math.min(.04,(time-lastTime)/1000);lastTime=time;
+  if(motion==='orbiting'){
+    P.stepOrbit(sim,dt*sim.period/16);draw();frame=requestAnimationFrame(step);return;
+  }
   if(dt>0){
     if(problem.type==='plateXY')P.stepPlate(sim,dt);
     else if(problem.type==='plateX')P.stepLamina(sim,dt);
     else P.stepBeam(sim,dt);
   }
   const tilt=problem.type==='plateXY'?Math.acos(clamp(P.rotateVector(sim.q,[0,0,1])[2],-1,1)):Math.abs(sim.angle);
-  if(tilt>=Math.PI/3||sim.time>=12)trial='stopped';
+  if(tilt>=Math.PI/3||sim.time>=12)motion='stopped';
   draw();
-  if(trial==='moving')frame=requestAnimationFrame(step);
+  if(motion==='moving')frame=requestAnimationFrame(step);
 }
 
 function position(e){
@@ -248,7 +270,7 @@ function beginGesture(){
   else{pinched=false;gesture=null;}
 }
 function place(pos){
-  if(problem.type==='mass'||view3d||trial!=='setup')return;
+  if(problem.type==='mass'||view3d||motion!=='setup')return;
   const point=renderer.screenToSupport(pos.x,pos.y);
   if(!point)return;
   const next={};
@@ -256,7 +278,7 @@ function place(pos){
     if(point[f.key]===undefined||point[f.key]<f.min-.5*f.step||point[f.key]>f.max+.5*f.step)return;
     next[f.key]=snapped(point[f.key],f);
   }
-  if(fields.some(f=>next[f.key]!==values[f.key]))updateValues(next);
+  if(!placed||fields.some(f=>next[f.key]!==values[f.key]))updateValues(next);
 }
 canvas.addEventListener('pointerdown',e=>{
   if(e.button>0)return;
@@ -283,6 +305,12 @@ for(const event of ['pointerup','pointercancel','lostpointercapture'])canvas.add
 
 $('testButton').addEventListener('click',test);
 $('resetButton').addEventListener('click',reset);
+$('pauseButton').addEventListener('click',()=>{
+  if(problem.type!=='orbit')return;
+  if(motion==='orbiting'){stop();motion='paused';}
+  else if(motion==='paused'){motion='orbiting';frame=requestAnimationFrame(step);}
+  draw();
+});
 $('problemSelect').addEventListener('change',()=>load($('problemSelect').value));
 $('setSelect').addEventListener('change',()=>{save();location.assign(urlForSet($('setSelect').value).href);});
 $('backButton').addEventListener('click',()=>go(-1));
@@ -326,7 +354,8 @@ $('loadFile').addEventListener('change',async e=>{
   const input=e.currentTarget,file=input.files[0];if(!file)return;
   try{
     const backup=JSON.parse(await file.text());
-    if(previousHomework(backup)){save();location.assign(previousUrl(backup));return;}
+    const archive=archivedUrl(backup);
+    if(archive){save();location.assign(archive);return;}
     if(validBackup(backup)&&backup.set!==setName){
       save();location.assign(progressUrl(backup));return;
     }
@@ -349,22 +378,25 @@ function supported(){
   return plateRects().some(r=>values.x>=r.x&&values.x<=r.x+r.w&&y>=r.y&&y<=r.y+r.h);
 }
 function makeModel(){
+  if(problem.type==='orbit')return P.createWorksheetOrbit(problem.bodies);
   if(problem.type==='plateX')return P.createLamina({rects:plateRects(),pivot:{x:values.x,y:0}});
   if(problem.type==='plateXY')return P.createPlate({rects:plateRects(),support:{x:values.x,y:values.y}});
   const loads=[...problem.known,{x:problem.unknownX,mass:values.x}];
   return P.createBeam({length:problem.length,barMass:problem.barMass,barHeight:problem.barHeight,pivot:problem.pivot,loads});
 }
-function pointLabel(index,part=''){
+function variable(symbol,index){
   const label=document.createElement('span'),sub=document.createElement('sub');
-  sub.textContent=index;
-  label.append(part?part+' (P':'P',sub);
-  if(part)label.append(')');
+  label.className='variable';sub.textContent=String(index);label.append(symbol,sub);
   return label;
+}
+function given(symbol,index,value){
+  const span=document.createElement('span');
+  span.append(variable(symbol,index),' = '+value);return span;
 }
 function componentTable(caption,headings,rows){
   const table=document.createElement('table');
   table.className='component-table';
-  const title=table.createCaption();title.textContent=caption;
+  if(caption){const title=table.createCaption();title.textContent=caption;}
   const header=table.createTHead().insertRow();
   for(const heading of headings){
     const th=document.createElement('th');th.scope='col';th.textContent=heading;header.append(th);
@@ -411,7 +443,7 @@ function symbolicFormulas(p){
     group.append(equation(lever(1),barActs?sum([lever('b'),lever(2)]):lever(2),
       'Mass one times distance one equals '+(barActs?'bar mass times bar distance plus ':'')+'mass two times distance two.'));
   }else{
-    const indices=p.rects.map((_,i)=>i+1);
+    const indices=(p.type==='orbit'?p.bodies:p.rects).map((_,i)=>i+1);
     for(const axis of p.type==='plateXY'?['x','y']:['x']){
       const numerator=sum(indices.map(i=>product(sub('m',i),sub(axis,i))));
       const denominator=sum(indices.map(i=>sub('m',i)));
@@ -423,94 +455,97 @@ function symbolicFormulas(p){
   }
   return group;
 }
+function components(p){
+  if(p.type==='orbit')return p.bodies.map(b=>({name:b.name,mass:b.mass,x:b.x,y:0}));
+  return p.rects.map(([x,y,w,h],i)=>({name:String(i+1),mass:w*h,x:x+w/2,y:y+h/2}));
+}
 function formulaBox(p){
-  const worked=p.role==='example',box=document.createElement('div');
-  box.className=worked?'worked-balance':'formula-only';
-  if(worked){
-    const title=document.createElement('strong');title.textContent='Worked example';box.append(title);
-  }
+  const box=document.createElement('div');box.className='formula-only';
   box.append(symbolicFormulas(p));
-  if(!worked)return box;
-  function line(text){
-    const p=document.createElement('div');p.textContent=text;box.append(p);
-  }
+  if(p.role!=='example')return box;
+
+  const details=document.createElement('details'),summary=document.createElement('summary');
+  summary.textContent='Show calculation';details.className='example-calculation';details.append(summary);
+  details.addEventListener('toggle',()=>{summary.textContent=details.open?'Hide calculation':'Show calculation';});
+  const result={};
+  function line(...content){const el=document.createElement('div');el.append(...content);details.append(el);}
   if(p.type==='mass'){
     const known=p.known[0],knownArm=Math.abs(known.x-p.pivot),barArm=p.length/2-p.pivot,loadArm=p.unknownX-p.pivot;
-    const result=workedBeamMass(p);
-    line(`${known.mass} × ${knownArm} = ${p.barMass} × ${format(barArm)} + m₂ × ${loadArm}`);
-    line(`m₂ = (${known.mass*knownArm} − ${format(p.barMass*barArm)}) ÷ ${loadArm} = ${format(result)} kg`);
+    result.x=workedBeamMass(p);
+    line(`${known.mass} × ${knownArm} = ${p.barMass} × ${format(barArm)} + `,variable('m',2),` × ${loadArm}`);
+    line(variable('m',2),` = (${known.mass*knownArm} − ${format(p.barMass*barArm)}) ÷ ${loadArm} = ${format(result.x)} kg`);
   }else{
-    const parts=plateRects(),mass=parts.map(r=>r.w*r.h),total=mass.reduce((s,m)=>s+m,0);
+    const parts=components(p),total=parts.reduce((s,t)=>s+t.mass,0);
     for(const axis of p.type==='plateXY'?['x','y']:['x']){
-      const centers=parts.map(r=>r[axis]+(axis==='x'?r.w:r.h)/2);
-      const moment=mass.reduce((s,m,i)=>s+m*centers[i],0);
-      const calculation=document.createElement('div');
-      calculation.append(document.createTextNode(axis));
-      const sub=document.createElement('sub');sub.textContent='c';calculation.append(sub);
-      calculation.append(document.createTextNode(` = (${mass.map((m,i)=>m+' × '+format(centers[i])).join(' + ')}) ÷ ${total} = ${format(moment/total)}`));
-      box.append(calculation);
+      const terms=parts.map(t=>t.mass+' × '+format(t[axis]));
+      result[axis]=parts.reduce((s,t)=>s+t.mass*t[axis],0)/total;
+      line(variable(axis,'c'),` = (${terms.join(' + ')}) ÷ ${total} = ${format(result[axis])}`);
     }
   }
-  return box;
+  const use=document.createElement('button');use.type='button';use.className='example-test';use.textContent='Test this result';
+  use.addEventListener('click',()=>{updateValues(result);test();});details.append(use);
+  box.append(details);return box;
 }
 function describe(){
-  const p=problem,plate=p.type==='plateX'||p.type==='plateXY',xy=p.type==='plateXY';
-  $('stageBadge').textContent=plate?(xy?'HORIZONTAL PLATE':'UPRIGHT PLATE'):'BALANCE BEAM';
-  $('modelNote').textContent=plate?'Each 1 × 1 square of plate has a mass of 1 kg.':'Each 1 × 1 square of load or bar has a mass of 1 kg.';
+  const p=problem,xy=p.type==='plateXY',orbit=p.type==='orbit',beam=p.type==='mass';
+  $('stageBadge').textContent=beam?'LEVER':orbit?'BARYCENTER':xy?'HORIZONTAL PLATE':'UPRIGHT PLATE';
+  $('modelNote').textContent=orbit&&p.role==='example'?'The barycenter is the point both bodies orbit.':'';
+  $('testButton').textContent=orbit?'Test orbit':'Test balance';
   const rows=[];
-  if(plate){
-    const rects=plateRects(),trial=p.trial;
-    const pair=(x,y)=>`(${format(x)}, ${format(y)})`;
-    const parts=rects.map((r,i)=>{
-      const x=r.x+r.w/2,y=r.y+r.h/2,dx=Math.abs(x-trial.x),dy=Math.abs(y-trial.y);
-      return [pointLabel(i+1),`${r.w} × ${r.h}`,r.w*r.h,xy?pair(x,y):format(x),xy?pair(dx,dy):format(dx)];
-    });
-    const label='Trial p = '+(xy?pair(trial.x,trial.y):trial.x);
-    rows.push(componentTable(label,['Center','Size','kg',xy?'(x, y)':'x',xy?'(|Δx|, |Δy|)':'d'],parts));
-    const xMax=Math.max(...p.polygon.map(q=>q[0])),yMax=Math.max(...p.polygon.map(q=>q[1]));
-    fields=[{key:'x',label:'Support x',unit:'units',min:0,max:xMax,step:1,initial:trial.x}];
-    if(xy)fields.push({key:'y',label:'Support y',unit:'units',min:0,max:yMax,step:1,initial:trial.y});
+  if(beam){
+    const fixed=p.known[0],pivot=p.pivot;
+    rows.push(componentTable('Fulcrum at x = '+pivot+' m',['','Mass (kg)','Position (m)','Distance (m)'],[
+      ['Load 1',given('m',1,fixed.mass),given('x',1,fixed.x),given('d',1,Math.abs(fixed.x-pivot))],
+      ['Bar',given('m','b',p.barMass),given('x','b',p.length/2),given('d','b',Math.abs(p.length/2-pivot))],
+      ['Load 2',given('m',2,'?'),given('x',2,p.unknownX),given('d',2,Math.abs(p.unknownX-pivot))]
+    ]));
+    fields=[{key:'x',symbol:'m',sub:2,label:'unknown mass',unit:'kg',min:0,max:40,step:1,initial:p.role==='example'?workedBeamMass(p):4}];
   }else{
-    rows.push(row('Bar size',`${p.length} × ${p.barHeight} m`));
-    const worked=p.role==='example',startingMass=worked?workedBeamMass(p):1;
-    const adjustable=[pointLabel(p.known.length+1,worked?'Load':'Trial'),worked?startingMass:'?',p.unknownX];
-    const parts=[[pointLabel('b','Bar'),p.barMass,p.length/2],...p.known.map((l,i)=>[pointLabel(i+1,'Load'),l.mass,l.x]),adjustable];
-    rows.push(componentTable('Fulcrum p = '+p.pivot+' m',['Center','kg','x (m)','d (m)'],parts.map(([label,m,x])=>[label,m,x,Math.abs(x-p.pivot)])));
-    fields=[{key:'x',label:'Trial mass',unit:'kg',min:0,max:40,step:1,initial:startingMass}];
+    const parts=components(p);
+    const entries=parts.map((t,i)=>{
+      const n=i+1,entry=[t.name,given('m',n,t.mass),given('x',n,format(t.x))];
+      if(xy)entry.push(given('y',n,format(t.y)));return entry;
+    });
+    const headings=[orbit?'Body':'Piece','Mass'+(orbit?'':' (kg)'),'x'];
+    if(xy)headings.push('y');
+    rows.push(componentTable('',headings,entries));
+    let minX,maxX,startX,startY=0,maxY=0;
+    if(orbit){
+      minX=Math.min(0,...parts.map(t=>t.x));maxX=Math.max(...parts.map(t=>t.x));startX=minX;
+    }else{
+      const base=p.rects.find(r=>r[1]===0);
+      minX=Math.min(...p.polygon.map(q=>q[0]));maxX=Math.max(...p.polygon.map(q=>q[0]));startX=base[0];
+      maxY=Math.max(...p.polygon.map(q=>q[1]));startY=base[1];
+    }
+    fields=[{key:'x',symbol:'x',sub:'c',label:'predicted x',unit:'',min:minX,max:maxX,step:1,initial:startX}];
+    if(xy)fields.push({key:'y',symbol:'y',sub:'c',label:'predicted y',unit:'',min:0,max:maxY,step:1,initial:startY});
   }
-  rows.push(formulaBox(p));
-  $('dataTable').replaceChildren(...rows);
+  rows.push(formulaBox(p));$('dataTable').replaceChildren(...rows);
 }
-const prompts={
-  mass:'Choose the load mass that balances the bar.',
-  plateX:'Choose the horizontal support position that balances this uniform plate.',
-  plateXY:'Place the support at the balance point. Choose both x and y.'
-};
 function load(id){
-  stop();trial='setup';pointers.clear();pinched=false;gesture=null;
+  stop();motion='setup';pointers.clear();pinched=false;gesture=null;
   problem=problems.find(p=>String(p.id)===String(id))||problems[0];
   describe();
-  values={};
+  const last=saved.values[problem.id];values={};placed=problem.type==='mass'||last?.placed===true;
   for(const f of fields){
-    const candidate=saved.values[problem.id]?.[f.key];
+    const candidate=last?.[f.key];
     values[f.key]=valid(candidate,f)?candidate:snapped(f.initial,f);
   }
   const order=problems.indexOf(problem);
-  $('problemSelect').value=problem.id;$('problemTag').textContent=`${setTitle} · ${itemName(problem)}`;
-  $('problemTitle').textContent=problem.title;$('problemText').textContent=problem.prompt||prompts[problem.type];
+  $('problemSelect').value=problem.id;$('problemTag').textContent=setTitle;
+  const item=problem.role==='example'?'Example':problem.tag+'.';
+  $('problemTitle').textContent=item+' '+problem.title;
+  const question=$('problemText');question.replaceChildren();
+  question.append(problem.role==='example'?'Find ':'Plug in the numbers. Find ',problem.type==='mass'?variable('m',2):variable('x','c'));
+  if(problem.type==='plateXY')question.append(' and ',variable('y','c'));question.append('.');
   $('backButton').disabled=order===0;$('nextButton').disabled=order===problems.length-1;
-  buildControls();
-  setView(preferred3D);sim=makeModel();
-  feedback('Choose your prediction, then test it.');save();draw();
+  buildControls();setView(preferred3D);sim=makeModel();feedback('');save();draw();
 }
-function itemName(p){
-  const role={example:'Example',warmup:'Warm-up',practice:'Problem'}[p.role]||'Problem';
-  return role+' '+p.tag;
-}
-for(const [section,title] of [['lever','Lever balance'],['x','Horizontal center'],['xy','Two-coordinate center']]){
+for(const [section,title] of [['lever','Lever balance'],['x','Horizontal center of mass'],['bary','Barycenter'],['xy','Center of mass in x and y']]){
   const group=document.createElement('optgroup');group.label=title;
   for(const p of problems.filter(item=>item.section===section)){
-    const option=document.createElement('option');option.value=p.id;option.textContent=itemName(p)+' · '+p.title;group.append(option);
+    const prefix=p.role==='example'?'Example':p.tag+'.';
+    const option=document.createElement('option');option.value=p.id;option.textContent=prefix+' '+p.title;group.append(option);
   }
   if(group.children.length)$('problemSelect').append(group);
 }

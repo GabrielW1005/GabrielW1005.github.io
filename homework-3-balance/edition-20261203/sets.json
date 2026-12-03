@@ -1,0 +1,824 @@
+{
+  "classwork": [
+    {
+      "type": "mass",
+      "title": "Balance the bar",
+      "length": 12,
+      "barMass": 12,
+      "barHeight": 1,
+      "pivot": 4,
+      "known": [
+        {
+          "mass": 16,
+          "x": 1
+        }
+      ],
+      "unknownX": 10,
+      "id": 1,
+      "tag": "A",
+      "role": "example",
+      "section": "lever"
+    },
+    {
+      "type": "mass",
+      "title": "Plug in the masses and distances",
+      "length": 12,
+      "barMass": 12,
+      "barHeight": 1,
+      "pivot": 6,
+      "known": [
+        {
+          "mass": 4,
+          "x": 2
+        }
+      ],
+      "unknownX": 8,
+      "id": 2,
+      "tag": "1",
+      "role": "warmup",
+      "section": "lever"
+    },
+    {
+      "type": "mass",
+      "title": "Find the missing mass",
+      "length": 12,
+      "barMass": 12,
+      "barHeight": 1,
+      "pivot": 5,
+      "known": [
+        {
+          "mass": 16,
+          "x": 2
+        }
+      ],
+      "unknownX": 9,
+      "id": 3,
+      "tag": "2",
+      "role": "practice",
+      "section": "lever"
+    },
+    {
+      "type": "plateX",
+      "title": "Find the horizontal center",
+      "rects": [
+        [
+          0,
+          0,
+          8,
+          2
+        ],
+        [
+          4,
+          2,
+          4,
+          4
+        ]
+      ],
+      "polygon": [
+        [
+          0,
+          0
+        ],
+        [
+          8,
+          0
+        ],
+        [
+          8,
+          6
+        ],
+        [
+          4,
+          6
+        ],
+        [
+          4,
+          2
+        ],
+        [
+          0,
+          2
+        ]
+      ],
+      "trial": {
+        "x": 2,
+        "y": 0
+      },
+      "id": 4,
+      "tag": "B",
+      "role": "example",
+      "section": "x"
+    },
+    {
+      "type": "plateX",
+      "title": "Plug in the masses and centers",
+      "rects": [
+        [
+          0,
+          0,
+          8,
+          2
+        ],
+        [
+          0,
+          2,
+          4,
+          4
+        ]
+      ],
+      "polygon": [
+        [
+          0,
+          0
+        ],
+        [
+          8,
+          0
+        ],
+        [
+          8,
+          2
+        ],
+        [
+          4,
+          2
+        ],
+        [
+          4,
+          6
+        ],
+        [
+          0,
+          6
+        ]
+      ],
+      "trial": {
+        "x": 5,
+        "y": 0
+      },
+      "id": 5,
+      "tag": "3",
+      "role": "warmup",
+      "section": "x"
+    },
+    {
+      "type": "plateX",
+      "title": "Three-step staircase",
+      "rects": [
+        [
+          0,
+          0,
+          12,
+          2
+        ],
+        [
+          0,
+          2,
+          6,
+          4
+        ],
+        [
+          0,
+          6,
+          2,
+          4
+        ]
+      ],
+      "polygon": [
+        [
+          0,
+          0
+        ],
+        [
+          12,
+          0
+        ],
+        [
+          12,
+          2
+        ],
+        [
+          6,
+          2
+        ],
+        [
+          6,
+          6
+        ],
+        [
+          2,
+          6
+        ],
+        [
+          2,
+          10
+        ],
+        [
+          0,
+          10
+        ]
+      ],
+      "trial": {
+        "x": 7,
+        "y": 0
+      },
+      "id": 6,
+      "tag": "4",
+      "role": "practice",
+      "section": "x"
+    },
+    {
+      "type": "plateX",
+      "title": "Unequal towers",
+      "rects": [
+        [
+          0,
+          0,
+          12,
+          2
+        ],
+        [
+          0,
+          2,
+          2,
+          4
+        ],
+        [
+          8,
+          2,
+          4,
+          6
+        ]
+      ],
+      "polygon": [
+        [
+          0,
+          0
+        ],
+        [
+          12,
+          0
+        ],
+        [
+          12,
+          8
+        ],
+        [
+          8,
+          8
+        ],
+        [
+          8,
+          2
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          2,
+          6
+        ],
+        [
+          0,
+          6
+        ]
+      ],
+      "trial": {
+        "x": 5,
+        "y": 0
+      },
+      "id": 7,
+      "tag": "5",
+      "role": "practice",
+      "section": "x"
+    },
+    {
+      "type": "plateXY",
+      "title": "Find both coordinates",
+      "rects": [
+        [
+          0,
+          0,
+          8,
+          4
+        ],
+        [
+          4,
+          4,
+          8,
+          4
+        ]
+      ],
+      "polygon": [
+        [
+          0,
+          0
+        ],
+        [
+          8,
+          0
+        ],
+        [
+          8,
+          4
+        ],
+        [
+          12,
+          4
+        ],
+        [
+          12,
+          8
+        ],
+        [
+          4,
+          8
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          0,
+          4
+        ]
+      ],
+      "trial": {
+        "x": 7,
+        "y": 1
+      },
+      "id": 8,
+      "tag": "C",
+      "role": "example",
+      "section": "xy"
+    },
+    {
+      "type": "plateXY",
+      "title": "Corner plate",
+      "rects": [
+        [
+          0,
+          0,
+          12,
+          4
+        ],
+        [
+          10,
+          4,
+          2,
+          6
+        ]
+      ],
+      "polygon": [
+        [
+          0,
+          0
+        ],
+        [
+          12,
+          0
+        ],
+        [
+          12,
+          10
+        ],
+        [
+          10,
+          10
+        ],
+        [
+          10,
+          4
+        ],
+        [
+          0,
+          4
+        ]
+      ],
+      "trial": {
+        "x": 4,
+        "y": 1
+      },
+      "id": 9,
+      "tag": "6",
+      "role": "practice",
+      "section": "xy"
+    }
+  ],
+  "homework": [
+    {
+      "type": "mass",
+      "title": "Balance the bar",
+      "length": 12,
+      "barMass": 12,
+      "barHeight": 1,
+      "pivot": 5,
+      "known": [
+        {
+          "mass": 9,
+          "x": 1
+        }
+      ],
+      "unknownX": 11,
+      "id": 1,
+      "tag": "A",
+      "role": "example",
+      "section": "lever"
+    },
+    {
+      "type": "mass",
+      "title": "Plug in the masses and distances",
+      "length": 14,
+      "barMass": 14,
+      "barHeight": 1,
+      "pivot": 7,
+      "known": [
+        {
+          "mass": 16,
+          "x": 4
+        }
+      ],
+      "unknownX": 11,
+      "id": 2,
+      "tag": "1",
+      "role": "warmup",
+      "section": "lever"
+    },
+    {
+      "type": "mass",
+      "title": "Find the missing mass",
+      "length": 16,
+      "barMass": 16,
+      "barHeight": 1,
+      "pivot": 7,
+      "known": [
+        {
+          "mass": 36,
+          "x": 3
+        }
+      ],
+      "unknownX": 15,
+      "id": 3,
+      "tag": "2",
+      "role": "practice",
+      "section": "lever"
+    },
+    {
+      "type": "plateX",
+      "title": "Find the horizontal center",
+      "rects": [
+        [
+          0,
+          0,
+          12,
+          2
+        ],
+        [
+          8,
+          2,
+          4,
+          6
+        ]
+      ],
+      "polygon": [
+        [
+          0,
+          0
+        ],
+        [
+          12,
+          0
+        ],
+        [
+          12,
+          8
+        ],
+        [
+          8,
+          8
+        ],
+        [
+          8,
+          2
+        ],
+        [
+          0,
+          2
+        ]
+      ],
+      "trial": {
+        "x": 4,
+        "y": 0
+      },
+      "id": 4,
+      "tag": "B",
+      "role": "example",
+      "section": "x"
+    },
+    {
+      "type": "plateX",
+      "title": "Plug in the masses and centers",
+      "rects": [
+        [
+          0,
+          0,
+          12,
+          2
+        ],
+        [
+          0,
+          2,
+          4,
+          6
+        ]
+      ],
+      "polygon": [
+        [
+          0,
+          0
+        ],
+        [
+          12,
+          0
+        ],
+        [
+          12,
+          2
+        ],
+        [
+          4,
+          2
+        ],
+        [
+          4,
+          8
+        ],
+        [
+          0,
+          8
+        ]
+      ],
+      "trial": {
+        "x": 7,
+        "y": 0
+      },
+      "id": 5,
+      "tag": "3",
+      "role": "warmup",
+      "section": "x"
+    },
+    {
+      "type": "plateX",
+      "title": "Right-hand L",
+      "rects": [
+        [
+          0,
+          0,
+          14,
+          2
+        ],
+        [
+          12,
+          2,
+          2,
+          7
+        ]
+      ],
+      "polygon": [
+        [
+          0,
+          0
+        ],
+        [
+          14,
+          0
+        ],
+        [
+          14,
+          9
+        ],
+        [
+          12,
+          9
+        ],
+        [
+          12,
+          2
+        ],
+        [
+          0,
+          2
+        ]
+      ],
+      "trial": {
+        "x": 8,
+        "y": 0
+      },
+      "id": 6,
+      "tag": "4",
+      "role": "practice",
+      "section": "x"
+    },
+    {
+      "type": "plateX",
+      "title": "Four-piece E",
+      "rects": [
+        [
+          0,
+          0,
+          2,
+          10
+        ],
+        [
+          2,
+          0,
+          12,
+          2
+        ],
+        [
+          2,
+          4,
+          4,
+          2
+        ],
+        [
+          2,
+          8,
+          8,
+          2
+        ]
+      ],
+      "polygon": [
+        [
+          0,
+          0
+        ],
+        [
+          14,
+          0
+        ],
+        [
+          14,
+          2
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          2,
+          4
+        ],
+        [
+          6,
+          4
+        ],
+        [
+          6,
+          6
+        ],
+        [
+          2,
+          6
+        ],
+        [
+          2,
+          8
+        ],
+        [
+          10,
+          8
+        ],
+        [
+          10,
+          10
+        ],
+        [
+          0,
+          10
+        ]
+      ],
+      "trial": {
+        "x": 7,
+        "y": 0
+      },
+      "id": 7,
+      "tag": "5",
+      "role": "practice",
+      "section": "x"
+    },
+    {
+      "type": "plateXY",
+      "title": "Find both coordinates",
+      "rects": [
+        [
+          0,
+          0,
+          12,
+          4
+        ],
+        [
+          0,
+          4,
+          4,
+          4
+        ]
+      ],
+      "polygon": [
+        [
+          0,
+          0
+        ],
+        [
+          12,
+          0
+        ],
+        [
+          12,
+          4
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          4,
+          8
+        ],
+        [
+          0,
+          8
+        ]
+      ],
+      "trial": {
+        "x": 3,
+        "y": 1
+      },
+      "id": 8,
+      "tag": "C",
+      "role": "example",
+      "section": "xy"
+    },
+    {
+      "type": "plateXY",
+      "title": "Uneven T",
+      "rects": [
+        [
+          6,
+          0,
+          4,
+          6
+        ],
+        [
+          0,
+          6,
+          12,
+          2
+        ]
+      ],
+      "polygon": [
+        [
+          0,
+          6
+        ],
+        [
+          6,
+          6
+        ],
+        [
+          6,
+          0
+        ],
+        [
+          10,
+          0
+        ],
+        [
+          10,
+          6
+        ],
+        [
+          12,
+          6
+        ],
+        [
+          12,
+          8
+        ],
+        [
+          0,
+          8
+        ]
+      ],
+      "trial": {
+        "x": 9,
+        "y": 2
+      },
+      "id": 9,
+      "tag": "6",
+      "role": "practice",
+      "section": "xy"
+    }
+  ]
+}

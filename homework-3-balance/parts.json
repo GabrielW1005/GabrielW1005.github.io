@@ -1,0 +1,416 @@
+{
+  "part1": [
+    {
+      "type": "mass",
+      "length": 12,
+      "barMass": 12,
+      "barHeight": 1,
+      "pivot": 4,
+      "known": [
+        {
+          "mass": 16,
+          "x": 1
+        }
+      ],
+      "unknownX": 10,
+      "id": 1,
+      "tag": "Example",
+      "role": "example",
+      "section": "lever",
+      "title": "Balance a lever"
+    },
+    {
+      "type": "mass",
+      "length": 12,
+      "barMass": 12,
+      "barHeight": 1,
+      "pivot": 5,
+      "known": [
+        {
+          "mass": 16,
+          "x": 2
+        }
+      ],
+      "unknownX": 9,
+      "id": 2,
+      "tag": "1",
+      "role": "question",
+      "section": "lever",
+      "title": "Find the missing mass"
+    },
+    {
+      "type": "plateX",
+      "rects": [
+        [
+          0,
+          0,
+          12,
+          2
+        ],
+        [
+          8,
+          2,
+          4,
+          6
+        ]
+      ],
+      "polygon": [
+        [
+          0,
+          0
+        ],
+        [
+          12,
+          0
+        ],
+        [
+          12,
+          8
+        ],
+        [
+          8,
+          8
+        ],
+        [
+          8,
+          2
+        ],
+        [
+          0,
+          2
+        ]
+      ],
+      "id": 3,
+      "tag": "Example",
+      "role": "example",
+      "section": "x",
+      "title": "Find the horizontal center"
+    },
+    {
+      "type": "plateX",
+      "rects": [
+        [
+          0,
+          0,
+          12,
+          2
+        ],
+        [
+          0,
+          2,
+          2,
+          4
+        ],
+        [
+          8,
+          2,
+          4,
+          6
+        ]
+      ],
+      "polygon": [
+        [
+          0,
+          0
+        ],
+        [
+          12,
+          0
+        ],
+        [
+          12,
+          8
+        ],
+        [
+          8,
+          8
+        ],
+        [
+          8,
+          2
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          2,
+          6
+        ],
+        [
+          0,
+          6
+        ]
+      ],
+      "id": 4,
+      "tag": "2",
+      "role": "question",
+      "section": "x",
+      "title": "Two towers"
+    },
+    {
+      "type": "plateX",
+      "rects": [
+        [
+          0,
+          0,
+          2,
+          10
+        ],
+        [
+          2,
+          0,
+          12,
+          2
+        ],
+        [
+          2,
+          4,
+          4,
+          2
+        ],
+        [
+          2,
+          8,
+          8,
+          2
+        ]
+      ],
+      "polygon": [
+        [
+          0,
+          0
+        ],
+        [
+          14,
+          0
+        ],
+        [
+          14,
+          2
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          2,
+          4
+        ],
+        [
+          6,
+          4
+        ],
+        [
+          6,
+          6
+        ],
+        [
+          2,
+          6
+        ],
+        [
+          2,
+          8
+        ],
+        [
+          10,
+          8
+        ],
+        [
+          10,
+          10
+        ],
+        [
+          0,
+          10
+        ]
+      ],
+      "id": 5,
+      "tag": "3",
+      "role": "question",
+      "section": "x",
+      "title": "Four-piece E"
+    }
+  ],
+  "part2": [
+    {
+      "type": "orbit",
+      "bodies": [
+        {
+          "name": "Planet",
+          "mass": 8,
+          "x": 4,
+          "radius": 2.0
+        },
+        {
+          "name": "Moon",
+          "mass": 1,
+          "x": 13,
+          "radius": 1.0
+        }
+      ],
+      "id": 1,
+      "tag": "Example",
+      "role": "example",
+      "section": "bary",
+      "title": "Planet and moon"
+    },
+    {
+      "type": "orbit",
+      "bodies": [
+        {
+          "name": "Moon",
+          "mass": 1,
+          "x": 2,
+          "radius": 1.0
+        },
+        {
+          "name": "Planet",
+          "mass": 8,
+          "x": 11,
+          "radius": 2.0
+        }
+      ],
+      "id": 2,
+      "tag": "1",
+      "role": "question",
+      "section": "bary",
+      "title": "Moon and planet"
+    },
+    {
+      "type": "orbit",
+      "bodies": [
+        {
+          "name": "Star",
+          "mass": 15,
+          "x": 6,
+          "radius": 2.46621207433047
+        },
+        {
+          "name": "Planet",
+          "mass": 1,
+          "x": 22,
+          "radius": 1.0
+        }
+      ],
+      "id": 3,
+      "tag": "2",
+      "role": "question",
+      "section": "bary",
+      "title": "Star and planet"
+    },
+    {
+      "type": "plateXY",
+      "rects": [
+        [
+          0,
+          0,
+          8,
+          4
+        ],
+        [
+          4,
+          4,
+          8,
+          4
+        ]
+      ],
+      "polygon": [
+        [
+          0,
+          0
+        ],
+        [
+          8,
+          0
+        ],
+        [
+          8,
+          4
+        ],
+        [
+          12,
+          4
+        ],
+        [
+          12,
+          8
+        ],
+        [
+          4,
+          8
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          0,
+          4
+        ]
+      ],
+      "id": 4,
+      "tag": "Example",
+      "role": "example",
+      "section": "xy",
+      "title": "Find both coordinates"
+    },
+    {
+      "type": "plateXY",
+      "rects": [
+        [
+          6,
+          0,
+          4,
+          6
+        ],
+        [
+          0,
+          6,
+          12,
+          2
+        ]
+      ],
+      "polygon": [
+        [
+          0,
+          6
+        ],
+        [
+          6,
+          6
+        ],
+        [
+          6,
+          0
+        ],
+        [
+          10,
+          0
+        ],
+        [
+          10,
+          6
+        ],
+        [
+          12,
+          6
+        ],
+        [
+          12,
+          8
+        ],
+        [
+          0,
+          8
+        ]
+      ],
+      "id": 5,
+      "tag": "3",
+      "role": "question",
+      "section": "xy",
+      "title": "Uneven T"
+    }
+  ]
+}
