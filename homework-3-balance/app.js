@@ -1,5 +1,5 @@
 import * as P from './physics.js?v=20261203-parts1';
-import {createRenderer} from './render.js?v=20261203-flow1';
+import {createRenderer} from './render.js?v=20261203-pan1';
 
 const $=id=>document.getElementById(id);
 const response=await fetch('./parts.json?v=20261203-parts1');
@@ -129,7 +129,9 @@ if(location.hash.startsWith('#progress=')){
 let problem,values={},fields=[],sim,view3d=false,placed=false,motion='setup',frame=0,lastTime=null;
 let preferred3D=false;
 let yaw=presets.perspective[0],pitch=presets.perspective[1];
-let pointers=new Map(),gesture=null,pinched=false;
+let panX=0,panY=0;
+const pointers=new Map();
+let gesture=null,pinched=false;
 let nativePinchZoom=null;
 
 function markSolved(){
@@ -235,7 +237,7 @@ function draw(){
   if(!sim)return;
   const drawing=renderer.draw(problem,values,sim,{
     placed,released:motion!=='setup',massMax:problem.type==='mass'?fields[0].max:undefined,view3d,zoom:Number($('zoom').value),showGrid:$('showGrid').checked,showForces:$('showForces').checked,
-    yaw,pitch,opacity:Number($('plateOpacity').value)
+    yaw,pitch,panX,panY,opacity:Number($('plateOpacity').value)
   });
   // The value controls already show the student's guess. Read out measured
   // motion only after release, so model geometry stays uncluttered.
@@ -330,53 +332,92 @@ function step(time){
 function position(e){
   const box=canvas.getBoundingClientRect();return {x:e.clientX-box.left,y:e.clientY-box.top};
 }
-function pinchDistance(){
-  const [a,b]=pointers.values();return Math.hypot(a.x-b.x,a.y-b.y);
+function touchPair(){
+  const [a,b]=pointers.values();
+  return {x:(a.x+b.x)/2,y:(a.y+b.y)/2,distance:Math.hypot(a.x-b.x,a.y-b.y)};
 }
 function beginGesture(){
+  gesture=null;
   if(pointers.size>=2){
+    pinched=true;
     nativePinchZoom=null;
-    pinched=true;gesture={distance:pinchDistance(),zoom:Number($('zoom').value)};
+    gesture={...touchPair(),panX,panY,zoom:Number($('zoom').value)};
+  }else if(pointers.size===0){
+    pinched=false;
+  }else if(!pinched){
+    const [pos]=pointers.values();
+    const hit=renderer.hitTarget(pos.x,pos.y);
+    const grabbing=hit==='support'&&motion==='setup';
+    const action=grabbing?'support':hit==='plate'&&view3d?'rotate':'pan';
+    gesture={...pos,action,moved:false,panX,panY,yaw,pitch};
+    if(grabbing){
+      // Keep the original grip point when a student grabs the base of a triangle.
+      const point=renderer.screenToSupport(pos.x,pos.y);
+      gesture.offset=Object.fromEntries(fields.map(f=>[f.key,values[f.key]-point[f.key]]));
+    }
   }
-  else if(pointers.size===1){const [a]=pointers.values();gesture={...a,yaw,pitch};}
-  else{pinched=false;gesture=null;}
 }
-function place(pos){
+function place(pos,offset){
   if(problem.type==='mass'||view3d||motion!=='setup')return;
   const point=renderer.screenToSupport(pos.x,pos.y);
   if(!point)return;
   const next={};
   for(const f of fields){
-    if(point[f.key]===undefined||point[f.key]<f.min-.5*f.step||point[f.key]>f.max+.5*f.step)return;
-    next[f.key]=snapped(point[f.key],f);
+    const coord=point[f.key]+(offset?.[f.key]??0);
+    if(!Number.isFinite(coord))return;
+    if(!offset&&(coord<f.min-.5*f.step||coord>f.max+.5*f.step))return;
+    next[f.key]=snapped(coord,f);
   }
   if(!placed||fields.some(f=>next[f.key]!==values[f.key]))updateValues(next);
 }
+function moveSingle(pos){
+  const dx=pos.x-gesture.x,dy=pos.y-gesture.y;
+  if(!gesture.moved&&Math.hypot(dx,dy)<6)return;
+  gesture.moved=true;
+  if(gesture.action==='support'){
+    place(pos,gesture.offset);
+    return;
+  }
+  if(gesture.action==='rotate'){
+    yaw=gesture.yaw-dx*.008;pitch=clamp(gesture.pitch+dy*.007,.1,1.45);
+    $('cameraPresets').value='perspective';
+  }else{
+    panX=gesture.panX+dx;panY=gesture.panY+dy;
+  }
+  draw();
+}
 canvas.addEventListener('pointerdown',e=>{
   if(e.button>0)return;
-  e.preventDefault();canvas.setPointerCapture(e.pointerId);pointers.set(e.pointerId,position(e));beginGesture();
+  e.preventDefault();
+  canvas.focus({preventScroll:true});
+  canvas.setPointerCapture(e.pointerId);
+  pointers.set(e.pointerId,position(e));
+  beginGesture();
 });
 canvas.addEventListener('pointermove',e=>{
   if(!pointers.has(e.pointerId))return;
-  e.preventDefault();const pos=position(e);pointers.set(e.pointerId,pos);
+  e.preventDefault();
+  const pos=position(e);
+  pointers.set(e.pointerId,pos);
   if(pointers.size>=2){
-    const distance=pinchDistance();
-    if(gesture.distance>0)setZoom(gesture.zoom*distance/gesture.distance);
-    else gesture.distance=distance;
-    return;
-  }
-  if(view3d&&!pinched){
-    yaw=gesture.yaw-(pos.x-gesture.x)*.008;pitch=clamp(gesture.pitch+(pos.y-gesture.y)*.007,.1,1.45);
-    $('cameraPresets').value='perspective';draw();
-  }else if(!pinched&&e.pointerType!=='touch'){
-    // Touch placement waits for release so a second finger can start a pinch.
-    place(pos);
+    const pair=touchPair();
+    panX=gesture.panX+pair.x-gesture.x;
+    panY=gesture.panY+pair.y-gesture.y;
+    if(gesture.distance>0)setZoom(gesture.zoom*pair.distance/gesture.distance);
+    else{gesture.distance=pair.distance;draw();}
+  }else if(!pinched){
+    moveSingle(pos);
   }
 });
 function endGesture(e){
   if(!pointers.has(e.pointerId))return;
-  if(e.type==='pointerup'&&!pinched)place(position(e));
-  pointers.delete(e.pointerId);beginGesture();
+  if(e.type==='pointerup'&&pointers.size===1&&!pinched){
+    const pos=position(e);
+    moveSingle(pos);
+    if(!gesture.moved&&gesture.action==='pan')place(pos);
+  }
+  pointers.delete(e.pointerId);
+  beginGesture();
 }
 for(const event of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(event,endGesture);
 
@@ -412,10 +453,23 @@ function showDetails(open){
   $('problemDetails').hidden=!open;
 }
 $('detailsToggle').addEventListener('click',()=>showDetails($('problemDetails').hidden));
+const panKeys=new Map([
+  ['arrowleft',[1,0]],['a',[1,0]],['arrowright',[-1,0]],['d',[-1,0]],
+  ['arrowup',[0,1]],['w',[0,1]],['arrowdown',[0,-1]],['s',[0,-1]]
+]);
 document.addEventListener('keydown',event=>{
-  if(event.key==='Escape'&&!$('problemDetails').hidden&&!document.querySelector('dialog[open]')){
-    showDetails(false);$('detailsToggle').focus();
+  if(document.querySelector('dialog[open]'))return;
+  if(event.key==='Escape'&&!$('problemDetails').hidden){
+    showDetails(false);$('detailsToggle').focus();return;
   }
+  if(event.defaultPrevented||event.isComposing||event.ctrlKey||event.altKey||event.metaKey)return;
+  const direction=panKeys.get(event.key.toLowerCase());
+  if(!direction||event.target.isContentEditable||event.target.closest?.('input,textarea,select,summary,details[open],#problemDetails'))return;
+  event.preventDefault();
+  // Keys move the viewpoint; dragging pulls the graph with the pointer.
+  const step=event.shiftKey?100:40;
+  panX+=direction[0]*step;panY+=direction[1]*step;
+  draw();
 });
 $('testButton').addEventListener('click',test);
 $('resetButton').addEventListener('click',reset);
@@ -443,7 +497,8 @@ function setZoom(value){
 $('zoomOut').addEventListener('click',()=>setZoom(Number($('zoom').value)-.15));
 $('zoomIn').addEventListener('click',()=>setZoom(Number($('zoom').value)+.15));
 $('cameraPresets').addEventListener('change',()=>{[yaw,pitch]=presets[$('cameraPresets').value];draw();});
-$('cameraReset').addEventListener('click',()=>{[yaw,pitch]=presets.perspective;$('cameraPresets').value='perspective';$('zoom').value=1;draw();});
+$('recenterButton').addEventListener('click',()=>{panX=0;panY=0;draw();});
+$('cameraReset').addEventListener('click',()=>{[yaw,pitch]=presets.perspective;panX=0;panY=0;$('cameraPresets').value='perspective';$('zoom').value=1;draw();});
 for(const id of ['plateOpacity','showGrid','showForces','zoom'])$(id).addEventListener('input',draw);
 $('fullscreenButton').addEventListener('click',async()=>{
   try{
@@ -636,6 +691,7 @@ function describe(){
 }
 function load(id){
   stop();motion='setup';pointers.clear();pinched=false;gesture=null;nativePinchZoom=null;
+  panX=0;panY=0;
   problem=problems.find(p=>String(p.id)===String(id))||problems[0];
   showDetails(false);
   describe();
