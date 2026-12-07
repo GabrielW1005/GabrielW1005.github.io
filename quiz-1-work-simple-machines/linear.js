@@ -2,9 +2,10 @@
 (() => {
   "use strict";
   const C = {
-    ink: "#203d49", muted: "#536d73", teal: "#207b74", tealLight: "#a2d9c8",
-    tealPale: "#d9ebe2", dark: "#34555a", force: "#b45e09",
-    loss: "#a64135", paper: "#fbfaf3", cream: "#f2eddb", grid: "#dfe8df"
+    ink:"#142d60", muted:"#536b95", steel:"#91a7c8", pale:"#dce8fc",
+    white:"#ffffff", panel:"#f4f8ff", blue:"#245de5", shadow:"#163da3",
+    sky:"#8eb4ff", yellow:"#ffda60", gold:"#efba3d", force:"#dc4b59",
+    loss:"#6751ac", lightLoss:"#e3dcfa", black:"#172749"
   };
   const g = 9.8;
   const viewW = 620, viewH = 360;
@@ -48,44 +49,107 @@
   }
   function begin(c, w, h) {
     c.save();
-    c.fillStyle = C.paper; c.fillRect(0, 0, w, h);
     const scale = Math.min(w / viewW, h / viewH);
     c.translate((w - viewW * scale) / 2, (h - viewH * scale) / 2);
-    c.scale(scale, scale); c.lineJoin = "round"; c.lineCap = "round";
-    c.fillStyle = C.grid;
-    for (let x = 12; x < viewW; x += 16)
-      for (let y = 12; y < viewH; y += 16) c.fillRect(x, y, 1.35, 1.35);
+    c.scale(scale, scale);
+    c.lineJoin = "round"; c.lineCap = "round";
+  }
+  function grad(c, x, y, x2, y2, top, bottom) {
+    const fill = c.createLinearGradient(x,y,x2,y2);
+    fill.addColorStop(0,top); fill.addColorStop(1,bottom); return fill;
   }
   function wheel(c, x, y, r, rotation) {
-    disc(c, x, y, r, C.dark, C.ink, 2); disc(c, x, y, r * .63, C.cream);
-    for (let i = 0; i < 3; i++) {
-      const a = rotation + i * Math.PI * 2 / 3;
-      line(c, x, y, x + Math.cos(a) * r * .54, y + Math.sin(a) * r * .54, C.dark, 1.6);
+    const tire=grad(c,x,y-r,x,y+r,"#50648a",C.black);
+    disc(c,x,y,r,tire,C.ink,2.4); disc(c,x,y,r*.72,C.steel,C.ink,1.5);
+    disc(c,x,y,r*.54,C.panel,C.ink,1);
+    for (let i=0;i<4;i++) {
+      const a=rotation+i*Math.PI/2;
+      line(c,x+Math.cos(a)*r*.20,y+Math.sin(a)*r*.20,
+             x+Math.cos(a)*r*.44,y+Math.sin(a)*r*.44,C.muted,2.2);
     }
-    disc(c, x, y, 2.1, C.ink);
+    disc(c,x,y,r*.17,C.yellow,C.ink,1);
   }
-  function ground(c, y) {
-    rect(c, 30, y, 560, 9, C.tealPale); line(c, 30, y, 590, y, C.dark, 2.5);
-    for (let x = 41; x < 590; x += 16) line(c, x, y + 1, x - 7, y + 8, "#90ada5", 1);
+  function bolt(c,x,y,r=2.4) {
+    disc(c,x,y,r,C.pale,C.ink,.9);
+    line(c,x-r*.45,y+r*.45,x+r*.45,y-r*.45,C.muted,.8);
   }
-  function crate(c, x, y, w, h, text) {
-    // Front view with metal corners and a recessed load label.
-    rect(c, x, y, w, h, C.tealLight, C.ink, 2.5);
-    const corner = Math.min(w / 7, 10);
-    rect(c, x + 2, y + 2, corner, h - 4, C.teal);
-    rect(c, x + w - corner - 2, y + 2, corner, h - 4, C.teal);
-    for (const dx of [corner / 2 + 2, w - corner / 2 - 2]) {
-      disc(c, x + dx, y + 5, 1.5, C.cream); disc(c, x + dx, y + h - 5, 1.5, C.cream);
+  function weight(c,x,y,w,h,text) {
+    // Front, right, and top faces of a slotted laboratory mass.
+    const bevel=w*.065, depth=Math.min(12,w*.10), topFace=Math.min(8,h*.16);
+    path(c,[[x,y+bevel],[x+bevel,y],[x+w-bevel,y],[x+w,y+bevel],[x+w,y+h],[x,y+h]],
+      C.ink,2,grad(c,x,y,x,y+h,"#ffe98a",C.yellow));
+    path(c,[[x+bevel,y],[x+bevel+depth,y-topFace],[x+w-bevel+depth,y-topFace],[x+w-bevel,y]],
+      C.ink,1.5,"#fff4be");
+    path(c,[[x+w-bevel,y],[x+w-bevel+depth,y-topFace],[x+w+depth,y+bevel-topFace],
+      [x+w+depth,y+h-topFace],[x+w,y+h],[x+w,y+bevel]],C.ink,1.5,C.gold);
+    line(c,x+bevel+1,y+h*.78,x+w-bevel-1,y+h*.78,C.gold,1.4);
+    if (text) label(c,text,x+w/2,y+h*.45,Math.min(20,h*.56),C.ink,"center",700);
+  }
+  function cart(c,x,y,rotation,scale=1,showMass="") {
+    // Axles, bearing housings, rubber wheels, aluminium chassis, and a ballast tray.
+    c.save(); c.translate(x,y); c.scale(scale,scale);
+    wheel(c,-31,-26,15,rotation); wheel(c,51,-26,15,rotation);
+    path(c,[[-71,-63],[-53,-73],[63,-73],[79,-63],[62,-52],[-69,-52]],C.ink,2,C.sky);
+    path(c,[[-69,-56],[-55,-63],[61,-63],[68,-55],[68,-31],[59,-23],[-58,-23],[-69,-33]],
+      C.ink,2.5,grad(c,0,-63,0,-23,"#4d83fb",C.blue));
+    path(c,[[68,-55],[79,-63],[79,-39],[68,-31]],C.ink,2,C.shadow);
+    path(c,[[-64,-48],[62,-48],[62,-42],[-64,-42]],null,0,C.sky);
+    // The top tray holds a removable slotted mass with a small steel handle.
+    weight(c,-37,-94,64,28,"");
+    c.beginPath(); c.moveTo(-16,-100); c.lineTo(-16,-106);
+    c.quadraticCurveTo(-16,-112,-10,-112); c.lineTo(3,-112);
+    c.quadraticCurveTo(9,-112,9,-106); c.lineTo(9,-100);
+    c.strokeStyle=C.ink; c.lineWidth=4.8; c.stroke();
+    rect(c,-82,-43,13,7,C.steel,C.ink,1.4);
+    rect(c,-88,-49,7,18,C.black,C.ink,1.2);
+    path(c,[[68,-46],[83,-46],[87,-43],[87,-38],[68,-38]],C.ink,1.5,C.steel);
+    disc(c,80,-42,2.5,C.panel,C.ink,1);
+    for (const ax of [-43,43]) {
+      path(c,[[ax-12,-32],[ax+12,-32],[ax+9,-17],[ax-9,-17]],C.ink,1.5,C.shadow);
+      wheel(c,ax,-14,14,rotation);
     }
-    if (text) {
-      const textW = Math.min(w - 2 * corner - 9, 60);
-      rect(c, x + (w - textW) / 2, y + h / 2 - 11, textW, 22, "#e9f5e8", C.dark, 1);
-      label(c, text, x + w / 2, y + h / 2 + 1, Math.min(14, textW / 3.3), C.ink, "center", 700);
+    bolt(c,-59,-53); bolt(c,57,-53);
+    // Two side slots make the extruded profile of the rail cart visible.
+    if(showMass) {
+      rect(c,-23,-43,46,15,C.panel,C.ink,1);
+      label(c,showMass,0,-35,12,C.ink,"center",700);
+    } else {
+      line(c,-20,-34,20,-34,C.shadow,2.5); line(c,-17,-29,17,-29,C.shadow,1.4);
+    }
+    c.restore();
+  }
+  function steelTrack(c,y,start,end,details) {
+    const left=12,right=599;
+    for (const x of [56,530]) {
+      path(c,[[x+7,y+17],[x+24,y+17],[x+29,y+38],[x+3,y+38]],C.ink,1.7,C.steel);
+      rect(c,x-3,y+36,39,6,C.ink);
+    }
+    path(c,[[left,y],[left+12,y-8],[right+8,y-8],[right,y]],C.ink,1.6,C.pale);
+    rect(c,left,y,right-left,23,grad(c,0,y,0,y+23,C.panel,C.steel),C.ink,1.8);
+    for(let m=0;m<=60;m++) {
+      const tx=start+(end-start)*m/60;
+      const major=m%10===0;
+      line(c,tx,y+1,tx,y+(major?12:m%5===0?9:6),major?C.ink:C.muted,major?1.6:1);
+    }
+    line(c,left+4,y+18,right-4,y+18,C.muted,1);
+    for(let m=0;m<=6;m++) {
+      if(details || m===0 || m===6) {
+        const tx=start+(end-start)*m/6;
+        label(c,m+" m",tx,y+40,15,C.ink,"center",650);
+      }
     }
   }
-  function trialLegend(c, text, x = 32, y = 29, color = C.force) {
-    arrow(c, x, y, x + 24, y, color, 3.5, 8);
-    label(c, text, x + 32, y, 15, C.ink);
+  function carrier(c,x,y,rot,showMass) {
+    c.save(); c.translate(x,y);
+    wheel(c,-47,-11,11,rot); wheel(c,45,-11,11,rot);
+    path(c,[[-67,-28],[57,-28],[67,-22],[59,-17],[-59,-17]],C.ink,2,C.blue);
+    line(c,-40,-30,30,-58,C.ink,8); line(c,30,-30,-40,-58,C.ink,8);
+    line(c,-40,-30,30,-58,C.sky,4); line(c,30,-30,-40,-58,C.sky,4);
+    bolt(c,-5,-44,3.5);
+    path(c,[[-54,-62],[42,-62],[53,-68],[-43,-68]],C.ink,1.8,C.sky);
+    rect(c,-54,-62,96,6,C.blue,C.ink,1.6);
+    weight(c,-38,-106,68,41,showMass);
+    c.restore();
   }
 
   const workD = 6, cartM = 12, carryV = 1.5;
@@ -96,56 +160,40 @@
     const x = mode === "push" ? .5 * (F / cartM) * t * t : mode === "carry" ? carryV * t : 0;
     return {mode, F, T, t, x, W: mode === "push" ? F * x : 0};
   }
-  function cart(c, x, y, rot, carry, loadText) {
-    c.save(); c.translate(x, y);
-    wheel(c, -28, -9, 9, rot); wheel(c, 28, -9, 9, rot);
-    path(c, [[-48,-23],[44,-23],[49,-18],[43,-13],[-46,-13]], C.ink, 2, C.teal);
-    if (!carry) { crate(c, -40, -63, 80, 39, loadText); }
-    else {
-      rect(c, -33, -43, 66, 7, C.cream, C.ink);
-      rect(c, -21, -35, 7, 12, C.dark); rect(c, 14, -35, 7, 12, C.dark);
-      crate(c, -32, -80, 64, 36, "");
-    }
-    c.restore();
-  }
-  function drawWork(c, w, h, p, t) {
-    const s = workState(p, t);
-    begin(c, w, h);
-    const start = 98, finish = 484, floor = 234, held = s.mode === "hold", push = s.mode === "push";
-    const x = held ? 294 : start + (finish - start) * s.x / workD;
-    const stageLabel = push ? "12 kg cart on a smooth, level track" :
-      (held ? "Load held at a fixed height" : "Load carried level at 1.5 m/s");
-    trialLegend(c, push ? "Applied force" : "Upward support force");
-    label(c, stageLabel, 32, 61, 16, C.muted);
-    ground(c, floor);
-    if (s.x > .3) {
-      c.save(); c.globalAlpha = .26; cart(c, start, floor, 0, !push, push ? "12 kg" : ""); c.restore();
-    }
-    cart(c, x, floor, s.x / .14, !push, push ? "12 kg" : "");
-    if (push) {
-      const len = 26 + 3 * s.F, ax = x + 37, ay = floor - 45;
-      arrow(c, ax, ay, ax + len, ay, C.force);
-      label(c, format(s.F) + " N", ax + len / 2, ay - 20, 18, C.force, "center", 700);
+  function drawWork(c,w,h,p,t,opts={}) {
+    const s=workState(p,t), details=!!opts.details;
+    begin(c,w,h);
+    const start=139,end=441,floor=228,held=s.mode==="hold",push=s.mode==="push";
+    const x=held?304:start+(end-start)*s.x/workD;
+    // The plotted coordinate is the axle midpoint, calibrated to the ruler below it.
+    steelTrack(c,floor,start,end,details);
+    const rot=s.x*(end-start)/workD/14;
+    if(push) cart(c,x,floor,rot,1.13,details?"12 kg":"");
+    else carrier(c,x,floor,rot,"");
+    if(push) {
+      // Vector at the front attachment, directed along the level rail.
+      const ax=x+92, ay=floor-47, len=31+2.2*s.F;
+      arrow(c,ax,ay,ax+len,ay,C.force,5,14);
+      arrow(c,35,36,64,36,C.force,4,10);
+      label(c,details?"Applied push · "+format(s.F)+" N":"Applied push",77,36,18,C.force,"left",700);
     } else {
-      // Draw at the load itself. The support force acts upward at its underside.
-      const ay = floor - 44, len = 31 + 2.7 * s.F;
-      arrow(c, x, ay, x, ay - len, C.force);
-      label(c, format(s.F) + " N", x + 11, ay - len - 6, 17, C.force, "left", 700);
+      const ay=floor-62, len=79+1.7*s.F;
+      arrow(c,x,ay,x,ay-len,C.force,5,13);
+      label(c,details?"Support · "+format(s.F)+" N":"Support",x+12,ay-len,18,C.force,"left",700);
     }
-    if (held) {
-      dash(c, x, floor + 12, x, 291); line(c, x - 9, 287, x + 9, 287, C.teal, 2.5);
-      label(c, "Position stays fixed", x, 313, 17, C.ink, "center");
+    const axisY=300;
+    if(held) {
+      dash(c,x,floor+24,x,axisY-7,C.blue);
+      path(c,[[x,axisY-8],[x-6,axisY],[x+6,axisY]],null,0,C.blue);
+      label(c,"Fixed position",x,axisY+19,18,C.ink,"center",700);
     } else {
-      const ry = 277;
-      line(c, start, ry, finish, ry, C.muted, 1.5);
-      for (let i = 0; i <= workD; i++) {
-        const tx = start + (finish - start) * i / workD;
-        line(c, tx, ry - 5, tx, ry + 5, C.muted, 1.5);
-        label(c, String(i), tx, ry + 20, 14, C.muted, "center");
-      }
-      dash(c, x, floor + 10, x, ry - 8, C.teal);
-      path(c, [[x, ry-2],[x-5, ry-11],[x+5, ry-11]], null, 0, C.teal);
-      label(c, "Position along track (m)", (start + finish)/2, 325, 16, C.ink, "center");
+      dash(c,start,floor+52,start,axisY+4,C.steel);
+      dash(c,end,floor+52,end,axisY+4,C.steel);
+      line(c,start,axisY,end,axisY,C.steel,1.4);
+      if(s.x>.05) arrow(c,start,axisY,x,axisY,C.blue,4.5,11);
+      disc(c,start,axisY,4.5,C.yellow,C.ink,1.4);
+      disc(c,x,axisY,4.5,C.blue,C.ink,1);
+      label(c,details?"Displacement · "+format(s.x,2)+" m":"Displacement",(start+end)/2,axisY+24,18,C.ink,"center",700);
     }
     c.restore();
   }
@@ -155,51 +203,58 @@
     const a = 2 * riseLift / (T * T), y = .5 * a * t * t, v = a * t, F = m * (g + a);
     return {m, T, t, y, v, F, U: m * g * y, K: .5 * m * v * v, W: F * y};
   }
-  function drawLift(c, w, h, p, t) {
-    const s = liftState(p, t);
-    begin(c, w, h);
-    const cx = 181, zero = 276, span = 127, y = zero - span * s.y / riseLift;
-    // A fixed overhead shaft and drum, with unspooling cable and a level load.
-    rect(c, 66, 36, 223, 12, C.tealPale, C.dark, 2);
-    for (let x = 76; x < 283; x += 22) line(c, x, 47, x + 12, 36, C.muted, 1.25);
-    rect(c, cx - 19, 49, 38, 10, C.dark);
-    disc(c, cx - 10, 67, 15, C.teal, C.ink, 2);
-    disc(c, cx - 10, 67, 9, C.tealLight, C.ink, 1);
-    const drumAngle = -s.y / .10;
-    for (let i = 0; i < 3; i++) {
-      const a = drumAngle + i * 2 * Math.PI / 3;
-      line(c, cx - 10, 67, cx - 10 + 7 * Math.cos(a), 67 + 7 * Math.sin(a), C.ink, 1.5);
+  function drawLift(c,w,h,p,t,opts={}) {
+    const s=liftState(p,t),details=!!opts.details;
+    begin(c,w,h);
+    const cx=191, zero=291, rise=122, y=zero-rise*s.y/riseLift;
+    // A portal frame with a trolley motor and a winding drum above the load.
+    path(c,[[30,25],[42,17],[325,17],[314,25]],C.ink,1.8,C.sky);
+    rect(c,30,25,284,14,C.blue,C.ink,2);
+    rect(c,37,39,13,262,C.pale,C.ink,1.7);
+    line(c,42,43,42,294,C.steel,2);
+    path(c,[[49,39],[80,39],[49,73]],C.ink,1.8,C.sky);
+    rect(c,28,299,33,7,C.ink);
+    for(const bx of [38,301]) bolt(c,bx,31);
+    rect(c,cx-52,43,79,18,C.steel,C.ink,1.8);
+    for(const dx of [-37,15]) disc(c,cx+dx,42,7,C.black,C.ink,1.3);
+    // The motor shaft drives the drum. Its rim moves upward on the cable side.
+    path(c,[[cx-49,57],[cx-14,57],[cx-7,65],[cx-7,83],[cx-43,83],[cx-52,77]],C.ink,2,C.blue);
+    for(let i=0;i<4;i++) line(c,cx-45+i*6,63,cx-45+i*6,76,C.sky,2);
+    const drumX=cx-1, drumY=75;
+    wheel(c,drumX,drumY,18,-s.y/.10);
+    const cableX=drumX+17;
+    line(c,cableX,drumY,cableX,y-77,C.ink,3);
+    disc(c,cableX,y-76,4.8,C.yellow,C.ink,1.6);
+    path(c,[[cx-39,y-49],[cableX,y-72],[cx+43,y-50]],C.ink,2.7);
+    weight(c,cx-49,y-45,94,45,details?format(s.m)+" kg":"");
+    const wr=44,tr=wr*s.F/(s.m*g);
+    arrow(c,cx+47,y-45,cx+47,y-45-tr,C.force,4.5,12);
+    arrow(c,cx-49,y-22,cx-49,y-22+wr,C.ink,4.5,12);
+    const meterX=294;
+    line(c,meterX,zero-rise,meterX,zero,C.muted,1.8);
+    for(let i=0;i<=6;i++) {
+      if(!details && i%6!==0)continue;
+      const ty=zero-rise*i/6;
+      line(c,meterX-(i%2===0?6:3),ty,meterX+4,ty,C.muted,1.5);
+      if(i%2===0)label(c,i/2+" m",meterX+9,ty,15,C.muted,"left",650);
     }
-    line(c, cx + 4, 67, cx + 4, y - 59, C.ink, 2.4);
-    disc(c, cx + 4, y - 59, 4.5, C.cream, C.ink, 2);
-    path(c, [[cx - 32, y - 40], [cx + 4, y - 55], [cx + 35, y - 40]], C.ink, 2);
-    crate(c, cx - 42, y - 40, 84, 40, format(s.m) + " kg");
-    // Arrow lengths share a scale for the two forces acting on this load.
-    const weightLen = 42, tensionLen = weightLen * s.F / (s.m * g);
-    arrow(c, cx + 42, y - 35, cx + 42, y - 35 - tensionLen, C.force, 3.6);
-    arrow(c, cx - 47, y - 20, cx - 47, y - 20 + weightLen, C.ink, 3.2);
-    ground(c, zero + 28);
-    const ticksX = 302;
-    line(c, ticksX, zero - span, ticksX, zero, C.muted, 1.25);
-    for (let i = 0; i <= 3; i++) {
-      const ty = zero - span * i / 3;
-      line(c, ticksX - 5, ty, ticksX + 5, ty, C.muted, 1.25);
-      label(c, i + " m", ticksX + 10, ty, 13, C.muted);
-    }
-    dash(c, cx + 44, y, ticksX - 6, y, C.teal);
-    label(c, "Forces on the load", 68, 333, 14, C.muted);
-    arrow(c, 217, 340, 217, 322, C.force, 3, 6);
-    label(c, "cable", 229, 333, 14, C.force);
-    arrow(c, 292, 323, 292, 341, C.ink, 3, 6);
-    label(c, "gravity", 306, 333, 14, C.ink);
-    label(c, "Energy gained", 375, 66, 22, C.ink, "left", 700);
-    const endWork = s.F * riseLift;
-    [[s.U, "Gravitational potential", C.teal], [s.K, "Kinetic", C.force]].forEach(([val, name, color], i) => {
-      const top = 113 + i * 85;
-      label(c, name, 375, top, 15, C.muted);
-      rect(c, 375, top + 16, 193, 9, C.grid);
-      rect(c, 375, top + 16, 193 * val / endWork, 9, color);
-      label(c, format(val, 2) + " J", 375, top + 43, 18, C.ink, "left", 700);
+    dash(c,cx+59,y,meterX-6,y,C.steel);
+    path(c,[[meterX-3,y],[meterX-10,y-4],[meterX-10,y+4]],null,0,C.blue);
+    arrow(c,90,333,90,314,C.force,3.5,8); label(c,"Cable pull",102,323,17,C.force,"left",700);
+    arrow(c,215,314,215,333,C.ink,3.5,8); label(c,"Weight",226,323,17,C.ink,"left",700);
+
+    const left=371,barWidth=221;
+    label(c,"Energy gained",left,81,23,C.ink,"left",700);
+    const full=s.F*riseLift, bars=[
+      [s.U,"Gravitational potential",C.blue],
+      [s.K,"Kinetic",C.gold]
+    ];
+    bars.forEach(([val,name,color],i)=>{
+      const top=125+i*76;
+      label(c,name,left,top,17,C.ink,"left",650);
+      rect(c,left,top+15,barWidth,14,C.pale,C.steel,1);
+      if(val>0)rect(c,left+1,top+16,(barWidth-2)*val/full,12,color);
+      if(details) label(c,format(val,2)+" J",left+barWidth,top+46,15,C.muted,"right",650);
     });
     c.restore();
   }
@@ -213,69 +268,84 @@
     const F = lift + friction;
     return {L, mu, T, d, theta, F, friction, out:lift*d, loss:friction*d, efficiency:100*lift/F};
   }
-  function drawRamp(c, w, h, p, t, rough) {
-    const s = rampState(p, t, rough);
-    begin(c, w, h);
-    const sx = 80, sy = 251, scale = 86, ex = sx + Math.cos(s.theta) * s.L * scale;
-    const ey = sy - rampH * scale;
-    trialLegend(c, "Applied pull");
-    if (rough) {
-      arrow(c, 219, 29, 195, 29, C.loss, 3.5, 8);
-      label(c, "Sliding friction", 230, 29, 15, C.ink);
+  function drawRamp(c,w,h,p,t,rough,opts={}) {
+    const s=rampState(p,t,rough),details=!!opts.details;
+    begin(c,w,h);
+    const unit=86, run=Math.cos(s.theta)*s.L*unit, sy=257;
+    const sx=300-run/2, ex=sx+run, ey=sy-rampH*unit;
+    const rail=9;
+    // The test rig has an open triangulated frame and a yellow top edge.
+    const lead=42, cs=Math.cos(s.theta), sn=Math.sin(s.theta);
+    const leadX=sx-lead*cs, leadY=sy+lead*sn, outX=ex+lead*cs, outY=ey-lead*sn;
+    line(c,14,sy+31,603,sy+31,C.steel,2);
+    const n=Math.max(3,Math.round(run/53)), dx=run/n;
+    for(let i=0;i<n;i++) {
+      const x0=sx+i*dx,x1=x0+dx,top=sy-Math.tan(s.theta)*(x0-sx);
+      const nextTop=sy-Math.tan(s.theta)*(x1-sx);
+      if(i>0)line(c,x0,top+5,x0,sy+5,C.steel,4.2);
+      line(c,x0+2,sy+5,x1-1,nextTop+7,C.sky,4);
     }
-    label(c, rough ? "Sled moving uphill at constant speed" : "Cart moving uphill at constant speed", 32, 60, 16, C.muted);
-    ground(c, sy + 6);
-    path(c, [[sx,sy],[ex,ey],[ex,sy+5],[sx,sy+5]], C.dark, 1.8, "#e0e7dc");
-    for (let bx = sx + 35; bx < ex; bx += 36) {
-      const by = sy - Math.tan(s.theta) * (bx - sx);
-      line(c, bx, by + 4, bx, sy + 4, "#9aafa3", 1);
+    rect(c,sx-3,sy+3,run+45,6,C.muted,C.ink,1.2);
+    for(const px of [sx+4,ex+22]) {
+      rect(c,px,sy+9,7,20,C.steel,C.ink,1.2);
+      rect(c,px-4,sy+27,15,5,C.ink);
     }
-    path(c, [[ex,ey],[ex+24,ey],[ex+24,sy+5],[ex,sy+5]], C.dark, 1.5, C.tealPale);
-    line(c, sx, sy, ex, ey, C.ink, 3);
-    if (rough && s.mu > .005) {
-      // Show the surface texture at equal intervals measured along the ramp.
-      const grit = 14 - 14 * s.mu;
-      for (let along = 5; along < s.L * scale - 3; along += grit) {
-        const gx = sx + along * Math.cos(s.theta), gy = sy - along * Math.sin(s.theta);
-        line(c, gx - 1.5, gy + 1, gx + 1, gy - 1.5, C.loss, 1.1);
+    // Short lead-in and overrun rails support both wheels past the calibrated endpoints.
+    path(c,[[leadX,leadY],[sx,sy],[sx,sy+rail],[leadX,leadY+rail]],C.ink,1.5,C.sky);
+    path(c,[[ex,ey],[outX,outY],[outX+9,outY],[outX+9,outY+rail],[ex,ey+rail]],C.ink,1.5,C.sky);
+    line(c,outX+3,outY+rail,outX+3,sy+2,C.steel,3);
+    path(c,[[sx-1,sy],[ex,ey],[ex+40,ey],[ex+40,ey+rail],[ex+1,ey+rail],[sx-1,sy+rail]],
+      C.ink,1.8,C.blue);
+    line(c,sx,sy,ex,ey,rough?C.loss:C.yellow,2.5);
+    for(const [markX,markY] of [[sx,sy],[ex,ey]]) {
+      line(c,markX,markY+2,markX,markY+rail-1,C.yellow,3);
+    }
+    for(const px of [ex+3,ex+33]) {
+      rect(c,px,ey+rail+1,5,sy-ey-rail+2,C.steel,C.ink,1);
+      rect(c,px-4,sy+7,14,5,C.ink);
+    }
+    if(rough && s.mu>0) {
+      const pitch=18-18*s.mu;
+      for(let a=6;a<s.L*unit-3;a+=pitch) {
+        const gx=sx+a*Math.cos(s.theta), gy=sy-a*Math.sin(s.theta);
+        line(c,gx-1.2,gy+1,gx+1.6,gy-1.3,C.loss,1.6);
       }
     }
-    const vx = sx + s.d * scale * Math.cos(s.theta), vy = sy - s.d * scale * Math.sin(s.theta);
-    c.save(); c.translate(vx, vy); c.rotate(-s.theta);
-    if (rough) {
-      path(c, [[-36,-9],[30,-9],[38,-14],[34,-4],[27,-1],[-34,-1]], C.ink, 2, C.cream);
-      crate(c, -26, -40, 52, 30, "6 kg");
-    } else {
-      wheel(c, -18, -6, 6, s.d / .07); wheel(c, 18, -6, 6, s.d / .07);
-      rect(c, -34, -15, 68, 6, C.teal, C.ink, 1.5);
-      crate(c, -25, -44, 50, 29, "6 kg");
-    }
-    // Both arrows use the same scale in the friction experiment.
-    const fy = -27, forceScale = 1.6;
-    arrow(c, 24, fy, 24 + s.F * forceScale, fy, C.force, 3.7, 8);
-    if (rough && s.friction > .01) arrow(c, -24, -15, -24 - s.friction * forceScale, -15, C.loss, 3.5, 8);
+    // The solid cargo and the arrow both rotate onto the true slope of the rail.
+    const vx=sx+s.d*unit*Math.cos(s.theta),vy=sy-s.d*unit*Math.sin(s.theta);
+    c.save();c.translate(vx,vy);c.rotate(-s.theta);
+    if(rough) {
+      path(c,[[-49,-12],[39,-12],[51,-20],[47,-8],[38,-1],[-48,-1],[-54,-5]],
+        C.ink,2.3,C.blue);
+      weight(c,-35,-48,64,34,details?"6 kg":"");
+      line(c,-33,-3,38,-3,C.loss,2.8);
+    } else { cart(c,0,0,s.d*unit/(14*.67),.67,details?"6 kg":""); }
+    const tail=rough?37:52, fy=rough?-27:-29, forceScale=1.55;
+    arrow(c,tail,fy,tail+s.F*forceScale,fy,C.force,4.4,10);
+    if(rough && s.friction>.005)arrow(c,-38,-12,-38-s.friction*forceScale,-12,C.loss,4.4,10);
     c.restore();
-    const dimX = ex + 43;
-    line(c, dimX, ey, dimX, sy, C.muted, 1.5);
-    line(c, dimX-4,ey,dimX+4,ey,C.muted,1.5);
-    line(c, dimX-4,sy,dimX+4,sy,C.muted,1.5);
-    label(c, "1.2 m", dimX + 7, (ey+sy)/2, 14, C.ink);
-    const dy = 35, midX=(sx+ex)/2, midY=(sy+ey)/2;
-    dash(c, sx, sy+10, sx, sy+dy+2, "#98a79f");
-    dash(c, ex, ey+4, ex, ey+dy+2, "#98a79f");
-    c.save(); c.translate(midX,midY+dy); c.rotate(-s.theta);
-    const half = scale*s.L/2;
-    line(c,-half,0,half,0,C.muted,1.3);
-    for (const sign of [-1,1]) line(c,sign*half,-4,sign*half,4,C.muted,1.3);
-    rect(c, -35, -10, 70, 20, C.paper);
-    label(c,format(s.L,1)+" m",0,0,15,C.ink,"center",650); c.restore();
-    label(c, "Pull", 40, 320, 14, C.muted);
-    label(c, format(s.F,1) + " N", 79, 320, 20, C.force, "left", 720);
-    label(c, rough ? "Sliding friction" : "Load weight", 198, 320, 14, C.muted);
-    label(c, format(rough ? s.friction : rampM*g,1) + " N", rough?308:289, 320, 20, rough?C.loss:C.ink, "left", 720);
-    if (rough) {
-      label(c, "Input work", 417, 320, 14, C.muted);
-      label(c, format(s.F*s.d,1) + " J", 496, 320, 20, C.ink, "left", 700);
+    // Show the distance through which the load rises and the path along the rail.
+    const dimX=ex+58;
+    line(c,dimX,ey,dimX,sy,C.muted,1.5);
+    line(c,dimX-4,ey,dimX+4,ey,C.muted,1.5);
+    line(c,dimX-4,sy,dimX+4,sy,C.muted,1.5);
+    label(c,"1.2 m",Math.min(dimX+7,572),(ey+sy)/2,15,C.ink,"left",650);
+    const dy=35;
+    if(details) { dash(c,sx,sy+12,sx,sy+dy+1,C.steel); dash(c,ex,ey+3,ex,ey+dy+1,C.steel); }
+    c.save();c.translate((sx+ex)/2,(sy+ey)/2+dy);c.rotate(-s.theta);
+    line(c,-s.L*unit/2,0,s.L*unit/2,0,C.muted,1.5);
+    for(const side of [-1,1])line(c,side*s.L*unit/2,-4,side*s.L*unit/2,4,C.muted,1.5);
+    rect(c,-26,-9,52,18,C.white);
+    label(c,format(s.L,1)+" m",0,0,16,C.ink,"center",700);c.restore();
+    arrow(c,35,36,64,36,C.force,4,10);
+    label(c,details?"Pull · "+format(s.F,1)+" N":"Applied pull",77,36,18,C.force,"left",700);
+    if(rough) {
+      arrow(c,270,36,241,36,C.loss,4,10);
+      label(c,details?"Friction · "+format(s.friction,1)+" N":"Sliding friction",281,36,18,C.loss,"left",700);
+    }
+    if(details) {
+      label(c,rough?"Input work":"Load weight",31,326,16,C.muted);
+      label(c,rough?format(s.F*s.d,1)+" J":format(rampM*g,1)+" N",136,326,18,C.ink,"left",700);
     }
     c.restore();
   }
@@ -318,7 +388,7 @@
         return rough ? [{label:"Useful work",value:format(s.out,1)+" J"},{label:"Friction loss",value:format(s.loss,1)+" J"},{label:"Efficiency in motion",value:format(s.efficiency,1)+"%"}] :
           [{label:"Ideal advantage",value:format(s.L/rampH,2)+"×"},{label:"Work by pull",value:format(s.F*s.d,1)+" J"},{label:"Height gained",value:format(s.d*Math.sin(s.theta),2)+" m"}];
       },
-      draw:(c,w,h,p,t)=>drawRamp(c,w,h,p,t,rough)
+      draw:(c,w,h,p,t,opts)=>drawRamp(c,w,h,p,t,rough,opts)
     };
   };
 })();

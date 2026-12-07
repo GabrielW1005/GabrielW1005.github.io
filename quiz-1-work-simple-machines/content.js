@@ -6,7 +6,7 @@ window.QContent = {
       preset: { mode: 'push', force: 12 },
       idea: 'A force transfers energy when an object moves along or against that force. Only the part of the force parallel to the displacement counts.',
       formula: 'W = F<sub>parallel</sub> × d',
-      prompt: 'Run the push trial. Pause twice. As the cart travels farther, what happens to the work done by the applied force?',
+      prompt: 'Run the cart and turn on Readings. Pause twice. How does the work done by the push change as the cart travels farther?',
       hints: ['Trace the force arrow and the path of the cart with two fingers. Which way does each point?', 'Switch to the carry trial. The support force points up while the load travels horizontally. How much of that support force points forward?'],
       example: 'A 12 N horizontal pull moves a cart 6 m in the same direction. Work = 12 N × 6 m = 72 N·m = 72 J. One newton-meter of work is one joule.'
     },
@@ -149,7 +149,7 @@ window.QContent = {
       n: 6, title: 'Build a force comparison', topic: 'Mechanical advantage', kind: 'pulley',
       preset: { rig: 'moving' },
       idea: 'Mechanical advantage describes how many times as large one force is as another. Identify who acts on the machine and what the machine acts on.',
-      prompt: 'Point to where your hand would pull and where the rope supports the load. Which readings have matching units?',
+      prompt: 'Turn on Readings. Compare the load marked in newtons with the pull force. How many times as large is one force as the other?',
       hints: ['A ratio comparing two forces should have no units left over. Examine the units of the worksheet choices.', 'The numerator is the force the machine delivers. What corresponding measurement would describe what the operator supplies?'],
       example: 'A 12 cm image represents a 4 cm object. The ratio 12 cm ÷ 4 cm = 3 tells how many times larger the image is. Use the same comparison idea for a machine.'
     },
