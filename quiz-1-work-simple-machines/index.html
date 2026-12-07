@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#123c40">
+<title>Quiz 1 Review — Work and Simple Machines</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="mast">
+  <div class="mark" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none"><path d="M6 36h36M9 30l28-15" stroke="currentColor" stroke-linecap="round" stroke-width="3.5"/><path d="m19 34 5-11 6 11z" fill="#ffbc66"/><circle cx="11.5" cy="22" r="4.5" fill="currentColor"/><path d="M36 5v7m-3-3 3 3 3-3" stroke="#ffbc66" stroke-linecap="round" stroke-width="2.4"/></svg></div>
+  <div class="mast-name"><span class="discipline">Grade 8 <i></i> Physical Science</span><h1><span>Quiz 1 Review</span> <em>/</em> Work and Simple Machines</h1></div>
+  <div class="mast-actions"><button id="share" class="head-button" title="Copy a link to this slide" aria-label="Share this slide"><i data-icon="link"></i><span>Share slide</span></button><button id="fullscreen" class="head-button square" aria-label="Enter full screen" title="Full screen"><i data-icon="expand"></i></button></div>
+</header>
+<div class="workspace">
+  <nav class="modebar" aria-label="Review mode">
+    <div class="mode-switch"><button id="lessons"><i data-icon="slides"></i><span>Class slides</span></button><button id="practice"><i data-icon="bulb"></i><span>Problem coach</span></button></div>
+    <button id="contents" class="outline" aria-label="Contents"><i data-icon="grid"></i><span>Contents</span></button>
+  </nav>
+  <div class="smallnav" aria-label="Slide views"><button id="view-lab">Simulation</button><button id="view-guide">Slide guide</button></div>
+  <main class="spread">
+    <section class="bench" aria-labelledby="sim-title">
+      <div class="bench-head"><div><div class="kicker"><span class="signal"></span>Interactive simulation</div><h2 id="sim-title"></h2></div><button class="quiet" id="notes" title="Model and assumptions" aria-label="Model and assumptions"><i data-icon="info"></i><span>Model notes</span></button></div>
+      <div id="machine-picker" class="picker" hidden><label for="machine">Explore a machine</label><select id="machine"></select></div>
+      <div class="stage" id="stage"><canvas id="diagram" role="img"></canvas></div>
+      <div class="readouts" id="readouts" aria-label="Simulation measurements"></div>
+      <div class="sim-tray"><div id="parameters" class="parameters"></div>
+        <div class="playback"><button id="play" class="play"><i data-icon="play"></i><span>Run</span></button><button id="restart" class="icon-button" title="Reset time" aria-label="Reset time"><i data-icon="reset"></i></button><label class="time-track"><span class="sr">Simulation time</span><input id="time" type="range" min="0" max="1000" value="0" step="1"></label><output id="time-out" for="time">0.0 s</output></div>
+      </div>
+    </section>
+    <aside class="guide" aria-labelledby="slide-title">
+      <div class="guide-head"><div class="chapter"><span id="count"></span><span id="topic"></span></div><h2 id="slide-title" tabindex="-1"></h2><p id="idea"></p><div id="formula" class="formula" hidden></div></div>
+      <div class="guide-tips"><div class="tip-tabs" role="tablist" aria-label="Slide guidance"><button role="tab" id="prompt-tab" aria-controls="advice">Discuss</button><button role="tab" id="hints-tab" aria-controls="advice">Hints</button><button role="tab" id="example-tab" aria-controls="advice">Example</button></div>
+        <div class="advice" id="advice" role="tabpanel"><div class="advice-heading"><span class="advice-icon" id="advice-icon"></span><h3 id="advice-title"></h3></div><p id="advice-text"></p><button id="tip-action" class="text-button" hidden></button></div>
+      </div>
+    </aside>
+  </main>
+  <footer class="foot"><span id="part-tag"></span><div class="nav-actions"><button id="prev" class="outline"><i data-icon="left"></i>Back</button><span id="position"></span><button id="next" class="primary">Next<i data-icon="right"></i></button></div></footer>
+</div>
+<dialog id="dialog"><div class="dialog-head"><h2 id="dialog-title"></h2><button class="icon-button" id="close" aria-label="Close dialog"><i data-icon="close"></i></button></div><div id="dialog-body"></div></dialog>
+<div id="status" class="sr" role="status"></div>
+<script>window.QSim={};</script>
+<script src="linear.js"></script><script src="machines.js"></script><script src="content.js"></script><script src="app.js"></script>
+</body>
+</html>
