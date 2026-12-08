@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#faf7ef"><title>Dominant and recessive alleles · Mythic Hatchery</title>
+<link rel="stylesheet" href="./guide.css">
+</head>
+<body>
+<div class="guide">
+  <header>
+    <a href="../?v=5" class="brand"><span aria-hidden="true">✦</span> Mythic Hatchery</a>
+    <nav aria-label="Activities"><a href="../?v=5">Breeding game</a><a id="family" href="../family/?v=5">Family Lab</a><button id="full" type="button" aria-label="Enter fullscreen" title="Fullscreen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button></nav>
+  </header>
+  <main>
+    <div class="intro">
+      <h1>Dominant and recessive alleles</h1>
+      <p>An <strong>allele</strong> is a version of a gene. Each baby inherits one allele from each parent.</p>
+    </div>
+    <table aria-label="Alleles, visible traits, and genotypes for all three fantasy animals">
+      <colgroup><col class="first"><col><col></colgroup>
+      <thead><tr>
+        <th scope="col" class="animal-header">Animal</th>
+        <th scope="col" class="dominant"><strong>Dominant allele</strong><span>Uppercase · One copy is enough</span></th>
+        <th scope="col" class="recessive"><strong>Recessive allele</strong><span>Lowercase · Two copies needed</span></th>
+      </tr></thead>
+      <tbody>
+        <tr data-species="drake">
+          <th scope="row"><span>Sunscale Drake</span><small>Scale color</small></th>
+          <td class="dominant"><div class="feature"><span class="art" data-variant="dominant"></span><div><b class="letter" aria-label="uppercase G">G</b><strong>Golden scales</strong><small><b>GG</b> or <b>Gg</b></small></div></div></td>
+          <td class="recessive"><div class="feature"><span class="art" data-variant="recessive"></span><div><b class="letter" aria-label="lowercase g">g</b><strong>Silver scales</strong><small><b>gg</b></small></div></div></td>
+        </tr>
+        <tr data-species="jackalope">
+          <th scope="row"><span>Bramble Jackalope</span><small>Antler shape</small></th>
+          <td class="dominant"><div class="feature"><span class="art" data-variant="dominant"></span><div><b class="letter" aria-label="uppercase B">B</b><strong>Branched antlers</strong><small><b>BB</b> or <b>Bb</b></small></div></div></td>
+          <td class="recessive"><div class="feature"><span class="art" data-variant="recessive"></span><div><b class="letter" aria-label="lowercase b">b</b><strong>Smooth antlers <em>(unbranched)</em></strong><small><b>bb</b></small></div></div></td>
+        </tr>
+        <tr data-species="griffin">
+          <th scope="row"><span>Cloudspire Griffin</span><small>Feather crest</small></th>
+          <td class="dominant"><div class="feature"><span class="art" data-variant="dominant"></span><div><b class="letter" aria-label="uppercase C">C</b><strong>Crested crown <em>(raised feathers)</em></strong><small><b>CC</b> or <b>Cc</b></small></div></div></td>
+          <td class="recessive"><div class="feature"><span class="art" data-variant="recessive"></span><div><b class="letter" aria-label="lowercase c">c</b><strong>Smooth crown <em>(no crest)</em></strong><small><b>cc</b></small></div></div></td>
+        </tr>
+      </tbody>
+    </table>
+    <p class="example"><strong>Why is a <b>Gg</b> drake golden?</strong> Its <b>G</b> allele gives it golden scales. It can pass either <b>G</b> or <b>g</b> to a baby.</p>
+  </main>
+</div>
+<script src="../creatures.js?v=3"></script>
+<script>
+for (const row of document.querySelectorAll('tr[data-species]')) {
+  for (const frame of row.querySelectorAll('.art')) {
+    frame.innerHTML = window.creatureArt({species: row.dataset.species, variant: frame.dataset.variant, view: 'trait'});
+  }
+}
+const full = document.getElementById('full');
+if (!document.fullscreenEnabled) full.hidden = true;
+full.addEventListener('click', () => {
+  const action = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+  action.catch(() => {});
+});
+document.addEventListener('fullscreenchange', () => full.setAttribute('aria-label', document.fullscreenElement ? 'Exit fullscreen' : 'Enter fullscreen'));
+if (new URLSearchParams(location.search).get('from') === 'family') {
+  const family = document.getElementById('family');
+  if (history.length > 1 && document.referrer && new URL(document.referrer).origin === location.origin && new URL(document.referrer).pathname.endsWith('/game/family/')) {
+    family.onclick = (event) => {
+      if (event.button === 0 && !event.ctrlKey && !event.shiftKey && !event.metaKey && !event.altKey) {
+        event.preventDefault();
+        history.back();
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#faf9f4">
+<title>Punnett Square · Mendel’s Field Lab</title>
+<style>
+:root{--ink:#192d44;--sub:#485661;--paper:#faf9f4;--a:#214c9d;--b:#a13f2b;--line:#c3c4b8;--gold:#d09c23;--serif:Baskervville,Georgia,serif;--sans:"DM Sans","Segoe UI",Arial,sans-serif;--topbg:#e7efff;--leftbg:#f9e7df}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.45 var(--sans)}button,a{touch-action:manipulation}button{cursor:pointer;font:inherit;color:inherit}button:focus-visible,a:focus-visible{outline:3px solid #244bae;outline-offset:3px}
+.room{height:100vh;height:100svh;max-width:1470px;margin:auto;padding:0 clamp(18px,5vw,84px) clamp(12px,3vh,34px);display:grid;grid-template-rows:auto minmax(0,1fr)}
+header{display:flex;align-items:center;justify-content:space-between;padding:clamp(9px,1.8vh,24px) 0;border-bottom:1px solid var(--line);gap:14px}.brand,.full,.course{display:flex;align-items:center;gap:.6rem}.brand{font:600 clamp(20px,2vw,29px)/1.15 var(--serif);letter-spacing:-.035em}.brand svg{width:32px;height:32px}.course{font-size:14px;color:var(--sub);padding-left:13px;border-left:1px solid var(--line);margin-left:6px;letter-spacing:0;font-family:var(--sans);font-weight:500}.full{border:0;background:transparent;padding:7px;font-size:14px}.full svg{width:18px;height:18px}
+main{display:grid;grid-template-columns:minmax(265px,.76fr) minmax(0,1.18fr);align-items:center;gap:clamp(20px,5vw,78px);min-height:0;padding-top:clamp(10px,3vh,35px)}.intro{max-width:465px}.topic{color:var(--a);font:700 14px/1.4 var(--sans);display:flex;align-items:center;gap:9px}.topic:before{content:"";height:2px;width:25px;background:currentColor}h1{margin:.16em 0 .22em;font:500 clamp(50px,min(6.4vw,9.5vh),98px)/.95 var(--serif);letter-spacing:-.06em}.instruction{font-size:clamp(17px,1.6vw,23px);line-height:1.45;max-width:34ch;margin:0;color:var(--sub)}.a{color:var(--a)}.b{color:var(--b)}.links{display:flex;flex-wrap:wrap;gap:9px;margin:clamp(18px,3.3vh,35px) 0 11px}.links a{display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;border-radius:5px;padding:11px 15px;color:#fff;background:var(--a);font-weight:650;font-size:clamp(14px,1.1vw,19px);min-height:44px}.links a:nth-child(2){background:#713d29}.links a:hover{filter:brightness(.92)}.links svg{width:17px;height:17px}.minor{color:var(--sub);text-underline-offset:3px;font-size:15px}
+.panel{max-height:100%;min-height:0;background:#fffefa;border:1px solid var(--line);border-radius:9px;display:grid;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden}.panelhead{display:flex;align-items:center;justify-content:space-between;padding:clamp(9px,1.5vh,17px) clamp(12px,2vw,30px);border-bottom:1px solid var(--line);gap:10px}.panelhead span:first-child{font:600 clamp(17px,1.45vw,23px)/1.2 var(--serif)}.panelhead span:last-child{font:650 clamp(16px,1.3vw,23px)/1.2 var(--sans)}.boardbody{padding:clamp(8px,2.3vh,27px) clamp(9px,1.8vw,28px);display:grid;place-items:center}.board{--cell:clamp(90px,min(12.1vw,16.5vh),188px);display:grid;grid-template-columns:clamp(48px,6.2vw,84px) calc(var(--cell)*2);grid-template-rows:auto auto minmax(0,1fr);justify-content:center}.toplabel{grid-column:2;grid-row:1;text-align:center;color:var(--a);font-weight:700;font-size:clamp(14px,1.08vw,18px);padding-bottom:4px}.topletters,.sideletters{display:grid;text-align:center;align-items:stretch}.topletters{grid-column:2;grid-row:2;grid-template-columns:1fr 1fr}.topletters span,.sideletters span{align-self:center;justify-self:center;width:1.3em;height:1.33em;display:grid;place-items:center;border-radius:4px;font:600 clamp(27px,min(3.45vw,5.3vh),52px)/1 var(--serif)}.topletters span{color:var(--a);margin-bottom:4px}.topletters span.on{background:var(--topbg)}.sideletters{grid-template-rows:1fr 1fr;grid-column:1;grid-row:3;justify-self:end}.sideletters span{color:var(--b);margin-right:5px}.sideletters span.on{background:var(--leftbg)}.sidelabel{grid-row:3;grid-column:1;writing-mode:vertical-rl;transform:rotate(180deg);align-self:center;justify-self:start;color:var(--b);font-size:clamp(13px,1.08vw,17px);font-weight:700}.cells{grid-column:2;grid-row:3;display:grid;grid-template:repeat(2,var(--cell))/repeat(2,var(--cell));outline:2px solid var(--ink);outline-offset:-1px;background:#fff}.cell{border:1px solid var(--ink);background:#fff;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;padding:0}.cell[aria-pressed="true"]{background:#fff5d5;box-shadow:inset 0 0 0 3px var(--gold)}.cell:hover{background:#fff9e9}.cell:focus-visible{outline-offset:-5px}.pair{font:600 clamp(41px,min(5.6vw,8vh),85px)/1 var(--serif);letter-spacing:-.045em}.trait{display:inline-flex;align-items:center;gap:5px;font-size:clamp(12px,1.1vw,17px);color:#3e4652}.petal{width:18px;height:18px;flex-shrink:0}.trace{padding:clamp(8px,1.7vh,20px) 12px;text-align:center;border-top:1px solid var(--line);background:#f7f6f0;font-size:clamp(14px,1.25vw,21px);font-weight:550}.trace output{display:inline-block}.trace .a,.trace .b{font-weight:700}
+@media(max-width:760px) and (orientation:portrait){.room{padding:0 12px 10px}.course{display:none}main{grid-template-columns:1fr;grid-template-rows:min-content minmax(0,1fr) min-content;gap:8px;align-items:center;padding-top:10px}.intro{display:contents}.introCopy{grid-row:1}.topic{font-size:12px}.topic:before{width:16px}h1{font-size:clamp(33px,8.5vw,50px);margin:.04em 0 .12em}.instruction{max-width:none;font-size:15px}.navbox{grid-row:3;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:5px 12px}.links{margin:0;gap:7px}.links a{padding:6px 11px;font-size:14px;min-height:39px}.minor{font-size:13px}.panel{grid-row:2;align-self:center;max-width:100%}.board{--cell:clamp(61px,min(27vw,14.4vh),132px);grid-template-columns:48px calc(var(--cell)*2)}.boardbody{padding:7px}.panelhead{padding:6px 12px}.pair{font-size:clamp(33px,min(11vw,7.2vh),57px)}.sidelabel{font-size:12px}.sideletters span{margin:0}.trace{padding:6px;font-size:14px}.topletters span,.sideletters span{font-size:25px}.full{font-size:13px}.brand svg{width:25px;height:25px}}
+@media(max-height:510px) and (orientation:landscape){.room{padding:0 13px 5px}header{padding:4px 0}.brand{font-size:20px}.brand svg{width:23px;height:23px}.full{padding:3px}main{padding-top:5px;gap:14px;grid-template-columns:minmax(190px,.76fr) minmax(0,1.1fr)}h1{font-size:clamp(30px,6vw,64px)}.topic{font-size:12px}.instruction{font-size:15px}.links{margin:10px 0 5px;gap:5px}.links a{min-height:33px;padding:5px 9px;font-size:13px}.minor{font-size:13px}.board{--cell:clamp(53px,17vh,87px);grid-template-columns:49px calc(var(--cell)*2)}.panelhead,.trace{padding:4px 9px}.boardbody{padding:4px 9px}.trait{font-size:11px}.petal{width:13px;height:13px}.pair{font-size:31px}.topletters span,.sideletters span{font-size:22px}.toplabel,.sidelabel,.trace{font-size:12px}}
+</style>
+</head>
+<body>
+<div class="room">
+<header><div class="brand"><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="7" fill="#234d92"/><g stroke="#fff" stroke-width="1.5" fill="none"><rect x="8" y="8" width="20" height="20" rx=".5"/><path d="M8 18h20M18 8v20"/></g></svg>Mendel’s Field Lab<span class="course">7th Grade Life Science</span></div>
+<button class="full" id="full"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg><span>Fullscreen</span></button></header>
+<main>
+<section class="intro"><div class="introCopy"><div class="topic">Mendel’s pea plants</div><h1>Punnett square</h1><p class="instruction">Take one letter from the <strong class="a">top</strong> and one from the <strong class="b">left</strong>. Tap any box to trace its pair.</p></div>
+<nav class="navbox" aria-label="Class activities"><div class="links"><a href="./lesson/#square">Teach the square</a><a href="./game/?v=5#square">Play the breeding game</a></div><a class="minor" href="./lesson/">Full Mendel mini-lesson</a></nav></section>
+<section class="panel" aria-label="Interactive Punnett square">
+<div class="panelhead"><span>Pea flower color</span><span><b class="a">Pp</b> × <b class="b">Pp</b></span></div>
+<div class="boardbody"><div class="board">
+<div class="toplabel">Parent A · top</div><div class="topletters" aria-hidden="true"><span>P</span><span>p</span></div>
+<div class="sidelabel">Parent B · left</div><div class="sideletters" aria-hidden="true"><span>P</span><span>p</span></div>
+<div class="cells" role="group" aria-label="Four equally likely offspring"></div></div></div>
+<div class="trace"><output aria-live="polite" id="trace"></output></div>
+</section></main></div>
+<script>
+const topAlleles = ['P','p'];
+const sideAlleles = ['P','p'];
+function resultPair(top, side) {
+  const letters = [{letter:top, origin:'a'}, {letter:side, origin:'b'}];
+  if (top === 'p' && side === 'P') letters.reverse();
+  return letters;
+}
+function paintPair(letters) {
+  return letters.map(({letter,origin}) => '<span class="'+origin+'">'+letter+'</span>').join('');
+}
+function blossom(white) {
+  return '<svg class="petal" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19C7 17 2 13 3 8Q4 2 11 6Q15 0 20 5C24 9 19 15 12 19Z" fill="'+(white?'#fff':'#ab89c3')+'" stroke="#55465d" stroke-width="1.4"/><path d="M6 11q5 0 6 6q1-5 7-8M9 18l3 3 4-5" fill="none" stroke="#665075" stroke-width="1.3"/></svg>';
+}
+const grid = document.querySelector('.cells');
+const buttons = [];
+for (const [row,side] of sideAlleles.entries()) {
+  for (const [col,top] of topAlleles.entries()) {
+    const letters = resultPair(top,side);
+    const genotype = letters.map(item => item.letter).join('');
+    const white = genotype === 'pp';
+    const trait = white ? 'White' : 'Purple';
+    const cell = document.createElement('button');
+    cell.type = 'button'; cell.className='cell';
+    cell.innerHTML='<span class="pair">'+paintPair(letters)+'</span><span class="trait">'+blossom(white)+trait+'</span>';
+    cell.setAttribute('aria-label','Row '+(row+1)+', column '+(col+1)+': top '+top+', left '+side+', '+genotype+', '+trait.toLowerCase()+' flowers');
+    cell.addEventListener('click',() => selectCell(row,col));
+    buttons.push(cell); grid.appendChild(cell);
+  }
+}
+function selectCell(row,col) {
+  const top=topAlleles[col], side=sideAlleles[row];
+  buttons.forEach((el,i)=>el.setAttribute('aria-pressed',i === row*2+col ? 'true':'false'));
+  document.querySelectorAll('.topletters span').forEach((el,i)=>el.classList.toggle('on',i===col));
+  document.querySelectorAll('.sideletters span').forEach((el,i)=>el.classList.toggle('on',i===row));
+  document.getElementById('trace').innerHTML='<span class="a">Top '+top+'</span> + <span class="b">left '+side+'</span> = <strong>'+paintPair(resultPair(top,side))+'</strong>';
+}
+selectCell(1,0);
+const full=document.getElementById('full');
+if(!document.fullscreenEnabled) full.style.display='none';
+else {
+  full.addEventListener('click',async()=>{try {if(document.fullscreenElement) await document.exitFullscreen();else await document.documentElement.requestFullscreen();}catch{full.querySelector('span').textContent='Use browser fullscreen';}});
+  document.addEventListener('fullscreenchange',()=>{full.querySelector('span').textContent=document.fullscreenElement?'Exit fullscreen':'Fullscreen';});
+}
+</script></body></html>

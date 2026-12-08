@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f6f3e9">
+<title>Mendel and His Peas · Field Notes</title>
+<style>
+:root{--paper:#f7f4ea;--surface:#fbf9f0;--ink:#242e33;--muted:#515d5c;--rule:#c7c5b5;--blue:#234e9b;--blue-pale:#e6ebef;--gold:#e7b549;--red:#a84432;--purple:#755485;--serif:"STIX Two Text",Baskerville,"Iowan Old Style",Georgia,serif;--sans:"Instrument Sans","Segoe UI",Arial,sans-serif;--mono:"IBM Plex Mono","Courier New",monospace}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden}body{font-family:var(--sans);color:var(--ink);background:var(--paper);text-rendering:optimizeLegibility}button{font:inherit;cursor:pointer;color:inherit;-webkit-tap-highlight-color:transparent}button:focus-visible,a:focus-visible{outline:3px solid #bb572a;outline-offset:3px}button:disabled{cursor:default;opacity:.48}#shell{height:100%;height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;position:relative;isolation:isolate;padding:0 clamp(18px,4.25vw,80px)}#shell:before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.038;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 120 120' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.7' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' opacity='.65' filter='url(%23n)'/%3E%3C/svg%3E")}
+.top,.foot{display:flex;align-items:center;justify-content:space-between;gap:16px}.top{height:clamp(54px,8.4vh,88px);border-bottom:1px solid var(--rule)}.identity,.toptools,.pager,.steplabel,.actions,.segments,.picklist{display:flex;align-items:center;gap:10px}.identity{gap:11px}.brand{font-family:var(--serif);font-size:clamp(21px,2.2vw,32px);font-weight:600;letter-spacing:-.05em}.brandicon{width:34px;height:34px}.descriptor{border-left:1px solid var(--rule);padding-left:13px;margin-left:4px;font-family:var(--mono);font-size:12px;text-transform:uppercase;letter-spacing:.09em;color:var(--muted)}.tool{border:1px solid transparent;display:inline-flex;align-items:center;gap:8px;background:transparent;border-radius:4px;padding:9px 10px;font-size:14px;font-weight:650}.tool:hover,.tool[aria-expanded=true]{background:#eae8db}.tool svg{width:18px;height:18px}
+main{display:grid;grid-template-columns:minmax(260px,.76fr) minmax(0,1.4fr);align-items:center;column-gap:clamp(18px,4.3vw,84px);min-height:0;padding:clamp(12px,3.8vh,44px) 0}.copy{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;min-height:0;max-width:505px}.kicker{display:flex;align-items:center;gap:9px;color:var(--blue);font-family:var(--mono);text-transform:uppercase;letter-spacing:.105em;font-weight:bold;font-size:clamp(11px,1.02vw,15px);margin:0 0 clamp(12px,2.1vh,27px)}.kicker:before{content:"";width:23px;height:2px;background:var(--blue)}h1{font:500 clamp(40px,5.2vw,90px)/.995 var(--serif);letter-spacing:-.058em;margin:0 0 clamp(12px,2.3vh,28px);text-wrap:balance}.lead{font-size:clamp(16px,1.42vw,25px);line-height:1.42;margin:0;color:var(--muted);max-width:44ch}.lead strong,.note strong{color:var(--ink)}.exercise{width:100%;margin-top:clamp(13px,3vh,35px);padding-top:clamp(11px,1.95vh,22px);border-top:1px solid var(--rule)}.prompt{font-size:clamp(15px,1.28vw,22px);line-height:1.3;font-weight:650;margin:0 0 12px}.note{margin:10px 0 0;color:var(--muted);font-size:clamp(14px,1.16vw,20px);line-height:1.36}.note:empty{display:none}.control,.choice,.action,.nav{border-radius:5px;min-height:42px;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:9px 13px;font-size:clamp(14px,1.04vw,18px);font-weight:650;line-height:1.15}.control,.choice,.nav{border:1px solid #babcae;background:transparent}.control:hover,.choice:hover,.nav:hover:not(:disabled){border-color:var(--blue);background:#e9ece3}.action,.nav.primary{border:1px solid var(--blue);background:var(--blue);color:white}.action:hover,.nav.primary:hover{background:#183e81}.acticon{width:1em;height:1em}.actions,.segments,.picklist{flex-wrap:wrap;gap:7px}.segments .control.sel,.choice.sel,.control.sel{background:var(--blue-pale);color:#183e81;border-color:var(--blue)}.choice.correct{background:#e9efdb;border-color:#5c744a}.choice.miss{background:#f5e7d8;border-color:#a05b43}.rowlabel{font-family:var(--mono);font-weight:700;font-size:13px;color:var(--muted);align-self:center}.actionrow{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.plate{align-self:stretch;display:grid;grid-template-rows:auto minmax(0,1fr) auto;background-color:var(--surface);border:1px solid #c5c5b6;border-radius:5px 5px 3px 3px;min-width:0;min-height:0;position:relative;overflow:hidden;box-shadow:0 2px 0 #dcd9ca}.platebar,.caption{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px clamp(11px,1.7vw,28px)}.platebar{border-bottom:1px solid #dedfd1;min-height:43px}.platetitle{font:italic clamp(17px,1.45vw,25px) var(--serif);letter-spacing:-.018em}.meta,.pageno{font:600 12px var(--mono);color:var(--muted);letter-spacing:.07em;text-transform:uppercase}.pageno{white-space:nowrap}.art{position:relative;height:100%;min-height:0;background-image:radial-gradient(#d7dacb .65px,transparent .85px);background-size:14px 14px}.art>svg{display:block;width:100%;height:100%;overflow:visible}.caption{min-height:46px;border-top:1px solid #dedfd1;font-size:clamp(14px,1.14vw,20px);line-height:1.27;color:#394746}.cap-icon{color:var(--blue);flex:none;width:18px;height:18px}.captext{flex:auto}.foot{height:clamp(60px,9.5vh,93px);border-top:1px solid var(--rule)}.steplabel{font-size:14px;gap:14px}.count{color:var(--blue);font-family:var(--mono);font-weight:bold;white-space:nowrap}.track{display:flex;align-items:center;gap:4px}.stepdot{width:clamp(18px,2.3vw,40px);height:42px;border:0;background:none;padding:0;display:grid;align-items:center}.stepdot:before{content:"";height:4px;border-radius:2px;background:#d2d2c3}.stepdot.done:before{background:#899bb7}.stepdot.current:before{background:var(--blue)}.nav{min-width:84px}.chev{font-size:18px;line-height:.8}
+dialog{border:1px solid var(--ink);border-radius:7px;box-shadow:8px 8px 0 #32436922;padding:clamp(18px,3vw,36px);width:min(490px,94vw);max-height:96dvh;background:var(--surface);color:var(--ink)}dialog::backdrop{background:#1e273e70}.dialoghead{display:flex;align-items:center;justify-content:space-between;margin:0 0 14px}dialog h2{font:500 33px var(--serif);margin:0;letter-spacing:-.05em}.maplist{display:grid;gap:4px}.mapitem{display:flex;align-items:center;text-align:left;gap:14px;width:100%;background:transparent;border:0;border-bottom:1px solid #dcddcc;padding:10px 6px;font-size:16px}.mapitem strong{font:600 13px var(--mono);color:var(--blue)}.mapitem.active{background:var(--blue-pale);border-radius:3px}.screenreader{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}
+.artsvg{font-family:var(--sans);fill:#26333a}.sv-title{font:italic 29px var(--serif);fill:#26333a}.sv-label{font:600 21px var(--sans);fill:#25343b}.sv-sub{font:16px var(--sans);fill:#475650}.sv-mono{font:bold 15px var(--mono);fill:#495949;letter-spacing:.4px}.sv-big{font:500 47px var(--serif);fill:#234e9b}.sv-dna{font:600 28px var(--serif);fill:#234e9b}.leader{stroke:#747e71;fill:none;stroke-width:1.3}.immature{fill:#f8f5e9;stroke:#9a9c8e;stroke-dasharray:4 5}.lift{animation:arrive .42s ease-out both}.stemdraw{stroke-dasharray:350;stroke-dashoffset:350;animation:draw 1s ease forwards}.sway{transform-box:fill-box;transform-origin:45% 90%;animation:sway 6s ease-in-out infinite alternate}.pollen{fill:#eab846;stroke:#795223;stroke-width:1.2}.seedrise{animation:rise .5s cubic-bezier(.2,.9,.4,1) backwards;transform-box:fill-box;transform-origin:center}.gamete-slide{animation:join .65s cubic-bezier(.25,.8,.3,1) backwards;transform-box:fill-box;transform-origin:center}.barscale{transform-box:fill-box;transform-origin:left;animation:barin .4s ease-out both}.observed{fill:#6c527e}.whitebar{fill:#c8c9b5}.dotdraw{animation:appeardot .25s ease-out backwards}
+@keyframes arrive{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}@keyframes draw{to{stroke-dashoffset:0}}@keyframes sway{to{transform:rotate(1.6deg)}}@keyframes rise{from{opacity:0;transform:scale(.78) translateY(9px)}to{opacity:1;transform:none}}@keyframes join{from{opacity:.1;transform:translateX(var(--from,0px)) translateY(-36px)}to{opacity:1;transform:none}}@keyframes barin{from{transform:scaleX(.02)}to{transform:scaleX(1)}}@keyframes appeardot{from{opacity:0}to{opacity:1}}
+@media(min-width:1700px){.copy{max-width:650px}}
+@media(max-height:620px) and (min-width:641px){.top{height:45px}.foot{height:48px}main{padding:10px 0;column-gap:22px}.kicker{margin-bottom:7px}h1{font-size:clamp(31px,4vw,56px);margin-bottom:8px}.lead{font-size:clamp(14px,1.4vw,18px);line-height:1.28}.exercise{margin-top:9px;padding-top:9px}.note{font-size:14px;line-height:1.26;margin-top:6px}.prompt{margin-bottom:6px;font-size:15px}.platebar,.caption{padding:7px 12px;min-height:32px}.control,.choice,.action,.nav{min-height:33px;padding:6px 9px;font-size:13px}.actionrow{margin-top:6px}.brandicon{height:28px;width:28px}}
+@media(max-width:800px) and (min-width:641px){#shell{padding:0 14px}main{column-gap:14px;grid-template-columns:minmax(220px,.76fr) minmax(0,1.4fr)}.kicker{font-size:10px}.platebar{padding:8px}.meta,.pageno{font-size:10px}}
+@media(max-width:640px){#shell{padding:0 12px}.top{height:43px}.identity{gap:6px}.brandicon{width:25px;height:25px}.brand{font-size:21px}.descriptor{font-size:10px;padding-left:8px;margin-left:1px}.toptools{gap:2px}.tool{padding:7px}.tooltext{display:none}main{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);padding:9px 0;gap:9px}.copy{max-width:none;display:block}.kicker{font-size:10px;margin:0 0 3px}.kicker:before{width:14px}h1{font-size:clamp(26px,7.2vw,42px);margin:0 0 5px;text-wrap:initial}.lead{font-size:14px;line-height:1.25;max-width:none}.exercise{margin-top:7px;padding-top:6px}.prompt{font-size:14px;margin:0 0 5px}.note{font-size:13px;line-height:1.22;margin-top:5px}.choice,.control,.action,.nav{min-height:33px;font-size:13px;padding:6px 8px}.actionrow{margin-top:5px}.platebar,.caption{min-height:26px;padding:4px 8px}.platetitle{font-size:15px}.pageno{font-size:10px}.caption{font-size:12px;line-height:1.2;gap:5px}.cap-icon{width:14px;height:14px}.foot{height:43px}.steplabel{gap:7px;font-size:12px}.stepdot{width:13px;height:32px}.track{gap:2px}.pager{gap:5px}.nav{min-width:60px}.art>svg{overflow:hidden}.mapitem{padding:7px 4px}.meta{display:none}}
+@media(max-height:430px) and (min-width:641px){.top{height:35px}.foot{height:36px}main{padding:4px 0;gap:12px}.kicker{font-size:9px}.copy h1{font-size:28px}.lead,.note,.prompt{font-size:12px;line-height:1.17}.exercise{margin-top:5px;padding-top:5px}.control,.choice,.action,.nav{min-height:26px;padding:4px 6px}.platebar,.caption{min-height:22px;padding:2px 7px;font-size:12px}.platetitle{font-size:14px}.tool{padding:3px 6px}.actionrow{margin-top:3px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.001ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}}
+
+.square-link{border-color:#b1c0d9;background:#edf1f5;color:#21478c;text-decoration:none;white-space:nowrap;font:650 14px var(--sans)}.square-link:hover,.square-link[aria-current=page]{border-color:#234e9b;background:#e1e8f3}.square-link svg{width:18px;height:18px}
+.square-art{container-type:size;display:grid;place-items:center;min-height:0}
+.square-board{--box:min(31cqw,calc((100cqh - 84px)/2),238px);--top:#214e96;--side:#984124;display:grid;grid-template-columns:25px 56px repeat(2,var(--box));grid-template-rows:30px 47px repeat(2,var(--box));align-items:stretch;justify-items:stretch;padding:0;color:var(--ink)}
+.sq-parent{align-self:center;text-align:center;white-space:nowrap;font:700 clamp(14px,min(3cqw,4cqh),21px) var(--sans)}.sq-top-axis{grid-area:1/3/2/5;color:var(--top)}.sq-side-axis{grid-area:3/1/5/2;writing-mode:vertical-rl;transform:rotate(180deg);color:var(--side);justify-self:center}
+.sq-head{display:flex;align-self:center;justify-self:center;gap:5px;align-items:center;justify-content:center;border:1px solid transparent;border-radius:5px;font:700 clamp(27px,min(7cqw,9cqh),39px)/1 var(--serif);min-width:44px;min-height:35px}.sq-col{color:var(--top)}.sq-row{color:var(--side)}.sq-col.traced{background:#dae6f8;border-color:#8fa8c9}.sq-row.traced{background:#f4dfce;border-color:#c59379}.sq-head .path-dir{font:600 15px var(--sans)}
+.sq-cell{position:relative;border:1px solid #738378;border-radius:0;background:#faf9f2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(1px,1.3cqh,7px);padding:0;min-width:0;min-height:0}.sq-cell:hover{background:#eeefdf}.sq-cell:focus-visible{z-index:2;outline-offset:-4px}.sq-cell.active{background:#fff2cf;box-shadow:inset 0 0 0 2px #745826}.sq-cell.active:before,.sq-cell.active:after{content:"";position:absolute}.sq-cell.active:before{top:0;left:18%;right:18%;height:3px;background:var(--top)}.sq-cell.active:after{left:0;top:18%;bottom:18%;width:3px;background:var(--side)}
+.sq-geno{font:600 clamp(30px,min(11cqw,14cqh),78px)/.95 var(--serif);letter-spacing:-.04em}.sq-empty{color:#8c9284;font-size:clamp(25px,min(8cqw,12cqh),55px)}.sq-from-top{color:#214e96}.sq-from-side{color:#984124}.sq-desc{font:600 clamp(11px,min(2.8cqw,3.9cqh),20px) var(--sans);display:flex;gap:.32em;align-items:center;color:#34403b}.sq-bloom{display:inline-block;width:1.3em;height:1.3em;overflow:visible}.sq-cell.active .sq-from-top,.sq-cell.active .sq-from-side{display:inline-block;animation:trace-factor .38s ease-out both}.sq-cell.active .sq-from-top{--trace-x:0;--trace-y:-.4em}.sq-cell.active .sq-from-side{--trace-x:-.4em;--trace-y:0}@keyframes trace-factor{from{opacity:.25;transform:translate(var(--trace-x),var(--trace-y))}to{opacity:1;transform:translate(0,0)}}.reveal-tools button{min-width:62px}
+@container (max-height:240px){.square-board{--box:min(31cqw,calc((100cqh - 47px)/2));grid-template-columns:18px 38px repeat(2,var(--box));grid-template-rows:17px 27px repeat(2,var(--box))}.sq-head{min-width:30px;min-height:24px;font-size:23px}.sq-parent{font-size:11px}.sq-head .path-dir{font-size:11px}.sq-desc{font-size:10px}.sq-cell{gap:1px}.sq-geno{font-size:clamp(22px,13cqh,35px)}}
+@media(max-width:640px){.square-link{font-size:12px;padding:6px 8px;gap:4px}.square-link svg{width:14px;height:14px}.toptools{gap:2px}.square-link+button{margin-left:1px}.top .descriptor{display:none}.top{gap:4px}.square-board{grid-template-columns:20px 38px repeat(2,var(--box))}}
+@media(max-width:355px){.square-link svg{display:none}.brand{font-size:19px}.top .tool{padding:5px}.top .square-link{padding:6px}}
+</style>
+</head><body>
+<div id="shell">
+<header class="top">
+ <div class="identity"><svg class="brandicon" viewBox="0 0 40 40" aria-hidden="true"><rect x="1" y="1" width="38" height="38" rx="9" fill="#244d90"/><g stroke="#fcf8e9" stroke-width="1.35" fill="none" stroke-linecap="round"><path d="M10 29Q19 25 28 9M14 25Q8 20 10 16Q16 16 18 21M19 19Q16 11 21 8Q25 12 23 15M19 21Q26 15 31 18Q28 25 19 24M12 28Q17 27 22 30"/><path d="M10 31H26" opacity=".6"/></g></svg><span class="brand">Field Notes</span><span class="descriptor">Life science</span></div>
+ <div class="toptools"><a href="#square" class="tool square-link" id="sqshortcut"><svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2.5" y="2.5" width="15" height="15" rx="1"/><path d="M10 3v14M3 10h14"/></svg><span>Punnett square</span></a><button class="tool" id="mapbtn" aria-label="Open lesson map" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="3" y="15" width="6" height="6" rx="1"/><rect x="14" y="15" width="6" height="6" rx="1"/></svg><span class="tooltext">Lesson map</span></button><button class="tool" id="full" aria-label="Enter fullscreen"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg><span class="tooltext" id="fulltext">Fullscreen</span></button></div>
+</header>
+<main><section class="copy" id="copy"></section><section class="plate" aria-label="Illustrated demonstration"><div class="platebar"><span class="platetitle" id="platetitle"></span><span class="pageno" id="plateindex"></span></div><div class="art" id="art"></div><div class="caption"><svg class="cap-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M3 14l-1 4 4-1L17 6l-3-3zM12 5l3 3M5 14l2 2"/></svg><span class="captext" id="captext"></span></div></section></main>
+<footer class="foot"><div class="steplabel"><span class="count" id="count"></span><div class="track" id="track" aria-label="Lesson chapters"></div></div><div class="pager"><button class="nav" id="prev">Back</button><button class="nav primary" id="next">Next</button></div></footer>
+</div>
+<dialog id="map"><div class="dialoghead"><h2>Lesson map</h2><button class="control" id="closemap">Close</button></div><div class="maplist" id="maplist"></div></dialog>
+<span role="status" aria-live="polite" id="live" class="screenreader"></span>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const cfg=[
+ ['Early ideas about heredity','Mendel and his peas','Garden pea · Pisum sativum'],
+ ['Experimental methods','Control the pollen','Transferring pollen'],
+ ['Mendel’s results','Cross the parents','True-breeding crosses'],
+ ['Mendel’s conclusions','One factor from each parent','Inside a hybrid cross'],
+ ['Mendel’s results','Punnett square','Hybrid cross · Pp × Pp'],
+ ['Mendel’s data','Read the ratio','Expected and observed flowers'],
+ ['Review','Check your thinking','Evidence from the garden']
+];
+const play='<svg class="acticon" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M3 2l10 6-10 6z"/></svg>';
+const seed={idx:0,rev:false,mode:'cross',pollen:false,pair:2,guess:'',sp:'',eg:'',squareMask:15,squareFocus:1,trialn:20,samples:[],q:0,ans:[],complete:false};
+let s={...seed,ans:[],samples:[]};
+try{let v=JSON.parse(localStorage.getItem('mendel.field.lesson.3')||'null');if(v&&Number.isInteger(v.idx)&&v.idx>=0&&v.idx<7){
+ s={...s,...v};
+ if(!Number.isInteger(v.squareMask)&&Number.isInteger(v.n)&&v.n>0&&v.n<=4){s.squareMask=(1<<v.n)-1;s.squareFocus=v.n-1}
+}}catch{}
+let pollenTimer=null, pollenRunning=false;
+function save(){try{localStorage.setItem('mendel.field.lesson.3',JSON.stringify(s))}catch{}}
+function say(msg){$('live').textContent=msg}
+function go(i,sync=true){
+ clearTimeout(pollenTimer);pollenRunning=false;s.idx=Math.max(0,Math.min(6,i));
+ if(sync){
+  const wasSquare=location.hash==='#square';
+  const nextURL=wasSquare&&s.idx!==4?location.pathname+location.search:location.href;
+  const method=wasSquare&&s.idx!==4?'pushState':'replaceState';
+  history[method]({...history.state,fieldLessonScene:s.idx},'',nextURL);
+ }
+ render();save();say('Lesson '+(s.idx+1)+'. '+cfg[s.idx][1]);
+}
+function openSquare(){
+ if(location.hash!=='#square'){
+  history.replaceState({...history.state,fieldLessonScene:s.idx},'',location.href);
+  history.pushState({fieldLessonScene:4},'','#square');
+ }
+ s.squareMask=15;s.squareFocus=1;go(4,false);
+}
+function routeLesson(){
+ if(location.hash==='#square'){openSquare();return}
+ let previous=history.state?.fieldLessonScene;
+ go(Number.isInteger(previous)&&previous>=0&&previous<cfg.length?previous:s.idx,false);
+}
+function btn(text,op,val='',cl='control',sel=null,label=''){return '<button type="button" class="'+cl+'" data-op="'+op+'" data-val="'+val+'"'+(sel===null?'':' aria-pressed="'+sel+'"')+(label?' aria-label="'+label+'"':'')+'>'+text+'</button>'}
+const txt=(x,y,content,cl='sv-sub',a='start')=>'<text x="'+x+'" y="'+y+'" class="'+cl+'" text-anchor="'+a+'">'+content+'</text>';
+const path=(d,cl='leader',extra='')=>'<path d="'+d+'" class="'+cl+'" '+extra+'/>';
+const group=(x,y,inner,sc=1)=>'<g transform="translate('+x+' '+y+') scale('+sc+')">'+inner+'</g>';
+function leaf(x,y,r,sc=1){return '<g transform="translate('+x+' '+y+') rotate('+r+') scale('+sc+')"><path d="M0 0C-13-8-28-26-24-49C-8-48 11-22 0 0Z" fill="url(#foliage)" stroke="#4d624a" stroke-width="1.7"/><path d="M0 0Q-7-26-23-47M-5-15l-11-8m9 1-12-9m9 2-11-10m12 20 3-9m-6 0 2-7" fill="none" stroke="#6e8262" stroke-width="1.05"/></g>'}
+function blossom(x,y,scale=1,kind='purple',angle=0){
+ const c=kind==='purple'?['#5a3f66','#aa8db3','#9480a2','#7f5d92','#c6adca','#c4a7c5']:['#747c72','#f5f4e7','#e3e5da','#d4d9cb','#fffdf2','#fcfaee'];
+ return '<g transform="translate('+x+' '+y+') rotate('+angle+') scale('+scale+')"><g stroke="'+c[0]+'" stroke-width="1.8" stroke-linejoin="round"><path d="M-1 4C-15 0-38-6-44-21C-51-41-39-58-23-55C-11-56-7-45-4-37C-1-54 10-69 25-69C42-69 46-53 43-40C39-23 22-9 3 3Z" fill="'+c[1]+'"/><path d="M-2 2C-20-1-36-10-36-14C-21-28-8-28 3-15C10-33 23-35 37-27C34-12 18 0 1 5Z" fill="'+c[2]+'"/><path d="M-3-2C-15-8-25-9-33-6C-27 10-11 19 2 13C10 12 22 4 24-7C15-11 5-7-3-2Z" fill="'+c[4]+'"/><path d="M-2 4C-10 1-20-2-23-1C-20 9-9 17 3 13C10 10 13 6 15 2C9 0 2 3-2 4Z" fill="'+c[3]+'"/></g><g fill="none" stroke="'+c[0]+'" stroke-width="1" opacity=".6"><path d="M-1-3Q-7-21-26-45M-3-5Q-16-27-34-36M-2-5Q6-36 24-58M1-7Q17-40 34-47M1-7Q24-29 35-34M-5-7Q-19-17-28-15M1-8Q13-22 24-23"/><path d="M-20-43l-4-5m-4 13-7-3m50-7 1-6m3 3 3-5"/></g><path d="M-9 15Q-2 24 7 15L13 11L4 13L2 7L-2 14Z" fill="#73835f" stroke="#536447" stroke-width="1.5"/></g>'}
+function pod(x,y,sc=1,rot=0){return '<g transform="translate('+x+' '+y+') rotate('+rot+') scale('+sc+')"><path d="M0 0C-3 18-3 67 9 96Q12 107 18 115Q13 107 19 96C33 68 27 19 4 0Z" fill="url(#podfill)" stroke="#495e45" stroke-width="2"/><path d="M3 5Q16 64 17 105" fill="none" stroke="#d0cf96" stroke-width="2"/>'+[19,38,57,76].map((v,i)=>'<path d="M'+(3+i*1.75)+' '+(v+5)+'q5-12 12-1" fill="none" stroke="#7a8a63" stroke-width="1.2"/>').join('')+'</g>'}
+function plant(x,y,sc=1,kind='purple'){return group(x,y,'<path d="M0 0Q-4-37 5-76L14-113M3-58q-11-22-23-32M8-83q6-15 21-20" fill="none" stroke="#506447" stroke-width="3.2" stroke-linecap="round"/>'+leaf(-1,-29,30,.64)+leaf(0,-41,100,.63)+leaf(4,-68,7,.61)+leaf(8,-83,110,.54)+blossom(15,-115,.62,kind,10)+blossom(-22,-90,.36,kind,-20)+'<path d="M-18 1q18-6 38-1" stroke="#9c9e89" fill="none" stroke-width="1.2"/>',sc)}
+function checkHero(){return '<g class="sway"><g stroke="#4e6047" stroke-linecap="round" fill="none"><path d="M286 386C277 350 268 334 283 291C295 254 310 226 312 198L313 176Q317 137 361 88" stroke-width="6"/><path d="M288 277Q246 256 215 197Q204 179 191 174M305 225Q340 201 365 148M315 167Q279 155 258 116M283 321Q250 304 228 284M296 259Q328 247 351 215" stroke-width="3.7"/><path d="M313 178Q330 130 321 95Q317 52 343 53Q361 50 353 64Q343 73 341 63M222 211Q198 201 181 209Q168 215 170 224Q176 236 182 223M285 304Q306 290 318 298Q334 309 325 320Q315 329 314 318" stroke-width="2"/></g>'+leaf(279,331,28,1.06)+leaf(279,306,112,1.08)+leaf(289,270,5,1.04)+leaf(302,236,118,1.12)+leaf(233,227,15,.89)+leaf(219,211,-4,.77)+leaf(338,193,98,.78)+leaf(333,187,23,.76)+leaf(282,139,16,.77)+leaf(255,118,-16,.74)+leaf(229,285,12,.75)+blossom(366,83,.97,'purple',12)+blossom(187,169,.81,'purple',-21)+blossom(368,143,.52,'purple',22)+pod(351,213,.92,-24)+pod(348,216,.73,11)+'</g>'+path('M144 118H96L67 96')+txt(65,76,'Petals','sv-label')+txt(65,97,'flower color','sv-sub')+path('M395 258H446L463 239')+txt(469,236,'Pea pod','sv-label')+txt(469,256,'contains seeds','sv-sub')+path('M254 322L160 343H111')+txt(79,370,'Leaflets','sv-label')+'<g stroke="#997d47" stroke-width="1.4"><path d="M416 340H526M416 334v12m22-10v8m22-8v8m22-8v8m22-8v8m22-10v12"/></g>'+txt(470,366,'GARDEN PEA','sv-mono','middle')}
+const defs='<defs><linearGradient id="foliage" x1="0" y1="0" x2="1" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#889978"/><stop offset=".55" stop-color="#a7b291"/><stop offset="1" stop-color="#c9cfac"/></linearGradient><linearGradient id="podfill"><stop stop-color="#94a37b"/><stop offset=".4" stop-color="#b5c099"/><stop offset="1" stop-color="#81926e"/></linearGradient><pattern id="softHatch" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M0 7L7 0" stroke="#7d8578" stroke-width=".7" opacity=".35"/></pattern><marker id="head" viewBox="0 0 10 10" markerWidth="6" markerHeight="6" refX="8" refY="5" orient="auto-start-reverse"><path d="M1 1l7 4-7 4" fill="none" stroke="#9b7429" stroke-width="1.6"/></marker></defs>';
+function svg(inside,label){return '<svg class="artsvg" viewBox="0 0 640 405" role="img" aria-label="'+label+'" preserveAspectRatio="xMidYMid meet">'+defs+inside+'</svg>'}
+function plate(body,label,caption){$('art').innerHTML=svg(body,label);$('captext').textContent=caption}
+function copy(lead,prompt,actions='',note=''){$('copy').innerHTML='<div class="kicker">'+cfg[s.idx][0]+'</div><h1>'+cfg[s.idx][1]+'</h1><p class="lead">'+lead+'</p><div class="exercise">'+(prompt?'<p class="prompt">'+prompt+'</p>':'')+actions+(note?'<p class="note">'+note+'</p>':'')+'</div>'}
+function hero(){copy('In the 1850s, an Austrian friar named <strong>Gregor Mendel</strong> used pea plants to investigate how traits pass from parents to offspring.','What would you call the passing of a trait?',btn(s.rev?'Hide terms':'Reveal the terms','rev','','action'),s.rev?'<strong>Heredity</strong> is the passing of traits from parents to offspring. <strong>Genetics</strong> is the study of how those traits pass.':'');plate(checkHero(),'Illustration of a purple-flowering pea plant with its petals, pea pods, and leaflets labeled.','Flower color was one of seven pea plant traits Mendel studied.')}
+function pollenTransfer(){
+ const cross=s.mode==='cross', show=s.pollen||pollenRunning;
+ const row='<div class="segments">'+['self','cross'].map(k=>btn(k==='self'?'Self-pollination':'Cross-pollination','mode',k,'control'+(s.mode===k?' sel':''),s.mode===k)).join('')+'</div>';
+ copy('Peas reproduce quickly, their traits are easy to observe, and the experimenter can choose which plants reproduce.','Choose a pollination method.',row+'<div class="actionrow">'+btn(play+(pollenRunning?'Transferring…':s.pollen?'Replay pollen transfer':'Move the pollen'),'transfer','','action')+'</div>',cross?'Mendel moved pollen between selected plants, then recorded traits in their offspring.':'A true-breeding plant that self-pollinates produces offspring with the same form of the trait.');
+ const route=cross?'M213 159C265 65 359 66 430 154':'M287 155C224 102 279 51 335 87C373 114 351 147 314 157';
+ const x1=cross?200:295,x2=430;
+ let lines=path(route,'','fill="none" stroke="#b38b3c" stroke-dasharray="4 7" stroke-width="2.5" marker-end="url(#head)"');
+ if(pollenRunning){for(let i=0;i<8;i++)lines+='<circle r="'+(4+i%3)+'" class="pollen" opacity="0"><animate attributeName="opacity" values="0;1;1;0" dur="1.4s" begin="'+(.065*i)+'s" fill="freeze"/><animateMotion dur="1.4s" begin="'+(.065*i)+'s" path="'+route+'" fill="freeze"/></circle>'}
+ if(s.pollen&&!pollenRunning)lines+=(cross?[[426,148],[431,151],[434,146]]:[[311,153],[316,149],[318,155]]).map(([x,y])=>'<circle cx="'+x+'" cy="'+y+'" r="4" class="pollen"/>').join('');
+ const body=plant(x1,335,1.5,'purple')+(cross?plant(x2,335,1.5,'white'):'')+lines+txt(cross?200:296,372,cross?'Pollen donor':'Same plant','sv-label','middle')+(cross?txt(x2,372,'Pollen recipient','sv-label','middle'):'')+txt(cross?325:300,cross?71:46,'Pollen','sv-label','middle');
+ plate(body,cross?'Pollen follows a path from a purple-flowering pea plant to a white-flowering pea plant.':'Pollen follows a short loop within the same plant.',show?(cross?'Pollen was transferred from the selected donor to the recipient.':'Pollen from this plant reached a flower on the same plant.'):(cross?'Pollen travels from a flower on one plant to a flower on another.':'Pollen moves within one flower or between flowers on the same plant.'))
+}
+const pairs=[['PP','PP','Purple × purple','Purple'],['pp','pp','White × white','White'],['PP','pp','Purple × white','Purple']];
+const geno=(a,b)=>a==='P'?(b==='P'?'PP':'Pp'):(b==='P'?'Pp':'pp');
+const pheno=g=>g.includes('P')?'purple':'white';
+function flowersQuestion(){
+ const pair=pairs[s.pair], g=geno(pair[0][0],pair[1][0]),win=s.guess===pair[3];
+ let controls='<div class="segments">'+pairs.map((p,i)=>btn(p[2],'pair',i,'control'+(s.pair===i?' sel':''),s.pair===i)).join('')+'</div><div class="actionrow"><span class="rowlabel">Predict</span>'+['Purple','White','Both'].map(v=>btn(v,'guess',v,'choice'+(s.guess===v?(win?' correct':' miss'):''),s.guess===v)).join('')+'</div>';
+ copy('A <strong>true-breeding</strong> parent passes the same form of the flower-color factor to every offspring.','Choose two parents. What flower colors will their offspring show?',controls,s.guess?(win?(s.pair===2?'Yes. All first-generation offspring are purple <strong>hybrids</strong> (Pp). Each carries the white-flower factor.':'Yes. Every offspring has the same flower color as these two true-breeding parents.'):'Trace one factor from each parent. A single P is enough for purple flowers. Try again.'):'');
+ const body=txt(320,48,'PARENT GENERATION','sv-mono','middle')+plant(153,219,1.05,pheno(pair[0]))+plant(485,219,1.05,pheno(pair[1]))+txt(152,250,pair[0],'sv-dna','middle')+txt(485,250,pair[1],'sv-dna','middle')+txt(320,167,'×','sv-big','middle')+path('M222 223L263 270H305M419 223L376 270H337','leader')+
+ (win?'<g class="seedrise">'+blossom(323,319,.85,pheno(g))+txt(320,365,g+' · '+pheno(g),'sv-label','middle')+'</g>':'<circle cx="320" cy="311" r="33" class="immature"/>'+txt(320,322,'?','sv-big','middle'))+txt(320,392,'FIRST GENERATION','sv-mono','middle');
+ plate(body,'Two selected parent plants with genotypes '+pair[0]+' and '+pair[1]+'. '+(win?'Their offspring have genotype '+g+'.':'Predict the flower colors of their offspring.'),win?'The same parent cross gives the same predicted color in every offspring here.':'P represents the purple-flower factor. Lowercase p represents the white-flower factor.')
+}
+function chip(x,y,a,scale=1){const isP=a==='P';return group(x,y,'<ellipse rx="22" ry="25" fill="'+(isP?'#d8c7e1':'#fbf8e8')+'" stroke="'+(isP?'#735784':'#9c997b')+'" stroke-width="1.6"/>'+txt(0,9,a||'?','sv-dna','middle'),scale)}
+function gametes(){
+ let done=s.sp&&s.eg,g=done?geno(s.sp,s.eg):'';
+ const picks=(t,id)=>'<div class="actionrow"><span class="rowlabel">'+t+'</span>'+['P','p'].map(a=>btn(a,'allele',id+a,'choice'+(s[id]===a?' sel':''),s[id]===a,t+' contributes '+(a==='P'?'uppercase P':'lowercase p'))).join('')+'</div>';
+ copy('Mendel proposed that <strong>two factors</strong> control this trait. Each sex cell, sperm or egg, contributes <strong>one factor</strong> to the offspring.','Each parent is Pp. Choose one factor from each.',picks('Sperm','sp')+picks('Egg','eg'),done?(g==='pp'?'With <strong>two recessive factors</strong>, the white-flower trait appears.':'The <strong>dominant</strong> P factor masks the <strong>recessive</strong> p when both occur together. This offspring has purple flowers.'):'');
+ const outline='<path d="M177 109L213 172Q228 191 249 194L290 202M463 109L427 172Q412 191 391 194L350 202" fill="none" stroke="#9a9e8e" stroke-width="1.8" stroke-dasharray="5 6"/>';
+ let body=txt(149,40,'SPERM PARENT','sv-mono','middle')+txt(493,40,'EGG PARENT','sv-mono','middle')+chip(126,86,'P',1)+chip(172,86,'p',1)+chip(470,86,'P',1)+chip(516,86,'p',1)+outline+txt(155,168,'Sperm','sv-label','middle')+txt(490,168,'Egg','sv-label','middle')+'<rect x="264" y="174" width="112" height="58" rx="29" fill="#eeeede" stroke="#b9bca6"/>';
+ body+='<g class="'+(s.sp?'gamete-slide':'')+'" style="--from:-87px">'+chip(296,203,s.sp,.8)+'</g><g class="'+(s.eg?'gamete-slide':'')+'" style="--from:87px">'+chip(345,203,s.eg,.8)+'</g>'+path('M320 238v27','leader')+(done?'<g class="seedrise">'+blossom(320,335,.87,pheno(g))+txt(320,385,g+' · '+pheno(g)+' flowers','sv-label','middle')+'</g>':'<circle cx="320" cy="310" r="31" class="immature"/>'+txt(320,321,'?','sv-big','middle')+txt(320,375,'Offspring','sv-label','middle'));
+ plate(body,done?'A sperm carrying '+s.sp+' and egg carrying '+s.eg+' combine into '+g+' with '+pheno(g)+' flowers.':'Each hybrid parent has two factors, P and p. Choose one factor to contribute from its sperm or egg.','A factor is a form of a gene. Today, scientists call each form an allele.')
+}
+function squareFactors(i){
+ const col=i%2,row=Math.floor(i/2),top=col?'p':'P',side=row?'p':'P',g=geno(top,side);
+ return {col,row,top,side,g,color:pheno(g)};
+}
+function traceSentence(i){
+ const f=squareFactors(i);return 'Top '+f.top+' (sperm) + side '+f.side+' (egg) → '+f.g+'. This plant grows '+f.color+' flowers.';
+}
+function square(){
+ const sel=s.squareFocus,mask=s.squareMask,active=sel>=0?squareFactors(sel):null;
+ const primary=mask===15?btn('Teach step by step','sq-clear','','action'):btn('Fill next box','sq-next','','action');
+ const secondary=mask===15?'':btn('Show all letters','sq-all')+(mask?btn('Clear','sq-clear'):'');
+ copy('Two purple hybrids, <strong>Pp × Pp</strong>, can each pass on P or p. Each box combines one letter from the top with one from the side.','Tap any box to trace its two letters.','<div class="actions reveal-tools">'+primary+secondary+'</div>','<strong>P</strong> = purple (dominant). <strong>p</strong> = white (recessive). Only <strong>pp</strong> gives white flowers.');
+ let grid='<div class="square-board" role="group" aria-label="Punnett square of two hybrids, Pp crossed with Pp. Choose one of the four offspring boxes.">'
+  +'<div class="sq-parent sq-top-axis">Sperm parent · Pp</div><div class="sq-parent sq-side-axis">Egg parent · Pp</div>';
+ for(let n=0;n<2;n++){
+  const a=n?'p':'P',top=active?.col===n,side=active?.row===n;
+  grid+='<div class="sq-head sq-col'+(top?' traced':'')+'" style="grid-area:2/'+(n+3)+'" aria-label="Top '+a+'">'+a+(top?'<span aria-hidden="true" class="path-dir">↓</span>':'')+'</div>';
+  grid+='<div class="sq-head sq-row'+(side?' traced':'')+'" style="grid-area:'+(n+3)+'/2" aria-label="Side '+a+'">'+a+(side?'<span aria-hidden="true" class="path-dir">→</span>':'')+'</div>';
+ }
+ for(let i=0;i<4;i++){
+  const f=squareFactors(i),shown=!!(mask & (1<<i)),chosen=i===sel;
+  const top='<span class="sq-from-top">'+f.top+'</span>',side='<span class="sq-from-side">'+f.side+'</span>';
+  const colored=(f.top==='p'&&f.side==='P')?side+top:top+side;
+  const bloom='<svg class="sq-bloom" aria-hidden="true" viewBox="-50 -74 104 99">'+blossom(0,0,1,f.color)+'</svg>';
+  const desc=shown?'Top '+f.top+' and side '+f.side+' give '+f.g+', '+f.color+' flowers.':'Reveal the offspring from top '+f.top+' and side '+f.side+'.';
+  grid+='<button type="button" class="sq-cell'+(chosen?' active':'')+'" style="grid-area:'+(f.row+3)+'/'+(f.col+3)+'" data-op="sq-cell" data-val="'+i+'" aria-pressed="'+chosen+'" aria-label="Row '+(f.row+1)+', column '+(f.col+1)+'. '+desc+'">'+(shown?'<span class="sq-geno">'+colored+'</span><span class="sq-desc">'+bloom+(f.color==='purple'?'Purple':'White')+' flowers</span>':'<span class="sq-geno sq-empty">?</span>')+'</button>';
+ }
+ $('art').innerHTML=grid+'</div>';$('captext').textContent=active?traceSentence(sel):'Pick a box. Its top and side letters will light up and combine inside it.';
+}
+function ratio(){
+ const num=s.samples.length,purp=s.samples.filter(Boolean).length,wh=num-purp;
+ const buttons='<div class="segments">'+[4,20,100].map(n=>btn(n+' offspring','size',n,'control'+(s.trialn===n?' sel':''),s.trialn===n)).join('')+'</div><div class="actionrow">'+btn(play+(num?'Grow another group':'Grow this group'),'sample','','action')+'</div>';
+ copy('In crosses between hybrids, purple appeared about <strong>three times as often</strong> as white. That gives an expected ratio of <strong>3 to 1</strong>.','How close will one group come to 75% purple?',buttons,num?('This group grew <strong>'+purp+' purple</strong> and <strong>'+wh+' white</strong> flowers. Each offspring still had a 75% chance of purple.'):'');
+ const px=65,bw=486, expy=98,obsy=229;
+ function bar(y,d,n,tag,labels){const p=d/n,lim=bw*p;return txt(px,y-20,tag,'sv-label')+'<rect x="'+px+'" y="'+y+'" width="'+bw+'" height="36" fill="#f1efe2" stroke="#999e90"/>'+(n?'<g class="barscale"><rect x="'+px+'" y="'+y+'" width="'+lim+'" height="36" class="observed"/><rect x="'+(px+lim)+'" y="'+y+'" width="'+(bw-lim)+'" height="36" class="whitebar"/></g>':'')+txt(px,y+62,labels[0],'sv-sub')+txt(px+bw,y+62,labels[1],'sv-sub','end')}
+ let b=bar(expy,3,4,'Expected · any single offspring',['Purple 75%','White 25%']);
+ if(num){b+=bar(obsy,purp,num,'Observed · '+num+' offspring',['Purple '+Number((100*purp/num).toFixed(1))+'%','White '+Number((100*wh/num).toFixed(1))+'%']);const show=Math.min(num,100);const cols=25;const dx=16,dy=16;for(let i=0;i<show;i++)b+='<circle class="dotdraw" style="animation-delay:'+Math.min(i*.004,.25)+'s" cx="'+(px+6+(i%cols)*dx)+'" cy="'+(321+Math.floor(i/cols)*dy)+'" r="5.7" fill="'+(s.samples[i]?'#74567f':'#f5f3e7')+'" stroke="'+(s.samples[i]?'#63466f':'#888e7e')+'" stroke-width="1"/>'}
+ else b+=txt(px,obsy-20,'Observed · your group','sv-label')+'<rect x="'+px+'" y="'+obsy+'" width="'+bw+'" height="36" class="immature"/>'+txt(px,obsy+64,'Grow a group to see its results.','sv-sub');
+ plate(b,'Predicted outcomes are 75 percent purple and 25 percent white.'+(num?' The simulation produced '+purp+' purple and '+wh+' white flowers.':''),'Each simulated offspring receives one randomly selected factor from each hybrid parent.')
+}
+const qs=[
+ {q:'Two true-breeding parents, PP and pp, have offspring. What will those offspring look like?',opts:['All purple','All white','Half of each'],correct:0,why:'Every offspring gets P from one parent and p from the other. All are purple hybrids.',wrong:'One parent can only contribute P. The other can only contribute p. Which trait appears in Pp?'},
+ {q:'A white flower appears after two purple hybrids are crossed. Which pairing produced it?',opts:['PP','Pp','pp'],correct:2,why:'The offspring received a recessive p factor from both the sperm and the egg.',wrong:'Any uppercase P makes purple flowers. Which pairing contains only recessive factors?'},
+ {q:'In a group of 20 offspring from Pp × Pp, how many white-flowering plants do you expect on average?',opts:['4','5','15'],correct:1,why:'One quarter of 20 is 5. An individual group can have more or fewer than 5 white flowers.',wrong:'White is the one outcome in four. Divide the group of 20 into four equal parts.'}
+];
+function review(){
+ let a=s.ans[s.q],v=qs[s.q],right=a===v.correct;
+ if(s.complete){copy('You traced an inherited trait from a parent plant to its offspring and used a cross to predict the next generation.','What explains a white-flowering offspring with two purple parents?',btn(s.revEnd?'Hide explanation':'Reveal explanation','end-reveal','','action'),s.revEnd?'Both parents can be purple <strong>hybrids</strong>. If each passes on p, their offspring has two recessive factors (pp) and grows white flowers.':'');
+ plate(plant(190,323,1.38,'purple')+plant(450,323,1.38,'white')+txt(190,362,'Pp · purple hybrid','sv-label','middle')+txt(450,362,'pp · recessive trait','sv-label','middle')+txt(320,69,'Inheritance in garden peas','sv-title','middle'),'Two pea plants are shown, one purple hybrid and one white-flowering plant.','A plant’s appearance can leave one of its two inherited factors hidden.');return}
+ const picks='<div class="picklist">'+v.opts.map((o,i)=>btn(o,'answer',i,'choice'+(i===a?(right?' correct':' miss'):''),i===a)).join('')+'</div>'+(right?'<div class="actionrow">'+btn(s.q===2?'Finish review':'Next question','qnext','','action')+'</div>':'');
+ copy('Use the plants and their factors as evidence. Explain your prediction before you reveal the result.',v.q,picks,a===undefined||a===null?'':(right?'<strong>Correct.</strong> '+v.why:v.wrong));
+ let body='';
+ if(s.q===0)body=plant(190,295,1.3,'purple')+plant(450,295,1.3,'white')+txt(190,338,'PP','sv-dna','middle')+txt(450,338,'pp','sv-dna','middle')+txt(320,218,'×','sv-big','middle');
+ if(s.q===1)body=plant(175,261,1,'purple')+plant(465,261,1,'purple')+txt(320,174,'×','sv-big','middle')+txt(175,302,'Pp','sv-dna','middle')+txt(465,302,'Pp','sv-dna','middle')+path('M220 300L273 334h30M420 300L367 334h-29')+blossom(320,357,.58,'white');
+ if(s.q===2){for(let i=0;i<20;i++){let x=132+(i%5)*95,y=105+Math.floor(i/5)*58;body+='<circle cx="'+x+'" cy="'+y+'" r="17" class="immature"/>'+txt(x,y+5,'?','sv-sub','middle')}body+=txt(320,352,'20 offspring · Pp × Pp','sv-label','middle')}
+ plate(body,'Practice question '+(s.q+1)+' of 3. '+v.q,'Question '+(s.q+1)+' of 3 · '+['True-breeding parents','Inheritance of a recessive trait','Predicting a group'][s.q]+'.')
+}
+function render(){
+ $('art').classList.toggle('square-art',s.idx===4);
+ if(s.idx===4)$('sqshortcut').setAttribute('aria-current','page');else $('sqshortcut').removeAttribute('aria-current');
+ $('platetitle').textContent=cfg[s.idx][2];$('plateindex').textContent='PLATE '+String(s.idx+1).padStart(2,'0');$('count').textContent=String(s.idx+1).padStart(2,'0')+' / 07';
+ $('track').innerHTML=cfg.map((c,i)=>'<button type="button" class="stepdot '+(s.idx===i?'current':i<s.idx?'done':'')+'" data-op="go" data-val="'+i+'" aria-label="Lesson '+(i+1)+', '+c[1]+'" '+(s.idx===i?'aria-current="step"':'')+' title="'+c[1]+'"></button>').join('');
+ $('maplist').innerHTML=cfg.map((c,i)=>'<button type="button" class="mapitem '+(s.idx===i?'active':'')+'" data-op="go" data-val="'+i+'"><strong>0'+(i+1)+'</strong>'+c[1]+'</button>').join('');
+ $('prev').disabled=s.idx===0;$('next').textContent=s.idx===6?'Start over':'Next';[hero,pollenTransfer,flowersQuestion,gametes,square,ratio,review][s.idx]();
+}
+function haltPollen(){clearTimeout(pollenTimer);pollenRunning=false}
+function act(op,val){
+ if(op==='go'){if($('map').open)$('map').close();go(+val);return}
+ if(op==='rev'){s.rev=!s.rev;say(s.rev?'Heredity and genetics definitions revealed.':'Definitions hidden.')}
+ if(op==='mode'){haltPollen();s.mode=val;s.pollen=false}
+ if(op==='transfer'){haltPollen();s.pollen=false;pollenRunning=true;say('Pollen transfer started.');let wait=matchMedia('(prefers-reduced-motion: reduce)').matches?20:1940;pollenTimer=setTimeout(()=>{pollenRunning=false;s.pollen=true;render();save();say('Pollen transfer complete.')},wait)}
+ if(op==='pair'){s.pair=+val;s.guess=''}
+ if(op==='guess'){s.guess=val;say(s.guess===pairs[s.pair][3]?'Correct. All '+val.toLowerCase()+'.':'Try again. A single uppercase P gives purple flowers.')}
+ if(op==='allele'){s[val.slice(0,2)]=val.slice(2);if(s.sp&&s.eg)say('Offspring '+geno(s.sp,s.eg)+', '+pheno(geno(s.sp,s.eg))+' flowers.')}
+ if(op==='sq-cell'||op==='sq-next'){
+  const i=op==='sq-cell'?Number(val):[0,1,2,3].find(n=>!(s.squareMask&(1<<n)));
+  if(Number.isInteger(i)&&i>=0&&i<=3){s.squareMask|=1<<i;s.squareFocus=i;say(traceSentence(i))}
+ }
+ if(op==='sq-clear'){s.squareMask=0;s.squareFocus=-1;say('Square cleared. Tap any box or fill the next box.')}
+ if(op==='sq-all'){s.squareMask=15;if(s.squareFocus<0)s.squareFocus=1;say('All four boxes are visible. Three purple outcomes and one white outcome.')}
+ if(op==='size'){s.trialn=+val;s.samples=[]}
+ if(op==='sample'){s.samples=Array.from({length:s.trialn},()=>{const first=Math.random()<.5,second=Math.random()<.5;return first||second});let pur=s.samples.filter(Boolean).length;say(pur+' purple and '+(s.samples.length-pur)+' white.')}
+ if(op==='answer'){s.ans[s.q]=+val;say(qs[s.q][+val===qs[s.q].correct?'why':'wrong'])}
+ if(op==='qnext'&&s.ans[s.q]===qs[s.q].correct){if(s.q<2)s.q++;else s.complete=true}
+ if(op==='end-reveal')s.revEnd=!s.revEnd;
+ render();save();
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-op]');if(!b)return;const {op,val}=b.dataset;const hadFocus=document.activeElement===b;act(op,val);if(hadFocus&&op!=='go'){let match=[...document.querySelectorAll('[data-op]')].find(el=>el.dataset.op===op&&el.dataset.val===val);if(!match&&op.startsWith('sq-'))match=document.querySelector('.reveal-tools button');if(match)match.focus({preventScroll:true})}});
+function restart(){haltPollen();s={...seed,ans:[],samples:[]};go(0)}
+$('next').addEventListener('click',()=>s.idx===6?restart():go(s.idx+1));
+$('prev').addEventListener('click',()=>go(s.idx-1));
+$('mapbtn').addEventListener('click',()=>{$('map').showModal();$('mapbtn').setAttribute('aria-expanded','true')});
+$('closemap').addEventListener('click',()=>$('map').close());$('map').addEventListener('close',()=>{$('mapbtn').setAttribute('aria-expanded','false');$('mapbtn').focus()});
+$('full').addEventListener('click',async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{say('Fullscreen is unavailable in this view. Open the lesson in its own browser tab.')}});
+document.addEventListener('fullscreenchange',()=>{let on=!!document.fullscreenElement;$('fulltext').textContent=on?'Exit fullscreen':'Fullscreen';$('full').setAttribute('aria-label',on?'Exit fullscreen':'Enter fullscreen')});
+document.addEventListener('keydown',e=>{if($('map').open||e.altKey||e.ctrlKey||e.metaKey)return;
+const currentCell=e.target.closest?.('.sq-cell'),directions={ArrowLeft:[0,-1],ArrowRight:[0,1],ArrowUp:[-1,0],ArrowDown:[1,0]};
+if(currentCell&&directions[e.key]){e.preventDefault();const i=Number(currentCell.dataset.val),[dr,dc]=directions[e.key];const row=Math.max(0,Math.min(1,Math.floor(i/2)+dr)),col=Math.max(0,Math.min(1,i%2+dc));document.querySelector('.sq-cell[data-val="'+(row*2+col)+'"]').focus();return}
+if(e.key==='ArrowRight'&&s.idx<6){e.preventDefault();go(s.idx+1)}if(e.key==='ArrowLeft'&&s.idx>0){e.preventDefault();go(s.idx-1)}if(e.key==='Home'){e.preventDefault();go(0)}});
+$('sqshortcut').addEventListener('click',e=>{if(e.metaKey||e.ctrlKey||e.altKey||e.shiftKey)return;e.preventDefault();openSquare()});
+window.addEventListener('popstate',routeLesson);
+window.addEventListener('hashchange',routeLesson);
+routeLesson();
+</script></body></html>
