@@ -8,8 +8,8 @@
 <body>
 <div class="guide">
   <header>
-    <a href="../?v=5" class="brand"><span aria-hidden="true">✦</span> Mythic Hatchery</a>
-    <nav aria-label="Activities"><a href="../?v=5">Breeding game</a><a id="family" href="../family/?v=5">Family Lab</a><button id="full" type="button" aria-label="Enter fullscreen" title="Fullscreen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button></nav>
+    <a href="../?v=6" class="brand"><span aria-hidden="true">✦</span> Mythic Hatchery</a>
+    <nav aria-label="Activities"><a href="../?v=6">Breeding game</a><a id="family" href="../family/?v=6">Family Lab</a><button id="full" type="button" aria-label="Enter fullscreen" title="Fullscreen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button></nav>
   </header>
   <main>
     <div class="intro">
@@ -58,9 +58,21 @@ full.addEventListener('click', () => {
   action.catch(() => {});
 });
 document.addEventListener('fullscreenchange', () => full.setAttribute('aria-label', document.fullscreenElement ? 'Exit fullscreen' : 'Enter fullscreen'));
-if (new URLSearchParams(location.search).get('from') === 'family') {
+const query = new URLSearchParams(location.search);
+const from = query.get('from');
+if (from === 'family' || from === 'free') {
   const family = document.getElementById('family');
-  if (history.length > 1 && document.referrer && new URL(document.referrer).origin === location.origin && new URL(document.referrer).pathname.endsWith('/game/family/')) {
+  const returnURL = new URL(family.href);
+  if (from === 'free') {
+    returnURL.search = '?mode=free';
+    family.textContent = 'Back to Free Mode';
+  }
+  const species = query.get('species');
+  if (['drake', 'jackalope', 'griffin'].includes(species)) returnURL.searchParams.set('species', species);
+  family.href = returnURL.href;
+  const previous = document.referrer && new URL(document.referrer);
+  if (history.length > 1 && previous && previous.origin === returnURL.origin && previous.pathname === returnURL.pathname &&
+      (previous.searchParams.get('mode') === 'free') === (from === 'free')) {
     family.onclick = (event) => {
       if (event.button === 0 && !event.ctrlKey && !event.shiftKey && !event.metaKey && !event.altKey) {
         event.preventDefault();
