@@ -938,7 +938,7 @@ export const ANIMALS = {
   "damage": 12,
   "range": 330,
   "desc": "Singles out young or isolated Nimbles. Fast, but wary of horns.",
-  "maturity": 18,
+  "maturity": 255,
   "energy": 27,
   "pollinator": false,
   "bird": false,
@@ -970,7 +970,7 @@ export const ANIMALS = {
   "damage": 16,
   "range": 430,
   "desc": "Pack hunter. Nearby wolves converge on a chase.",
-  "maturity": 18,
+  "maturity": 300,
   "energy": 27,
   "pollinator": false,
   "bird": false,
@@ -1000,7 +1000,7 @@ export const ANIMALS = {
   "damage": 14,
   "range": 450,
   "desc": "Circles overhead, then dives. Watch its shadow and seek a refuge.",
-  "maturity": 18,
+  "maturity": 240,
   "energy": 27,
   "pollinator": false,
   "bird": true,
@@ -1030,7 +1030,7 @@ export const ANIMALS = {
   "damage": 15,
   "range": 210,
   "desc": "Waits near vegetation, then makes a short ambush strike.",
-  "maturity": 18,
+  "maturity": 225,
   "energy": 27,
   "pollinator": false,
   "bird": false,
@@ -1058,7 +1058,7 @@ export const ANIMALS = {
   "damage": 22,
   "range": 230,
   "desc": "Stays close to water. Very dangerous at the shoreline.",
-  "maturity": 18,
+  "maturity": 330,
   "energy": 27,
   "pollinator": false,
   "bird": false,
@@ -1086,7 +1086,7 @@ export const ANIMALS = {
   "hp": 12,
   "energy": 18,
   "desc": "Slow clustered prey. Even short claws are useful.",
-  "maturity": 18,
+  "maturity": 135,
   "damage": 3,
   "range": 165,
   "pollinator": false,
@@ -1096,7 +1096,7 @@ export const ANIMALS = {
   "diet": "herbivore",
   "shape": "beetle",
   "mass": 0.035,
-  "lifespan": 240,
+  "lifespan": 390,
   "gestation": 6,
   "recovery": 55,
   "foods": [
@@ -1112,7 +1112,7 @@ export const ANIMALS = {
   "hp": 10,
   "energy": 16,
   "desc": "Jumps away from approaching hunters.",
-  "maturity": 18,
+  "maturity": 120,
   "damage": 3,
   "range": 165,
   "pollinator": false,
@@ -1122,7 +1122,7 @@ export const ANIMALS = {
   "diet": "herbivore",
   "shape": "grasshopper",
   "mass": 0.025,
-  "lifespan": 210,
+  "lifespan": 360,
   "gestation": 6,
   "recovery": 55,
   "foods": [
@@ -1138,7 +1138,7 @@ export const ANIMALS = {
   "hp": 32,
   "energy": 32,
   "desc": "Fast zigzag escape. Longer claws improve the chance of a catch.",
-  "maturity": 18,
+  "maturity": 225,
   "damage": 3,
   "range": 165,
   "pollinator": false,
@@ -1166,7 +1166,7 @@ export const ANIMALS = {
   "hp": 15,
   "energy": 24,
   "desc": "Stays in ponds. Webbed feet help Nimbles reach it.",
-  "maturity": 18,
+  "maturity": 225,
   "damage": 3,
   "range": 165,
   "pollinator": false,
@@ -1187,7 +1187,7 @@ export const ANIMALS = {
   "hp": 16,
   "energy": 22,
   "desc": "Hops between reeds and water.",
-  "maturity": 18,
+  "maturity": 225,
   "damage": 3,
   "range": 165,
   "pollinator": false,
@@ -1207,7 +1207,7 @@ export const ANIMALS = {
   "recovery": 55
  },
  "monkey": {
-  "maturity": 18,
+  "maturity": 300,
   "pollinator": false,
   "bird": false,
   "flying": false,
@@ -1242,7 +1242,7 @@ export const ANIMALS = {
   "desc": "A quick fruit and insect eater with grasping paws and a curling tail. It competes for orchard food."
  },
  "songbird": {
-  "maturity": 18,
+  "maturity": 225,
   "pollinator": false,
   "bird": true,
   "flying": false,
@@ -1275,7 +1275,7 @@ export const ANIMALS = {
   "desc": "A small fluttering bird that eats fruit and insects and flees quickly from hunters."
  },
  "parrot": {
-  "maturity": 18,
+  "maturity": 240,
   "pollinator": false,
   "bird": true,
   "flying": false,
@@ -1304,7 +1304,7 @@ export const ANIMALS = {
   "desc": "Bright wing feathers and a curved beak identify this warm-climate fruit eater."
  },
  "deer": {
-  "maturity": 18,
+  "maturity": 285,
   "pollinator": false,
   "bird": false,
   "flying": false,
@@ -1333,7 +1333,7 @@ export const ANIMALS = {
   "desc": "A long-legged grazer. Its fast escape helps it survive, while growing herds deplete plants."
  },
  "boar": {
-  "maturity": 18,
+  "maturity": 255,
   "pollinator": false,
   "bird": false,
   "flying": false,
@@ -1366,7 +1366,7 @@ export const ANIMALS = {
   "desc": "A sturdy omnivore with a heavy snout and tusks. Close attacks can provoke a counterstrike."
  },
  "butterfly": {
-  "maturity": 18,
+  "maturity": 120,
   "pollinator": true,
   "bird": false,
   "flying": true,
@@ -1385,13 +1385,13 @@ export const ANIMALS = {
   "range": 150,
   "energy": 9,
   "mass": 0.008,
-  "lifespan": 180,
+  "lifespan": 330,
   "gestation": 6,
   "recovery": 35,
   "desc": "Broad patterned wings carry it among nectar flowers. Pollination supports nearby fruit regrowth."
  },
  "bee": {
-  "maturity": 18,
+  "maturity": 120,
   "pollinator": true,
   "bird": false,
   "flying": true,
@@ -1410,7 +1410,7 @@ export const ANIMALS = {
   "range": 165,
   "energy": 10,
   "mass": 0.01,
-  "lifespan": 205,
+  "lifespan": 345,
   "gestation": 6,
   "recovery": 35,
   "venom": 1,
@@ -1418,7 +1418,7 @@ export const ANIMALS = {
   "desc": "A striped nectar visitor with small beating wings. It pollinates fruiting plants and can sting in defense."
  },
  "tiger": {
-  "maturity": 18,
+  "maturity": 315,
   "pollinator": false,
   "bird": false,
   "flying": false,
@@ -1458,7 +1458,7 @@ export const ANIMALS = {
   "desc": "A powerful striped hunter that targets larger prey. Its large body requires successful meals."
  },
  "owl": {
-  "maturity": 18,
+  "maturity": 240,
   "pollinator": false,
   "bird": true,
   "flying": false,
@@ -1499,7 +1499,7 @@ export const ANIMALS = {
   "desc": "A broad-faced raptor with soft wingbeats and a rotating gaze, well suited to dim forest and cave habitats."
  },
  "thornback": {
-  "maturity": 18,
+  "maturity": 270,
   "pollinator": false,
   "bird": false,
   "flying": false,
@@ -1530,7 +1530,7 @@ export const ANIMALS = {
   "desc": "A fictional six-footed grazer with a fan of defensive quills. Its protection trades speed for safety."
  },
  "gloamhound": {
-  "maturity": 18,
+  "maturity": 285,
   "pollinator": false,
   "bird": false,
   "flying": false,
@@ -1571,7 +1571,7 @@ export const ANIMALS = {
   "desc": "A fictional dusk hunter with oversized ears, luminous flank markings, and a long balancing tail."
  },
  "glowtoad": {
-  "maturity": 18,
+  "maturity": 225,
   "pollinator": false,
   "bird": false,
   "flying": false,

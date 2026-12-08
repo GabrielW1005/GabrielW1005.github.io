@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
-import * as sim from './sim.js?v=20261203pages';
-import {ANIMALS,TRAITS,HABITATS} from './data.js?v=20261203pages';
-import {traitStats,growthProfile} from './evolution.js?v=20261203pages';
+import * as sim from './sim.js?v=20261208growth';
+import {ANIMALS,TRAITS,HABITATS} from './data.js?v=20261208growth';
+import {traitStats,growthProfile} from './evolution.js?v=20261208growth';
 
 const started=performance.now(),originalRandom=Math.random;
 let seed=20261203;
@@ -23,13 +23,13 @@ function isolated(){
  s.entities=[];s.events=[];s.effects=[];return s;
 }
 let template;
-function add(s,type='nimble',sex='F',age=40,x=2400,y=1800){
+function add(s,type='nimble',sex='F',age=sim.lifeHistory(type).maturity+1,x=2400,y=1800){
  template??=clone(sim.createState().entities.find(e=>e.type==='nimble'));
  const e={...clone(template),id:s.nextId++,type,diet:type==='nimble'?'omnivore':ANIMALS[type]?.diet,sex,age,x,y,spawnX:x,spawnY:y,vx:0,vy:0,angle:0,lifespan:1000,genes:Object.fromEntries(TRAITS.map(t=>[t.key,[0,0]])),energy:100,hydration:100,auto:false,cooldown:0,rejectionCooldown:0,courtPartner:null,courtTime:0,pregnancy:null,wildPregnancy:null,gestation:0,deathAt:null,causeOfDeath:'',wildCooldown:100,feedCooldown:0,huntCooldown:0,defendCooldown:100,dashCooldown:100,hitCooldown:0,phaseTime:0,fleeUntil:0,eatTime:0,defendTime:0,drinkTime:0,attack:0,flash:0,target:null,wander:null,leapTime:0,burrowTime:0,alarmTime:0,poisonTime:0,poisonDamage:0};
  e.hp=traitStats(e,s).maxHp;e.growthHpMax=e.hp;e.energy=traitStats(e,s).maxEnergy;s.entities.push(e);return e;
 }
-function parents(s){return[add(s),add(s,'nimble','M',40,2440,1800)];}
-function ready(s,e){e.age=40;e.hp=traitStats(e,s).maxHp;e.growthHpMax=e.hp;e.energy=traitStats(e,s).maxEnergy;e.hydration=100;e.cooldown=e.rejectionCooldown=0;e.courtPartner=null;e.courtTime=0;e.pregnancy=null;e.gestation=0;}
+function parents(s){return[add(s),add(s,'nimble','M',undefined,2440,1800)];}
+function ready(s,e){e.age=sim.lifeHistory(e.type).maturity+1;e.hp=traitStats(e,s).maxHp;e.growthHpMax=e.hp;e.energy=traitStats(e,s).maxEnergy;e.hydration=100;e.cooldown=e.rejectionCooldown=0;e.courtPartner=null;e.courtTime=0;e.pregnancy=null;e.gestation=0;}
 function fulfill(s){s.time=0;s.season={index:0,name:'Spring',age:0,cycle:0};for(const e of nimbles(s))ready(s,e);}
 
 try{
@@ -80,26 +80,26 @@ try{
  const injuredSnapshot=clone(injuredState);injuredSnapshot.entities[0].growthHpMax=.001;const resumedInjury=sim.validateState(injuredSnapshot),injuredAgain=resumedInjury.entities[0],resumedRatio=injuredAgain.hp/traitStats(injuredAgain,resumedInjury).maxHp;run(resumedInjury,.2);assert(injuredAgain.hp/traitStats(injuredAgain,resumedInjury).maxHp<=resumedRatio+.002,'Loading derives growth bookkeeping instead of trusting a saved maximum that could cause free healing.');
 
  // Food-web roles depend on the actual individuals, not a fixed Nimble/prey category.
- const roles=isolated(),hunterNimble=add(roles),fox=add(roles,'fox','M',40,2410,1800);hunterNimble.diet='carnivore';
+ const roles=isolated(),hunterNimble=add(roles),fox=add(roles,'fox','M',undefined,2410,1800);hunterNimble.diet='carnivore';
  assert(!sim.huntingStatus(roles,hunterNimble,fox).ok);assert(sim.huntingStatus(roles,fox,hunterNimble).ok);
  assert(sim.foodWebRole(roles,hunterNimble).vulnerable);
  const smallFoodNeed=traitStats(hunterNimble,roles).foodNeed;hunterNimble.genes.size=[1,1];hunterNimble.genes.claws=[1,1];
  assert(sim.huntingStatus(roles,hunterNimble,fox).ok,'A large, well-armed Nimble can hunt an animal that once threatened it.');assert(!sim.huntingStatus(roles,fox,hunterNimble).ok);
  const largeRole=sim.foodWebRole(roles,hunterNimble);assert(largeRole.canHunt&&!largeRole.vulnerable);assert(traitStats(hunterNimble,roles).foodNeed>smallFoodNeed);
  hunterNimble.age=0;assert(!sim.huntingStatus(roles,hunterNimble,fox).ok);assert(sim.huntingStatus(roles,fox,hunterNimble).ok,'An evolved parent does not make its tiny newborn safe from a larger hunter.');
- function encounter(evolved){const s=isolated(),n=add(s),f=add(s,'fox','M',40,2410,1800);n.diet='carnivore';n.auto=true;n.energy=f.energy=40;if(evolved){n.genes.size=[1,1];n.genes.claws=[1,1];}const initialFoxHp=f.hp;run(s,.1);return{s,n,f,initialFoxHp};}
+ function encounter(evolved){const s=isolated(),n=add(s),f=add(s,'fox','M',undefined,2410,1800);n.diet='carnivore';n.auto=true;n.energy=f.energy=40;if(evolved){n.genes.size=[1,1];n.genes.claws=[1,1];}const initialFoxHp=f.hp;run(s,.1);return{s,n,f,initialFoxHp};}
  const vulnerable=encounter(false),dominant=encounter(true);assert.equal(vulnerable.n.action,'fleeing');assert.equal(dominant.n.action,'hunting');assert.equal(dominant.f.action,'fleeing');assert(dominant.f.hp<dominant.initialFoxHp,'Role reversal changes actual chase, attack, and avoidance behavior.');
 
  // Metamorphosis is a developmental life cycle, distinct from genetic evolution.
  for(const type of ['bee','beetle','butterfly']){
   const e=add(growthState,type),m=sim.lifeHistory(type).maturity;e.age=0;assert.equal(sim.developmentPhase(e),'larva');e.age=m*.6;assert.equal(sim.developmentPhase(e),'pupa');e.age=m;assert.equal(sim.developmentPhase(e),'adult-form');
  }
- const hopper=add(growthState,'grasshopper');hopper.age=0;assert.equal(sim.developmentPhase(hopper),'nymph');hopper.age=40;assert.equal(sim.developmentPhase(hopper),'adult-form');
- for(const type of ['frog','glowtoad']){const e=add(growthState,type);e.age=0;assert.equal(sim.developmentPhase(e),'tadpole');assert.notEqual(sim.dietOf(e),'carnivore','Young tadpoles can use aquatic resources.');e.age=40;assert.equal(sim.developmentPhase(e),'adult-form');assert.equal(sim.dietOf(e),ANIMALS[type].diet);}
+ const hopper=add(growthState,'grasshopper');hopper.age=0;assert.equal(sim.developmentPhase(hopper),'nymph');hopper.age=sim.lifeHistory(hopper.type).maturity;assert.equal(sim.developmentPhase(hopper),'adult-form');
+ for(const type of ['frog','glowtoad']){const e=add(growthState,type);e.age=0;assert.equal(sim.developmentPhase(e),'tadpole');assert.notEqual(sim.dietOf(e),'carnivore','Young tadpoles can use aquatic resources.');e.age=sim.lifeHistory(e.type).maturity+1;assert.equal(sim.developmentPhase(e),'adult-form');assert.equal(sim.dietOf(e),ANIMALS[type].diet);}
  const tadpoleState=isolated(),pond=tadpoleState.world.ponds[0],tadpole=add(tadpoleState,'frog','F',1,pond.x,pond.y);tadpole.energy=20;const pondFood=pond.aquaticFood;run(tadpoleState,.1);assert(tadpole.energy>20&&pond.aquaticFood<pondFood,'Tadpole feeding uses the actual finite aquatic stock.');
- const savedTadpole=sim.validateState(clone(tadpoleState)).entities.find(e=>e.id===tadpole.id);assert.equal(savedTadpole.diet,'carnivore','A temporary tadpole diet does not overwrite the inherited adult diet during saving.');assert.equal(sim.dietOf(savedTadpole),'omnivore');savedTadpole.age=40;assert.equal(sim.dietOf(savedTadpole),'carnivore','A loaded tadpole still develops the frog adult feeding strategy.');
+ const savedTadpole=sim.validateState(clone(tadpoleState)).entities.find(e=>e.id===tadpole.id);assert.equal(savedTadpole.diet,'carnivore','A temporary tadpole diet does not overwrite the inherited adult diet during saving.');assert.equal(sim.dietOf(savedTadpole),'omnivore');savedTadpole.age=sim.lifeHistory(savedTadpole.type).maturity;assert.equal(sim.dietOf(savedTadpole),'carnivore','A loaded tadpole still develops the frog adult feeding strategy.');
  function pollinating(age){const s=isolated(),bee=add(s,'bee','F',age);s.world.bushes=[{x:2400,y:1800,kind:'flower',food:0,pollination:0}];bee.energy=20;const x=bee.x,y=bee.y;run(s,1);return{s,bee,x,y};}
- const larva=pollinating(0),pupa=pollinating(sim.lifeHistory('bee').maturity*.6),adultPollinator=pollinating(40);assert.equal(larva.s.world.bushes[0].pollination,0);assert.equal(pupa.s.world.bushes[0].pollination,0);assert(adultPollinator.s.world.bushes[0].pollination>0,'Only winged adult pollinators provide the regrowth effect.');assert.equal(pupa.bee.action,'pupating');assert.equal(pupa.s.stats.meals,0);assert.equal(pupa.bee.x,pupa.x);assert.equal(pupa.bee.y,pupa.y);
+ const larva=pollinating(0),pupa=pollinating(sim.lifeHistory('bee').maturity*.6),adultPollinator=pollinating(sim.lifeHistory('bee').maturity);assert.equal(larva.s.world.bushes[0].pollination,0);assert.equal(pupa.s.world.bushes[0].pollination,0);assert(adultPollinator.s.world.bushes[0].pollination>0,'Only winged adult pollinators provide the regrowth effect.');assert.equal(pupa.bee.action,'pupating');assert.equal(pupa.s.stats.meals,0);assert.equal(pupa.bee.x,pupa.x);assert.equal(pupa.bee.y,pupa.y);
 
  // The direct-conception API retains readiness guards; user intent has a separate persistent queue.
  const failures=[
@@ -134,7 +134,7 @@ try{
  assert(sim.cancelBreedingRequest(readyWorld,sim.queuedBreedingStatus(readyWorld,rf).request));assert.equal(rf.pregnancy.child.id,currentChild,'Canceling an intent does not cancel an already conceived pregnancy.');
  const cloneWorld=isolated(),budder=add(cloneWorld);cloneWorld.evolution.levels.asexual=1;budder.cooldown=25;
  assert(sim.requestBreeding(cloneWorld,'asexual',budder).queued);fulfill(cloneWorld);run(cloneWorld,1.2);assert(budder.pregnancy);assert.equal(budder.pregnancy.mode,'asexual');assert.deepEqual(budder.pregnancy.child.parents,[budder.id]);
- const replaceWorld=isolated(),[pf,pm]=parents(replaceWorld),replacement=add(replaceWorld,'nimble','M',40,2460,1800);pf.cooldown=25;
+ const replaceWorld=isolated(),[pf,pm]=parents(replaceWorld),replacement=add(replaceWorld,'nimble','M',undefined,2460,1800);pf.cooldown=25;
  assert(sim.requestBreeding(replaceWorld,'sexual',pf,pm).queued);const replaced=sim.requestBreeding(replaceWorld,'sexual',pf,replacement);assert(replaced.queued);assert.match(replaced.reason,/replac/i);assert.equal(replaceWorld.breedingQueue.length,1);assert.equal(sim.queuedBreedingStatus(replaceWorld,pm).queued,false);assert.equal(sim.queuedBreedingStatus(replaceWorld,replacement).queued,true);
  const cancelWorld=isolated(),[cf,cm]=parents(cancelWorld);cf.cooldown=30;assert(sim.requestBreeding(cancelWorld,'sexual',cf,cm).queued);assert(sim.cancelBreedingRequest(cancelWorld,sim.queuedBreedingStatus(cancelWorld,cf).request.id));assert.equal(cancelWorld.breedingQueue.length,0);fulfill(cancelWorld);run(cancelWorld,1.2);assert.equal(cf.pregnancy,null,'Canceling removes the future attempt.');
  for(const invalid of [(s,a,b)=>b.sex=a.sex,(s,a,b)=>b.hp=0,(s,a,b)=>s.entities.splice(s.entities.indexOf(b),1)]){
@@ -146,7 +146,7 @@ try{
 
  // Full colonies wait without occupying extra reserved birth slots, then conceive once space opens.
  const capacity=isolated(),[ca,cb]=parents(capacity);
- for(let i=2;i<32;i++)add(capacity,'nimble',i%2?'M':'F',40,2400+i,1840);
+ for(let i=2;i<32;i++)add(capacity,'nimble',i%2?'M':'F',undefined,2400+i,1840);
  const capRequest=sim.requestBreeding(capacity,'sexual',ca,cb);assert(capRequest.ok&&capRequest.queued);
  assert.equal(sim.populationLimits(capacity).pending,0);assert.equal(capacity.breedingQueue.length,1);run(capacity,.5);assert.equal(ca.pregnancy,null);
  capacity.entities.at(-1).hp=0;run(capacity,1.2);assert(ca.pregnancy);assert.equal(sim.populationLimits(capacity).livingNimbles+sim.populationLimits(capacity).pending,32);

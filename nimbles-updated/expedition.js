@@ -1,4 +1,4 @@
-import {HABITATS,PLANTS,TREE_TYPES,geneLevel,clamp,rng} from './data.js?v=20261203pages';
+import {HABITATS,PLANTS,TREE_TYPES,geneLevel,clamp,rng} from './data.js?v=20261208growth';
 
 const TAU=Math.PI*2,CELL_SIZE=200,REVEAL_INTERVAL=.25;
 const recommendations=[

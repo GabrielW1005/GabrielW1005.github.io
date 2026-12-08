@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
-import {createState,step,validateState,createChild,queueBreeding,setWeather} from './sim.js?v=20261203pages';
-import {TRAITS,ANIMALS} from './data.js?v=20261203pages';
-import {traitStats,chooseMutation,breedingReady} from './evolution.js?v=20261203pages';
-import {camouflageStrength,detectionRange,resourceSummary} from './ecology.js?v=20261203pages';
+import {createState,step,validateState,createChild,queueBreeding,setWeather,lifeHistory} from './sim.js?v=20261208growth';
+import {TRAITS,ANIMALS} from './data.js?v=20261208growth';
+import {traitStats,chooseMutation,breedingReady} from './evolution.js?v=20261208growth';
+import {camouflageStrength,detectionRange,resourceSummary} from './ecology.js?v=20261208growth';
 
 const originalRandom=Math.random,started=performance.now();
 let seed=860123;
@@ -23,7 +23,7 @@ function isolated(){
 }
 function animal(s,type,x=1200,y=1200){
  const template=createState().entities.find(e=>e.type==='nimble');
- const e={...copy(template),id:s.nextId++,type,diet:type==='nimble'?'omnivore':ANIMALS[type]?.diet,x,y,spawnX:x,spawnY:y,vx:0,vy:0,angle:0,age:40,sex:'F',genes:Object.fromEntries(TRAITS.map(t=>[t.key,[0,0]])),hydration:100,energy:80,auto:true,cooldown:0,rejectionCooldown:0,courtPartner:null,courtTime:0,pregnancy:null,gestation:0,deathAt:null,attack:0,flash:0,feedCooldown:0,huntCooldown:0,hitCooldown:0,defendCooldown:0,dashCooldown:100,phaseTime:0,fleeUntil:0,eatTime:0,defendTime:0,drinkTime:0,wildCooldown:100,aiTimer:10,target:null,wander:null};
+ const e={...copy(template),id:s.nextId++,type,diet:type==='nimble'?'omnivore':ANIMALS[type]?.diet,x,y,spawnX:x,spawnY:y,vx:0,vy:0,angle:0,age:lifeHistory(type).maturity+1,sex:'F',genes:Object.fromEntries(TRAITS.map(t=>[t.key,[0,0]])),hydration:100,energy:80,auto:true,cooldown:0,rejectionCooldown:0,courtPartner:null,courtTime:0,pregnancy:null,gestation:0,deathAt:null,attack:0,flash:0,feedCooldown:0,huntCooldown:0,hitCooldown:0,defendCooldown:0,dashCooldown:100,phaseTime:0,fleeUntil:0,eatTime:0,defendTime:0,drinkTime:0,wildCooldown:100,aiTimer:10,target:null,wander:null};
  e.hp=traitStats(e,s).maxHp;e.growthHpMax=e.hp;s.entities.push(e);return e;
 }
 function barren(s){s.world.bushes=[];for(const p of s.world.ponds){p.aquaticFood=0;p.water=0;}setWeather(s,'heat');}

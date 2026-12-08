@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
-import {createState,step,validateState,createChild,queueBreeding,addChild,breedingStatus,colonyBreedingStatus,setWeather,lifeHistory} from './sim.js?v=20261203pages';
-import {TRAITS,ANIMALS,HABITATS,PLANTS} from './data.js?v=20261203pages';
-import {traitStats,breedingReady,chooseMutation,setTraitTarget,MUTATIONS} from './evolution.js?v=20261203pages';
-import {MAP_PRESETS,DIFFICULTIES,initExploration,revealExploration,isExplored,visibleToColony,explorationPercent,initExpedition,updateExpedition,expeditionSummary,EXPEDITION_GOALS} from './expedition.js?v=20261203pages';
+import {createState,step,validateState,createChild,queueBreeding,addChild,breedingStatus,colonyBreedingStatus,setWeather,lifeHistory} from './sim.js?v=20261208growth';
+import {TRAITS,ANIMALS,HABITATS,PLANTS} from './data.js?v=20261208growth';
+import {traitStats,breedingReady,chooseMutation,setTraitTarget,MUTATIONS} from './evolution.js?v=20261208growth';
+import {MAP_PRESETS,DIFFICULTIES,initExploration,revealExploration,isExplored,visibleToColony,explorationPercent,initExpedition,updateExpedition,expeditionSummary,EXPEDITION_GOALS} from './expedition.js?v=20261208growth';
 
 const originalRandom=Math.random,started=performance.now();let seed=20261202;
 Math.random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
@@ -16,11 +16,11 @@ function isolated(level=0,setup={}){
 }
 function add(s,type='nimble',sex='F',x=2400,y=1800){
  const t=createState().entities.find(e=>e.type==='nimble');
- const e={...clone(t),id:s.nextId++,type,diet:type==='nimble'?'omnivore':ANIMALS[type]?.diet,sex,x,y,spawnX:x,spawnY:y,vx:0,vy:0,angle:0,age:40,lifespan:1000,genes:Object.fromEntries(TRAITS.map(t=>[t.key,[0,0]])),energy:100,hydration:100,auto:false,cooldown:0,rejectionCooldown:0,courtPartner:null,courtTime:0,pregnancy:null,gestation:0,deathAt:null,causeOfDeath:'',wildCooldown:0,feedCooldown:0,huntCooldown:0,defendCooldown:0,dashCooldown:100,hitCooldown:0,phaseTime:0,fleeUntil:0,eatTime:0,defendTime:0,drinkTime:0,attack:0,flash:0,target:null,wander:null};
+ const e={...clone(t),id:s.nextId++,type,diet:type==='nimble'?'omnivore':ANIMALS[type]?.diet,sex,x,y,spawnX:x,spawnY:y,vx:0,vy:0,angle:0,age:lifeHistory(type).maturity+1,lifespan:1000,genes:Object.fromEntries(TRAITS.map(t=>[t.key,[0,0]])),energy:100,hydration:100,auto:false,cooldown:0,rejectionCooldown:0,courtPartner:null,courtTime:0,pregnancy:null,gestation:0,deathAt:null,causeOfDeath:'',wildCooldown:0,feedCooldown:0,huntCooldown:0,defendCooldown:0,dashCooldown:100,hitCooldown:0,phaseTime:0,fleeUntil:0,eatTime:0,defendTime:0,drinkTime:0,attack:0,flash:0,target:null,wander:null};
  e.hp=traitStats(e,s).maxHp;e.growthHpMax=e.hp;e.energy=traitStats(e,s).maxEnergy;s.entities.push(e);return e;
 }
 function parents(s){return[add(s,'nimble','F'),add(s,'nimble','M',2440,1800)];}
-function ready(e,s){e.age=40;e.lifespan=1000;e.hp=traitStats(e,s).maxHp;e.growthHpMax=e.hp;e.energy=traitStats(e,s).maxEnergy;e.hydration=100;e.cooldown=e.rejectionCooldown=0;e.pregnancy=null;e.gestation=0;e.courtPartner=null;e.courtTime=0;}
+function ready(e,s){e.age=lifeHistory(e.type).maturity+1;e.lifespan=1000;e.hp=traitStats(e,s).maxHp;e.growthHpMax=e.hp;e.energy=traitStats(e,s).maxEnergy;e.hydration=100;e.cooldown=e.rejectionCooldown=0;e.pregnancy=null;e.gestation=0;e.courtPartner=null;e.courtTime=0;}
 try{
  // Individual physiology and the actual pair/global rules must give consistent answers.
  const s=isolated(),[a,b]=parents(s);assert(breedingReady(a,s));assert(breedingStatus(s,'sexual',a,b).ok);assert(colonyBreedingStatus(s,a).ok);
@@ -61,6 +61,11 @@ try{
   for(const t of TRAITS){female.genes[t.key]=[0,0];male.genes[t.key]=[1,1];}female.hp=traitStats(female,wild).maxHp;male.hp=traitStats(male,wild).maxHp;female.energy=male.energy=140;
   const compatiblePlant=ANIMALS[type].foods?.[0]||'berry';wild.world.bushes.push({x:2440,y:1840,kind:compatiblePlant,food:PLANTS[compatiblePlant].capacity});
   if(ANIMALS[type].diet==='carnivore')for(let i=0;i<3;i++)add(wild,ANIMALS[type].menu[0],'M',4000+i*20,3000);
+  for(const adolescent of [female,male]){
+   adolescent.age=history.maturity-.2;wild.wildlife.nextReproduceAt=0;run(wild,.1);
+   assert.equal(female.wildPregnancy,null,`${type} needs both parents to reach maturity.`);
+   adolescent.age=history.maturity+1;
+  }
   wild.wildlife.nextReproduceAt=0;run(wild,.1);assert(female.wildPregnancy,`${type} represents developing offspring instead of an instant unexplained replacement.`);
   assert(female.wildPregnancy.remaining>0);const pendingId=female.wildPregnancy.child.id;const savedPregnancy=validateState(clone(wild));assert.equal(savedPregnancy.entities.find(e=>e.id===female.id).wildPregnancy.child.id,pendingId);
   run(wild,history.gestation+1);const offspring=wild.entities.find(e=>e.id===pendingId);assert(offspring&&offspring.hp>0,`${type} completes development.`);assert.deepEqual(offspring.parents,[female.id,male.id]);assert(offspring.generation>female.generation);for(const t of TRAITS)assert.deepEqual(offspring.inheritedGenes[t.key],[0,1]);assert(female.wildCooldown>0&&male.wildCooldown>0);
@@ -112,9 +117,9 @@ try{
  research.evolution.points=100;research.evolution.totalPoints=100;research.evolution.choicesPending=true;const next=MUTATIONS.find(m=>(research.evolution.levels[m.id]||0)<m.maxLevel);assert(next);assert(chooseMutation(research,next.id).ok);
 
  // Existing small-world saves migrate without moving their creatures or erasing genealogy.
- for(const version of [1,2]){const old=isolated();old.version=version;old.world.w=3200;old.world.h=2200;old.world.trees=[];old.world.rocks=[];const [oa,ob]=parents(old);oa.x=1500;oa.y=1100;ob.x=1540;ob.y=1100;delete old.exploration;delete old.expedition;delete old.difficulty;for(const e of old.entities){delete e.lifespan;delete e.causeOfDeath;delete e.thermalStress;delete e.heatStress;delete e.coldStress;}if(version===1){delete old.evolution;delete old.season;delete old.wildlife;}const restored=validateState(clone(old));assert.equal(restored.world.w,3200);assert.equal(restored.world.h,2200);assert.equal(restored.entities[0].x,1500);assert.equal(restored.entities[0].id,oa.id);assert(restored.entities.every(e=>e.lifespan>e.age));assert(restored.exploration&&restored.expedition);}
+ for(const version of [1,2]){const old=isolated();old.version=version;delete old.lifeClockVersion;old.world.w=3200;old.world.h=2200;old.world.trees=[];old.world.rocks=[];const [oa,ob]=parents(old);oa.age=ob.age=40;oa.x=1500;oa.y=1100;ob.x=1540;ob.y=1100;delete old.exploration;delete old.expedition;delete old.difficulty;for(const e of old.entities){delete e.lifespan;delete e.causeOfDeath;delete e.thermalStress;delete e.heatStress;delete e.coldStress;}if(version===1){delete old.evolution;delete old.season;delete old.wildlife;}const restored=validateState(clone(old));assert.equal(restored.world.w,3200);assert.equal(restored.world.h,2200);assert.equal(restored.entities[0].x,1500);assert.equal(restored.entities[0].id,oa.id);assert(restored.entities.every(e=>e.lifespan>e.age));assert(restored.exploration&&restored.expedition);}
  // Very old pre-aging saves receive fertile migration grace, without rewriting explicit lifespans.
- const longLegacy=isolated();longLegacy.world.w=3200;longLegacy.world.h=2200;longLegacy.world.trees=[];longLegacy.world.rocks=[];const [lf,lm]=parents(longLegacy);for(const e of [lf,lm]){e.age=5000;delete e.lifespan;}delete longLegacy.exploration;delete longLegacy.expedition;
+ const longLegacy=isolated();delete longLegacy.lifeClockVersion;longLegacy.world.w=3200;longLegacy.world.h=2200;longLegacy.world.trees=[];longLegacy.world.rocks=[];const [lf,lm]=parents(longLegacy);for(const e of [lf,lm]){e.age=5000;delete e.lifespan;}delete longLegacy.exploration;delete longLegacy.expedition;
  const migratedLong=validateState(clone(longLegacy)),[migratedFemale,migratedMale]=nimbles(migratedLong);assert.equal(migratedFemale.age,5000);assert(migratedFemale.lifespan>migratedFemale.age/.88,'Migrated animals retain a fertile grace period, not merely a few final elder seconds.');assert(colonyBreedingStatus(migratedLong,migratedFemale).ok,'A healthy compatible pre-aging pair can continue its lineage.');assert(breedingStatus(migratedLong,'sexual',migratedFemale,migratedMale).ok);const legacyChild=queueBreeding(migratedLong,'sexual',migratedFemale,migratedMale);assert(legacyChild);run(migratedLong,12);assert(migratedFemale.hp>0&&migratedMale.hp>0);assert(migratedLong.entities.some(e=>e.id===legacyChild.id&&e.hp>0));
  const explicitAging=clone(longLegacy);for(const e of explicitAging.entities)e.lifespan=5100;const explicitRestored=validateState(explicitAging);assert(explicitRestored.entities.every(e=>e.lifespan===5100),'Existing aging data is preserved exactly.');assert(!colonyBreedingStatus(explicitRestored,explicitRestored.entities[0]).ok,'An explicitly elderly animal is not rejuvenated by loading.');
  console.log(`PASS: truthful breeding status and reservations; survival-priority orders and courtship cleanup; paid retuning; corpse/colony capacity; all-species lifespans/gestation; repeatable study rewards; thermal injury and adaptation; map/start budgets; travel-only fog and one-time discoveries; continued mutations; legacy small-world saves. ${((performance.now()-started)/1000).toFixed(1)}s`);

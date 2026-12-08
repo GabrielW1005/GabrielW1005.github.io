@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
-import {createState,step,validateState} from './sim.js';
+import {createState,step,validateState,lifeHistory} from './sim.js';
 import {traitStats} from './evolution.js';
 const originalRandom=Math.random;let seed=0xfeed013;
 Math.random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/0x100000000;};
 function fixture(type='nimble'){
  const s=createState();s.autoBreed=false;s.weather.remaining=1e8;s.evolution.nextAt=1e8;s.wildlife.nextPreyAt=s.wildlife.nextPredatorAt=s.wildlife.nextReproduceAt=1e8;
  const e=s.entities.find(x=>x.type==='nimble');for(const key of Object.keys(e.genes))e.genes[key]=[0,0];
- Object.assign(e,{type,diet:'omnivore',x:1000,y:1000,vx:0,vy:0,age:36,energy:94,hydration:100,auto:true,aiTimer:10,wander:{x:1100,y:1000},courtPartner:null,pregnancy:null});e.hp=traitStats(e,s).maxHp;s.entities=[e];
+ Object.assign(e,{type,diet:'omnivore',x:1000,y:1000,vx:0,vy:0,age:lifeHistory(type).maturity+1,energy:94,hydration:100,auto:true,aiTimer:10,wander:{x:1100,y:1000},courtPartner:null,pregnancy:null});e.hp=traitStats(e,s).maxHp;s.entities=[e];
  s.world.shelters=[{x:2000,y:2000,r:100}];s.world.ponds=[{x:1600,y:1600,rx:100,ry:100,water:160,waterCapacity:160,aquaticFood:18,foodCapacity:18}];s.world.bushes=[{x:1300,y:1000,food:9,kind:'berry'}];return{s,e};
 }
 try{

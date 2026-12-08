@@ -1,6 +1,6 @@
-import {TRAITS,HABITATS,ANIMALS} from './data.js?v=20261203pages';
-import {traitStats} from './evolution.js?v=20261203pages';
-import {MAP_PRESETS,DIFFICULTIES} from './expedition.js?v=20261203pages';
+import {TRAITS,HABITATS,ANIMALS} from './data.js?v=20261208growth';
+import {traitStats,maturityAge} from './evolution.js?v=20261208growth';
+import {MAP_PRESETS,DIFFICULTIES} from './expedition.js?v=20261208growth';
 
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const clampLevel=value=>Math.max(0,Math.min(2,Math.floor(Number(value)||0)));
@@ -90,7 +90,7 @@ export function mountSetup(container,{onStart,onCancel,drawPortrait}={}){
   q('[data-setup="profile-status"]').textContent=randomized?'Random founders. Roll again or customize their traits.':custom?'Your custom starting traits.':'Recommended traits for this environment and diet.';
   q('[data-setup="validation"]').textContent=valid?'Your saved colony changes only when you begin.':'Too many points. Customize traits to lower the total.';
   q('[data-setup-action="start"]').disabled=!valid||starting;
-  const genes=Object.fromEntries(TRAITS.map(t=>{const n=clampLevel(profile[t.key]);return[t.key,n===2?[1,1]:n===1?[1,0]:[0,0]];})),entity={type:'nimble',id:1,age:36,genes,diet,sex:'F',hp:100,energy:100,hydration:100,pregnancy:null},stats=traitStats(entity,{level,habitat:habitat(),difficulty,evolution:{levels:{}},season:{index:0}});
+  const genes=Object.fromEntries(TRAITS.map(t=>{const n=clampLevel(profile[t.key]);return[t.key,n===2?[1,1]:n===1?[1,0]:[0,0]];})),entity={type:'nimble',id:1,age:maturityAge('nimble'),genes,diet,sex:'F',hp:100,energy:100,hydration:100,pregnancy:null},stats=traitStats(entity,{level,habitat:habitat(),difficulty,evolution:{levels:{}},season:{index:0}});
   q('[data-setup="founder-stats"]').textContent=`Each founder: ${stats.maxHp} health · ${Math.round(stats.speed)} top speed · ${(stats.foodNeed*60).toFixed(1)} base food / minute.`;
   q('[data-setup="review"]').innerHTML=`<div><span>Environment</span><b>${esc(preset()?.name||habitat().name)}</b></div><div><span>Difficulty</span><b>${esc(DIFFICULTIES.find(d=>d.id===difficulty)?.name||difficulty)}</b></div><div><span>Diet</span><b>${esc(food.name)}</b></div><div><span>Starting traits</span><b>${used} / 8 points · ${randomized?'Random':custom?'Custom':'Recommended'}</b></div>`;
   if(typeof drawPortrait==='function'){drawPortrait(q('[data-setup="female-preview"]'),entity,{reducedMotion:true,time:0});drawPortrait(q('[data-setup="male-preview"]'),{...entity,id:2,sex:'M'},{reducedMotion:true,time:0});}

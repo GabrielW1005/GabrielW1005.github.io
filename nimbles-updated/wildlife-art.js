@@ -1,3 +1,5 @@
+import {growthProfile,METAMORPHOSIS_FRACTION} from './evolution.js?v=20261208growth';
+
 const TAU=Math.PI*2;
 const level=(e,k)=>(e.genes?.[k]||[0,0]).reduce((a,b)=>a+b,0);
 const el=(c,x,y,rx,ry,fill,stroke)=>{c.beginPath();c.ellipse(x,y,rx,ry,0,0,TAU);if(fill){c.fillStyle=fill;c.fill();}if(stroke){c.strokeStyle=stroke;c.stroke();}};
@@ -18,12 +20,12 @@ function monkey(c,e,p,m,growth){
  if(eating){el(c,34,12,5.5,5.5,'#e1ac48','#9e7139');line(c,[[32,8],[35,6]],'#6c8552',2);}c.restore();
 }
 function bird(c,e,p,m,growth){
- const young=1-(growth?.scale||1),hatchling=(e.age||0)<(growth?.maturity||18)*.4,parrot=e.type==='parrot',owl=e.type==='owl',flight=!hatchling&&(m||['flying','swooping','warning','gliding'].includes(e.action)),flap=flight?Math.sin(p*.9):.15;
- const body=owl?'#a18e75':parrot?'#4faaa4':'#789cc6',dark=owl?'#5b625e':'#3e6d80',wing=owl?39:parrot?31:24;
+ const feathering=growth.ageFraction,hatchling=growth.stage==='newborn',parrot=e.type==='parrot',owl=e.type==='owl',flight=!hatchling&&(m||['flying','swooping','warning','gliding'].includes(e.action)),flap=flight?Math.sin(p*.9):.15;
+ const body=owl?'#a18e75':parrot?'#4faaa4':'#789cc6',dark=owl?'#5b625e':'#3e6d80',wing=(owl?39:parrot?31:24)*(.45+.55*feathering);
  c.save();if(e.action==='hunting'||e.eatTime>0)c.rotate(Math.sin(p*1.2)*.045);
  if(flight){for(const side of [-1,1]){const w=wing*(.85+flap*.12);poly(c,[[-10,side*4],[-24,side*w],[0,side*(w+7)],[11,side*7]],body,dark);for(let j=0;j<4;j++)line(c,[[-17+j*6,side*11],[-18+j*6,side*(w+1)]],owl?'#e4d8b6':parrot?'#387dca':'#b5cce2',1.5);}}
  else{for(const side of [-1,1]){el(c,-1,side*7,14,6,parrot?'#438fba':body,dark);line(c,[[-8,side*8],[6,side*9]],'#d6e4da',1.2);}}
- const tail=owl?22:parrot?40:27;poly(c,[[-12,-5],[-tail,-9],[-tail+3,0],[-tail,9],[-12,5]],parrot?'#cc6961':owl?'#796d5e':'#4a709f',dark);
+ const tail=12+((owl?22:parrot?40:27)-12)*feathering;poly(c,[[-12,-5],[-tail,-9],[-tail+3,0],[-tail,9],[-12,5]],parrot?'#cc6961':owl?'#796d5e':'#4a709f',dark);
  el(c,0,0,owl?21:16,owl?11:8,body,dark);if(hatchling){for(let j=0;j<8;j++){const a=j*TAU/8;line(c,[[Math.cos(a)*13,Math.sin(a)*7],[Math.cos(a)*19,Math.sin(a)*11]],'#d6ceaa',3);}}if(parrot){el(c,1,-2,11,5,'#f0c867');poly(c,[[-9,-6],[-26,-15],[-29,-10],[-12,1]],'#4386ba',dark);}
  if(owl){el(c,17,0,13,13,'#d7c9aa',dark);for(const side of [-1,1]){el(c,20,side*6,6.5,6.5,'#efe5c5','#927e60');eye(c,21,side*6,3.5,'#674c23');poly(c,[[8,side*10],[8,side*20],[19,side*11]],'#89795e',dark);}poly(c,[[27,-3],[34,0],[27,4]],'#d4a64c',dark);}
  else{el(c,14,0,10,9,parrot?'#d6655f':'#a0bfdb',dark);if(parrot){el(c,19,-3,4.7,5.8,'#f7e7bd');eye(c,20,-3,2.1);poly(c,[[21,1],[33,3],[28,10],[24,8]],'#d3ad5a',dark);}else{eye(c,18,-3,2.3);poly(c,[[21,-2],[31,1],[21,4]],'#dab254',dark);}}
@@ -35,8 +37,8 @@ function ungulate(c,e,p,m,growth){
  fourLegs(c,p,m,{length:boar?27:28,spread:boar?16:24,coat,dark,width:boar?6:4,hoof:true});
  c.strokeStyle=dark;c.lineWidth=3;c.beginPath();c.moveTo(-24,0);if(boar){c.bezierCurveTo(-35,-8,-36,9,-29,7);c.bezierCurveTo(-21,5,-29,-6,-32,0);}else c.lineTo(-35,-2);c.stroke();
  el(c,-2,0,boar?29:27,boar?17:13,coat,dark);el(c,1,-5,17,5,'#ead4a331');
- if(boar){for(let j=0;j<7;j++)line(c,[[-23+j*6,-12],[-25+j*6,-20]],dark,2);el(c,23,0,17,12,coat,dark);el(c,36,0,8,9,'#bc927c',dark);for(const y of [-3,3])el(c,39,y,1.5,2,'#72574f');for(const side of [-1,1]){poly(c,[[22,side*7],[17,side*19],[32,side*12]],coat,dark);if((e.age||0)>(growth?.maturity||18)*.55)poly(c,[[32,side*7],[40,side*14],[42,side*6],[37,side*10]],'#f8e4af',dark);eye(c,29,side*7,2.6);}}
- else{el(c,22,0,14,9,coat,dark);poly(c,[[29,-6],[42,0],[29,6]],'#dbc3a1',dark);el(c,41,0,2.7,2.7,'#3d4f4c');for(const side of [-1,1]){el(c,21,side*12,8,4,coat,dark);eye(c,29,side*5.4,2.5);if(e.sex==='M'&&(e.age||0)>(growth?.maturity||18)*.6){const antler=Math.min(1,((e.age||0)/(growth?.maturity||18)-.6)/.4);c.save();c.translate(18,side*6);c.scale(antler,antler);line(c,[[0,0],[-7,side*14],[-2,side*25]],'#8d7554',3);line(c,[[-6,side*14],[-15,side*18]],'#8d7554',2.4);line(c,[[-4,side*21],[5,side*24]],'#8d7554',2.4);c.restore();}}for(let j=0;j<5;j++)el(c,-17+j*7,Math.sin(j*3)*6,2,1.7,'#eee4bf');}
+ if(boar){for(let j=0;j<7;j++)line(c,[[-23+j*6,-12],[-25+j*6,-20]],dark,2);el(c,23,0,17,12,coat,dark);el(c,36,0,8,9,'#bc927c',dark);for(const y of [-3,3])el(c,39,y,1.5,2,'#72574f');for(const side of [-1,1]){poly(c,[[22,side*7],[17,side*19],[32,side*12]],coat,dark);if(growth.ageFraction>.55)poly(c,[[32,side*7],[40,side*14],[42,side*6],[37,side*10]],'#f8e4af',dark);eye(c,29,side*7,2.6);}}
+ else{el(c,22,0,14,9,coat,dark);poly(c,[[29,-6],[42,0],[29,6]],'#dbc3a1',dark);el(c,41,0,2.7,2.7,'#3d4f4c');for(const side of [-1,1]){el(c,21,side*12,8,4,coat,dark);eye(c,29,side*5.4,2.5);if(e.sex==='M'&&growth.ageFraction>.6){const antler=(growth.ageFraction-.6)/.4;c.save();c.translate(18,side*6);c.scale(antler,antler);line(c,[[0,0],[-7,side*14],[-2,side*25]],'#8d7554',3);line(c,[[-6,side*14],[-15,side*18]],'#8d7554',2.4);line(c,[[-4,side*21],[5,side*24]],'#8d7554',2.4);c.restore();}}for(let j=0;j<5;j++)el(c,-17+j*7,Math.sin(j*3)*6,2,1.7,'#eee4bf');}
 }
 function pollinator(c,e,p,m){
  const bee=e.type==='bee',flap=.55+Math.sin(p*1.7)*.35,spread=m?flap: .62;
@@ -81,22 +83,22 @@ function glowtoad(c,e,p,m){
 }
 
 function immature(c,e,p,growth){
- const progress=(e.age||0)/Math.max(1,growth?.maturity||18);
- if(['bee','butterfly'].includes(e.type)&&progress<.72){
-  if(progress>.49){
+ const progress=growth.ageFraction;
+ if((e.type==='bee'||e.type==='butterfly')&&(growth.development==='larva'||growth.development==='pupa')){
+  if(growth.development==='pupa'){
    // A distinct resting pupa/chrysalis sits between larva and winged adult.
    const butterfly=e.type==='butterfly';el(c,0,0,15,9,butterfly?'#91ad79':'#ceb98f','#6c7961');for(let j=0;j<4;j++)line(c,[[-9+j*6,-7],[-8+j*6,7]],'#6f805d',1);if(butterfly){line(c,[[-13,0],[-20,0]],'#8b8060',2);line(c,[[-20,-5],[-20,6]],'#8b8060',2);}return true;
   }
   const color=e.type==='butterfly'?'#98b777':'#dfd1ac';for(let j=0;j<6;j++){const x=-10+j*4,y=Math.sin(p*.35+j*.4)*1.2;el(c,x,y,4,5,color,'#788365');if(e.type==='butterfly'){el(c,x,y-2,1.2,1.2,'#d9dca1');line(c,[[x,y+3],[x+1,y+7]],'#6a7b5c',1);}}el(c,13,0,4.5,4.3,'#bba777','#71805e');el(c,15,-1,1,1,'#354b56');return true;
  }
- if(e.type==='glowtoad'&&progress<.62){
-  const tailLength=37*(1-progress/.62);c.strokeStyle='#6f9b87';c.lineWidth=4;c.beginPath();c.moveTo(-4,0);c.bezierCurveTo(-tailLength*.4,7,-tailLength*.7,-9,-tailLength,Math.sin(p)*5);c.stroke();if(progress>.27)for(const side of [-1,1]){const leg=Math.min(1,(progress-.27)/.25);el(c,-3,side*10*leg,8*leg,4*leg,'#a9c29b','#597c6b');if(progress>.44)poly(c,[[7,side*5],[13,side*13],[18,side*11],[12,side*6]],'#a9c29b','#597c6b');}el(c,7,0,13,10,'#a9c29b','#597c6b');for(const side of [-1,1])eye(c,13,side*5,2.3);el(c,0,-3,2,2,'#cee8a5');return true;
+ if(e.type==='glowtoad'&&growth.development==='tadpole'){
+  const tailLength=37*(1-progress/METAMORPHOSIS_FRACTION);c.strokeStyle='#6f9b87';c.lineWidth=4;c.beginPath();c.moveTo(-4,0);c.bezierCurveTo(-tailLength*.4,7,-tailLength*.7,-9,-tailLength,Math.sin(p)*5);c.stroke();if(progress>.27)for(const side of [-1,1]){const leg=Math.min(1,(progress-.27)/.25);el(c,-3,side*10*leg,8*leg,4*leg,'#a9c29b','#597c6b');if(progress>.44)poly(c,[[7,side*5],[13,side*13],[18,side*11],[12,side*6]],'#a9c29b','#597c6b');}el(c,7,0,13,10,'#a9c29b','#597c6b');for(const side of [-1,1])eye(c,13,side*5,2.3);el(c,0,-3,2,2,'#cee8a5');return true;
  }
  return false;
 }
 
 export const WILDLIFE_RADII={monkey:34,songbird:23,parrot:30,deer:35,boar:33,butterfly:23,bee:18,tiger:39,owl:34,thornback:39,gloamhound:36,glowtoad:25};
-export function drawWildlife(c,e,phase=0,moving=false,growth){
+export function drawWildlife(c,e,phase=0,moving=false,growth=growthProfile(e)){
  if(immature(c,e,phase,growth))return true;
  switch(e.type){case'monkey':monkey(c,e,phase,moving,growth);break;case'songbird':case'parrot':case'owl':bird(c,e,phase,moving,growth);break;case'deer':case'boar':ungulate(c,e,phase,moving,growth);break;case'butterfly':case'bee':pollinator(c,e,phase,moving);break;case'tiger':tiger(c,e,phase,moving);break;case'thornback':thornback(c,e,phase,moving);break;case'gloamhound':gloamhound(c,e,phase,moving);break;case'glowtoad':glowtoad(c,e,phase,moving);break;default:return false;}
  return true;

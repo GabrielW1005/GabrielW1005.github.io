@@ -23,7 +23,7 @@ def open_pairing(page, url, size, age=7, requests=0):
     # Use a page without a running colony while replacing the disposable test save.
     page.goto(url + 'style.css')
     page.evaluate("""async ({size, age, requests}) => {
-        const {createState, validateState} = await import('./sim.js');
+        const {createState, validateState, lifeHistory} = await import('./sim.js');
         const {traitStats} = await import('./evolution.js');
         const state = createState();
         state.autoBreed = false;
@@ -33,7 +33,7 @@ def open_pairing(page, url, size, age=7, requests=0):
         state.entities = state.entities.filter(e => e.type !== 'nimble');
         for (let i = 0; i < size; i++) {
             const e = structuredClone(founders[i % 2]);
-            Object.assign(e, {id: 101+i, sex: i%2 ? 'M' : 'F', age, cooldown: 0, rejectionCooldown: 0, hydration: 100});
+            Object.assign(e, {id: 101+i, sex: i%2 ? 'M' : 'F', age: age ?? lifeHistory('nimble').maturity, cooldown: 0, rejectionCooldown: 0, hydration: 100});
             if (i === size-1) for (const key of Object.keys(e.genes)) e.genes[key] = [1, 1];
             const stats = traitStats(e, state);
             e.hp = stats.maxHp;
@@ -121,7 +121,7 @@ def check_pairing(page, url, viewport_check):
     queued = saved['breedingQueue'][-1]
     assert (queued['parentAId'], queued['parentBId']) == (147, 148)
 
-    open_pairing(page, url, size=2, age=40)
+    open_pairing(page, url, size=2, age=None)
     page.locator('#manualBreed').tap()
     assert page.locator('#breedDialog').is_visible()
     saved = page.evaluate("JSON.parse(localStorage.getItem('nimbles-updated-v2')).state")

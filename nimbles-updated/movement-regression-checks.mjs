@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {createState,step,setWeather} from './sim.js';
+import {createState,step,setWeather,lifeHistory} from './sim.js';
 import {traitStats} from './evolution.js';
 
 const originalRandom=Math.random;
@@ -13,11 +13,11 @@ function boundaryFixture(type,corner){
  s.wildlife.nextPreyAt=s.wildlife.nextPredatorAt=s.wildlife.nextReproduceAt=1e8;s.weather.remaining=1e8;s.evolution.nextAt=1e8;
  const x=corner[0]?s.world.w-28:28,y=corner[1]?s.world.h-28:28,insideX=corner[0]?-112:112,insideY=corner[1]?-112:112;
  const hunter=s.entities[0];for(const k of Object.keys(hunter.genes))hunter.genes[k]=[0,0];
- Object.assign(hunter,{x:x+insideX,y:y+insideY,auto:false,diet:'carnivore',energy:type==='rabbit'?60:100,age:36,lifespan:900});
+ Object.assign(hunter,{x:x+insideX,y:y+insideY,auto:false,diet:'carnivore',energy:type==='rabbit'?60:100,age:lifeHistory('nimble').maturity+1,lifespan:900});
  if(type==='rabbit')hunter.genes.claws=[1,1];else{hunter.type='wolf';hunter.energy=100;}
  hunter.hp=traitStats(hunter,s).maxHp;
  const animal=structuredClone(hunter);for(const k of Object.keys(animal.genes))animal.genes[k]=[0,0];
- Object.assign(animal,{id:3,type,diet:type==='rabbit'?'herbivore':'omnivore',auto:true,x,y,vx:0,vy:0,age:36,energy:94,hydration:100,angle:Math.PI,courtPartner:null,pregnancy:null});
+ Object.assign(animal,{id:3,type,diet:type==='rabbit'?'herbivore':'omnivore',auto:true,x,y,vx:0,vy:0,age:lifeHistory(type).maturity+1,energy:94,hydration:100,angle:Math.PI,courtPartner:null,pregnancy:null});
  animal.hp=traitStats(animal,s).maxHp;s.entities.push(animal);
  return{s,animal,start:{x,y}};
 }
@@ -60,7 +60,7 @@ try{
  assert(reversals<20,`Fish must resolve an invalid outward wander target, not saw across the pond edge (${reversals} reversals).`);
  const cold=createState(6);cold.autoBreed=false;const deer=cold.entities.find(e=>e.type==='nimble');
  for(const key of Object.keys(deer.genes))deer.genes[key]=[0,0];
- Object.assign(deer,{type:'deer',diet:'herbivore',id:9,x:1084,y:1000,energy:60,age:36,vx:0,vy:0});deer.hp=traitStats(deer,cold).maxHp;cold.entities=[deer];
+ Object.assign(deer,{type:'deer',diet:'herbivore',id:9,x:1084,y:1000,energy:60,age:lifeHistory('deer').maturity+1,vx:0,vy:0});deer.hp=traitStats(deer,cold).maxHp;cold.entities=[deer];
  cold.world.ponds=[{x:1500,y:1500,rx:100,ry:100,water:160,waterCapacity:160,aquaticFood:18,foodCapacity:18}];cold.world.shelters=[{x:1000,y:1000,r:100}];cold.world.bushes=[{x:1200,y:1000,kind:'grass',food:8}];
  cold.wildlife.nextPreyAt=cold.wildlife.nextPredatorAt=cold.wildlife.nextReproduceAt=1e8;cold.evolution.nextAt=1e8;setWeather(cold,'snow');cold.weather.remaining=1e8;
  let coldLastX=deer.x,coldLastSign=0,coldReversals=0;

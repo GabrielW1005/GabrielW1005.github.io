@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
-import {createState,step,validateState,createChild,queueBreeding,defend,useAbility,dietOf,lifeHistory,setWeather} from './sim.js?v=20261203pages';
-import {HABITATS,TRAITS,ANIMALS,PLANTS,TREE_TYPES,geneLevel} from './data.js?v=20261203pages';
-import {MUTATIONS,chooseMutation,traitStats} from './evolution.js?v=20261203pages';
-import {camouflageStrength,detectionRange,resourceSummary} from './ecology.js?v=20261203pages';
-import {MAP_PRESETS} from './expedition.js?v=20261203pages';
-import {recommendedFounderProfile,STARTER_DIETS} from './onboarding.js?v=20261203pages';
+import {createState,step,validateState,createChild,queueBreeding,defend,useAbility,dietOf,lifeHistory,setWeather} from './sim.js?v=20261208growth';
+import {HABITATS,TRAITS,ANIMALS,PLANTS,TREE_TYPES,geneLevel} from './data.js?v=20261208growth';
+import {MUTATIONS,chooseMutation,traitStats} from './evolution.js?v=20261208growth';
+import {camouflageStrength,detectionRange,resourceSummary} from './ecology.js?v=20261208growth';
+import {MAP_PRESETS} from './expedition.js?v=20261208growth';
+import {recommendedFounderProfile,STARTER_DIETS} from './onboarding.js?v=20261208growth';
 
 const started=performance.now(),originalRandom=Math.random;let seed=20262317;
 Math.random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
@@ -22,7 +22,7 @@ function isolated(){
 let template;
 function animal(s,type='nimble',x=2400,y=1800,diet=type==='nimble'?'omnivore':ANIMALS[type]?.diet){
  template??=copy(createState().entities.find(e=>e.type==='nimble'));
- const e={...copy(template),id:s.nextId++,type,diet,x,y,spawnX:x,spawnY:y,vx:0,vy:0,angle:0,age:40,lifespan:lifeHistory(type).lifespan,sex:'F',genes:Object.fromEntries(TRAITS.map(t=>[t.key,[0,0]])),hydration:100,energy:100,auto:true,cooldown:0,rejectionCooldown:0,courtPartner:null,courtTime:0,pregnancy:null,wildPregnancy:null,gestation:0,deathAt:null,causeOfDeath:'',attack:0,flash:0,feedCooldown:0,huntCooldown:0,hitCooldown:0,defendCooldown:0,dashCooldown:100,phaseTime:0,fleeUntil:0,eatTime:0,defendTime:0,drinkTime:0,wildCooldown:100,aiTimer:10,target:null,wander:null,leapTime:0,burrowTime:0,alarmTime:0,poisonTime:0,poisonDamage:0,leapCooldown:0,burrowCooldown:0,alarmCooldown:0};
+ const e={...copy(template),id:s.nextId++,type,diet,x,y,spawnX:x,spawnY:y,vx:0,vy:0,angle:0,age:lifeHistory(type).maturity+1,lifespan:lifeHistory(type).lifespan,sex:'F',genes:Object.fromEntries(TRAITS.map(t=>[t.key,[0,0]])),hydration:100,energy:100,auto:true,cooldown:0,rejectionCooldown:0,courtPartner:null,courtTime:0,pregnancy:null,wildPregnancy:null,gestation:0,deathAt:null,causeOfDeath:'',attack:0,flash:0,feedCooldown:0,huntCooldown:0,hitCooldown:0,defendCooldown:0,dashCooldown:100,phaseTime:0,fleeUntil:0,eatTime:0,defendTime:0,drinkTime:0,wildCooldown:100,aiTimer:10,target:null,wander:null,leapTime:0,burrowTime:0,alarmTime:0,poisonTime:0,poisonDamage:0,leapCooldown:0,burrowCooldown:0,alarmCooldown:0};
  e.hp=traitStats(e,s).maxHp;e.growthHpMax=e.hp;e.energy=traitStats(e,s).maxEnergy;s.entities.push(e);return e;
 }
 function parents(s,diet='omnivore'){const a=animal(s,'nimble',2400,1800,diet),b=animal(s,'nimble',2440,1800,diet);b.sex='M';return[a,b];}
@@ -56,7 +56,7 @@ try{
  }
 
  // Food choices are actual restrictions, with flexibility carrying an efficiency tradeoff.
- function plantMeal(diet){const s=isolated(),e=animal(s,'nimble',2400,1800,diet);e.energy=20;const before=s.world.bushes[0].food;run(s,1);return{s,e,used:before-s.world.bushes[0].food,gain:e.energy-20};}
+ function plantMeal(diet){const s=isolated(),e=animal(s,'nimble',2400,1800,diet);e.energy=20;for(const patch of s.world.bushes)patch.soilPrey=0;const before=s.world.bushes[0].food;run(s,1);return{s,e,used:before-s.world.bushes[0].food,gain:e.energy-20};}
  const herb=plantMeal('herbivore'),omni=plantMeal('omnivore'),carn=plantMeal('carnivore');
  assert(herb.used>0&&herb.gain>0);assert(omni.used>0&&omni.gain>0);assert(herb.gain>omni.gain,'A specialized herbivore gets more plant energy than a flexible omnivore.');assert(carn.used<=0&&carn.gain<0,'Carnivores cannot refill from a berry plant.');
  function meatMeal(diet,claws=0){const s=isolated();removeFood(s);const e=animal(s,'nimble',2400,1800,diet),victim=animal(s,'beetle',2410,1800);e.energy=40;e.genes.claws=claws===2?[1,1]:claws===1?[1,0]:[0,0];victim.hp=1;run(s,.1);return{s,e,victim,gain:e.energy-40};}
@@ -116,7 +116,7 @@ try{
   const source=createState();const [legacyFemale,legacyMale]=nimbles(source);for(const e of [legacyFemale,legacyMale]){e.cooldown=0;e.energy=traitStats(e,source).maxEnergy;e.hydration=100;}assert(queueBreeding(source,'sexual',legacyFemale,legacyMale));source.version=version;
   const legacyEntities=[...source.entities,...source.entities.flatMap(e=>[e.pregnancy?.child,e.wildPregnancy?.child].filter(Boolean))];
   for(const e of legacyEntities){delete e.diet;for(const key of ['spines','venom','sail']){delete e.genes[key];if(e.inheritedGenes)delete e.inheritedGenes[key];}for(const key of ['leapTime','burrowTime','alarmTime','poisonTime','poisonDamage','leapCooldown','burrowCooldown','alarmCooldown'])delete e[key];}
-  for(const p of source.world.bushes){delete p.kind;delete p.pollination;}for(const t of source.world.trees)delete t.kind;
+  for(const p of source.world.bushes){delete p.kind;delete p.pollination;delete p.soilPrey;}for(const t of source.world.trees)delete t.kind;
   if(version===1){delete source.evolution;delete source.season;delete source.wildlife;delete source.exploration;delete source.expedition;}
   const restored=validateState(copy(source));assert.equal(restored.entities.length,source.entities.length);assert(nimbles(restored).every(e=>dietOf(e)==='omnivore'));for(const e of restored.entities)for(const key of ['spines','venom','sail'])assert.deepEqual(e.genes[key],[0,0]);assert(restored.world.bushes.every(p=>p.kind==='berry'));for(const e of restored.entities)assert.equal(e.poisonTime,0);const legacyChild=nimbles(restored).find(e=>e.pregnancy).pregnancy.child;assert.equal(legacyChild.diet,'omnivore');assert.equal(legacyChild.poisonTime,0);for(const key of ['spines','venom','sail'])assert.deepEqual(legacyChild.genes[key],[0,0]);
  }
