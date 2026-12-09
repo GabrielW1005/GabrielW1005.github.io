@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
-import {createState,step,validateState,createChild,queueBreeding,setWeather,lifeHistory} from './sim.js?v=20261208growth';
-import {TRAITS,ANIMALS} from './data.js?v=20261208growth';
-import {traitStats,chooseMutation,breedingReady} from './evolution.js?v=20261208growth';
-import {camouflageStrength,detectionRange,resourceSummary} from './ecology.js?v=20261208growth';
+import {createState,step,validateState,createChild,queueBreeding,setWeather,lifeHistory} from './sim.js?v=20261209plumage';
+import {TRAITS,ANIMALS} from './data.js?v=20261209plumage';
+import {traitStats,chooseMutation,breedingReady} from './evolution.js?v=20261209plumage';
+import {applyFounderCoat} from './appearance-genetics.js';
+import {camouflageStrength,detectionRange,resourceSummary} from './ecology.js?v=20261209plumage';
 
 const originalRandom=Math.random,started=performance.now();
 let seed=860123;
@@ -47,6 +48,34 @@ try{
  assert(detectionRange(fox,hidden,mutation,330)>=45,'Close contact remains detectable.');
  const walking=copy(hidden);walking.vx=60;assert(camouflageStrength(walking,mutation)<camouflageStrength(hidden,mutation));
  for(const key of ['attack','flash','defendTime','eatTime']){const exposed=copy(hidden);exposed[key]=.3;assert.equal(camouflageStrength(exposed,mutation),0,`${key} reveals a concealed animal.`);}
+
+ // For the same hunting fox, coat color alone changes the decision to chase.
+ function findsYoungNimble(coat,distance){
+  const s=isolated(),fox=animal(s,'fox',1200,1200),young=animal(s,'nimble',1200+distance,1200);
+  young.age=5;young.auto=false;fox.energy=40;
+  applyFounderCoat(young,coat);
+  const range=detectionRange(fox,young,s,ANIMALS.fox.range);
+  run(s,.1);
+  return {range,chases:fox.targetId===young.id&&fox.action==='chasing'};
+ }
+ const blendedRange=findsYoungNimble(1,100).range,contrastingRange=findsYoungNimble(2,100).range;
+ const approachDistance=(blendedRange+contrastingRange)/2;
+ assert.ok(blendedRange<contrastingRange);
+ assert.equal(findsYoungNimble(1,approachDistance).chases,false);
+ assert.equal(findsYoungNimble(2,approachDistance).chases,true);
+
+ // A long-eared hunter can see the brightest display beyond its usual search radius.
+ function huntsDistantMale(ornament){
+  const s=isolated(),fox=animal(s,'fox'),male=animal(s,'nimble',1200+ANIMALS.fox.range*1.32,1200);
+  fox.energy=40;fox.genes.ears=[1,1];male.sex='M';male.auto=false;male.genes.display=[ornament,ornament];
+  applyFounderCoat(male,2);
+  const detectable=dist(fox,male)<detectionRange(fox,male,s,ANIMALS.fox.range);
+  run(s,.1);
+  assert.equal(fox.targetId===male.id&&fox.action==='chasing',detectable,'The spatial index includes a bright male within actual visual range.');
+  return detectable;
+ }
+ assert.equal(huntsDistantMale(1),true);
+ assert.equal(huntsDistantMale(0),false);
 
  // Every animal pays hydration upkeep; heat increases it.
  const dry=isolated(),idle=animal(dry,'nimble');idle.auto=false;idle.hydration=75;

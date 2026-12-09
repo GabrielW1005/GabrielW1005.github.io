@@ -1474,7 +1474,7 @@ export const SCIENCE_CHAPTERS = [
    {
     "term": "Courtship",
     "definition": "Behavior associated with attracting, assessing, or accepting a mate.",
-    "connection": "The breeding queue waits for a suitable opportunity; an order does not force acceptance or bypass survival needs."
+    "connection": "During natural courtship a male displays. His colors and ornaments help determine whether a female accepts him. A player can also request a pairing."
    },
    {
     "term": "Alarm signal",
@@ -1484,7 +1484,7 @@ export const SCIENCE_CHAPTERS = [
    {
     "term": "Mate choice",
     "definition": "Acceptance or rejection of a potential mate based on conditions and characteristics.",
-    "connection": ""
+    "connection": "A colorful male that stands out against the habitat may attract a mate. The female’s condition also affects her response."
    }
   ],
   "diagram": {
@@ -1597,8 +1597,8 @@ export const SCIENCE_CHAPTERS = [
    },
    {
     "term": "Sexual dimorphism",
-    "definition": "Differences in appearance between sexes of a species, beyond reproductive organs.",
-    "connection": ""
+    "definition": "Typical physical differences between males and females of the same species, apart from their reproductive organs.",
+    "connection": "Either Nimble parent can pass on display alleles. In this fictional species, only males grow the ornaments as they mature."
    },
    {
     "term": "Reproductive cycle",
@@ -1796,7 +1796,7 @@ export const SCIENCE_CHAPTERS = [
    {
     "term": "Camouflage",
     "definition": "Features that reduce detection by matching or disrupting appearance against the surroundings.",
-    "connection": "Transparency visualizes concealment; it does not mean a real animal becomes invisible."
+    "connection": "Compare the same coat in two habitats. A coat that blends with the background can make a Nimble harder for a predator to spot. The game uses transparency to show stronger concealment."
    },
    {
     "term": "Mimicry",
@@ -1959,7 +1959,8 @@ const ecologicalConnections=[
  ['Competition','An interaction in which organisms use the same limited resource, reducing its availability to others.','Crowding can strip food and water supplies and reduce successful breeding.'],
  ['Carrying capacity','The population size an environment can support over time under its current conditions.','Ecological carrying capacity changes with food, weather, and habitat; the technical unit cap is a separate performance limit.'],
  ['Pollination','Transfer of pollen to a receptive reproductive part of a flower, enabling fertilization in seed plants.','Bees and butterflies visit flowers; the game represents their contribution with a limited regrowth benefit.'],
- ['Metabolism','The combined chemical reactions that build, maintain, and power an organism.','Larger bodies and costly adaptations use more total food energy; stored food is not limitless.']
+ ['Metabolism','The combined chemical reactions that build, maintain, and power an organism.','Larger bodies and costly adaptations use more total food energy; stored food is not limitless.'],
+ ['Sexual selection','A form of natural selection in which inherited differences affect success in attracting or competing for mates.','A male Nimble with a conspicuous display may attract more mates, yet a predator may also spot him from farther away.']
 ];
 SCIENCE_CHAPTERS.find(chapter=>chapter.id==='selection').concepts.push(...ecologicalConnections.map(([term,definition,connection])=>({term,definition,connection})));
 
@@ -1985,6 +1986,7 @@ export function contextualScience(entity,state={}){
  const add=(chapterId,term,text)=>links.push({chapterId,term,text});
  const type=entity.type||'nimble',age=Number.isFinite(entity.age)?Math.floor(entity.age):0;
  add('development','Growth and development',`Age ${age} in compressed game-time units. Growth changes an individual’s body; evolution changes inherited variation across generations.`);
+ if(type==='nimble' && (entity.courtPartner || entity.action==='courting' || entity.action==='considering'))add('selection','Sexual selection','During natural courtship, a noticeable display can increase the chance of being accepted by a mate. Predators may see it too.');
  if(entity.pregnancy)add('meiosis','Embryo development','Developing offspring carry inherited information; repeated mitosis and differentiation build their bodies. For egg-laying species, this represents development toward hatching rather than mammalian pregnancy.');
  if((entity.hydration??100)<40)add('behavior','Homeostasis','Low body water is an internal stimulus. Drinking helps restore useful internal conditions.');
  if((entity.energy??100)<45)add('digestion','Nutrients and energy','Digestion and absorption supply nutrients for metabolism. Low food can reduce activity, growth, and reproductive readiness.');
@@ -1992,7 +1994,6 @@ export function contextualScience(entity,state={}){
  if(entity.action==='fleeing'||entity.action==='defending'||entity.fleeTime>0)add('behavior','Fight-or-flight response','A nearby threat changes behavior before the animal returns to other tasks.');
  if(entity.poisonTime>0)add('selection','Functional adaptation','Venom delivered by an attacker can interfere with a target over time. Poison is a toxin encountered by swallowing, touching, or breathing it.');
  if(entity.alarmTime>0)add('communication','Alarm signal','A sound signal can influence nearby animals, but calling can reveal the sender.');
- if(entity.courtship)add('communication','Courtship','Mate assessment and acceptance are separate from a player request to pair animals.');
  if(state.season?.index===3)add('selection','Selection pressure','Cold and scarce seasonal food change which inherited features help survival and reproduction.');
  if(type==='nimble')add('inheritance','Genotype and phenotype','Paired modeled alleles influence adult potential; age and nutrition affect the visible body.');
  if(links.length<6)add('selection','Food-web relationships','A predator can also be prey. Relative body size, defenses, food choices, and competition affect which encounters are viable.');

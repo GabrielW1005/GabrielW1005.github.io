@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
-import {Renderer} from './render.js?v=20261209appearance';
-import {ANIMALS,PLANTS,TREE_TYPES,TRAITS} from './data.js?v=20261208growth';
-import {growthProfile} from './evolution.js?v=20261208growth';
-import {createState,lifeHistory} from './sim.js?v=20261208growth';
+import {Renderer} from './render.js?v=20261209plumage';
+import {ANIMALS,PLANTS,TREE_TYPES,TRAITS} from './data.js?v=20261209plumage';
+import {growthProfile} from './evolution.js?v=20261209plumage';
+import {createState,lifeHistory} from './sim.js?v=20261209plumage';
 
 let commands=0,saves=0,restores=0;
 function context(){

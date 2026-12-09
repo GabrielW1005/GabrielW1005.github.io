@@ -1,4 +1,4 @@
-import {HABITATS,PLANTS,TREE_TYPES,geneLevel,clamp,rng} from './data.js?v=20261208growth';
+import {HABITATS,PLANTS,TREE_TYPES,geneLevel,clamp,rng} from './data.js?v=20261209plumage';
 
 const TAU=Math.PI*2,CELL_SIZE=200,REVEAL_INTERVAL=.25;
 const recommendations=[
@@ -17,22 +17,35 @@ export const DIFFICULTIES=[
  {id:'harsh',name:'Harsh',description:'Faster resource use, greater climate exposure, and earlier threats.'}
 ];
 
+export const START_SITES=[
+ {id:'center',name:'Central clearing',x:.5,y:.5},
+ {id:'northwest',name:'Northwest grove',x:.26,y:.30},
+ {id:'east',name:'Eastern bank',x:.74,y:.42},
+ {id:'south',name:'Southern meadow',x:.44,y:.75}
+];
+const startSiteFor=id=>START_SITES.find(site=>site.id===id)||START_SITES[0];
+export function startPosition(world){
+ const site=startSiteFor(world.startSite);
+ return {x:world.w*site.x,y:world.h*site.y};
+}
+
 const pointDistance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const insidePond=(world,p,extra=1)=>world.ponds.some(q=>((p.x-q.x)/(q.rx*extra))**2+((p.y-q.y)/(q.ry*extra))**2<1);
 
 /** Four times the old map area, with bounded object counts rather than density-scaled work. */
-export function createWorld(level=0,seed=17){
+export function createWorld(level=0,seed=17,startSite='center'){
  level=clamp(Math.floor(level),0,HABITATS.length-1);
  const random=rng(seed),habitat=HABITATS[level],wet=[1,5,8,10].includes(level),dry=[4,7,12].includes(level),cold=level===6,cave=level===11;
- const world={w:6400,h:4400,seed:seed>>>0,ponds:[],shelters:[],bushes:[],trees:[],rocks:[]};
- const center={x:world.w/2,y:world.h/2};
+ const world={w:6400,h:4400,seed:seed>>>0,startSite:startSiteFor(startSite).id,ponds:[],shelters:[],bushes:[],trees:[],rocks:[]};
+ const center=startPosition(world);
  const randomPoint=(margin=100)=>({x:margin+random()*(world.w-margin*2),y:margin+random()*(world.h-margin*2)});
  const waterCapacity=wet?220:dry?110:cave?180:160,foodCapacity=wet?26:cold?15:cave?23:18;
- world.ponds.push({x:center.x+370,y:center.y+110,rx:wet?235:175,ry:wet?145:110,waterCapacity,water:waterCapacity,foodCapacity,aquaticFood:foodCapacity});
+ const shoreDistance=world.startSite==='east'?(wet?235:175)+80:370;
+ world.ponds.push({x:center.x+shoreDistance,y:center.y+(world.startSite==='east'?190:110),rx:wet?235:175,ry:wet?145:110,waterCapacity,water:waterCapacity,foodCapacity,aquaticFood:foodCapacity});
  const pondCount=wet?8:dry?4:6;
  for(let i=1;i<pondCount;i++){
   const a=(i-1)*TAU/(pondCount-1)+random()*.22,r=.55+random()*.25;
-  world.ponds.push({x:clamp(center.x+Math.cos(a)*world.w*.42*r,300,world.w-300),y:clamp(center.y+Math.sin(a)*world.h*.43*r,230,world.h-230),rx:140+random()*(wet?170:100),ry:95+random()*(wet?110:65),waterCapacity,water:waterCapacity,foodCapacity,aquaticFood:foodCapacity});
+  world.ponds.push({x:clamp(center.x+Math.cos(a)*world.w*.42*r,320,world.w-320),y:clamp(center.y+Math.sin(a)*world.h*.43*r,230,world.h-230),rx:140+random()*(wet?170:100),ry:95+random()*(wet?110:65),waterCapacity,water:waterCapacity,foodCapacity,aquaticFood:foodCapacity});
  }
  world.shelters.push({x:center.x-90,y:center.y+85,r:86});
  for(let i=0;i<9;i++){
@@ -49,7 +62,8 @@ export function createWorld(level=0,seed=17){
  // A protected low-shrub patch stays recognizable. Further sources introduce
  // grass, nectar, fungi and fruit trees without increasing the object ceiling.
  for(const [i,[dx,dy]] of [[-45,-20],[60,0],[-90,130],[120,100],[-180,-60],[-240,80],[0,-180],[185,-130]].entries()){
-  const kind=i<4?(flora.includes('berry')?'berry':flora[0]):flora[(i-4)%flora.length];
+  const meadowFood=world.startSite==='south'&&i>=4&&flora.find(kind=>['grass','flower','sedge','fern'].includes(kind));
+  const kind=meadowFood||(i<4?(flora.includes('berry')?'berry':flora[0]):flora[(i-4)%flora.length]);
   world.bushes.push(resource({x:center.x+dx,y:center.y+dy},kind,true));
  }
  const bushCount=dry?80:wet?125:108;
@@ -64,10 +78,15 @@ export function createWorld(level=0,seed=17){
   if(point)world.bushes.push(resource(point,kind));
  }
  for(let i=0;i<clamp(habitat.trees*2,24,230);i++){
-  const point=randomPoint(80),kind=trees[i%trees.length];
+  let point=randomPoint(80);
+  if(world.startSite==='northwest'&&i<8){
+   const a=(i+random()*.5)*TAU/8,r=245+random()*140;
+   point={x:center.x+r*Math.cos(a),y:center.y+r*Math.sin(a)};
+  }
+  const kind=trees[i%trees.length];
   if(!insidePond(world,point)&&pointDistance(point,center)>190)world.trees.push({...point,r:25+random()*23,kind});
  }
- for(let i=0;i<64;i++){const point=randomPoint(80);if(!insidePond(world,point))world.rocks.push({...point,r:15+random()*22,...(cave&&i%3===0?{kind:'crystal'}:{})});}
+ for(let i=0;i<64;i++){const point=randomPoint(80);if(!insidePond(world,point)&&pointDistance(point,center)>110)world.rocks.push({...point,r:15+random()*22,...(cave&&i%3===0?{kind:'crystal'}:{})});}
  return world;
 }
 
@@ -120,7 +139,7 @@ export function visibleToColony(state,x,y){
 export function explorationPercent(state){const e=state?.exploration;return e?.cells.length?100*e.cells.reduce((a,b)=>a+(b===1?1:0),0)/e.cells.length:0;}
 
 function makeLandmarks(world){
- const random=rng((world.seed^0x71a51f2b)>>>0),center={x:world.w/2,y:world.h/2};
+ const random=rng((world.seed^0x71a51f2b)>>>0),center=startPosition(world);
  const specs=[['grove','Amber Grove',.18,.22],['ridge','Windwatch Ridge',.70,.17],['spring','Hidden Spring',.84,.55],['refuge','Old Burrow',.70,.83],['ruins','Fossil Hollow',.28,.84],['grove','Berry Glade',.12,.58],['spring','Reed Pool',.47,.12],['ridge','Far Lookout',.88,.84]];
  const chosen=[];
  return specs.map(([kind,name,px,py],index)=>{

@@ -1,21 +1,22 @@
 import assert from 'node:assert/strict';
-import {TRAITS,HABITATS} from './data.js?v=20261203pages';
-import {mountSetup,randomFounderProfile,recommendedFounderProfile,STARTER_DIETS} from './onboarding.js?v=20261209appearance';
+import {TRAITS,HABITATS} from './data.js?v=20261209plumage';
+import {mountSetup,randomFounderProfile,recommendedFounderProfile,STARTER_DIETS} from './onboarding.js?v=20261209plumage';
 import {mountStartMenu} from './start-menu.js';
 
 const budget=p=>Object.entries(p).reduce((sum,[key,n])=>sum+(key==='coat'?0:n),0);
 let seed=20261203;
 const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
-const variety=new Set();
+const variety=new Set(), colors=new Set();
 for(let level=0;level<HABITATS.length;level++)for(const {id:diet} of STARTER_DIETS)for(let i=0;i<100;i++){
  const p=randomFounderProfile(level,diet,random);assert.deepEqual(Object.keys(p),TRAITS.map(t=>t.key));
- assert(Object.values(p).every(n=>Number.isInteger(n)&&n>=0&&n<=2));assert(budget(p)>=6&&budget(p)<=8);
+ assert(Object.entries(p).every(([key,n])=>Number.isInteger(n)&&n>=0&&n<=(key==='coat'?8:2)));assert(budget(p)>=6&&budget(p)<=12);
  if(HABITATS[level].temp<10)assert(p.fur>=1);if(HABITATS[level].temp>29){assert(p.ears>=1);assert.equal(p.fur,0);}
  if(diet==='carnivore'){assert(p.claws>=1);assert(p.legs>=1);}if(diet==='herbivore'){assert.equal(p.claws,0);assert.equal(p.venom,0);}
- variety.add(JSON.stringify(p));
+ variety.add(JSON.stringify(p));colors.add(p.coat);
 }
+assert.equal(colors.size,9,'Random founders can express every available coat.');
 assert(variety.size>1000,'Random founders have a broad set of starting profiles.');
-for(const rng of [()=>0,()=>1,()=>NaN])assert(budget(randomFounderProfile(6,'carnivore',rng))<=8);
+for(const rng of [()=>0,()=>1,()=>NaN])assert(budget(randomFounderProfile(6,'carnivore',rng))<=12);
 
 // Minimal event/attribute DOM: verifies delegated form behavior without a browser dependency.
 class Element{
@@ -43,7 +44,7 @@ const setup=new Container(),cleanup=mountSetup(setup,{onStart:s=>started.push(s)
 assert.equal(started.length,0,'Mounting setup cannot replace a saved game.');assert(portraits>=2);assert(setup.querySelector('[data-setup-action="random"]'));assert.equal(setup.querySelector('[data-setup-page="world"]').hidden,false);assert.equal(setup.querySelector('[data-setup-action="start"]').hidden,true);setup.click('start');assert.equal(started.length,0,'Begin cannot skip the review screen.');assert(setup.querySelector('[data-setup="map-options"]').innerHTML.includes('data-setup-map="0"'));setup.click('map-next');assert(setup.querySelector('[data-setup="map-options"]').innerHTML.includes('data-setup-map="4"'));setup.trigger('click',new Element({'data-setup-map':'6'}));assert.equal(setup.querySelector('[data-setup="map"]').value,'6');setup.click('next');assert.equal(setup.querySelector('[data-setup-page="conditions"]').hidden,false);setup.trigger('click',new Element({'data-setup-difficulty':'harsh'}));assert.equal(setup.querySelector('[data-setup="difficulty"]').value,'harsh');setup.trigger('click',new Element({'data-setup-diet':'carnivore'}));assert.equal(setup.querySelector('[data-setup="diet"]').value,'carnivore');setup.click('back');assert.equal(setup.querySelector('[data-setup-page="world"]').hidden,false);
 setup.change('map','6');setup.change('diet','carnivore');setup.click('random');
 assert.match(setup.querySelector('[data-setup="profile-status"]').textContent,/Random founders/);
-const randomValues=Object.fromEntries(setup.querySelectorAll('[data-setup-trait]').map(e=>[e.dataset.setupTrait,Number(e.value)]));assert(budget(randomValues)<=8);assert(randomValues.fur>=1&&randomValues.claws>=1);
+const randomValues=Object.fromEntries(setup.querySelectorAll('[data-setup-trait]').map(e=>[e.dataset.setupTrait,Number(e.value)]));assert(budget(randomValues)<=12);assert(randomValues.fur>=1&&randomValues.claws>=1);
 setup.change('map','7');assert.deepEqual(Object.fromEntries(setup.querySelectorAll('[data-setup-trait]').map(e=>[e.dataset.setupTrait,Number(e.value)])),randomValues,'Changing a map preserves an explicitly chosen random profile.');
 setup.click('recommend');assert.deepEqual(Object.fromEntries(setup.querySelectorAll('[data-setup-trait]').map(e=>[e.dataset.setupTrait,Number(e.value)])),recommendedFounderProfile(7,'carnivore'));
 for(const t of TRAITS)setup.change(t.key,2,'data-setup-trait');assert(setup.querySelector('[data-setup-action="start"]').disabled);setup.click('start');assert.equal(started.length,0,'An invalid custom budget cannot begin.');

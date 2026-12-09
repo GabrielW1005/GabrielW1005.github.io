@@ -85,6 +85,12 @@
   background-color: #eff5ff;
   border-color: #477ac9;
 }
+.studio-trait [data-setup-trait="coat"] {
+  border-inline-start: 8px solid var(--founder-coat, #c18c56);
+}
+@media (min-width: 950px) and (min-height: 560px) {
+  .studio-traits {grid-template-columns: repeat(4, minmax(0, 1fr))}
+}
 .studio-picker {display: none}
 .setup-step .studio-effect {
   margin: 0;
@@ -110,6 +116,7 @@
   .studio-trait:not([data-selected=true]) {display: none}
   .studio-trait > span {font-size: 0}
   .studio-trait > span::after {content: "Level"; font-size: 13px}
+  .studio-trait[data-studio-control="coat"] > span::after {content: "Color · free"}
   .studio-controls {justify-content: center}
   .studio-portrait figcaption {top: 4px; left: 5px}
 }
@@ -173,4 +180,37 @@
     gap: 4px 10px;
   }
   .setup-wizard:has(.founder-studio:not([hidden])) .setup-validation {grid-column: 1 / -1}
+}
+
+
+.setup-review label {font-size:13px;color:var(--muted)}
+.setup-review [data-setup="start-site"] {
+  min-width:0;
+  width:100%;
+  min-height:32px;
+  padding:3px 6px;
+  font-size:14px;
+}
+.studio-portrait canvas.animal-portrait {
+  background: radial-gradient(ellipse at 50% 75%, color-mix(in srgb, var(--founder-ground) 58%, white) 0%, color-mix(in srgb, var(--founder-ground) 25%, #eff5ff) 70%, #eff5ff);
+}
+
+@media (max-height:450px) and (min-width:510px) {
+  #setupDialog:has([data-setup-page="review"]:not([hidden])) > .dialog-header {display:none}
+  .setup-step[data-setup-page="review"]:not([hidden]) {
+    display:grid;
+    grid-template-columns:minmax(0,1fr) auto;
+    align-items:start;
+    align-content:start;
+    gap:6px 8px;
+  }
+  .setup-step[data-setup-page="review"] h3,
+  .setup-step[data-setup-page="review"] .setup-review {grid-column:1 / -1; margin:0}
+  .setup-step[data-setup-page="review"] .setup-review {
+    grid-template-columns: 1fr 1.25fr 1fr 1fr;
+    gap:5px;
+  }
+  .setup-step[data-setup-page="review"] .setup-review > div {padding:6px;gap:3px}
+  .setup-step[data-setup-page="review"] .setup-screen-note {margin:0}
+  .setup-step[data-setup-page="review"] [data-setup-action="customize"] {min-height:32px}
 }

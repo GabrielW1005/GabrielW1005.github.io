@@ -1,9 +1,10 @@
-import {camouflageStrength} from './ecology.js?v=20261208growth';
-import {isExplored,visibleToColony} from './expedition.js?v=20261208growth';
-import {traitStats,growthProfile,lifeStageLabel} from './evolution.js?v=20261208growth';
-import {ANIMALS,PLANTS,TREE_TYPES} from './data.js?v=20261208growth';
-import {birdInFlight,drawWildlife,WILDLIFE_RADII} from './wildlife-art.js?v=20261209appearance';
+import {camouflageStrength} from './ecology.js?v=20261209plumage';
+import {isExplored,visibleToColony} from './expedition.js?v=20261209plumage';
+import {traitStats,growthProfile,lifeStageLabel} from './evolution.js?v=20261209plumage';
+import {ANIMALS,PLANTS,TREE_TYPES} from './data.js?v=20261209plumage';
+import {birdInFlight,drawWildlife,WILDLIFE_RADII} from './wildlife-art.js?v=20261209plumage';
 import {drawPlant,drawTree} from './flora-art.js?v=20261203pages';
+import {coatAppearance,displayStrength} from './appearance-genetics.js?v=20261209plumage';
 
 const TAU = Math.PI * 2;
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -22,6 +23,51 @@ const names = Object.fromEntries(Object.entries(ANIMALS).map(([type,spec])=>[typ
 function rng(seed) { let a = (Number(seed) || 17) >>> 0; return () => { a += 0x6D2B79F5; let t = a; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 function ellipse(c,x,y,rx,ry,fill,stroke) { c.beginPath(); c.ellipse(x,y,rx,ry,0,0,TAU); if(fill){c.fillStyle=fill;c.fill();} if(stroke){c.strokeStyle=stroke;c.stroke();} }
 function path(c, pts, fill, stroke, close=true) {c.beginPath();pts.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));if(close)c.closePath();if(fill){c.fillStyle=fill;c.fill();}if(stroke){c.strokeStyle=stroke;c.stroke();}}
+
+// The display feathers grow over the tail. Their spread changes in courtship
+// while the swimming or balancing tail underneath keeps its own shape.
+function drawDisplayFan(c,e,phase,strength,palette,tail) {
+  const tier=trait(e,'display'),count=1+2*tier;
+  const courting=e.action==='courting';
+  const spread=.26+.27*strength+(courting ? .57+.07*Math.sin(phase*2) : 0);
+  const length=6+tail*2+22*strength;
+  const width=.4+4.6*strength;
+  c.save();
+  c.translate(-17,0);
+  const tilt=courting&&tier===0 ? .43 : 0;
+  c.rotate(tilt+Math.sin(phase*(courting?2.5:.7))*(courting ? .09 : .035));
+  for(let i=0;i<count;i++){
+    const position=tier?(i-tier)/tier:0;
+    const reach=length*(1-.09*Math.abs(position));
+    c.save();c.rotate(position*spread);
+    c.beginPath();c.moveTo(0,0);
+    c.quadraticCurveTo(-reach*.5,-width*.22,-reach*.78,-width*.92);
+    c.bezierCurveTo(-reach*1.05,-width*1.48,-reach*1.08,width*.68,-reach*.8,width);
+    c.quadraticCurveTo(-reach*.52,width*.77,0,0);c.closePath();
+    c.fillStyle=palette.accent;c.fill();c.lineWidth=.45+strength*.6;c.strokeStyle=palette.dark;c.stroke();
+    if(tier){
+      ellipse(c,-reach*.83,0,width*.88,width*.61,'#ffe5a1');
+      ellipse(c,-reach*.85,0,width*.49,width*.4,palette.dark);
+      c.beginPath();c.moveTo(-reach*.2,0);c.lineTo(-reach*.68,0);
+      c.lineWidth=.25+strength*.55;c.strokeStyle=palette.muzzle;c.stroke();
+    }
+    c.restore();
+  }
+  c.restore();
+}
+
+function drawDisplayMarks(c,strength,palette){
+  // Paired shoulder patches leave the muzzle, eyes, horns and cooling sail readable.
+  c.fillStyle=palette.accent;c.strokeStyle=palette.dark;c.lineWidth=.66;
+  c.beginPath();
+  for(const side of [-1,1]){
+    const y=side*8.2;
+    c.moveTo(5,y);
+    c.quadraticCurveTo(3-strength*12,y-side*strength*2,3-strength*8,y+side*strength*4);
+    c.quadraticCurveTo(4+strength*2,y+side*strength*4.8,5,y);c.closePath();
+  }
+  c.fill();c.stroke();
+}
 
 export class Renderer {
   constructor(canvas) {
@@ -153,26 +199,33 @@ export class Renderer {
     // Magnify young Nimbles in thumbnails while keeping their relative sizes
     // and developmental features visible. Habitat animals use the full ruler.
     const scale=nimble?2*bodyScale(entity,growth)/Math.sqrt(growth.scale):Math.min(w/wide,h/tall)*growth.scale;
-    let studioZoom=1;
-    if(nimble&&options.founderPreview){
-      // Frame the largest size tier of this anatomy. Selecting a larger body still
-      // enlarges the animal against the same frame in both founder portraits.
+    let portraitZoom=1;
+    if(nimble){
+      // Framing the largest size tier leaves the size differences between
+      // relatives visible, even with long feet, antlers or a courting fan.
       const largest={...entity,genes:{...entity.genes,size:[1,1]}};
       const largestScale=2*bodyScale(largest);
-      const spanX=33+trait(entity,'tail')*6.7;
+      // Both sexes use the same scale, even when only one expresses the fan.
+      const tail=trait(entity,'tail'),spanX=47+tail*2;
       const footReach=19+4*trait(entity,'legs')+2.8*trait(entity,'webbing')+1.2*trait(entity,'claws');
-      const spanY=Math.max(22,footReach,17+trait(entity,'ears')*5.6,
+      // A living animal's portrait keeps its scale as it begins a display.
+      // The founder studio only needs room for its stationary preview pose.
+      const courtReach=options.founderPreview&&entity.action!=='courting'?0:32+tail*2;
+      const spanY=Math.max(22,footReach,courtReach,17+trait(entity,'ears')*5.6,
         trait(entity,'sail')?21.5+trait(entity,'sail')*4.2:0,18+trait(entity,'spines')*3.8);
-      studioZoom=Math.min(1.72,w*.49/(largestScale*spanX),h*.46/(largestScale*spanY));
+      portraitZoom=Math.min(options.founderPreview?1.72:1,w*(options.founderPreview ? .54 : .51)/(largestScale*spanX),h*.46/(largestScale*spanY));
     }
     const phase=options.reducedMotion?0:(options.time||0)*2.5;
     c.save();
-    c.translate(w*(nimble?.52:.5),h*(entity.type==='rabbit'?.64:entity.type==='deer'?.62:.5));
-    c.scale(scale*studioZoom,scale*studioZoom);
+    const centerX=nimble?(options.founderPreview ? .55 : .52):.5;
+    c.translate(w*centerX,h*(entity.type==='rabbit'?.64:entity.type==='deer'?.62:.5));
+    c.scale(scale*portraitZoom,scale*portraitZoom);
     ellipse(c,-2,16,29,4.5,'#395e7820');
     c.rotate(-.18);
     c.lineCap='round';c.lineJoin='round';c.lineWidth=1.5;
-    if(nimble)c.globalAlpha=1-trait(entity,'camo')*.13;
+    // Only a habitat preview has a background against which to model hiding.
+    // Identification cards show the actual pigments and inherited markings.
+    if(nimble&&options.habitatState)c.globalAlpha=1-camouflageStrength(entity,options.habitatState)*.82;
     this.species(c,entity,phase,false);
     if(entity.pregnancy)this.pregnancy(c,phase);
     c.restore();
@@ -328,7 +381,7 @@ export class Renderer {
     c.fillStyle='#faf5de';c.fillRect(28,4,2,3);c.fillRect(30.5,4,2,3);if(g('coat')===1){ellipse(c,-12,-3,9,4,'#7b927830');ellipse(c,-1,6,5,3,'#7b927830');}
   }
   nimble(c,e,p,m,growth,cacheBody=false){
-    const color=trait(e,'coat'),coat=['#d9a466','#86b487','#c4dce4'][color],dark=['#714e36','#3f6651','#557888'][color];
+    const palette=coatAppearance(e),{coat,dark}=palette,ornament=displayStrength(e);
     const fur=trait(e,'fur'),legs=trait(e,'legs'),claws=trait(e,'claws'),tail=trait(e,'tail'),web=trait(e,'webbing');
     const tipX=-28-tail*8,tipY=Math.sin(p*.7)*(3+tail*2);
     c.lineWidth=1.6;
@@ -349,6 +402,7 @@ export class Renderer {
       c.lineTo(-37,tipY-1);c.lineTo(-33,tipY+1);c.quadraticCurveTo(-39,tipY+4,tipX+1,tipY-2);
       c.fillStyle='#f1dfc4';c.fill();
     }
+    if(ornament>0)drawDisplayFan(c,e,p,ornament,palette,tail);
     for(const side of [-1,1])for(const front of [-1,1]){
       const stride=m?Math.sin(p+side*front*1.57)*(2.8+legs):0;
       const x=front*12+stride,y=side*(13+legs*4+web*1.7+claws*.7);
@@ -378,18 +432,20 @@ export class Renderer {
       }
     }
     // The bounded cache holds adult trunks. Gait, tail and defensive gestures remain live.
+    let sprite;
     if(cacheBody&&growth?.scale===1){
-      const key=[color,fur,trait(e,'fat'),trait(e,'horns'),trait(e,'ears'),trait(e,'armor'),trait(e,'camo'),e.diet].join('/');
-      let sprite=this.nimbleBodies.get(key);
+      const key=[palette.id,fur,trait(e,'fat'),trait(e,'horns'),trait(e,'ears'),trait(e,'armor'),trait(e,'camo'),e.diet].join('/');
+      sprite=this.nimbleBodies.get(key);
       if(!sprite&&this.nimbleBodies.size<32){
         sprite=document.createElement('canvas');sprite.width=160;sprite.height=128;
         const ctx=sprite.getContext('2d');ctx.setTransform(2,0,0,2,80,64);
         ctx.lineCap='round';ctx.lineJoin='round';
-        this.nimbleTrunk(ctx,e,0,coat,dark,fur);this.nimbleBodies.set(key,sprite);
+        this.nimbleTrunk(ctx,e,0,palette,fur);this.nimbleBodies.set(key,sprite);
       }
-      if(sprite){c.drawImage(sprite,-40,-32,80,64);return;}
     }
-    this.nimbleTrunk(c,e,1-(growth?.scale||1),coat,dark,fur);
+    if(sprite)c.drawImage(sprite,-40,-32,80,64);
+    else this.nimbleTrunk(c,e,1-(growth?.scale||1),palette,fur);
+    if(ornament>0)drawDisplayMarks(c,ornament,palette);
   }
   nimbleAdaptations(c,e,p){
     const spines=trait(e,'spines'),sail=trait(e,'sail'),venom=trait(e,'venom');
@@ -433,7 +489,7 @@ export class Renderer {
       }
     }
   }
-  nimbleTrunk(c,e,young,coat,dark,fur){
+  nimbleTrunk(c,e,young,{coat,dark,muzzle},fur){
     const fat=trait(e,'fat'),horns=trait(e,'horns'),ears=trait(e,'ears'),armor=trait(e,'armor'),camo=trait(e,'camo');
     const breadth=12+fat*2.4,rump=-21-fat*1.4;
     c.lineWidth=1.7;
@@ -490,7 +546,6 @@ export class Renderer {
       c.quadraticCurveTo(14+ears,side*(13+ears*3.5),15.5,side*9);c.fillStyle='#c68776';c.fill();
     }
     c.lineWidth=1.6;ellipse(c,16-young*1.5,0,12+young*3,10.7+young*2,coat,dark);
-    const muzzle=['#f0cda0','#c5d5af','#e2ebdf'][trait(e,'coat')];
     ellipse(c,24.5,0,6.2,5.7,muzzle);
     if(e.diet==='carnivore'){for(const side of [-1,1])path(c,[[27,side*3],[32,side*6],[30,side]],'#f9e7bb','#9b8b66');}
     else if(e.diet==='herbivore'){c.fillStyle='#f4e9c9';c.fillRect(27,2,2.4,3);c.fillRect(30,2,2.4,3);}

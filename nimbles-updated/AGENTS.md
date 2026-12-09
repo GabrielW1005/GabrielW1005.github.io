@@ -4,6 +4,8 @@ Gabriel Woodsum requires app and game interfaces to fit one screen with no verti
 
 Use separate pages, tabs, or windows with clearly visible Back and Next buttons when content cannot fit. Keep all content and controls reachable at readable sizes on school Chromebooks and touchscreens. Do not satisfy this requirement merely by clipping overflowing content, shrinking text excessively, or hiding controls.
 
+The live habitat roster is the one exception. It scrolls left and right so students can select any living Nimble. Give it visible navigation buttons as well as touch support.
+
 Pan and zoom within the habitat or a graph remain supported. They do not replace interface pagination.
 
 Keep parent selection, both portraits, readiness, and breeding queue actions together on one screen, even in a full colony. Preserve the aspect ratio of creature portraits when cards resize.

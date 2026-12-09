@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
-import {mountBiology} from './biology-ui.js?v=20261203pages';
-import {SCIENCE_CHAPTERS,SCIENCE_TERMS} from './science-content.js?v=20261203pages';
+import {mountBiology} from './biology-ui.js?v=20261209plumage';
+import {SCIENCE_CHAPTERS,SCIENCE_TERMS} from './science-content.js?v=20261209plumage';
 
 let commands=0;
 const canvasContext=()=>new Proxy({globalAlpha:1,lineWidth:1},{get(target,key){if(key in target)return target[key];if(key==='measureText')return s=>({width:String(s).length*7});if(String(key).includes('Gradient'))return()=>({addColorStop(){}});return(...args)=>{commands++;for(const arg of args)if(typeof arg==='number')assert(Number.isFinite(arg));};},set(target,key,value){if(key==='globalAlpha')assert(value>=0&&value<=1);target[key]=value;return true;}});

@@ -1,5 +1,8 @@
 """Exercise the real founder editor, both live portraits, and committed genomes in Chromium."""
 
+import base64
+import gzip
+import json
 import os
 import subprocess
 import threading
@@ -79,14 +82,21 @@ def check_studio(page, url, diagnostic):
     page.goto(url + 'style.css')
     original = page.evaluate("""async key => {
         const {createState} = await import('./sim.js');
-        const data = JSON.stringify({app:'nimbles-updated',version:2,state:createState(7)});
+        const state = createState(7);
+        delete state.world.startSite;
+        for (const creature of state.entities) {
+            delete creature.pigments;
+            delete creature.genes.display;
+            if (creature.inheritedGenes) delete creature.inheritedGenes.display;
+        }
+        const data = JSON.stringify({app:'nimbles-updated',version:2,state});
         localStorage.setItem(key,data); return data;
     }""", SAVE_KEY)
     page.goto(url)
     enter_studio(page)
     action(page, 'simple').click()
     traits = page.locator('[data-setup-trait]').evaluate_all('nodes => nodes.map(n => n.dataset.setupTrait)')
-    assert len(traits) == len(set(traits)) == 15
+    assert len(traits) == len(set(traits)) == 16
 
     for width, height in VIEWPORTS:
         page.set_viewport_size({'width':width, 'height':height})
@@ -98,13 +108,20 @@ def check_studio(page, url, diagnostic):
         assert len(baseline) == 2
         for trait in traits:
             previous = baseline
-            for level in [1, 2]:
+            colors = [set() for _ in previous]
+            for color_set, portrait in zip(colors, previous):
+                color_set.add(tuple(portrait['signature']))
+            for level in (range(1, 9) if trait == 'coat' else (1, 2)):
                 select_trait(page, trait, level)
                 current = portraits(page)
-                for before, after in zip(previous, current):
+                for sex, (before, after) in enumerate(zip(previous, current)):
                     assert after['painted'] > 500 and after['fits'] and not after['cut'], (width, height, trait, after)
-                    assert after['signature'] != before['signature'], (width, height, trait, level, 'portrait did not change')
+                    if trait != 'display' or sex == 1:
+                        assert after['signature'] != before['signature'], (width, height, trait, level, 'portrait did not change')
+                    colors[sex].add(tuple(after['signature']))
                 previous = current
+            if trait == 'coat':
+                assert all(len(coats) == 9 for coats in colors), (width, height, colors)
             if width == 320 or height == 320:
                 check_layout(page, diagnostic, width, height)
             select_trait(page, trait, 0)
@@ -116,12 +133,13 @@ def check_studio(page, url, diagnostic):
     action(page, 'recommend').click()
     assert 'Recommend' in page.locator('[data-setup="profile-status"]').inner_text()
     action(page, 'simple').click()
-    for key in ['legs','claws','horns','armor','spines']:
+    for key in ['legs','claws','horns','armor','spines','display','ears']:
         select_trait(page, key, 2)
-    assert '10 / 8' in page.locator('[data-setup="budget"]').inner_text()
+    assert '14 / 12' in page.locator('[data-setup="budget"]').inner_text()
     assert action(page, 'start').is_disabled()
     select_trait(page, 'armor', 0)
-    select_trait(page, 'coat', 2)
+    select_trait(page, 'coat', 8)
+    assert '12 / 12' in page.locator('[data-setup="budget"]').inner_text()
     action(page, 'next').click()
     assert action(page, 'start').is_visible() and action(page, 'start').is_enabled()
     action(page, 'customize').click()
@@ -132,16 +150,70 @@ def check_studio(page, url, diagnostic):
 
     enter_studio(page)
     action(page, 'simple').click()
-    levels = {'coat':2, 'horns':1, 'size':2, 'legs':1}
+    levels = {'coat':8, 'display':2, 'horns':2, 'size':2, 'legs':2, 'camo':2, 'ears':2}
     for key, value in levels.items():
         select_trait(page, key, value)
     action(page, 'next').click()
+    location = page.locator('[data-setup="start-site"]')
+    assert location.input_value() == 'center'
+    assert set(location.locator('option').evaluate_all('nodes => nodes.map(n => n.value)')) == {'center', 'northwest', 'east', 'south'}
+    location.select_option('east')
     action(page, 'start').click()
     state = page.evaluate('key => JSON.parse(localStorage.getItem(key)).state', SAVE_KEY)
+    assert state['world']['startSite'] == 'east'
     founders = [entity for entity in state['entities'] if entity['type'] == 'nimble']
     assert state['level'] == 0 and {e['sex'] for e in founders} == {'F','M'} and len(founders) == 2
+    width, height = state['world']['w'], state['world']['h']
+    center, east = (width / 2, height / 2), (width * .74, height * .42)
+    fog = state['exploration']
+    def explored(point):
+        col, row = (int(value // fog['cellSize']) for value in point)
+        return fog['cells'][row * fog['cols'] + col]
+    assert explored(east) == 1 and explored(center) == 0
     for e in founders:
-        assert {key:sum(e['genes'][key]) for key in traits} == {key:levels.get(key,0) for key in traits}
+        assert abs(e['x'] - east[0]) < 100 and abs(e['y'] - east[1]) < 100
+        assert explored((e['x'], e['y'])) == 1
+        assert {key:sum(e['genes'][key]) for key in traits if key != 'coat'} == {key:levels.get(key,0) for key in traits if key != 'coat'}
+        assert page.evaluate("async e => (await import('./appearance-genetics.js')).coatAppearance(e).name", e) == 'Violet'
+
+    page.locator('#menuBtn').click()
+    save = page.locator('[data-menu="save"]')
+    while not save.is_visible():
+        following = page.locator('#panelPager [data-screen-page-action="next"]')
+        assert following.is_visible() and following.is_enabled()
+        following.click()
+    save.click()
+    page.locator('#shareSave').click()
+    page.locator('#shareLink').wait_for()
+    link = page.locator('#shareLink').input_value()
+    assert '#save=' in link
+    # A student opens the copied link on a different device with empty storage.
+    fresh_context = page.context.browser.new_context(viewport={'width':1280, 'height':720})
+    try:
+        fresh = fresh_context.new_page()
+        fresh.goto(link)
+        fresh.locator('[data-start-menu-action="continue"]').wait_for()
+        shared = fresh.evaluate('key => JSON.parse(localStorage.getItem(key)).state', SAVE_KEY)
+        originals = {e['id']:(e['genes'], e['pigments']) for e in founders}
+        received = {e['id']:(e['genes'], e['pigments']) for e in shared['entities'] if e['type']=='nimble'}
+        assert shared['world']['startSite'] == 'east'
+        assert originals == received, 'Classroom progress link preserves genes and pigment alleles'
+        fresh.reload()
+        fresh.locator('[data-start-menu-action="continue"]').wait_for()
+
+        # An older class link opens even when a different colony already exists on this device.
+        packed = base64.urlsafe_b64encode(gzip.compress(original.encode())).decode().rstrip('=')
+        fresh.goto(url + '#save=gz.' + packed)
+        fresh.wait_for_function('key => JSON.parse(localStorage.getItem(key)).state.level === 7', arg=SAVE_KEY)
+        older = fresh.evaluate('key => JSON.parse(localStorage.getItem(key)).state', SAVE_KEY)
+        original_entities = {e['id']:e for e in json.loads(original)['state']['entities']}
+        assert older['world']['startSite'] == 'center'
+        for e in older['entities']:
+            if e['type'] == 'nimble':
+                assert e['genes']['coat'] == original_entities[e['id']]['genes']['coat']
+                assert e['pigments'] == [0,0] and e['genes']['display'] == [0,0]
+    finally:
+        fresh_context.close()
 
 
 def main():
@@ -161,7 +233,7 @@ def main():
                 browser.close()
         finally:
             server.shutdown()
-    print('Founder studio passed every trait, both portraits, six viewports, budget, saved-game safety, and inherited starting appearance.')
+    print('Founder studio passed every trait, both portraits, six viewports, budget, saved-game safety, committed appearance, and a cross-device progress link.')
 
 
 if __name__ == '__main__':

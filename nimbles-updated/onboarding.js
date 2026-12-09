@@ -1,12 +1,26 @@
-import {TRAITS,HABITATS,ANIMALS} from './data.js?v=20261208growth';
-import {traitStats,maturityAge} from './evolution.js?v=20261208growth';
-import {MAP_PRESETS,DIFFICULTIES} from './expedition.js?v=20261208growth';
+import {STARTING_POINTS,COAT_PALETTE,applyFounderCoat,coatMatch,backgroundName} from './appearance-genetics.js?v=20261209plumage';
+import {TRAITS,HABITATS,ANIMALS} from './data.js?v=20261209plumage';
+import {traitStats,maturityAge} from './evolution.js?v=20261209plumage';
+import {MAP_PRESETS,DIFFICULTIES,START_SITES} from './expedition.js?v=20261209plumage';
 
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const clampLevel=value=>Math.max(0,Math.min(2,Math.floor(Number(value)||0)));
 const blankProfile=()=>Object.fromEntries(TRAITS.map(trait=>[trait.key,0]));
 const budgetOf=profile=>TRAITS.reduce((sum,trait)=>sum+(trait.key==='coat'?0:clampLevel(profile[trait.key])),0);
-const matchingCoat=level=>[6,11].includes(level)?2:[1,2,8,10].includes(level)?1:0;
+const profileValue=(key,value)=>key==='coat'
+ ?Math.max(0,Math.min(COAT_PALETTE.length-1,Math.floor(Number(value)||0)))
+ :clampLevel(value);
+const previewState=level=>({level,habitat:HABITATS[level]||HABITATS[0],evolution:{levels:{}},season:{index:0}});
+function matchingCoat(level){
+ const state=previewState(level),founder={type:'nimble',sex:'F',age:maturityAge('nimble'),x:0,y:0,genes:{}};
+ let best=0,top=-1;
+ for(const coat of COAT_PALETTE){
+  applyFounderCoat(founder,coat.id);
+  const match=coatMatch(founder,state);
+  if(match>top){best=coat.id;top=match;}
+ }
+ return best;
+}
 export const STARTER_DIETS=[
  {id:'herbivore',name:'Herbivore · plants',symbol:'❧',description:'Eat grasses, fruit, berries, and other edible plants efficiently. Meat cannot refill food energy. Defensive horns or spines can still protect a plant-eater.'},
  {id:'carnivore',name:'Carnivore · meat',symbol:'⋔',description:'Catch animals for food; plants cannot refill food energy. Carnivores start with hunting teeth, and claws and speed help them catch a meal. Failed chases spend energy.'},
@@ -18,7 +32,7 @@ const validDiet=value=>STARTER_DIETS.some(d=>d.id===value)?value:'omnivore';
 export function recommendedFounderProfile(level=0,diet='omnivore'){
  const map=MAP_PRESETS.find(item=>item.level===level)||MAP_PRESETS[0],habitat=HABITATS[level]||HABITATS[0];
  diet=validDiet(diet);
- const wanted={...blankProfile(),coat:matchingCoat(level),...(map?.recommended||{})};
+ const wanted={...blankProfile(),display:1,...(map?.recommended||{}),coat:matchingCoat(level)};
  if(diet==='carnivore'){
   wanted.claws=Math.max(1,clampLevel(wanted.claws));
   wanted.legs=Math.max(1,clampLevel(wanted.legs));
@@ -31,7 +45,7 @@ export function recommendedFounderProfile(level=0,diet='omnivore'){
  const travel=[1,5,8].includes(level)?['webbing']:[];
  const feeding=diet==='carnivore'?['claws','legs']:diet==='herbivore'?['legs','horns','spines']:['legs','claws'];
  const priorities=[...new Set([...climate,...travel,...feeding,...TRAITS.map(t=>t.key)])];
- const result=blankProfile();result.coat=clampLevel(wanted.coat);let left=8;
+ const result=blankProfile();result.coat=wanted.coat;let left=STARTING_POINTS;
  for(const key of priorities){if(key==='coat'||!TRAITS.some(t=>t.key===key))continue;result[key]=Math.min(clampLevel(wanted[key]),left);left-=result[key];}
  return result;
 }
@@ -41,13 +55,13 @@ export function randomFounderProfile(level=0,diet='omnivore',random=Math.random)
  diet=validDiet(diet);
  const habitat=HABITATS[level]||HABITATS[0],profile=blankProfile();
  const next=()=>{const value=Number(random());return Number.isFinite(value)?Math.max(0,Math.min(.999999999,value)):0;};
- profile.coat=Math.floor(next()*3);
+ profile.coat=Math.floor(next()*COAT_PALETTE.length);
  if(habitat.temp<10)profile.fur=1+Math.floor(next()*2);
  if(habitat.temp>29)profile.ears=1+Math.floor(next()*2);
  if(diet==='carnivore'){profile.claws=1;profile.legs=1;}
  if(diet==='herbivore')profile[next()<.5?'horns':'spines']=1;
  const candidates=TRAITS.map(t=>t.key).filter(key=>key!=='coat'&&!(diet==='herbivore'&&['claws','venom'].includes(key))&&!(habitat.temp>29&&key==='fur'));
- let remaining=6+Math.floor(next()*3)-budgetOf(profile);
+ let remaining=STARTING_POINTS-2+Math.floor(next()*3)-budgetOf(profile);
  while(remaining>0){
   const available=candidates.filter(key=>profile[key]<2);if(!available.length)break;
   profile[available[Math.floor(next()*available.length)]]++;remaining--;
@@ -60,10 +74,10 @@ let mountedCount=0;
 export function mountSetup(container,{onStart,onCancel,drawPortrait}={}){
  if(!container||typeof onStart!=='function')throw new Error('An expedition setup container and start callback are required.');
  const prefix=`founder-setup-${++mountedCount}`;
- let level=MAP_PRESETS[0]?.level??0,difficulty=DIFFICULTIES.some(d=>d.id==='balanced')?'balanced':DIFFICULTIES[0]?.id||'gentle',diet='omnivore',profile=recommendedFounderProfile(level,diet),custom=false,randomized=false,starting=false,active=true,page='world',selectedTrait='size',mapPage=0;
+ let level=MAP_PRESETS[0]?.level??0,startSite='center',difficulty=DIFFICULTIES.some(d=>d.id==='balanced')?'balanced':DIFFICULTIES[0]?.id||'gentle',diet='omnivore',profile=recommendedFounderProfile(level,diet),custom=false,randomized=false,starting=false,active=true,page='world',selectedTrait='size',mapPage=0;
  const width=()=>Number(globalThis.innerWidth||globalThis.window?.innerWidth)||1280,height=()=>Number(globalThis.innerHeight||globalThis.window?.innerHeight)||720;
  const mapCapacityForView=()=>width()<520||height()<600?2:4;
- let mapCapacity=mapCapacityForView();
+ let mapCapacity=mapCapacityForView(),preview=null;
  const q=selector=>container.querySelector(selector),preset=()=>MAP_PRESETS.find(m=>m.level===level)||MAP_PRESETS[0],habitat=()=>HABITATS[level]||HABITATS[0],recommendation=()=>recommendedFounderProfile(level,diet);
  const pages=['world','conditions','wildlife','founders','review'];
  function founderStudio(){
@@ -74,13 +88,13 @@ export function mountSetup(container,{onStart,onCancel,drawPortrait}={}){
   const traits=TRAITS.map(t=>`<label class="studio-trait" data-studio-control="${esc(t.key)}" for="${prefix}-${esc(t.key)}">
    <span>${esc(t.name)}${t.key==='coat'?' · free':''}</span>
    <select id="${prefix}-${esc(t.key)}" data-setup-trait="${esc(t.key)}" aria-describedby="${prefix}-points">
-    ${t.names.map((name,n)=>`<option value="${n}">${esc(name)}${t.key==='coat'?'':' · '+n}</option>`).join('')}
+    ${(t.key==='coat'?COAT_PALETTE.map(c=>c.name):t.names).map((name,n)=>`<option value="${n}">${esc(name)}${t.key==='coat'?'':' · '+n}</option>`).join('')}
    </select>
   </label>`).join('');
   return `<section class="setup-step founder-studio" data-setup-page="founders" hidden>
    <div class="studio-preview-pane">
     <h3>Your founders</h3>
-    <div class="studio-portraits">${portraits}</div>
+    <div class="studio-portraits" data-setup="preview-habitat">${portraits}</div>
     <p class="studio-metrics" data-setup="founder-stats"></p>
     <div class="studio-presets" role="group" aria-label="Starting trait presets">
      <button type="button" data-setup-action="recommend">Recommend</button>
@@ -96,12 +110,22 @@ export function mountSetup(container,{onStart,onCancel,drawPortrait}={}){
     </label>
     <div class="studio-traits">${traits}</div>
     <p class="studio-effect" data-setup="trait-effect" aria-live="polite"></p>
-    <small id="${prefix}-points">Shared traits · levels cost 0–2 points · coat is free.</small>
+    <small id="${prefix}-points">Both founders share a starting genome. Coat color is free.</small>
    </div>
   </section>`;
  }
+ function reviewGrid(){
+  return `<div class="setup-review" data-setup="review">
+   <div><span>Environment · difficulty</span><b data-setup="review-region"></b></div>
+   <div><label for="${prefix}-site">Start location</label>
+    <select id="${prefix}-site" data-setup="start-site">${START_SITES.map(site=>`<option value="${esc(site.id)}">${esc(site.name)}</option>`).join('')}</select>
+   </div>
+   <div><span>Diet</span><b data-setup="review-diet"></b></div>
+   <div><span>Starting traits</span><b data-setup="review-traits"></b></div>
+  </div>`;
+ }
  function markup(){
-  container.innerHTML=`<div class="setup-wizard"><div class="setup-stepper"><b data-setup="step-title"></b><span data-setup="step-count"></span></div><div class="setup-step-viewport"><section class="setup-step" data-setup-page="world"><h3>Choose an environment</h3><input type="hidden" data-setup="map" value="${level}"><div class="setup-world-grid" data-setup="map-options" role="group" aria-label="Starting environment"></div><div class="setup-map-pager"><button type="button" data-setup-action="map-back">Previous environments</button><span data-setup="map-page"></span><button type="button" data-setup-action="map-next">More environments</button></div><div class="setup-selected-map" data-setup="map-info"></div></section><section class="setup-step" data-setup-page="conditions" hidden><h3>Choose survival conditions</h3><input type="hidden" data-setup="difficulty" value="${difficulty}"><label class="setup-choice-label">Survival difficulty</label><div class="setup-choice-row" role="group" aria-label="Survival difficulty">${DIFFICULTIES.map(d=>`<button type="button" data-setup-difficulty="${esc(d.id)}" aria-pressed="false">${esc(d.name)}</button>`).join('')}</div><p class="setup-choice-explanation" data-setup="difficulty-info"></p><input type="hidden" data-setup="diet" value="${diet}"><label class="setup-choice-label">Nimble diet</label><div class="setup-choice-row" role="group" aria-label="Nimble diet">${STARTER_DIETS.map(d=>`<button type="button" data-setup-diet="${d.id}" aria-pressed="false">${esc(d.name.split(' · ')[0])}</button>`).join('')}</div><p class="setup-choice-explanation" data-setup="diet-info"></p></section><section class="setup-step" data-setup-page="wildlife" hidden><h3>Meet this ecosystem</h3><div class="setup-wildlife" data-setup="wildlife"></div><p class="setup-screen-note">Seasons and weather change the climate. Food and pond water are shared, limited resources. Your founders begin near food and shelter, then reveal the map as they explore.</p></section>${founderStudio()}<section class="setup-step" data-setup-page="review" hidden><h3>Ready to begin?</h3><div class="setup-review" data-setup="review"></div><p class="setup-screen-note">One adult female and one adult male start with this profile. Their descendants inherit their diet and evolve from these traits.</p><button type="button" data-setup-action="customize">Review or change traits</button></section></div><div class="setup-wizard-footer"><div class="setup-budget" data-setup="budget" aria-live="polite"></div><div class="setup-wizard-buttons">${typeof onCancel==='function'?'<button type="button" data-setup-action="cancel">Cancel</button>':''}<button type="button" data-setup-action="back">Back</button><button type="button" data-setup-action="next" class="primary">Next</button><button type="button" data-setup-action="start" class="primary" hidden>Begin expedition</button></div><p class="setup-validation" data-setup="validation" role="status" aria-live="polite"></p></div></div>`;
+  container.innerHTML=`<div class="setup-wizard"><div class="setup-stepper"><b data-setup="step-title"></b><span data-setup="step-count"></span></div><div class="setup-step-viewport"><section class="setup-step" data-setup-page="world"><h3>Choose an environment</h3><input type="hidden" data-setup="map" value="${level}"><div class="setup-world-grid" data-setup="map-options" role="group" aria-label="Starting environment"></div><div class="setup-map-pager"><button type="button" data-setup-action="map-back">Previous environments</button><span data-setup="map-page"></span><button type="button" data-setup-action="map-next">More environments</button></div><div class="setup-selected-map" data-setup="map-info"></div></section><section class="setup-step" data-setup-page="conditions" hidden><h3>Choose survival conditions</h3><input type="hidden" data-setup="difficulty" value="${difficulty}"><label class="setup-choice-label">Survival difficulty</label><div class="setup-choice-row" role="group" aria-label="Survival difficulty">${DIFFICULTIES.map(d=>`<button type="button" data-setup-difficulty="${esc(d.id)}" aria-pressed="false">${esc(d.name)}</button>`).join('')}</div><p class="setup-choice-explanation" data-setup="difficulty-info"></p><input type="hidden" data-setup="diet" value="${diet}"><label class="setup-choice-label">Nimble diet</label><div class="setup-choice-row" role="group" aria-label="Nimble diet">${STARTER_DIETS.map(d=>`<button type="button" data-setup-diet="${d.id}" aria-pressed="false">${esc(d.name.split(' · ')[0])}</button>`).join('')}</div><p class="setup-choice-explanation" data-setup="diet-info"></p></section><section class="setup-step" data-setup-page="wildlife" hidden><h3>Meet this ecosystem</h3><div class="setup-wildlife" data-setup="wildlife"></div><p class="setup-screen-note">Seasons and weather change the climate. Food and pond water are shared, limited resources. Your founders begin near food and shelter, then reveal the map as they explore.</p></section>${founderStudio()}<section class="setup-step" data-setup-page="review" hidden><h3>Ready to begin?</h3>${reviewGrid()}<p class="setup-screen-note">One adult female and one adult male start here. Offspring can inherit traits from both.</p><button type="button" data-setup-action="customize">Review or change traits</button></section></div><div class="setup-wizard-footer"><div class="setup-budget" data-setup="budget" aria-live="polite"></div><div class="setup-wizard-buttons">${typeof onCancel==='function'?'<button type="button" data-setup-action="cancel">Cancel</button>':''}<button type="button" data-setup-action="back">Back</button><button type="button" data-setup-action="next" class="primary">Next</button><button type="button" data-setup-action="start" class="primary" hidden>Begin expedition</button></div><p class="setup-validation" data-setup="validation" role="status" aria-live="polite"></p></div></div>`;
  }
  function renderMap(){
   const map=preset(),h=habitat(),names=types=>(types||[]).map(t=>ANIMALS[t]?.name||t).join(', '),last=Math.ceil(MAP_PRESETS.length/mapCapacity)-1;mapPage=Math.max(0,Math.min(last,mapPage));
@@ -121,25 +145,51 @@ export function mountSetup(container,{onStart,onCancel,drawPortrait}={}){
   for(const control of container.querySelectorAll('[data-studio-control]')){
    control.setAttribute('data-selected',String(control.dataset.studioControl===key));
   }
-  q('[data-setup="trait-effect"]').textContent=trait.key==='camo'?'Camouflage makes a still Nimble harder to spot. Moving weakens it, and fighting reveals it.':trait.effect;
+  let effect=trait.effect;
+  if(key==='camo')effect='Camouflage makes a still Nimble harder to spot. Moving weakens it, and fighting reveals it.';
+  if(key==='coat'&&preview){
+   const match=coatMatch(preview.entity,preview.state);
+   const fit=match>=.65?'blends well with':match>=.35?'partly blends with':'stands out against';
+   effect=COAT_PALETTE[profile.coat].name+' '+fit+' '+backgroundName(preview.entity,preview.state)+'. Matching hides Nimbles. Contrast highlights the male display.';
+  }
+  if(key==='display')effect='A brighter male tail fan attracts mates and makes him easier to spot. Either parent can pass it on.';
+  q('[data-setup="trait-effect"]').textContent=effect;
  }
  function renderProfile(){
-  const food=STARTER_DIETS.find(d=>d.id===diet)||STARTER_DIETS[2],used=budgetOf(profile),valid=used<=8;
+  const food=STARTER_DIETS.find(d=>d.id===diet)||STARTER_DIETS[2],used=budgetOf(profile),valid=used<=STARTING_POINTS;
+  const genes=Object.fromEntries(TRAITS.map(t=>{
+   const n=clampLevel(profile[t.key]);
+   return [t.key,n===2?[1,1]:n===1?[1,0]:[0,0]];
+  }));
+  const entity={type:'nimble',id:1,age:maturityAge('nimble'),genes,diet,sex:'F',x:0,y:0,hp:100,energy:100,hydration:100,pregnancy:null};
+  const viewState={...previewState(level),difficulty};
+  applyFounderCoat(entity,profile.coat);
+  preview={entity,state:viewState};
   q('[data-setup="diet"]').value=diet;q('[data-setup="diet-info"]').textContent=food.description;
   for(const b of container.querySelectorAll('[data-setup-diet]'))b.setAttribute('aria-pressed',String(b.dataset.setupDiet===diet));
   focusTrait(selectedTrait);
-  for(const select of container.querySelectorAll('[data-setup-trait]'))select.value=String(clampLevel(profile[select.dataset.setupTrait]));
-  q('[data-setup="budget"]').textContent=`${used} / 8 starting points${valid?` · ${8-used} left`:` · remove ${used-8}`}`;q('[data-setup="budget"]').classList.toggle('over-budget',!valid);
+  for(const select of container.querySelectorAll('[data-setup-trait]'))select.value=String(profileValue(select.dataset.setupTrait,profile[select.dataset.setupTrait]));
+  q('[data-setup="budget"]').textContent=`${used} / ${STARTING_POINTS} starting points${valid?` · ${STARTING_POINTS-used} left`:` · remove ${used-STARTING_POINTS}`}`;q('[data-setup="budget"]').classList.toggle('over-budget',!valid);
   q('[data-setup="profile-status"]').textContent=randomized?'Random founders':custom?'Custom founders':'Recommended founders';
-  q('[data-setup="validation"]').textContent=valid?'':'Lower a trait level to stay within 8 points.';
+  q('[data-setup="validation"]').textContent=valid?'':`Lower a trait level to stay within ${STARTING_POINTS} points.`;
   q('[data-setup-action="start"]').disabled=!valid||starting;
-  const genes=Object.fromEntries(TRAITS.map(t=>{const n=clampLevel(profile[t.key]);return[t.key,n===2?[1,1]:n===1?[1,0]:[0,0]];})),entity={type:'nimble',id:1,age:maturityAge('nimble'),genes,diet,sex:'F',hp:100,energy:100,hydration:100,pregnancy:null},viewState={level,habitat:habitat(),difficulty,evolution:{levels:{}},season:{index:0}},stats=traitStats(entity,viewState);
+  const swatch=q('[data-setup-trait="coat"]');
+  swatch.setAttribute('style','--founder-coat:'+COAT_PALETTE[profile.coat].coat);
+  q('[data-setup="preview-habitat"]').setAttribute('style','--founder-ground:'+habitat().ground);
+  const stats=traitStats(entity,viewState);
   q('[data-setup="founder-stats"]').textContent=`${stats.maxHp} health · ${Math.round(stats.speed)} speed · ${(stats.foodNeed*60).toFixed(1)} food/min`;
-  q('[data-setup="review"]').innerHTML=`<div><span>Environment</span><b>${esc(preset()?.name||habitat().name)}</b></div><div><span>Difficulty</span><b>${esc(DIFFICULTIES.find(d=>d.id===difficulty)?.name||difficulty)}</b></div><div><span>Diet</span><b>${esc(food.name)}</b></div><div><span>Starting traits</span><b>${used} / 8 points · ${randomized?'Random':custom?'Custom':'Recommended'}</b></div>`;
+  const region=preset()?.name||habitat().name,conditions=DIFFICULTIES.find(d=>d.id===difficulty)?.name||difficulty;
+  q('[data-setup="review-region"]').textContent=region+' · '+conditions;
+  q('[data-setup="review-diet"]').textContent=food.name;
+  q('[data-setup="review-traits"]').textContent=`${used} / ${STARTING_POINTS} points · ${randomized?'Random':custom?'Custom':'Recommended'}`;
+  q('[data-setup="start-site"]').value=startSite;
   if(typeof drawPortrait==='function'){
    for(const sex of ['female','male']){
     const canvas=q(`[data-setup="${sex}-preview"]`);
-    drawPortrait(canvas,sex==='female'?entity:{...entity,id:2,sex:'M'},{reducedMotion:true,time:0,founderPreview:true});
+    const coat=COAT_PALETTE[profile.coat].name;
+    const ornament=sex==='male'?' · '+TRAITS.find(t=>t.key==='display').names[profile.display]+' tail fan':'';
+    canvas.setAttribute('aria-label',sex+' founder · '+coat+' coat'+ornament);
+    drawPortrait(canvas,sex==='female'?entity:{...entity,id:2,sex:'M'},{reducedMotion:true,time:0,founderPreview:true,habitatState:viewState});
    }
   }
  }
@@ -154,8 +204,9 @@ export function mountSetup(container,{onStart,onCancel,drawPortrait}={}){
  function setDiet(value){diet=validDiet(value);if(!custom)profile=recommendation();renderProfile();}
  function handleChange(event){
   if(!active||starting)return;const target=event.target;
-  if(target.matches('[data-setup="trait-picker"]'))focusTrait(target.value);else if(target.matches('[data-setup="map"]'))setMap(target.value);else if(target.matches('[data-setup="difficulty"]'))setDifficulty(target.value);else if(target.matches('[data-setup="diet"]'))setDiet(target.value);
-  else if(target.matches('[data-setup-trait]')){const key=target.dataset.setupTrait;if(!TRAITS.some(t=>t.key===key))return;selectedTrait=key;profile[key]=clampLevel(target.value);custom=true;randomized=false;renderProfile();}
+  if(target.matches('[data-setup="start-site"]'))startSite=START_SITES.some(site=>site.id===target.value)?target.value:'center';
+  else if(target.matches('[data-setup="trait-picker"]'))focusTrait(target.value);else if(target.matches('[data-setup="map"]'))setMap(target.value);else if(target.matches('[data-setup="difficulty"]'))setDifficulty(target.value);else if(target.matches('[data-setup="diet"]'))setDiet(target.value);
+  else if(target.matches('[data-setup-trait]')){const key=target.dataset.setupTrait;if(!TRAITS.some(t=>t.key===key))return;selectedTrait=key;profile[key]=profileValue(key,target.value);custom=true;randomized=false;renderProfile();}
  }
  function handleClick(event){
   if(!active||starting)return;
@@ -170,8 +221,8 @@ export function mountSetup(container,{onStart,onCancel,drawPortrait}={}){
   if(action==='simple'){profile=blankProfile();custom=true;randomized=false;renderProfile();return;}
   if(action==='cancel'){onCancel?.();return;}
   if(action==='start'){
-   if(page!=='review'||budgetOf(profile)>8){renderProfile();return;}starting=true;renderProfile();
-   try{const result=onStart({level,difficulty,diet,founderGenes:{...profile}});if(result&&typeof result.catch==='function')result.catch(error=>{if(!active)return;starting=false;renderProfile();q('[data-setup="validation"]').textContent=`Could not begin: ${error?.message||'please try again'}`;});}
+   if(page!=='review'||budgetOf(profile)>STARTING_POINTS){renderProfile();return;}starting=true;renderProfile();
+   try{const result=onStart({level,startSite,difficulty,diet,founderGenes:{...profile}});if(result&&typeof result.catch==='function')result.catch(error=>{if(!active)return;starting=false;renderProfile();q('[data-setup="validation"]').textContent=`Could not begin: ${error?.message||'please try again'}`;});}
    catch(error){starting=false;renderProfile();q('[data-setup="validation"]').textContent=`Could not begin: ${error?.message||'please try again'}`;}
   }
  }

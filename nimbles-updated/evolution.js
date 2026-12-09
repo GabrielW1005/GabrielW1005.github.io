@@ -1,10 +1,11 @@
-import {TRAITS,ANIMALS,SEASONS,geneLevel,clamp} from './data.js?v=20261208growth';
+import {TRAITS,ANIMALS,SEASONS,geneLevel,clamp} from './data.js?v=20261209plumage';
 
 const DETAILS={
  spines:['Defensive spines','Future offspring grow visible quills that reduce damage and prick attackers at close range.','Quills add food upkeep and weight, reducing speed.','✹'],
  venom:['Venom bite','Successful bites can poison a target briefly, shown by green droplets and a fading toxin effect.','Venom glands use extra food; poison takes time and does not stop a chase immediately.','♧'],
  sail:['Cooling crest','A colorful dorsal crest sheds heat and makes thermal adaptations visible.','Exposed crests lose heat in cold weather and increase water needs.','◭'],
- coat:['Patterned coat','An inherited coat color strengthens an unlocked Camouflage trait in matching habitats.','The same color can stand out after travel or seasonal change. Camouflage unlocks separately.','◒'],
+ coat:['Coat shade','Changing the shade alleles alters coat color within the inherited pigment family. A matching coat shortens detection distance.','A coat that blends with grass can stand out in water or on snow. Camouflage is a separate ability.','◒'],
+ display:['Courtship ornament','Both parents pass on ornament alleles. As males mature, brighter ornaments increase their chance of an accepted courtship.','A more visible ornament also makes it easier for hunters to spot the male.','✺'],
  camo:['Camouflage','An offspring blends into its habitat, shown by transparency. Hunters detect it at shorter distances, and concealed hunters can approach prey more closely.','Concealment needs energy. Moving weakens it; eating and fighting reveal the animal, and nearby enemies can still detect it.','◌'],
  fur:['Insulating fur','An offspring grows a thicker visible coat and loses less heat in cold weather.','Thick fur traps heat and costs energy to maintain.','❋'],
  legs:['Long legs','Longer limbs increase running speed.','Faster legs use more energy while moving.','↟'],

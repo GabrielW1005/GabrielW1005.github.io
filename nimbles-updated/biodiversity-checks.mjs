@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
-import {createState,step,validateState,createChild,queueBreeding,defend,useAbility,dietOf,lifeHistory,setWeather} from './sim.js?v=20261208growth';
-import {HABITATS,TRAITS,ANIMALS,PLANTS,TREE_TYPES,geneLevel} from './data.js?v=20261208growth';
-import {MUTATIONS,chooseMutation,traitStats} from './evolution.js?v=20261208growth';
-import {camouflageStrength,detectionRange,resourceSummary} from './ecology.js?v=20261208growth';
-import {MAP_PRESETS} from './expedition.js?v=20261208growth';
-import {recommendedFounderProfile,STARTER_DIETS} from './onboarding.js?v=20261209appearance';
+import {createState,step,validateState,createChild,queueBreeding,defend,useAbility,dietOf,lifeHistory,setWeather} from './sim.js?v=20261209plumage';
+import {HABITATS,TRAITS,ANIMALS,PLANTS,TREE_TYPES,geneLevel} from './data.js?v=20261209plumage';
+import {MUTATIONS,chooseMutation,traitStats} from './evolution.js?v=20261209plumage';
+import {camouflageStrength,detectionRange,resourceSummary} from './ecology.js?v=20261209plumage';
+import {MAP_PRESETS} from './expedition.js?v=20261209plumage';
+import {recommendedFounderProfile,STARTER_DIETS} from './onboarding.js?v=20261209plumage';
 
 const started=performance.now(),originalRandom=Math.random;let seed=20262317;
 Math.random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
@@ -51,7 +51,7 @@ try{
  assert.deepEqual(STARTER_DIETS.map(d=>d.id),['herbivore','carnivore','omnivore']);
  for(let level=0;level<HABITATS.length;level++)for(const diet of STARTER_DIETS.map(d=>d.id)){
   const profile=recommendedFounderProfile(level,diet);assert.deepEqual(Object.keys(profile).sort(),TRAITS.map(t=>t.key).sort());
-  assert(Object.values(profile).every(value=>Number.isInteger(value)&&value>=0&&value<=2));assert(Object.entries(profile).reduce((sum,[key,value])=>sum+(key==='coat'?0:value),0)<=8);
+  assert(Object.entries(profile).every(([key,value])=>Number.isInteger(value)&&value>=0&&value<=(key==='coat'?8:2)));assert(Object.entries(profile).reduce((sum,[key,value])=>sum+(key==='coat'?0:value),0)<=12);
   if(diet==='carnivore')assert(profile.claws>=1&&profile.legs>=1);if(diet==='herbivore'){assert.equal(profile.claws,0);assert.equal(profile.venom,0);}
  }
 

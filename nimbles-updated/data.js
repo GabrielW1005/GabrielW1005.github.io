@@ -19,7 +19,7 @@ export const TRAITS = [
    "Moss",
    "Ice"
   ],
-  "effect": "Matching colors strengthen an unlocked Camouflage mutation. The match changes with habitat and season."
+  "effect": "Shade and pigment together give nine coat colors. A match to the local ground or water shortens detection range. Seasons change the background."
  },
  {
   "key": "camo",
@@ -167,6 +167,15 @@ export const TRAITS = [
    "Broad sail"
   ],
   "effect": "A colorful dorsal sail releases heat, but increases water demand and loses warmth in the cold.",
+  "optional": true,
+  "introduced": true
+ },
+ {
+  "key": "display",
+  "letter": "O",
+  "name": "Courtship ornament",
+  "names": ["Subtle", "Bright", "Showy"],
+  "effect": "Both sexes inherit the trait. Males develop a brighter ornament as they mature. A stronger display can attract a mate and draw a hunter’s attention.",
   "optional": true,
   "introduced": true
  }
