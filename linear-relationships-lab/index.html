@@ -74,6 +74,7 @@
   table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
   table td, table th { padding: 2px 4px; text-align: center; white-space: nowrap; font-size: inherit; }
   table tr + tr { border-top: 1px solid #d4e4e9; }
+  .equation-title { display: block; white-space: nowrap; }
   .equation-panel { justify-content: center; gap: clamp(9px, 2.1vh, 22px); }
   .equation-panel h2 { font-size: clamp(1rem, min(2.3vw, 3.25vh), 1.65rem); }
   .example-switch { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
@@ -719,7 +720,7 @@ const lessons = [
     ], actions: ['Show the days', 'Show the dollars', 'Interpret the slope'],
     captions: ['Read two points | Day 3 at $500 · Day 6 at $1,000', 'Run | 6 − 3 = 3 days', 'Rise | $1,000 − $500 = $500', 'Rate | $500 ÷ 3 days']
   },
-  { id: 'equation', tab: 'Find m', source: 'Classwork 8', title: 'Find m and write y = mx' },
+  { id: 'equation', tab: 'Find m', source: 'Classwork 8' },
   {
     id: 'swim', tab: 'Compare rates', source: 'Classwork 8', title: 'Who swims faster?', figure: 'Distance after 15 minutes',
     lead: 'Cam recorded his swims in a table. Brittney swims 51.8 meters per minute. Compare them over the same time.',
@@ -886,7 +887,7 @@ function counter(id) {
 }
 function renderEquation(lesson) {
   content.innerHTML = `<section class="lesson" aria-labelledby="heading"><div class="brief">
-    <p class="tag">${lesson.source}</p><h1 id="heading" tabindex="-1">${lesson.title}</h1><p class="lead" id="example-lead"></p>
+    <p class="tag">${lesson.source}</p><h1 id="heading" tabindex="-1">Find m and write <span class="equation-title">y = mx</span></h1><p class="lead" id="example-lead"></p>
     <div class="feedback" id="feedback" aria-live="polite" aria-atomic="true"><h2 id="stage-title"></h2><p id="stage-note"></p></div>
     <div class="controls"><button type="button" class="button primary" data-action="equation-step"></button></div>
     </div><section class="panel equation-panel" aria-labelledby="equation-table-title">
