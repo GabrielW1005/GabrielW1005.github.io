@@ -142,7 +142,12 @@ function memberCard(m,axis,editable,offspringTitle='Possible offspring'){
  return open+'<span class="who">'+title+'</span><span class="pic" aria-hidden="true">'+specimen(m.g)+'</span><span class="member-name">'+m.name+'</span><span class="member-g">'+nameOfG(m.g)+'</span><span class="member-detail">'+appearance(m.g)+'</span>'+(editable?'<span class="edit">Change</span>':'')+(editable?'</button>':'</div>');
 }
 function familyStrip(top,side,baby,{edit=false,predicted=false}={}){
- return holder('family-strip',memberCard(top,'top',edit)+'<span class="family-symbol" aria-hidden="true">×</span>'+memberCard(side,'side',edit)+'<span class="family-symbol" aria-hidden="true">→</span>'+memberCard(baby,'baby',false,predicted?'Possible offspring':'Actual offspring'));
+ if(predicted){
+  return '<div class="family-tree" role="group" aria-label="Family tree for the selected square"><div class="tree-parents">'+
+   memberCard(top,'top',edit)+memberCard(side,'side',edit)+'</div><div class="tree-branch" aria-hidden="true"></div>'+
+   memberCard(baby,'baby',false,'Possible offspring')+'</div>';
+ }
+ return holder('family-strip',memberCard(top,'top',edit)+'<span class="family-symbol" aria-hidden="true">×</span>'+memberCard(side,'side',edit)+'<span class="family-symbol" aria-hidden="true">→</span>'+memberCard(baby,'baby',false,'Actual offspring'));
 }
 function pairColored(out){
  const top='<span class="from-top">'+letter(out.top)+'</span>',side='<span class="from-side">'+letter(out.side)+'</span>';

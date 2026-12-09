@@ -32,3 +32,38 @@ main{display:grid;gap:clamp(13px,2.65vw,46px);padding:clamp(12px,2.6vh,36px) cla
 #free-reset p{margin:12px 0 18px}.free-mode .lab-pane{gap:clamp(6px,1.45vh,18px)}
 @media(max-width:680px){.free-mode .lab-pane{gap:4px}.free-parent .free-genotype{font-size:18px;min-height:26px;width:min(96%,122px);margin:1px 0;padding:0 2px}.free-parent .free-animal{padding:3px 2px;font-size:11px}.free-predictions{font-size:12px;gap:2px}.free-mode .member-card .pic{height:clamp(33px,5vh,58px)}}
 @media(max-height:540px) and (min-width:681px){.free-mode .lab-pane{gap:3px}.free-parent .free-genotype{min-height:25px;font-size:18px}.free-predictions{font-size:12px;gap:1px}.free-mode .family-strip .pic{height:25px}.free-parent .free-animal{padding:2px;font-size:11px}}
+
+/* Selected-square family tree in the family lab. */
+.family-tree{display:grid;min-width:0;--branch-color:#9a8457}
+.tree-parents{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.family-tree .tree-branch{height:clamp(12px,1.9vh,19px);position:relative}
+.family-tree .tree-branch::before,.family-tree .tree-branch::after{content:"";position:absolute;box-sizing:border-box}
+.family-tree .tree-branch::before{left:25%;right:25%;height:55%;top:0;border:solid var(--branch-color);border-width:0 2px 2px;border-radius:0 0 4px 4px}
+.family-tree .tree-branch::after{left:calc(50% - 1px);top:52%;bottom:0;border-left:2px solid var(--branch-color)}
+.family-tree .member-card{display:grid;grid-template-columns:minmax(46px,.82fr) minmax(0,1fr);column-gap:5px;justify-items:start;align-content:center;align-items:center;text-align:left;padding:5px 7px}
+.family-tree .member-card .pic{grid-column:1;grid-row:1 / span 6;height:clamp(58px,10.4vh,139px)}
+.family-tree .member-card :is(.who,.member-name,.member-g,.member-detail,.edit,.free-genotype,.free-animal){grid-column:2}
+.family-tree .member-card .who{grid-row:1}.family-tree .member-card .member-name{grid-row:2}
+.family-tree .member-card.baby{justify-self:center;min-width:50%;max-width:85%;grid-template-columns:minmax(72px,1fr) minmax(0,1fr);border:1px solid #baa06a;border-top:3px solid #b29758}
+.family-tree .baby .pic{height:clamp(64px,13vh,155px)}
+.family-tree .free-animal{padding-left:0}
+@media(max-width:680px){
+ .tree-parents{gap:4px}.family-tree .member-card{padding:2px 3px;grid-template-columns:minmax(29px,.76fr) minmax(0,1fr);column-gap:3px}
+ .family-tree .member-card .pic{height:clamp(35px,6.6vh,62px)}
+ .family-tree .member-card.baby{grid-template-columns:minmax(54px,.95fr) minmax(0,1fr)}
+ .family-tree .baby .pic{height:clamp(43px,7.8vh,72px)}.family-tree .tree-branch{height:8px}
+}
+@media(min-width:681px) and (max-height:540px){
+ .family-tree .member-card .pic{height:47px}.family-tree .baby .pic{height:54px}.family-tree .tree-branch{height:8px}
+}
+@media(max-width:360px) and (max-height:620px){
+ .free-mode .view-cross .lab-pane{gap:2px}
+ .free-mode .view-cross .lab-sub{display:none}
+ .free-mode .view-cross .free-predictions{display:flex;flex-wrap:wrap;gap:0 4px}
+ .free-mode .view-cross .free-gene-odds{width:100%}
+ .free-mode .family-tree .member-card{padding:1px 3px}
+ .free-mode .family-tree .free-genotype{font-size:16px;min-height:22px}
+ .free-mode .family-tree .free-animal{padding:2px 0}
+ .free-mode .view-cross .lab-dark{padding:5px 7px}
+ .free-mode .view-cross .lab-reading strong{font-size:12px}
+}

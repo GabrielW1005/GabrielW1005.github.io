@@ -13,7 +13,8 @@
   dialog.innerHTML = `<header><h2 id="sq-how-title">Reading a Punnett square</h2><button type="button" data-close autofocus>Close</button></header>
     <div class="sq-how-picks" role="group" aria-label="Number of traits in the example">
       <button type="button" data-n="1">1 trait</button><button type="button" data-n="2">2 traits</button><button type="button" data-n="3">3 traits</button>
-    </div><section aria-live="polite" data-example></section><a data-open-lab>Explore this many traits in Free Mode</a>`;
+    </div><section aria-live="polite" data-example></section><a data-open-lab>Explore this many traits in Free Mode</a>
+    <p data-family-help hidden>Tap a box to preview one possible adult in the family tree. Use that adult as either parent for your next cross. <strong>Breed litter</strong> draws each offspring at random.</p>`;
   const styles = document.createElement('link');
   styles.rel = 'stylesheet';
   styles.href = new URL('square-help.css', document.currentScript.src).href;
@@ -36,7 +37,9 @@
     const url = new URL(lab);
     url.searchParams.set('count', n);
     link.href = url.href;
-    link.hidden = location.pathname === lab.pathname || location.pathname === lab.pathname+'index.html';
+    const inLab = location.pathname === lab.pathname || location.pathname === lab.pathname+'index.html';
+    link.hidden = inLab;
+    dialog.querySelector('[data-family-help]').hidden = !inLab;
   }
   document.addEventListener('click', e => {
     const trigger = e.target.closest('[data-square-help]');

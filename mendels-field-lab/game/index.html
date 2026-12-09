@@ -53,6 +53,33 @@ main[data-results=litter]{display:block}main[data-results=litter]>.stage{display
 #footright{display:flex;align-items:center;gap:12px}.footer-free{display:inline-flex;align-items:center;justify-content:center;min-height:30px;padding:0 9px;color:#233d59;font-weight:700;white-space:nowrap;text-underline-offset:3px}.footer-free:focus-visible{outline:3px solid #1583b5;outline-offset:-2px}
 @media(max-width:460px){#footright{gap:3px}#footright .steps{display:none}.speech .camp-actions{gap:4px}.camp-actions .primary,.camp-actions .secondary{font-size:13px;padding:5px 8px;min-height:34px}.footer-free{min-height:28px;padding:0 3px}}
 .camp-actions .expanded-free{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:#f2d594;color:#293449;border-color:#aa8137;line-height:1.08}.expanded-label{display:block;font-size:clamp(11px,.84vw,14px);font-weight:550;line-height:1.1}@media(max-width:460px){.camp-actions .expanded-free{padding:3px 6px}.camp-actions .expanded-label{font-size:10px}}
+/* Family tree in the guided square. */
+.stage.board-stage{grid-template-rows:auto auto minmax(0,1fr)}
+.guided-family{--line:#d6bd82;display:grid;justify-items:stretch;min-width:0}
+.guided-family .tree-branch{height:clamp(12px,2vh,22px);position:relative}
+.guided-family .tree-branch::before,.guided-family .tree-branch::after{position:absolute;content:"";box-sizing:border-box}
+.guided-family .tree-branch::before{top:0;left:25%;right:25%;height:55%;border:solid var(--line);border-width:0 2px 2px;border-radius:0 0 3px 3px}
+.guided-family .tree-branch::after{top:52%;bottom:0;left:calc(50% - 1px);border-left:2px solid var(--line)}
+.guided-family .cell-reading{justify-self:center;width:max-content;max-width:92%;padding:3px 12px;gap:9px;min-width:0;min-height:0;border:1px solid #d6bd82}
+.guided-family .cell-reading .board-animal{display:grid;flex-shrink:0;width:clamp(84px,9vw,153px);height:clamp(58px,11vh,116px)}
+.guided-family .child-copy{min-width:0}.guided-family .child-copy>b{display:block;color:#62502e;font-size:clamp(11px,.96vw,15px);line-height:1.2}
+.guided-family .equation{display:block;margin-top:3px}.guided-family .child-copy small{display:block}
+@media(max-width:680px){
+ .guided-family .cell-reading .board-animal{width:clamp(59px,17vw,95px);height:clamp(42px,6.6vh,68px)}
+ .guided-family .tree-branch{height:9px}.guided-family .cell-reading{padding:1px 6px;gap:5px}
+ .guided-family .child-copy>b{font-size:10px}.guided-family .equation{margin-top:1px}
+}
+@media(max-width:680px) and (max-height:720px){
+ .stage.board-stage{grid-template-areas:"title title" "family square";grid-template-columns:minmax(0,1.27fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);column-gap:7px}
+ .board-stage .board-head{grid-area:title}.guided-family{grid-area:family;align-self:center}
+ .board-stage .grid-area{grid-area:square}
+ .guided-family .donors{gap:3px}
+ .guided-family .donor{display:grid;justify-items:center;align-content:start;gap:0;text-align:center;padding:1px 2px}
+ .guided-family .donor .donor-image{width:36px;height:27px}.guided-family .donor .donor-genes{justify-content:center}
+ .guided-family .cell-reading{max-width:100%;gap:3px;padding:2px 4px}
+ .guided-family .cell-reading .board-animal{width:46px;height:35px}
+ .guided-family .child-copy small{line-height:1.12}.guided-family .tree-branch{height:8px}
+}
 </style>
 </head><body><div id="app"><header><button class="brand" id="home" title="Expedition map" aria-label="Mythic Hatchery, expedition map"></button><div class="headtools"><button class="tool" id="help" aria-label="Field guide"></button><button class="tool" id="full" aria-label="Enter fullscreen"></button><button class="tool" id="reset" aria-label="New game"></button></div></header><main id="main"><section class="stage" id="stage" aria-label="Creature illustration"></section><section class="speech" id="speech" aria-label="Activity"></section></main><footer><div id="trail"></div><div id="footright"></div></footer></div><div id="notice" aria-live="polite" class="sr"></div>
 <script src="./creatures.js?v=7"></script><script src="./broods.js?v=7"></script><script src="./practice.js?v=7"></script>
@@ -185,12 +212,12 @@ function board(){
  const tracked=mode==='report'?selectedBirth():null;
  const birth=tracked&&tracked.cell===active?'Offspring #'+tracked.number:'Possible offspring';
  const child=puzzle?'<span class="unknown-baby">?</span>':art(g);
- const illustration='<div class="baby-block"><span class="board-animal '+(mode==='report'&&freshArt?'new-offspring':'')+'" data-baby-target aria-hidden="true">'+child+'</span><b>'+birth+'</b></div>';
+ const childDetails='<div class="child-copy"><b>'+birth+' · Box '+(active+1)+'</b><strong class="equation"><span class="from-top">'+donorAllele(t)+'</span> + <span class="from-side">'+donorAllele(s)+'</span> = '+fullPair+'</strong><small>'+descriptor+'</small></div>';
+ const illustration='<div class="cell-reading" aria-live="polite"><span class="board-animal '+(mode==='report'&&freshArt?'new-offspring':'')+'" data-baby-target aria-hidden="true">'+child+'</span>'+childDetails+'</div>';
  const type=mode==='camp'?'Worked example':puzzle?'Fill the four boxes':'Generation '+e.gen+' cross';
  return '<div class="board-head"><h2>Punnett square</h2><span class="board-type">'+type+'</span></div>'+
- '<div class="donors">'+donorCard(top,'top','Parent A · across the top',col)+donorCard(side,'side','Parent B · down the left',row)+'</div>'+
- '<div class="grid-area"><div class="cross-grid" role="group" aria-label="Punnett square, two columns and two rows">'+cells.join('')+'</div></div>'+
- '<div class="cell-reading" aria-live="polite">'+illustration+'<div><strong class="equation"><span class="from-top">Top '+donorAllele(t)+'</span> + <span class="from-side">side '+donorAllele(s)+'</span> = '+fullPair+'</strong><small>'+descriptor+'</small></div></div>';
+ '<div class="guided-family" role="group" aria-label="Family tree for the selected square"><div class="donors">'+donorCard(top,'top','Parent A · top',col)+donorCard(side,'side','Parent B · left',row)+'</div><div class="tree-branch" aria-hidden="true"></div>'+illustration+'</div>'+
+ '<div class="grid-area"><div class="cross-grid" role="group" aria-label="Punnett square, two columns and two rows">'+cells.join('')+'</div></div>';
 }
 function stage(){
  const d=data(),e=exp(),m=state.mode;

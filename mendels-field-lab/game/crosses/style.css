@@ -23,3 +23,257 @@ main{display:grid;width:100%;height:100%;min-height:0;max-width:2050px;margin:au
   main.cross.expanded-square{grid-template-rows:minmax(0,1fr)}
   .expanded-square .cross-panel{display:none}
 }
+
+/* The selected square is the child in the same diagram as its parents. */
+.cross-panel {
+  --parent-art-height: clamp(55px, 10.2vh, 116px);
+  --child-art-height: clamp(90px, 16.1vh, 174px);
+  gap: clamp(4px, .65vh, 10px);
+}
+.cross-panel .panel-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: clamp(5px, .75vw, 14px);
+}
+.cross-panel .section-head { gap: 5px; }
+.cross-panel .section-head h1 { white-space: nowrap; }
+.cross-panel .panel-actions > * { min-width: 0; }
+.family-tree {
+  width: 100%;
+  min-width: 0;
+  display: grid;
+  justify-items: stretch;
+}
+.family-tree .adult-card {
+  padding: 3px 6px;
+  grid-template-columns: minmax(42px, .97fr) minmax(0, 1fr);
+}
+.family-tree .adult-art { height: var(--parent-art-height); }
+.tree-lines {
+  position: relative;
+  height: clamp(12px, 2.1vh, 23px);
+}
+.tree-lines::before,
+.tree-lines::after {
+  content: "";
+  position: absolute;
+}
+.tree-lines::before {
+  left: 24%;
+  right: 24%;
+  top: 0;
+  height: 48%;
+  border: solid #89795e;
+  border-width: 0 2px 2px;
+  border-radius: 0 0 4px 4px;
+}
+.tree-lines::after {
+  left: calc(50% - 1px);
+  top: 48%;
+  bottom: 0;
+  border-left: 2px solid #89795e;
+}
+.tree-child {
+  justify-self: center;
+  width: 94%;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 33%) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(5px, .75vw, 15px);
+  padding: 3px clamp(5px, .75vw, 14px);
+  border: 1px solid #b19155;
+  border-radius: 9px;
+  background: radial-gradient(ellipse at 18% 50%, #fae6a8, transparent 57%), #fff9e9;
+}
+.offspring-art {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  height: var(--child-art-height);
+}
+.offspring-art svg { display: block; width: 100%; height: 100%; }
+.offspring-info {
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  min-width: 0;
+  gap: 2px;
+}
+.offspring-label {
+  color: #573e18;
+  font: 700 clamp(14px, 1.2vw, 22px)/1.08 var(--sans);
+}
+.offspring-genes {
+  font: 700 clamp(16px, 1.65vw, 28px)/1.08 var(--serif);
+  letter-spacing: .01em;
+}
+.offspring-features { font-size: clamp(11px, .94vw, 17px); line-height: 1.17; }
+.untracked-note { font-size: clamp(10px, .78vw, 14px); color: #65553c; line-height: 1.15; }
+.promote-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 4px;
+  margin-top: 2px;
+}
+.promote-actions .button {
+  min-height: 30px;
+  padding: 4px 7px;
+  font-size: clamp(11px, .91vw, 16px);
+  line-height: 1.12;
+}
+.promote-actions [data-value=top] { color: var(--blue); border-color: #91acc5; background: #eef5fb; }
+.promote-actions [data-value=side] { color: var(--rust); border-color: #cda88d; background: #fcefe5; }
+.promote-actions [data-value=top]:hover { background: #dcecf9; }
+.promote-actions [data-value=side]:hover { background: #f8e1d1; }
+.gene-controls { min-width: 0; }
+.gene-controls summary {
+  cursor: pointer;
+  color: var(--ink);
+  font: 700 clamp(11px, .94vw, 17px)/1.2 var(--sans);
+  padding: 3px 0;
+}
+.gene-controls summary:focus-visible { outline: 3px solid #1976a7; outline-offset: 1px; }
+.gene-controls[open] .trait-key { margin-top: 4px; }
+.selected-detail.selected-summary {
+  grid-template-columns: minmax(0, 1fr);
+  padding-block: 7px;
+}
+@media (min-width:721px) and (max-height:780px) {
+  .cross-panel { gap: 4px; }
+  .cross-panel .section-head h1 { font-size: clamp(26px, 2.3vw, 35px); }
+  .cross-panel .trait-toggle, .cross-panel .actions > button,
+  .cross-panel .gene-row select, .cross-panel .litter-size select { min-height: 29px; }
+  .cross-panel .trait-key { padding-block: 4px; }
+}
+@media (min-width:721px) and (max-height:640px) {
+  .cross-panel { --parent-art-height: 53px; --child-art-height: 92px; gap: 3px; }
+  .cross-panel .offspring-info { gap: 1px; }
+  .cross-panel .trait-toggle, .cross-panel .actions > button,
+  .cross-panel .gene-row select, .cross-panel .litter-size select { min-height: 26px; }
+  .cross-panel .promote-actions .button { min-height: 25px; }
+  .cross-panel .gene-row { padding: 1px 0; }
+}
+@media (max-width:720px) {
+  .cross-panel { --parent-art-height: 54px; --child-art-height: 74px; gap: 3px; }
+  .cross-panel .panel-actions { gap: 8px; }
+  .cross-panel .panel-actions .text-btn { font-size: 11px; }
+  .family-tree .adult-card { grid-template-columns: minmax(42px, .85fr) minmax(0, 1fr); }
+  .tree-lines { height: 11px; }
+  .tree-child { width: 97%; grid-template-columns: 29% minmax(0, 1fr); gap: 5px; padding: 3px 5px; }
+  .offspring-label { font-size: 13px; }
+  .offspring-genes { font-size: 17px; }
+  .offspring-features { font-size: 11px; }
+  .untracked-note { font-size: 10px; }
+  .promote-actions { gap: 3px; }
+  .promote-actions .button { min-height: 27px; padding: 3px 5px; font-size: 10.5px; }
+  .gene-controls summary { min-height: 25px; padding: 5px 3px; }
+  .selected-detail.selected-summary { padding-block: 4px; }
+}
+@media (max-width:720px) and (max-height:700px) {
+  .cross-panel { --parent-art-height: 41px; --child-art-height: 59px; gap: 2px; }
+  .tree-child { grid-template-columns: 28% minmax(0, 1fr); }
+  .offspring-info { gap: 1px; }
+  .tree-lines { height: 8px; }
+  .promote-actions .button { min-height: 24px; }
+  .expanded-square .cross-panel { display: block; }
+  .expanded-square .cross-panel > :not(.family-tree) { display: none; }
+  main.cross.expanded-square { grid-template-rows: auto minmax(0, 1fr); }
+}
+.offspring-heading {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 1px 7px;
+}
+.square-location {
+  color: #6a532e;
+  font-size: clamp(10px, .82vw, 15px);
+  line-height: 1.15;
+  font-weight: 600;
+}
+@media (min-width:721px) {
+  .cross-panel:has(.gene-controls:not([open])) { --child-art-height: clamp(106px, 22vh, 215px); }
+}
+@media (max-width:720px) and (max-height:700px) {
+  .cross-panel:has(.gene-controls[open]) > .section-head,
+  .cross-panel:has(.gene-controls[open]) > .trait-block { display: none; }
+  .cross-panel:has(.gene-controls[open]) .tree-child { grid-template-columns: 24% minmax(0,1fr); }
+  .cross-panel:has(.gene-controls[open]) .untracked-note { display:none; }
+}
+@media (max-width:720px) and (max-height:600px) {
+  .cross:not(.expanded-square) .cross-panel:has(.gene-controls[open]) .family-tree .pair,
+  .cross:not(.expanded-square) .cross-panel:has(.gene-controls[open]) .family-tree .tree-lines { display: none; }
+}
+@media (max-width:399px) {
+  .brand strong, .tools .guide { white-space: nowrap; }
+}
+@media (max-width:370px) {
+  footer { gap: 2px; padding-inline: 4px; }
+  footer .footlink, footer .tab { white-space: nowrap; padding-inline: 3px; }
+  .tree-child {
+    grid-template-columns: 26% minmax(0, 1fr);
+    row-gap: 1px;
+    padding-block: 3px;
+  }
+}
+@media (max-width:370px), (max-width:720px) and (min-aspect-ratio:1/1) and (max-height:460px) {
+  .tree-child .offspring-art { grid-column: 1; grid-row: 1 / span 4; }
+  .tree-child .offspring-info { display: contents; }
+  .tree-child .offspring-heading { grid-area: 1 / 2; gap: 0 5px; }
+  .tree-child .offspring-genes { grid-area: 2 / 2; }
+  .tree-child .offspring-features { grid-area: 3 / 2; }
+  .tree-child .untracked-note { grid-area: 4 / 2; }
+  .tree-child .promote-actions {
+    grid-area: 5 / 1 / auto / -1;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (max-width:370px) and (max-height:660px) {
+  .selected-detail.selected-summary .detail-loci { display: none; }
+}
+#app { grid-template-columns: minmax(0,1fr); }
+@media (max-width:345px) {
+  header { padding-inline: 4px; }
+  .brand svg { width: 18px; }
+  .brand strong { font-size: 15px; }
+  footer .footlink { white-space: normal; text-align: center; }
+}
+@media (min-width:721px) and (max-width:900px) and (max-height:700px) {
+  main.cross { gap: 10px; padding: 5px 10px; grid-template-columns:minmax(0,1fr) minmax(0,1.07fr); }
+  .cross-panel { gap: 3px; --parent-art-height: 45px; --child-art-height: 77px; }
+  .cross-panel .section-head h1 { font-size: 25px; }
+  .cross-panel .family-tree .adult-info .role-label { font-size: 10px; }
+  .cross-panel .promote-actions .button { font-size: 10px; padding: 3px 4px; min-height: 24px; }
+  .cross-panel .gene-row select, .cross-panel .litter-size select { min-height: 25px; }
+  .cross-panel .trait-key { margin-top: 2px; line-height: 1.12; }
+  .cross-panel .tree-child { width: 100%; grid-template-columns: 29% minmax(0,1fr); }
+}
+@media (max-width:720px) and (min-aspect-ratio:1/1) and (max-height:460px) {
+  header { min-height: 30px; }
+  footer { min-height: 27px; }
+  main.cross.expanded-square { grid-template: minmax(0,1fr) / minmax(0,.85fr) minmax(0,1.15fr); }
+  main.cross.expanded-square .cross-panel { display:grid; align-content:center; }
+  main.cross.expanded-square .cross-panel > :not(.family-tree) { display: none; }
+  main.cross.expanded-square .tree-child { width:100%; grid-template-columns: 29% minmax(0,1fr); }
+  main.cross.expanded-square .pair { grid-template-columns:minmax(0,1fr) 10px minmax(0,1fr); }
+  main.cross.expanded-square .family-tree .pair { display:grid; }
+  main.cross.expanded-square .family-tree .tree-lines { display:block; }
+  main.cross.expanded-square .family-tree .adult-card { grid-template-columns: 40% minmax(0,1fr); padding:2px; }
+  main.cross.expanded-square .selected-summary .detail-loci { display:none; }
+  main.cross.expanded-square .matrix-tools { gap:2px; }
+  main.cross.expanded-square .matrix-head h2 { font-size:17px; }
+  main.cross:not(.expanded-square) { grid-template: auto minmax(0,1fr) / minmax(0,1fr); }
+  main.cross:not(.expanded-square) .matrix-panel { grid-row:1; display:block; }
+  main.cross:not(.expanded-square) .matrix-panel > :not(.matrix-head) { display:none; }
+  main.cross:not(.expanded-square) .cross-panel { grid-row:2; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.18fr); grid-template-rows:auto 1fr auto; align-content:start; align-items:start; gap:4px 10px; }
+  main.cross:not(.expanded-square) .cross-panel > .family-tree { display:none; }
+  main.cross:not(.expanded-square) .cross-panel .section-head { grid-area:1 / 1; display:flex; flex-wrap:wrap; }
+  main.cross:not(.expanded-square) .cross-panel .trait-block { grid-area:2 / 1; display:grid; }
+  main.cross:not(.expanded-square) .cross-panel .gene-controls { grid-area:1 / 2 / span 3; }
+  main.cross:not(.expanded-square) .cross-panel .actions { grid-area:3 / 1; }
+  main.cross:not(.expanded-square) .cross-panel .eyebrow { display:none;}
+}
