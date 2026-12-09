@@ -4,7 +4,7 @@ import {HABITATS,TRAITS,ANIMALS,PLANTS,TREE_TYPES,geneLevel} from './data.js?v=2
 import {MUTATIONS,chooseMutation,traitStats} from './evolution.js?v=20261208growth';
 import {camouflageStrength,detectionRange,resourceSummary} from './ecology.js?v=20261208growth';
 import {MAP_PRESETS} from './expedition.js?v=20261208growth';
-import {recommendedFounderProfile,STARTER_DIETS} from './onboarding.js?v=20261208growth';
+import {recommendedFounderProfile,STARTER_DIETS} from './onboarding.js?v=20261209appearance';
 
 const started=performance.now(),originalRandom=Math.random;let seed=20262317;
 Math.random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};

@@ -1,0 +1,176 @@
+/* The two adults use the same genome, body scale and portrait framing. */
+.founder-studio:not([hidden]) {
+  display: grid;
+  grid-template-columns: minmax(230px, .92fr) minmax(0, 1.6fr);
+  gap: clamp(12px, 2.4vw, 30px);
+}
+.studio-preview-pane, .studio-controls {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.setup-step.founder-studio h3 {margin: 0; color: #1e3d6d}
+.studio-portraits {
+  display: grid;
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  flex: 1;
+  min-height: 0;
+}
+.studio-portrait {
+  display: grid;
+  position: relative;
+  place-items: center;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  border: 1px solid #bbd0ef;
+  border-radius: 14px;
+  background: radial-gradient(ellipse at 50% 83%, #d0e2f7 0, #eff5ff 64%);
+}
+.studio-portrait figcaption {
+  position: absolute;
+  left: 9px;
+  top: 6px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #23456c;
+}
+.studio-portrait canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+  object-fit: contain;
+  border-radius: inherit;
+}
+.studio-presets {display: flex; gap: 5px}
+.studio-presets button {flex: 1; min-width: 0; min-height: 32px; padding: 4px; font-size: 13px}
+.setup-step .studio-metrics, .setup-step .studio-profile {
+  margin: 0;
+  color: #426184;
+  font-size: 13px;
+  line-height: 1.35;
+}
+.studio-traits {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px 8px;
+}
+.studio-trait, .studio-picker {
+  display: grid;
+  min-width: 0;
+  gap: 2px;
+  font-size: 13px;
+  line-height: 1.2;
+  color: #27456f;
+  font-weight: 700;
+}
+.studio-trait select, .studio-picker select {
+  width: 100%;
+  min-width: 0;
+  min-height: 31px;
+  border: 1px solid #adbfdb;
+  border-radius: 7px;
+  background-color: white;
+  color: #162f53;
+  padding: 3px 4px;
+  font: inherit;
+  font-weight: 500;
+}
+.studio-trait[data-selected=true] select {
+  background-color: #eff5ff;
+  border-color: #477ac9;
+}
+.studio-picker {display: none}
+.setup-step .studio-effect {
+  margin: 0;
+  padding: 7px 10px;
+  border-left: 3px solid #4474bc;
+  background: #eaf2fe;
+  border-radius: 0 6px 6px 0;
+  color: #254670;
+  font-size: 13px;
+  line-height: 1.35;
+}
+.studio-controls > small {font-size: 12px; color: #465e7d; line-height: 1.25}
+
+@media (min-width: 800px) and (min-height: 560px) and (max-height: 665px) {
+  #setupDialog:has(.founder-studio:not([hidden])) {padding: 12px; gap: 6px}
+  #setupDialog:has(.founder-studio:not([hidden])) > .dialog-header {display: none}
+  .studio-traits {row-gap: 4px}
+  .studio-preview-pane, .studio-controls {gap: 6px}
+}
+@media (max-width: 799px), (max-height: 559px) {
+  .studio-picker {display: grid}
+  .studio-traits {display: block}
+  .studio-trait:not([data-selected=true]) {display: none}
+  .studio-trait > span {font-size: 0}
+  .studio-trait > span::after {content: "Level"; font-size: 13px}
+  .studio-controls {justify-content: center}
+  .studio-portrait figcaption {top: 4px; left: 5px}
+}
+@media (max-width: 639px) and (min-height: 451px) {
+  .founder-studio:not([hidden]) {grid-template-columns: 1fr; grid-template-rows: minmax(94px, 1fr) auto; gap: 9px}
+  .studio-preview-pane {gap: 5px}
+  .studio-portraits {grid-template-columns: 1fr 1fr; grid-template-rows: minmax(0, 1fr); gap: 5px}
+  .studio-controls {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    align-content: start;
+  }
+  .studio-controls > h3, .studio-effect, .studio-controls > small {grid-column: 1 / -1}
+  .studio-portrait {border-radius: 10px}
+  .studio-presets button {min-height: 31px}
+}
+@media (max-height: 450px) {
+  #setupDialog:has(.founder-studio:not([hidden])) {padding: 7px; gap: 2px}
+  #setupDialog:has(.founder-studio:not([hidden])) > .dialog-header {display: none}
+  .founder-studio:not([hidden]) {grid-template-columns: 1fr 1.12fr; gap: 10px}
+  .studio-preview-pane, .studio-controls {gap: 4px}
+  .studio-portraits {grid-template-columns: 1fr 1fr; grid-template-rows: minmax(0, 1fr); gap: 4px}
+  .studio-controls {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-content: center;
+    gap: 6px;
+  }
+  .studio-controls > h3, .studio-effect, .studio-controls > small {grid-column: 1 / -1}
+  .setup-step .studio-effect {padding: 4px 6px; font-size: 12px; line-height: 1.3}
+  .studio-portrait figcaption {font-size: 11px}
+  .studio-presets button {font-size: 12px; min-height: 27px}
+}
+
+
+/* Leave room for the two growing bodies even when the phone keyboard or
+   landscape browser chrome reduces the available height. */
+.setup-validation:empty {display: none}
+.setup-wizard:has(.founder-studio:not([hidden])) {
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+.setup-wizard:has(.founder-studio:not([hidden])) .setup-wizard-footer {
+  grid-template-rows: auto;
+}
+@media (max-width: 639px) and (min-height: 451px) {
+  #setupDialog:has(.founder-studio:not([hidden])) > .dialog-header {display: none}
+  .studio-preview-pane {display: grid; grid-template-rows: auto minmax(0,1fr) auto auto; grid-template-columns: 1fr auto}
+  .studio-preview-pane h3 {grid-column: 1; grid-row: 1}
+  .studio-preview-pane .studio-profile {grid-column: 2; grid-row: 1; align-self: center; font-size: 11px}
+  .studio-portraits, .studio-metrics, .studio-presets {grid-column: 1 / -1}
+}
+@media (max-height: 450px) {
+  .studio-preview-pane {display: grid; grid-template-rows: auto minmax(0,1fr) auto auto; grid-template-columns: 1fr auto}
+  .studio-preview-pane h3 {grid-column: 1; grid-row: 1}
+  .studio-preview-pane .studio-profile {grid-column: 2; grid-row: 1; align-self: center; font-size: 11px}
+  .studio-portraits, .studio-metrics, .studio-presets {grid-column: 1 / -1}
+  .setup-wizard:has(.founder-studio:not([hidden])) .setup-wizard-footer {
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 4px 10px;
+  }
+  .setup-wizard:has(.founder-studio:not([hidden])) .setup-validation {grid-column: 1 / -1}
+}
