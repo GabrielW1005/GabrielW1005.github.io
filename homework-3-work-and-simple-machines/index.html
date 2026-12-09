@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#152f55"><meta name="description" content="Grade 8 Homework 3. Try each worksheet item, then reveal an illustrated explanation of the machine at work.">
+  <title>Homework 3 · Work and Simple Machines</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="questions.js"></script><script defer src="concept-art.js"></script>
+  <script defer src="machines-a.js"></script><script defer src="machines-b.js"></script><script defer src="machines-c.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <svg class="icons" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
+    <symbol id="eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="expand" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></symbol>
+    <symbol id="vis" viewBox="0 0 24 24"><path d="M3 19h18L7 5 3 19Z"/><path d="M8 19v-4h-4"/></symbol>
+    <symbol id="back" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></symbol>
+    <symbol id="forward" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+    <symbol id="reset" viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 2 7M4 4v7h7"/></symbol>
+  </defs></svg>
+  <header class="mast"><div class="wrap mastinner">
+    <div class="brand"><svg aria-hidden="true" viewBox="0 0 56 36"><path d="m3 23 45-12" fill="none" stroke="white" stroke-width="5" stroke-linecap="round"/><path d="m25 32 6-14 9 14Z" fill="#ffd66c" stroke="#ffd66c" stroke-width="2" stroke-linejoin="round"/><circle cx="14" cy="12" r="6" fill="#ffd66c"/></svg>Physical Science <span>Grade 8</span></div>
+    <div class="head-end"><span class="due">Due Thursday, December 10</span><button id="full" class="head-button" aria-label="Enter full screen"><svg class="ico"><use href="#expand"/></svg><span>Full screen</span></button></div>
+  </div></header>
+  <main class="wrap">
+    <div class="intro">
+      <div><p class="kicker"><i></i> Homework 3</p><h1>Work and Simple Machines</h1></div>
+      <nav class="lessons" aria-label="Worksheet lessons">
+        <button id="lesson2" type="button"><span>Lesson 2</span><b>Using Machines</b></button>
+        <button id="lesson3" type="button"><span>Lesson 3</span><b>Simple Machines</b></button>
+      </nav>
+    </div>
+    <section class="cards" aria-label="Homework review">
+      <article class="question card" aria-labelledby="prompt">
+        <div class="content"><p class="eyebrow"><span id="part"></span><i></i><span id="qnum"></span></p>
+          <h2 id="prompt"></h2><p id="direction"></p>
+          <div id="response"></div>
+        </div>
+        <div class="actions"><button id="reveal" class="primary" aria-expanded="false" aria-controls="reason"><svg class="ico"><use href="#eye"/></svg><span>Reveal answer</span></button><button id="viewQuestionFigure" class="mobile-only utility">View illustration</button></div>
+      </article>
+      <article class="visual card" aria-labelledby="figTitle">
+        <header class="figbar"><div><svg class="ico"><use href="#vis"/></svg><span id="figTitle">Machine illustration</span></div><button id="replay" class="replay" aria-label="Replay animation" title="Replay animation" hidden><svg class="ico"><use href="#reset"/></svg></button></header>
+        <div id="figure"></div>
+        <div id="caption" class="caption"></div>
+        <div id="reason" class="reason" hidden aria-live="polite"></div>
+        <div class="mobile-only vis-actions"><button id="mobileView" class="utility">Back to question</button><button id="mobileReveal" class="utility">Reveal answer</button></div>
+      </article>
+    </section>
+    <nav class="navigator" aria-label="Question navigation"><button id="previous" class="navbtn"><svg class="ico"><use href="#back"/></svg>Back</button><div class="numbers" id="steps"></div><label class="jump-label" for="jump"><select id="jump" aria-label="Jump to a worksheet question"></select></label><button id="next" class="navbtn next">Next<svg class="ico"><use href="#forward"/></svg></button></nav>
+  </main>
+</body></html>
