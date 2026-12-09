@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#142d55"><meta name="description" content="An interactive review of work and simple machines for grade 8 physical science.">
+  <meta name="dcterms.source" content="McGraw Hill, Chapter 3 Standardized Test Practice, pp. 118–119.">
+  <title>Work and Simple Machines · Quiz 1 Review</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="questions.js"></script><script defer src="figures-a.js"></script><script defer src="figures-b.js"></script><script defer src="figures-c.js"></script><script defer src="prompt-art.js"></script><script defer src="app.js"></script>
+</head>
+<body>
+  <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+    <symbol id="i-screen" viewBox="0 0 24 24"><path d="M8 4H4v4m12-4h4v4M4 16v4h4m12-4v4h-4"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6c-3-2-6-2-9-1v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1Zm0 0v14"/></symbol>
+    <symbol id="i-figure" viewBox="0 0 24 24"><path d="M3 18h18L9 5 3 18Z"/><path d="M10 18v-4H6"/></symbol>
+    <symbol id="i-left" viewBox="0 0 24 24"><path d="m14 6-6 6 6 6"/></symbol>
+    <symbol id="i-right" viewBox="0 0 24 24"><path d="m10 6 6 6-6 6"/></symbol>
+    <symbol id="i-loop" viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 2 7M4 4v7h7"/></symbol>
+  </defs></svg>
+  <header class="mast"><div class="mast-inner">
+    <div class="brand"><svg viewBox="0 0 56 36" aria-hidden="true"><path d="m3 23 45-12" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="m25 32 6-14 9 14Z" fill="#ffd76a" stroke="#ffd76a" stroke-linejoin="round" stroke-width="2"/><circle cx="14" cy="12" r="6" fill="#ffd76a"/></svg><span>Physical Science</span><span class="grade">Grade 8</span></div>
+    <button class="screen" id="full" type="button" aria-label="Enter full screen"><svg class="ico"><use href="#i-screen"/></svg><span>Full screen</span></button>
+  </div></header>
+  <main>
+    <div class="heading"><div><div class="kicker"><i></i> Quiz 1 Review</div><h1>Work and Simple Machines</h1></div>
+      <div class="meter"><span id="position"></span><div class="track"><i id="progress"></i></div></div>
+    </div>
+    <section class="cards" aria-label="Worksheet review">
+      <article class="question card" id="questionCard" aria-labelledby="prompt">
+        <div class="question-main">
+          <div class="card-label"><span id="part" class="part" title="Worksheet source: McGraw Hill, Chapter 3 Standardized Test Practice, pp. 118–119."></span><i></i><span id="questionNum"></span></div>
+          <h2 id="prompt"></h2><p id="note" hidden></p>
+          <div id="response"></div>
+        </div>
+        <div class="actions"><button id="reveal" type="button" aria-controls="reason" aria-expanded="false"><svg class="ico"><use href="#i-eye"/></svg><span>Reveal answer</span></button>
+        <button id="viewQuestionFigure" class="mobile-only aux" type="button">View figure</button></div>
+      </article>
+      <article class="visual card" id="visualCard" aria-labelledby="visualTitle">
+        <div class="visual-head"><div><svg class="ico"><use href="#i-figure"/></svg><span id="visualTitle">Worksheet visual</span></div><button id="replay" class="replay" type="button" title="Replay visual" aria-label="Replay visual" hidden><svg class="ico"><use href="#i-loop"/></svg></button><span id="visualIndex" aria-hidden="true"></span></div>
+        <div id="visualBody"><div id="figure"></div><div id="caption"></div><div id="reason" hidden aria-live="polite"></div></div>
+        <div class="mobile-only visual-bottom"><button id="mobileView" type="button" class="aux">Back to question</button><button id="mobileReveal" type="button" class="aux">Reveal answer</button></div>
+      </article>
+    </section>
+    <nav class="navigator" aria-label="Question navigation">
+      <button id="previous" class="direction" type="button"><svg class="ico"><use href="#i-left"/></svg><span>Back</span></button>
+      <div id="steps"></div><label class="jump-label" for="jump">Question <select id="jump"></select></label>
+      <button id="next" class="direction next" type="button"><span>Next</span><svg class="ico"><use href="#i-right"/></svg></button>
+    </nav>
+  </main>
+</body></html>
