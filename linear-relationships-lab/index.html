@@ -1,0 +1,861 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f5f3ff">
+<meta name="description" content="An interactive middle-school lesson on slope, proportional relationships, and recognizing linear and nonlinear patterns.">
+<title>Linear Relationships Lab</title>
+<style>
+  :root {
+    color-scheme: light;
+    --ink: #191837; --body: #464363; --muted: #625d7b; --paper: #fff;
+    --bg: #f5f3ff; --edge: #dfdaf1; --violet: #5635c7; --teal: #08796d;
+    --yellow: #ffcc4d; --soft-violet: #efe9ff; --soft-teal: #e4f6f1;
+    --shadow: 0 14px 40px #38217a10;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-size: 100%;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; color: var(--ink); background: radial-gradient(ellipse at 85% -10%, #e7ddff 0%, transparent 47%), var(--bg); overflow: hidden; }
+  button, select, input { font: inherit; }
+  button, select { color: inherit; }
+  button { cursor: pointer; }
+  button:disabled { opacity: .52; cursor: default; }
+  button, select { -webkit-tap-highlight-color: transparent; }
+  :focus-visible { outline: 3px solid var(--violet); outline-offset: 3px; }
+  [hidden] { display: none !important; }
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .app { height: 100vh; height: 100dvh; max-width: 1650px; margin: auto; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: clamp(9px, 1.5vh, 18px); padding: clamp(12px, 2vh, 23px) clamp(16px, 3vw, 54px); }
+  .top { display: grid; grid-template-columns: auto 1fr auto; grid-template-areas: "brand tabs fullscreen"; align-items: center; gap: 13px 24px; }
+  .brand { grid-area: brand; display: flex; align-items: center; gap: 11px; font-weight: 810; line-height: 1.12; font-size: 1.04rem; letter-spacing: -.02em; }
+  .mark { width: 35px; height: 35px; flex: 0 0 35px; border-radius: 11px; background: var(--violet); position: relative; box-shadow: 0 3px 7px #4630a53c; }
+  .mark::before { content: ""; position: absolute; inset: 9px; border-left: 1.5px solid #ffffff90; border-bottom: 1.5px solid #ffffff90; }
+  .mark::after { content: ""; position: absolute; left: 10px; top: 16px; width: 17px; height: 3px; border-radius: 3px; background: var(--yellow); transform: rotate(-39deg); }
+  .tabs { grid-area: tabs; justify-self: center; display: flex; align-items: center; gap: 3px; min-width: 0; border: 1px solid var(--edge); padding: 3px; border-radius: 14px; background: #ffffff9e; }
+  .tabs button { min-height: 38px; white-space: nowrap; border: 0; border-radius: 10px; background: transparent; font-size: .83rem; font-weight: 720; padding: 6px 11px; color: var(--body); }
+  .tabs button:hover, .button.ghost:hover { background: var(--soft-violet); }
+  .tabs button[aria-current="step"] { color: #fff; background: var(--violet); }
+  .select-wrap { display: none; grid-area: tabs; }
+  .fullscreen { grid-area: fullscreen; justify-self: end; }
+  .button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 44px; padding: 8px 15px; border: 1px solid var(--edge); border-radius: 11px; background: var(--paper); color: var(--ink); font-weight: 750; font-size: .9rem; line-height: 1.15; text-align: center; }
+  .button.primary { border-color: var(--violet); background: var(--violet); color: white; }
+  .button.primary:hover:not(:disabled) { background: #4527af; }
+  .button.ghost { background: #ffffffb8; }
+  .button:active:not(:disabled) { transform: translateY(1px); }
+  main, .lesson, .quiz { min-height: 0; min-width: 0; }
+  main { display: grid; }
+  .lesson { display: grid; grid-template-columns: minmax(265px, .82fr) minmax(0, 1.18fr); gap: clamp(15px, 3vw, 58px); align-items: stretch; }
+  .brief { display: flex; justify-content: center; flex-direction: column; align-items: flex-start; gap: clamp(9px, 1.75vh, 22px); min-width: 0; min-height: 0; }
+  .tag { font-size: .85rem; line-height: 1.05; font-weight: 800; color: var(--violet); letter-spacing: .06em; text-transform: uppercase; margin: 0; }
+  h1, h2, h3, p { margin: 0; }
+  h1 { font-size: clamp(1.75rem, min(4.45vw, 6.4vh), 4.1rem); line-height: .99; letter-spacing: -.061em; font-weight: 850; max-width: 16ch; }
+  .lead { max-width: 39ch; font-size: clamp(.9rem, min(1.55vw, 2.58vh), 1.28rem); line-height: 1.37; color: var(--body); }
+  .feedback { width: 100%; max-width: 490px; display: grid; gap: 6px; padding: clamp(9px, 1.6vh, 16px) clamp(12px, 2vw, 21px); border: 1px solid #ded1ff; border-left: 4px solid var(--violet); border-radius: 13px; background: var(--soft-violet); min-height: min(97px, 16vh); align-content: center; }
+  .feedback h2 { font-size: clamp(.95rem, min(1.64vw, 2.5vh), 1.29rem); line-height: 1.14; font-weight: 820; }
+  .feedback p { font-size: clamp(.84rem, min(1.25vw, 2.18vh), 1.02rem); line-height: 1.27; color: var(--body); }
+  .feedback.final { border-color: #b9e5d8; border-left-color: var(--teal); background: var(--soft-teal); }
+  .controls { display: flex; gap: 7px; flex-wrap: wrap; align-items: center; }
+  .controls .button[aria-pressed="true"] { color: #fff; background: var(--violet); border-color: var(--violet); }
+  .counter { display: grid; grid-template-columns: 44px 1fr 44px; gap: 2px; align-items: center; border: 1px solid var(--edge); border-radius: 12px; background: white; }
+  .counter .button { border: 0; padding: 7px; }
+  .counter output { text-align: center; min-width: 4ch; padding: 0 4px; font-weight: 810; }
+  .panel { min-width: 0; min-height: 0; border: 1px solid var(--edge); background: var(--paper); border-radius: clamp(17px, 2.4vw, 30px); box-shadow: var(--shadow); padding: clamp(11px, 2.3vh, 24px) clamp(12px, 2vw, 26px); margin: 0; display: flex; flex-direction: column; gap: 6px; }
+  .panel h2 { font-size: clamp(1.02rem, 2vw, 1.45rem); line-height: 1.1; font-weight: 820; letter-spacing: -.026em; }
+  .graphic { flex: 1; position: relative; min-height: 0; }
+  .graphic canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .panel figcaption { border-top: 1px solid var(--edge); display: flex; flex-wrap: wrap; gap: 5px 14px; padding-top: 8px; min-height: 30px; color: var(--body); line-height: 1.18; font-size: clamp(.77rem, 1.45vw, 1rem); }
+  .panel figcaption strong { color: var(--ink); }
+  .models { display: grid; grid-template-columns: 1.26fr 1fr; gap: 9px; }
+  .model { background: #f7f5ff; border: 1px solid #e6e0f7; border-radius: 11px; padding: 6px 9px; min-width: 0; line-height: 1.17; font-size: clamp(.72rem, 1.4vw, .95rem); }
+  .model:nth-child(2) { background: #edf9f6; border-color: #d4ebe5; }
+  .model b { display: block; margin-bottom: 3px; }
+  .model samp { font-family: inherit; font-weight: 800; font-size: 1.05em; color: var(--teal); }
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  table td, table th { padding: 2px 4px; text-align: center; white-space: nowrap; font-size: inherit; }
+  table tr + tr { border-top: 1px solid #e0d9f1; }
+  .bottom { min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .progress { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: .88rem; font-weight: 730; }
+  .progress progress { width: clamp(55px, 10vw, 155px); height: 7px; border: 0; border-radius: 8px; overflow: hidden; appearance: none; }
+  .progress progress::-webkit-progress-bar { background: #e1daf6; }
+  .progress progress::-webkit-progress-value { background: var(--violet); border-radius: 8px; }
+  .progress progress::-moz-progress-bar { background: var(--violet); }
+  .nav-buttons { display: flex; gap: 8px; }
+  .nav-buttons .button { min-width: 84px; }
+  .quiz { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: clamp(7px, 1.5vh, 16px); }
+  .quiz-top { display: flex; align-items: end; justify-content: space-between; gap: 10px; }
+  .quiz h1 { max-width: initial; }
+  .quiz-top p { margin-top: 5px; font-size: clamp(.85rem, 1.6vw, 1.1rem); color: var(--body); line-height: 1.25; }
+  .quiz-cards { min-height: 0; display: grid; grid-template: repeat(2, minmax(0, 1fr)) / repeat(3, minmax(0, 1fr)); gap: clamp(7px, 1vw, 15px); }
+  .quiz-card { display: grid; grid-template-rows: auto minmax(0,1fr) auto; gap: 4px; min-width: 0; min-height: 0; border: 1px solid var(--edge); border-radius: 17px; background: var(--paper); box-shadow: var(--shadow); padding: clamp(7px, 1.35vh, 14px) clamp(8px, 1.25vw, 16px); }
+  .quiz-card h2 { font-size: clamp(.86rem, 1.4vw, 1.13rem); line-height: 1.1; letter-spacing: -.012em; }
+  .clue { position: relative; display: grid; align-content: center; min-height: 0; padding: 1px 0; color: var(--body); font-size: clamp(.78rem, 1.4vw, 1rem); line-height: 1.25; }
+  .clue canvas { width: 100%; height: 100%; position: absolute; inset: 0; }
+  .clue table { max-width: 34ch; }
+  .guesses { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+  .guess { color: var(--violet); min-height: 35px; font-size: clamp(.78rem, 1.2vw, .92rem); background: #f5f1ff; padding: 4px; }
+  .guess[aria-pressed="true"] { background: var(--violet); color: white; border-color: var(--violet); }
+  .solution { min-height: 36px; line-height: 1.18; font-size: clamp(.74rem, 1.27vw, .94rem); color: #164c45; background: var(--soft-teal); padding: 5px 7px; border-radius: 8px; }
+  .solution strong { font-weight: 850; }
+  .solution.incorrect { color: #5b3709; background: #fff1cc; }
+  @media (max-width: 1140px) {
+    .top { gap: 11px; }
+    .tabs button { padding-left: 8px; padding-right: 8px; }
+  }
+  @media (max-width: 930px) {
+    .top { grid-template-columns: 1fr auto; grid-template-areas: "brand fullscreen" "tabs tabs"; gap: 6px 11px; }
+    .tabs { justify-self: stretch; justify-content: space-between; }
+    .tabs button { flex: 1; }
+    .lesson { gap: 16px; }
+  }
+  @media (max-width: 660px) {
+    .app { padding: 9px 10px; gap: 8px; }
+    .top { grid-template-columns: 1fr auto auto; grid-template-areas: "brand tabs fullscreen"; gap: 4px 7px; }
+    .brand { font-size: .82rem; gap: 5px; }
+    .mark { width: 24px; height: 24px; flex-basis: 24px; border-radius: 7px; }
+    .mark::before { inset: 6px; }
+    .mark::after { top: 11px; left: 7px; width: 12px; height: 2px; }
+    .tabs { display: none; }
+    .select-wrap { display: block; min-width: 0; }
+    .select-wrap select { width: min(32vw, 123px); border: 1px solid var(--edge); border-radius: 9px; padding: 7px 4px; background: white; font-size: .8rem; font-weight: 740; min-height: 40px; }
+    .fullscreen { min-height: 40px; font-size: 0; padding: 7px; min-width: 40px; }
+    .fullscreen::before { content: "⛶"; font-size: 1.25rem; line-height: 1; }
+    .lesson { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); gap: 8px; }
+    .brief { gap: 7px; }
+    .tag { font-size: .72rem; }
+    h1 { max-width: none; font-size: clamp(1.56rem, 7vw, 2.6rem); }
+    .lead { max-width: none; font-size: .875rem; line-height: 1.27; }
+    .feedback { max-width: none; padding: 7px 9px; gap: 3px; min-height: auto; }
+    .feedback h2 { font-size: .94rem; }
+    .feedback p { font-size: .8rem; }
+    .button { min-height: 40px; padding: 6px 9px; font-size: .81rem; }
+    .panel { padding: 10px; }
+    .panel h2 { font-size: 1rem; }
+    .panel figcaption { padding-top: 5px; min-height: 20px; }
+    .quiz-cards { grid-template: repeat(3,minmax(0,1fr)) / repeat(2,minmax(0,1fr)); }
+    .quiz-top { align-items: start; }
+    .quiz-top .controls { justify-content: flex-end; }
+    .quiz-top p { font-size: .78rem; }
+    .quiz-card { border-radius: 11px; }
+    .nav-buttons .button { min-width: 67px; }
+  }
+  @media (max-height: 650px) {
+    .app { gap: 7px; padding-top: 8px; padding-bottom: 8px; }
+    .button { min-height: 38px; }
+    .tabs button { min-height: 32px; }
+    .brief { gap: 7px; }
+    .feedback { min-height: 0; padding-block: 7px; }
+    .quiz-card { gap: 3px; }
+    .guess { min-height: 31px; }
+  }
+  @media (max-width: 660px) and (max-height: 690px) {
+    .panel { padding: 7px 9px; gap: 3px; }
+    .brief { gap: 5px; }
+    .lead { font-size: .8rem; }
+    .feedback { padding-block: 5px; }
+    .quiz-card .clue { line-height: 1.11; }
+    .solution { font-size: .7rem; }
+    .quiz-top .controls { flex-direction: column; align-items: stretch; gap: 3px; }
+    .quiz-top .controls .button { min-height: 30px; }
+  }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand"><span class="mark" aria-hidden="true"></span><span>Linear<br>Relationships Lab</span></div>
+    <nav class="tabs" aria-label="Lesson topics" id="tabs"></nav>
+    <label class="select-wrap"><span class="sr-only">Lesson topic</span><select id="topics"></select></label>
+    <button class="button ghost fullscreen" id="fullscreen" type="button">Full screen</button>
+  </header>
+  <main id="content"></main>
+  <footer class="bottom">
+    <div class="progress"><progress id="progress" aria-label="Lesson progress"></progress><span id="page-count"></span></div>
+    <div class="nav-buttons">
+      <button class="button ghost" type="button" id="back">Back</button>
+      <button class="button primary" type="button" id="next">Next</button>
+    </div>
+  </footer>
+</div>
+<script>
+(() => {
+  'use strict';
+
+  const ink = '#171a34';
+  const muted = '#515773';
+  const grid = '#e4e6f2';
+  const axis = '#77809c';
+  const violet = '#6947df';
+  const violetWash = '#eee8ff';
+  const teal = '#078879';
+  const tealWash = '#dcf5f0';
+  const yellow = '#ffcc4d';
+  const yellowWash = '#fff3c3';
+  const white = '#ffffff';
+  const orange = '#8d5008';
+  const font = 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+  const clamp = (value, min, max) => Math.min(Math.max(value, min), max);
+  const number = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 });
+
+  function line(ctx, x1, y1, x2, y2, color, width = 1, dash = []) {
+    ctx.beginPath();
+    ctx.setLineDash(dash);
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  function write(ctx, value, x, y, options = {}) {
+    ctx.font = `${options.weight || 600} ${options.size || 13}px ${font}`;
+    ctx.fillStyle = options.color || ink;
+    ctx.textAlign = options.align || 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(value, x, y);
+  }
+
+  function circle(ctx, x, y, radius, fill, outline, width = 1) {
+    ctx.beginPath();
+    ctx.arc(x, y, radius, 0, Math.PI * 2);
+    ctx.fillStyle = fill;
+    ctx.fill();
+    if (outline) {
+      ctx.lineWidth = width;
+      ctx.strokeStyle = outline;
+      ctx.stroke();
+    }
+  }
+
+  function roundedRect(ctx, x, y, width, height, radius, fill) {
+    ctx.beginPath();
+    ctx.roundRect(x, y, width, height, radius);
+    ctx.fillStyle = fill;
+    ctx.fill();
+  }
+
+  function pill(ctx, value, x, y, width, height, background, color, size = 13) {
+    ctx.font = `700 ${size}px ${font}`;
+    const bodyWidth = ctx.measureText(value).width + 16;
+    const bodyHeight = size + 10;
+    const left = clamp(x - bodyWidth / 2, 2, Math.max(2, width - bodyWidth - 2));
+    const top = clamp(y - bodyHeight / 2, 1, Math.max(1, height - bodyHeight - 1));
+    roundedRect(ctx, left, top, bodyWidth, bodyHeight, bodyHeight / 2, background);
+    write(ctx, value, left + bodyWidth / 2, top + bodyHeight / 2, { size, color, weight: 700 });
+  }
+
+  function arrow(ctx, x1, y1, x2, y2, color, width) {
+    const distance = Math.hypot(x2 - x1, y2 - y1);
+    if (distance < 2) return;
+    const direction = Math.atan2(y2 - y1, x2 - x1);
+    const head = Math.min(10, distance * .42);
+    line(ctx, x1, y1, x2, y2, color, width);
+    ctx.beginPath();
+    ctx.moveTo(x2, y2);
+    ctx.lineTo(x2 - head * Math.cos(direction - .48), y2 - head * Math.sin(direction - .48));
+    ctx.lineTo(x2 - head * Math.cos(direction + .48), y2 - head * Math.sin(direction + .48));
+    ctx.closePath();
+    ctx.fillStyle = color;
+    ctx.fill();
+  }
+
+  function plot(ctx, width, height, settings) {
+    const compact = Boolean(settings.compact);
+    const small = width < 330 || height < 235;
+    const left = compact ? 18 : (settings.left || (small ? 37 : 50));
+    const right = width - (compact ? 8 : 19);
+    const top = compact ? 5 : (settings.top || (small ? 27 : 35));
+    const bottom = height - (compact ? 12 : (settings.xTitle ? 44 : 28));
+    const x = value => left + value * (right - left) / settings.xMax;
+    const y = value => bottom - value * (bottom - top) / settings.yMax;
+    const tickSize = compact ? 8 : (small ? 11 : 13);
+    const axisSize = small ? 12 : 14;
+    const formatX = settings.formatX || (value => String(value));
+    const formatY = settings.formatY || (value => String(value));
+
+    for (const tick of settings.xTicks) {
+      line(ctx, x(tick), top, x(tick), bottom, grid);
+      if (tick !== 0) write(ctx, formatX(tick), x(tick), bottom + (compact ? 8 : 14), { color: muted, size: tickSize });
+    }
+    for (const tick of settings.yTicks) {
+      line(ctx, left, y(tick), right, y(tick), grid);
+      if (tick !== 0) write(ctx, formatY(tick), left - 7, y(tick), { color: muted, size: tickSize, align: 'right' });
+    }
+    line(ctx, left, top, left, bottom, axis, compact ? 1 : 1.35);
+    line(ctx, left, bottom, right, bottom, axis, compact ? 1 : 1.35);
+    write(ctx, '0', left - 5, bottom + (compact ? 8 : 14), { color: muted, size: tickSize, align: 'right' });
+    if (settings.yTitle) write(ctx, settings.yTitle, left, top - 15, { size: axisSize, color: muted, align: 'left' });
+    if (settings.xTitle) write(ctx, settings.xTitle, (left + right) / 2, height - 10, { size: axisSize, color: muted });
+
+    return { x, y, left, right, top, bottom, small };
+  }
+
+  function curve(ctx, graph, relation, from, to, color, width = 3.2, dash = []) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(graph.left, graph.top - 2, graph.right - graph.left + 2, graph.bottom - graph.top + 4);
+    ctx.clip();
+    ctx.beginPath();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    ctx.setLineDash(dash);
+    for (let index = 0; index <= 90; index += 1) {
+      const value = from + (to - from) * index / 90;
+      const x = graph.x(value);
+      const y = graph.y(relation(value));
+      if (index === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function marker(ctx, graph, point, color, size = 5.3) {
+    circle(ctx, graph.x(point[0]), graph.y(point[1]), size, color, white, 1.7);
+  }
+
+  function riseRun(ctx, width, height, stage, progress, revenue) {
+    const first = revenue ? [3, 500] : [0, 0];
+    const second = revenue ? [6, 1000] : [6, 10];
+    const deltaX = second[0] - first[0];
+    const deltaY = second[1] - first[1];
+    const xMax = 8;
+    const yMax = revenue ? 1250 : 12;
+    const scaling = deltaY / deltaX;
+    const graph = plot(ctx, width, height, {
+      xMax, yMax,
+      xTicks: revenue ? [0, 1, 2, 3, 4, 5, 6, 7, 8] : [0, 2, 4, 6, 8],
+      yTicks: revenue ? [0, 250, 500, 750, 1000, 1250] : [0, 2, 4, 6, 8, 10, 12],
+      yTitle: revenue ? 'Revenue ($)' : 'y',
+      xTitle: revenue ? 'Time (days)' : 'x',
+      formatY: value => number.format(value),
+      left: revenue ? 53 : undefined
+    });
+    const ax = graph.x(first[0]);
+    const ay = graph.y(first[1]);
+    const bx = graph.x(second[0]);
+    const by = graph.y(second[1]);
+    curve(ctx, graph, value => value * scaling, 0, Math.min(xMax, yMax / scaling), violet, graph.small ? 2.8 : 3.6);
+
+    const labelSize = graph.small ? 11 : 14;
+    const xOffset = (stage === 1 ? progress : 1) * (bx - ax);
+    const yOffset = (stage === 2 ? progress : 1) * (by - ay);
+    const labelOffset = graph.small ? 16 : 21;
+    if (stage >= 1) {
+      arrow(ctx, ax + 2, ay, ax + xOffset, ay, teal, graph.small ? 3 : 4);
+      if (stage !== 1 || progress >= .78) {
+        const run = revenue ? 'Run  +3 days' : 'Run  +6';
+        pill(ctx, run, (ax + bx) / 2, ay + (revenue ? labelOffset : -labelOffset), width, height, tealWash, '#055d52', labelSize);
+      }
+    }
+    if (stage >= 2) {
+      arrow(ctx, bx, ay, bx, ay + yOffset, '#b47307', graph.small ? 3 : 4);
+      if (stage !== 2 || progress >= .78) {
+        const rise = revenue ? 'Rise  +$500' : 'Rise  +10';
+        const placeLeft = !revenue && width - bx < 86;
+        const shiftX = placeLeft ? -41 : (revenue ? 54 : 46);
+        pill(ctx, rise, bx + shiftX, (ay + by) / 2, width, height, yellowWash, '#734307', labelSize);
+      }
+    }
+    marker(ctx, graph, first, violet);
+    marker(ctx, graph, second, violet);
+    if (stage > 1 || (stage === 1 && progress >= .98)) circle(ctx, bx, ay, 3.1, teal, white, 1);
+    const coords = pt => `(${pt[0]}, ${number.format(pt[1])})`;
+    const firstShift = revenue ? (graph.small ? -22 : -37) : 29;
+    pill(ctx, coords(first), ax + firstShift, ay - labelOffset, width, height, violetWash, '#4326a1', labelSize);
+    pill(ctx, coords(second), bx + (graph.small ? 12 : 20), by - labelOffset, width, height, violetWash, '#4326a1', labelSize);
+  }
+
+  function drawSwimmer(ctx, x, y, color, motion, scale) {
+    const bob = motion ? Math.sin(motion * Math.PI * 16) * 2.7 : 0;
+    ctx.save();
+    ctx.translate(x, y + bob);
+    ctx.scale(scale, scale);
+    ctx.beginPath();
+    ctx.moveTo(-19, 4);
+    ctx.quadraticCurveTo(-12, 0, -6, 3);
+    ctx.quadraticCurveTo(1, 6, 12, 4);
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = color;
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(-9, 0);
+    ctx.quadraticCurveTo(-7, -9, 0, -10);
+    ctx.lineTo(6, -3);
+    ctx.lineWidth = 3.7;
+    ctx.stroke();
+    circle(ctx, 8, -5, 4.2, color, white, 1);
+    ctx.restore();
+  }
+
+  function drawSwim(ctx, width, height, step, progress) {
+    const small = width < 335 || height < 235;
+    const scale = small ? .75 : 1;
+    const left = small ? 29 : 37;
+    const right = width - (small ? 26 : 33);
+    const laneWidth = right - left;
+    const laneHeight = clamp((height - 74) / 2, 35, 110);
+    const rowGap = small ? 9 : 15;
+    const reserved = step >= 2 ? 65 : 39;
+    const top = Math.max(12, (height - 2 * laneHeight - rowGap - reserved) / 2);
+    const complete = step > 2 ? 1 : step === 2 ? progress : 0;
+    const distanceX = value => left + laneWidth * value / 800;
+    const motion = step === 2 && progress < 1 ? progress : 0;
+    const swimmers = [
+      { name: 'Cam', rate: 52.2, distance: 783, color: violet, background: violetWash, limit: '#4526a4' },
+      { name: 'Brittney', rate: 51.8, distance: 777, color: teal, background: tealWash, limit: '#055d52' }
+    ];
+
+    swimmers.forEach((swimmer, index) => {
+      const laneTop = top + index * (laneHeight + rowGap);
+      const swimmerY = laneTop + laneHeight * .68;
+      const current = Math.round(swimmer.distance * complete);
+      roundedRect(ctx, left - 7, laneTop, laneWidth + 14, laneHeight, 14, swimmer.background);
+      line(ctx, left, swimmerY, right, swimmerY, '#b3b7d1', 1.3, [4, 5]);
+      if (complete > 0) line(ctx, left, swimmerY, distanceX(current), swimmerY, swimmer.color, 2.9);
+      const labelHeight = laneTop + (small ? 14 : 17);
+      write(ctx, swimmer.name, left + 6, labelHeight, { align: 'left', size: small ? 12 : 15, color: swimmer.limit, weight: 700 });
+      if (step >= 1) {
+        const info = step >= 2 ? `${number.format(current)} m` : `${swimmer.rate} m/min`;
+        write(ctx, info, right - 4, labelHeight, { align: 'right', color: swimmer.limit, size: small ? 12 : 15, weight: 700 });
+      }
+      drawSwimmer(ctx, distanceX(current), swimmerY, swimmer.color, motion, scale);
+    });
+    const baseline = top + 2 * laneHeight + rowGap + 12;
+    for (const mark of [0, 200, 400, 600, 800]) {
+      const x = distanceX(mark);
+      line(ctx, x, baseline - 6, x, baseline - 2, axis);
+      write(ctx, mark === 800 ? '800 m' : String(mark), x, baseline + 7, { color: muted, size: small ? 10 : 12 });
+    }
+    if (step >= 2 && height - baseline >= 44) {
+      const minuteLabel = `Time  ${number.format(15 * complete)} / 15 min`;
+      write(ctx, minuteLabel, width / 2, baseline + 30, { color: ink, size: small ? 11 : 14, weight: 700 });
+    }
+  }
+
+  function drawToothbrush(ctx, width, height, step, progress) {
+    const graph = plot(ctx, width, height, {
+      xMax: 3.2, yMax: 250,
+      xTicks: [0, 1, 2, 3], yTicks: [0, 50, 100, 150, 200, 250],
+      yTitle: 'Rotations', xTitle: 'Time (seconds)',
+      top: 34
+    });
+    curve(ctx, graph, value => value * 75, 0, 3.2, teal, 3.2);
+    const size = graph.small ? 11 : 13;
+    const ax = graph.x(2);
+    const ay = graph.y(150);
+    if (step >= 1) {
+      line(ctx, ax, graph.bottom, ax, ay, '#96a9aa', 1.4, [4, 3]);
+      line(ctx, graph.left, ay, ax, ay, '#96a9aa', 1.4, [4, 3]);
+      pill(ctx, '(2, 150)', ax + 38, ay + 16, width, height, tealWash, '#055d52', size);
+    }
+    if (step >= 2) {
+      const trace = step === 2 ? Math.max(progress, .02) : 1;
+      curve(ctx, graph, value => value * 78, 0, 3.2 * trace, violet, 2.9, [6, 4]);
+      if (trace >= .63) marker(ctx, graph, [2, 156], violet, 4);
+      pill(ctx, 'A  78 rot/s', graph.left + (graph.small ? 48 : 55), 49, width, height, violetWash, '#4326a1', size);
+      pill(ctx, 'B  75 rot/s', graph.left + (graph.small ? 48 : 55), 73, width, height, tealWash, '#055d52', size);
+    }
+    marker(ctx, graph, [2, 150], teal, 4.8);
+  }
+
+  function drawLinear(ctx, width, height, state) {
+    const extra = state.mode === 'origin' ? 0 : 2;
+    const count = clamp(Number(state.count ?? 1), 0, 5);
+    const graph = plot(ctx, width, height, {
+      xMax: 5.5, yMax: 20,
+      xTicks: [0, 1, 2, 3, 4, 5], yTicks: [0, 4, 8, 12, 16, 20],
+      yTitle: 'Total', xTitle: 'Number of steps'
+    });
+    curve(ctx, graph, value => 3 * value + extra, 0, 5.5, violet);
+    for (let value = 0; value <= 5; value += 1) marker(ctx, graph, [value, 3 * value + extra], violet, 3.6);
+    const point = [count, 3 * count + extra];
+    marker(ctx, graph, point, teal, 6.4);
+    pill(ctx, `(${point[0]}, ${point[1]})`, graph.x(count) + (graph.small ? 18 : 27), graph.y(point[1]) - 19, width, height, tealWash, '#055d52', graph.small ? 11 : 14);
+  }
+
+  function drawNonlinear(ctx, width, height, state) {
+    const count = clamp(Number(state.count ?? 1), 1, 5);
+    const withTiles = width >= 478 && height >= 204;
+    const graphWidth = withTiles ? Math.round(width * .66) : width;
+    const graph = plot(ctx, graphWidth, height, {
+      xMax: 5.5, yMax: 30,
+      xTicks: [0, 1, 2, 3, 4, 5], yTicks: [0, 5, 10, 15, 20, 25, 30],
+      yTitle: 'Tiles in square', xTitle: 'Tiles per side'
+    });
+    curve(ctx, graph, value => value * value, 0, Math.sqrt(30), violet, 2.75);
+    for (let value = 0; value <= 5; value += 1) marker(ctx, graph, [value, value * value], violet, 4);
+    marker(ctx, graph, [count, count * count], teal, 6.3);
+    pill(ctx, `(${count}, ${count * count})`, graph.x(count) + (graph.small ? 15 : 24), graph.y(count * count) - 17, graphWidth, height, tealWash, '#055d52', graph.small ? 11 : 13);
+    if (!withTiles) return;
+
+    const area = width - graphWidth;
+    const square = Math.min(area - 20, height * .48, 153);
+    const unit = square / 5;
+    const left = graphWidth + (area - square) / 2;
+    const top = (height - square) / 2 - 5;
+    const size = unit - 3;
+    for (let row = 0; row < 5; row += 1) {
+      for (let col = 0; col < 5; col += 1) {
+        const selected = row < count && col < count;
+        const edge = row === count - 1 || col === count - 1;
+        roundedRect(ctx, left + col * unit, top + row * unit, size, size, Math.min(5, size / 4), selected ? (edge ? yellow : violet) : '#edf0f7');
+      }
+    }
+    write(ctx, `${count} × ${count} = ${count * count}`, graphWidth + area / 2, top + square + 19, { size: 15, color: orange, weight: 700 });
+  }
+
+  function drawQuizGraph(ctx, width, height, curved) {
+    const graph = plot(ctx, width, height, {
+      xMax: 4.2, yMax: curved ? 17 : 8.5,
+      xTicks: [0, 1, 2, 3, 4], yTicks: curved ? [0, 4, 8, 12, 16] : [0, 2, 4, 6, 8],
+      compact: true
+    });
+    const relationship = curved ? (value => value ** 2) : (value => 2 * value);
+    curve(ctx, graph, relationship, 0, curved ? Math.sqrt(17) : 4.2, violet, 2.2);
+    for (let value = 0; value <= 4; value += 1) marker(ctx, graph, [value, relationship(value)], violet, 2.4);
+  }
+
+  const drawings = {
+    slope: (ctx, width, height, state, step, progress) => riseRun(ctx, width, height, step, progress, false),
+    rates: (ctx, width, height, state, step, progress) => riseRun(ctx, width, height, step, progress, true),
+    swim: (ctx, width, height, state, step, progress) => drawSwim(ctx, width, height, step, progress),
+    toothbrush: (ctx, width, height, state, step, progress) => drawToothbrush(ctx, width, height, step, progress),
+    linear: (ctx, width, height, state) => drawLinear(ctx, width, height, state),
+    nonlinear: (ctx, width, height, state) => drawNonlinear(ctx, width, height, state),
+    'quiz-line': (ctx, width, height) => drawQuizGraph(ctx, width, height, false),
+    'quiz-curve': (ctx, width, height) => drawQuizGraph(ctx, width, height, true)
+  };
+
+  window.drawLessonGraphic = (canvas, scene, state = {}) => {
+    const actual = canvas.getBoundingClientRect();
+    const width = actual.width;
+    const height = actual.height;
+    const draw = drawings[scene];
+    if (!draw || width < 25 || height < 24) return;
+    const density = Math.min(window.devicePixelRatio || 1, 2.5);
+    const pixelWidth = Math.round(width * density);
+    const pixelHeight = Math.round(height * density);
+    if (canvas.width !== pixelWidth || canvas.height !== pixelHeight) {
+      canvas.width = pixelWidth;
+      canvas.height = pixelHeight;
+    }
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    ctx.setTransform(pixelWidth / width, 0, 0, pixelHeight / height, 0, 0);
+    ctx.clearRect(0, 0, width, height);
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    draw(ctx, width, height, state, Number(state.step) || 0, clamp(Number(state.progress ?? 1), 0, 1));
+  };
+})();
+
+</script>
+<script>
+'use strict';
+const lessons = [
+  {
+    id: 'slope', tab: 'Slope', source: 'Classwork 7', title: 'Slope is rise over run', figure: 'A line through (0, 0) and (6, 10)',
+    lead: 'Pick two points on the line. Watch how far you move right and how far you move up.',
+    steps: [
+      ['Start at (0, 0)', 'How steep is the line through the two marked points?'],
+      ['Run = 6 units', 'The x-value changes from 0 to 6.'],
+      ['Rise = 10 units', 'The y-value changes from 0 to 10.'],
+      ['Slope = 10 ÷ 6 = 5/3', 'The line rises 5 units for every 3 units of run.']
+    ], actions: ['Show the run', 'Show the rise', 'Find the slope'],
+    captions: ['Marked points | (0, 0) and (6, 10)', 'Horizontal change | 6', 'Vertical change | 10', 'Rise ÷ run | 10/6 = 5/3']
+  },
+  {
+    id: 'rates', tab: 'Rate graph', source: 'Classwork 7', title: 'Read the rate on a graph', figure: 'Website revenue',
+    lead: 'This graph measures days on one axis and dollars on the other. Read the values on both axes.',
+    steps: [
+      ['Predict the daily revenue', 'Look at day 3 and day 6. What does the slope measure?'],
+      ['Time change = 3 days', 'Subtract 3 days from 6 days.'],
+      ['Revenue change = $500', 'Subtract $500 from $1,000.'],
+      ['About $166.67 per day', 'Divide $500 by 3 days. The slope tells how much revenue increases each day.']
+    ], actions: ['Show the days', 'Show the dollars', 'Interpret the slope'],
+    captions: ['Read two points | Day 3 at $500 · Day 6 at $1,000', 'Run | 6 − 3 = 3 days', 'Rise | $1,000 − $500 = $500', 'Rate | $500 ÷ 3 days']
+  },
+  {
+    id: 'swim', tab: 'Compare rates', source: 'Classwork 8', title: 'Who swims faster?', figure: 'Distance after 15 minutes',
+    lead: 'Cam recorded his swims in a table. Brittney swims 51.8 meters per minute. Compare them over the same time.',
+    models: `<div class="model"><b>Cam’s table</b><table aria-label="Cam’s swimming distances"><tr><th scope="row">min</th><td>15</td><td>20</td><td>25</td></tr><tr><th scope="row">m</th><td>783</td><td>1,044</td><td>1,305</td></tr></table></div><div class="model"><b>Brittney’s equation</b><samp>y = 51.8x</samp><div>y in meters · x in minutes</div></div>`,
+    steps: [
+      ['Make a prediction', 'Which swimmer covers more distance in 15 minutes?'],
+      ['Cam swims 52.2 m/min', 'Use any row to find Cam’s rate. For 15 minutes, 783 ÷ 15 = 52.2.'],
+      ['Cam is faster by 0.4 m/min', 'At 15 minutes Cam swims 783 m and Brittney swims 777 m. Brittney is the slower swimmer.']
+    ], actions: ['Find Cam’s rate', 'Run the comparison'],
+    captions: ['Compare | Meters per minute', 'Cam | 52.2 m/min', 'Same 15 minutes | Cam 783 m · Brittney 777 m']
+  },
+  {
+    id: 'toothbrush', tab: 'Try it', source: 'Classwork 8', title: 'Which brush spins faster?', figure: 'Toothbrush rotations',
+    lead: 'Toothbrush A follows y = 78x. The graph shows toothbrush B. Use seconds for x and rotations for y.',
+    steps: [
+      ['Choose A or B in your head', 'How can you get both rates in rotations per second?'],
+      ['B makes 75 rotations per second', 'The point (2, 150) means 150 rotations in 2 seconds. Divide 150 by 2.'],
+      ['Toothbrush A spins faster', 'Compare 78 rotations per second to 75 rotations per second. A makes 3 more rotations each second.']
+    ], actions: ['Read a point on B', 'Reveal the faster brush'],
+    captions: ['Graph | Toothbrush B', 'Point on B | (2, 150)', 'A | 78 rotations/s · B | 75 rotations/s']
+  },
+  {
+    id: 'linear', tab: 'Linear', source: '', title: 'What makes it linear?', figure: 'Packs of stickers',
+    lead: 'Each pack adds 3 stickers. Try starting with 0 stickers, then with 2. Add or remove packs to test each rule.',
+    captions: []
+  },
+  {
+    id: 'nonlinear', tab: 'Nonlinear', source: '', title: 'When the rate changes', figure: 'Tiles in a square',
+    lead: 'Grow the side of a square made of tiles. Each step adds one tile to the side. How many tiles does the whole square gain?',
+    captions: []
+  },
+  { id: 'quiz', tab: 'Guess & reveal' }
+];
+const questions = [
+  { title: 'Museum tickets', type: 'quiz-line', alt: 'Graph through (0, 0), (1, 2), (2, 4), (3, 6), and (4, 8).', linear: true, reason: 'Equal steps in x add 2 to y.' },
+  { title: 'Game points', table: [1, 2, 4, 8], linear: false, reason: 'The changes are +1, +2, then +4.' },
+  { title: 'Arcade card', clue: 'A card costs $5 up front. Each game adds $2 to the total.', linear: true, reason: 'The total increases by $2 per game.' },
+  { title: 'Square garden', type: 'quiz-curve', alt: 'Graph through (0, 0), (1, 1), (2, 4), (3, 9), and (4, 16).', linear: false, reason: 'Equal side-length steps add different areas.' },
+  { title: 'Water tank', table: [10, 7, 4, 1], linear: true, reason: 'The tank loses 3 units each step.' },
+  { title: 'Share $24', clue: 'Split $24 equally. Compare each share with the number of people.', linear: false, reason: 'The share is 24 ÷ group size, so the rate changes.' }
+];
+
+const content = document.querySelector('#content');
+const tabs = document.querySelector('#tabs');
+const topics = document.querySelector('#topics');
+const next = document.querySelector('#next');
+const back = document.querySelector('#back');
+const progress = document.querySelector('#progress');
+const pageCount = document.querySelector('#page-count');
+const fullscreen = document.querySelector('#fullscreen');
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const state = lessons.map(lesson => ({ step: 0, progress: 1, mode: 'origin', count: lesson.id === 'nonlinear' ? 1 : 0 }));
+const guesses = Array(questions.length).fill(null);
+let revealed = false;
+let current = 0;
+let frame = 0;
+let animationSerial = 0;
+let observer = null;
+
+function labelFor(value) { return value ? 'Linear' : 'Nonlinear'; }
+function pair(text) { return text.split(' | ').map((part, i, all) => i === 0 && all.length > 1 ? `<strong>${part}</strong>` : `<span>${part}</span>`).join(''); }
+function stopAnimation() {
+  animationSerial += 1;
+  cancelAnimationFrame(frame);
+  observer?.disconnect();
+  observer = null;
+}
+function drawCanvases() {
+  const model = state[current];
+  content.querySelectorAll('canvas').forEach(canvas => window.drawLessonGraphic(canvas, canvas.dataset.scene, model));
+}
+function watchCanvases() {
+  if (!('ResizeObserver' in window)) return;
+  observer = new ResizeObserver(drawCanvases);
+  content.querySelectorAll('.graphic, .clue').forEach(element => observer.observe(element));
+}
+function animate(duration) {
+  const model = state[current];
+  const serial = ++animationSerial;
+  cancelAnimationFrame(frame);
+  if (reducedMotion.matches || duration <= 0) {
+    model.progress = 1;
+    drawCanvases();
+    return;
+  }
+  const start = performance.now();
+  function update(now) {
+    if (animationSerial !== serial) return;
+    const elapsed = Math.min(1, (now - start) / duration);
+    model.progress = 1 - (1 - elapsed) ** 2;
+    drawCanvases();
+    if (elapsed < 1) frame = requestAnimationFrame(update);
+  }
+  model.progress = 0;
+  drawCanvases();
+  frame = requestAnimationFrame(update);
+}
+
+function counter(id) {
+  const unit = id === 'linear' ? 'packs' : 'side length';
+  return `<div class="counter" aria-label="Change ${unit}"><button type="button" class="button" data-counter="-1" aria-label="Decrease ${unit}">−</button><output id="count-value"></output><button type="button" class="button" data-counter="1" aria-label="Increase ${unit}">+</button></div>`;
+}
+function renderLesson(lesson) {
+  const manipulation = lesson.id === 'linear' || lesson.id === 'nonlinear';
+  const controls = manipulation
+    ? `${lesson.id === 'linear' ? '<button type="button" class="button ghost" data-mode="origin">Start at 0</button><button type="button" class="button ghost" data-mode="offset">Start at 2</button>' : ''}${counter(lesson.id)}`
+    : '<button type="button" class="button primary" data-action="step"></button><button type="button" class="button ghost" data-action="replay" hidden>Replay</button>';
+  content.innerHTML = `<section class="lesson" aria-labelledby="heading"><div class="brief">
+    ${lesson.source ? `<p class="tag">${lesson.source}</p>` : ''}
+    <h1 id="heading" tabindex="-1">${lesson.title}</h1><p class="lead">${lesson.lead}</p>
+    <div class="feedback" id="feedback" aria-live="polite" aria-atomic="true"><h2 id="stage-title"></h2><p id="stage-note"></p></div>
+    <div class="controls">${controls}</div>
+    </div><figure class="panel"><h2>${lesson.figure}</h2>${lesson.models || ''}<div class="graphic"><canvas data-scene="${lesson.id}" role="img" aria-label="${lesson.figure}, described below."></canvas></div><figcaption id="caption"></figcaption></figure></section>`;
+  updateLesson();
+}
+function updateLesson() {
+  const lesson = lessons[current];
+  const model = state[current];
+  let title, note, caption, final;
+  if (lesson.steps) {
+    [title, note] = lesson.steps[model.step];
+    caption = lesson.captions[model.step];
+    final = model.step === lesson.steps.length - 1;
+    const advance = content.querySelector('[data-action="step"]');
+    advance.textContent = final ? 'Start the example again' : lesson.actions[model.step];
+    content.querySelector('[data-action="replay"]').hidden = !model.step;
+  } else if (lesson.id === 'linear') {
+    const start = model.mode === 'origin' ? 0 : 2;
+    const total = 3 * model.count + start;
+    title = start ? 'Linear with a head start' : 'Linear and proportional';
+    note = start ? 'Every pack adds 3. Starting with 2 means the graph crosses the y-axis at (0, 2).' : 'Every pack adds 3. Starting with 0 means the line goes through (0, 0).';
+    caption = `${start ? 'y = 3x + 2' : 'y = 3x'} | ${model.count} ${model.count === 1 ? 'pack' : 'packs'} → ${total} stickers`;
+    final = true;
+    content.querySelectorAll('[data-mode]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.mode === model.mode)));
+  } else {
+    const total = model.count ** 2;
+    const difference = total - (model.count - 1) ** 2;
+    title = `${model.count} × ${model.count} = ${total} ${total === 1 ? 'tile' : 'tiles'}`;
+    note = model.count === 1 ? 'At side length 0 there are 0 tiles. Increase the side length to see how the amount added changes.' : `From side ${model.count - 1} to side ${model.count}, the total increases by ${difference}. A different increase at each step makes the relationship nonlinear.`;
+    caption = `y = x² | Equal changes in side length give changing differences in tile count.`;
+    final = model.count > 1;
+  }
+  if (!lesson.steps) {
+    const min = lesson.id === 'nonlinear' ? 1 : 0;
+    const minButton = content.querySelector('[data-counter="-1"]');
+    const maxButton = content.querySelector('[data-counter="1"]');
+    content.querySelector('#count-value').textContent = model.count;
+    minButton.disabled = model.count === min;
+    maxButton.disabled = model.count === 5;
+  }
+  content.querySelector('#stage-title').textContent = title;
+  content.querySelector('#stage-note').textContent = note;
+  content.querySelector('#caption').innerHTML = pair(caption);
+  content.querySelector('#feedback').classList.toggle('final', final);
+}
+
+function clueFor(question) {
+  if (question.type) return `<canvas data-scene="${question.type}" role="img" aria-label="${question.alt}"></canvas>`;
+  if (question.table) return `<table aria-label="${question.title} data"><tr><th scope="row">x</th><td>0</td><td>1</td><td>2</td><td>3</td></tr><tr><th scope="row">y</th>${question.table.map(value => `<td>${value}</td>`).join('')}</tr></table>`;
+  return `<p>${question.clue}</p>`;
+}
+function renderQuiz() {
+  const answered = guesses.filter(value => value !== null).length;
+  const correct = guesses.filter((value, i) => value === questions[i].linear).length;
+  const status = revealed ? (answered ? `${correct} of ${answered} guesses correct. All six answers are shown.` : 'All six answers are shown.') : `${answered} of 6 guesses made.`;
+  content.innerHTML = `<section class="quiz" aria-labelledby="heading"><div class="quiz-top"><div><h1 id="heading" tabindex="-1">Linear or nonlinear?</h1><p id="quiz-status" aria-live="polite">${status}</p></div><div class="controls"><button class="button primary" type="button" data-action="reveal">Reveal all</button><button class="button ghost" type="button" data-action="reset">Reset guesses</button></div></div>
+  <div class="quiz-cards">${questions.map((question, i) => {
+    const mine = guesses[i];
+    const matches = mine === question.linear;
+    return `<article class="quiz-card"><h2>${question.title}</h2><div class="clue">${clueFor(question)}</div>
+    <div class="guesses"${revealed ? ' hidden' : ''}>${[true, false].map(value => `<button class="button guess" type="button" data-guess="${i}" data-linear="${value}" aria-label="${question.title}: ${labelFor(value)}" aria-pressed="${mine === value}">${labelFor(value)}</button>`).join('')}</div>
+    <p class="solution${mine !== null && !matches ? ' incorrect' : ''}"${revealed ? '' : ' hidden'}><strong>${labelFor(question.linear)}.</strong> ${question.reason}</p></article>`;
+  }).join('')}</div></section>`;
+  content.querySelector('[data-action="reveal"]').disabled = revealed;
+}
+function refreshQuiz() {
+  const button = content.querySelector('[data-action="reveal"]');
+  button.disabled = revealed;
+  content.querySelectorAll('.quiz-card').forEach((card, i) => {
+    const selected = guesses[i];
+    card.querySelector('.guesses').hidden = revealed;
+    card.querySelector('.solution').hidden = !revealed;
+    card.querySelector('.solution').classList.toggle('incorrect', selected !== null && selected !== questions[i].linear);
+    card.querySelectorAll('.guess').forEach(choice => choice.setAttribute('aria-pressed', String(selected === (choice.dataset.linear === 'true'))));
+  });
+  const answered = guesses.filter(value => value !== null).length;
+  const correct = guesses.filter((value, i) => value === questions[i].linear).length;
+  content.querySelector('#quiz-status').textContent = revealed ? (answered ? `${correct} of ${answered} guesses correct. All six answers are shown.` : 'All six answers are shown.') : `${answered} of 6 guesses made.`;
+  drawCanvases();
+}
+function show(index, focus = true) {
+  if (index < 0 || index >= lessons.length) return;
+  stopAnimation();
+  current = index;
+  state[current].progress = 1;
+  const lesson = lessons[index];
+  if (lesson.id === 'quiz') renderQuiz(); else renderLesson(lesson);
+  tabs.querySelectorAll('button').forEach((tab, n) => {
+    if (n === index) tab.setAttribute('aria-current', 'step'); else tab.removeAttribute('aria-current');
+  });
+  topics.value = String(index);
+  progress.max = lessons.length;
+  progress.value = index + 1;
+  pageCount.textContent = `${index + 1} / ${lessons.length}`;
+  back.disabled = index === 0;
+  next.textContent = index === lessons.length - 1 ? 'Go to start' : 'Next';
+  watchCanvases();
+  drawCanvases();
+  if (focus) content.querySelector('h1').focus({ preventScroll: true });
+}
+lessons.forEach((lesson, index) => {
+  const tab = document.createElement('button');
+  tab.type = 'button';
+  tab.textContent = lesson.tab;
+  tab.addEventListener('click', () => show(index));
+  tabs.append(tab);
+  topics.add(new Option(lesson.tab, String(index)));
+});
+topics.addEventListener('change', () => show(Number(topics.value)));
+back.addEventListener('click', () => show(current - 1));
+next.addEventListener('click', () => show((current + 1) % lessons.length));
+window.addEventListener('resize', drawCanvases);
+window.addEventListener('keydown', event => {
+  if (event.altKey || event.ctrlKey || event.metaKey || event.repeat || event.target.closest?.('button, input, select')) return;
+  if (event.key === 'ArrowRight' && current < lessons.length - 1) show(current + 1);
+  if (event.key === 'ArrowLeft' && current > 0) show(current - 1);
+});
+fullscreen.addEventListener('click', async () => {
+  try {
+    if (document.fullscreenElement) await document.exitFullscreen(); else await document.documentElement.requestFullscreen();
+  } catch {
+    fullscreen.textContent = 'Full screen unavailable';
+    fullscreen.setAttribute('aria-label', 'Full screen unavailable in this browser view');
+  }
+});
+fullscreen.setAttribute('aria-label', 'Enter full screen');
+fullscreen.hidden = !document.fullscreenEnabled;
+document.addEventListener('fullscreenchange', () => {
+  const active = Boolean(document.fullscreenElement);
+  fullscreen.textContent = active ? 'Exit full screen' : 'Full screen';
+  fullscreen.setAttribute('aria-label', active ? 'Exit full screen' : 'Enter full screen');
+  drawCanvases();
+});
+
+content.addEventListener('click', event => {
+  const button = event.target.closest('button');
+  if (!button || button.disabled) return;
+  const lesson = lessons[current];
+  const model = state[current];
+  if (button.dataset.guess !== undefined) {
+    guesses[Number(button.dataset.guess)] = button.dataset.linear === 'true';
+    refreshQuiz();
+  } else if (button.dataset.action === 'reveal') {
+    revealed = true;
+    refreshQuiz();
+    content.querySelector('[data-action="reset"]').focus({ preventScroll: true });
+  } else if (button.dataset.action === 'reset') {
+    guesses.fill(null);
+    revealed = false;
+    refreshQuiz();
+  } else if (button.dataset.counter) {
+    const min = lesson.id === 'nonlinear' ? 1 : 0;
+    model.count = Math.max(min, Math.min(5, model.count + Number(button.dataset.counter)));
+    updateLesson();
+    animate(420);
+  } else if (button.dataset.mode) {
+    model.mode = button.dataset.mode;
+    updateLesson();
+    animate(520);
+  } else if (button.dataset.action === 'step') {
+    model.step = (model.step + 1) % lesson.steps.length;
+    updateLesson();
+    animate(lesson.id === 'swim' && model.step === 2 ? 2300 : 680);
+  } else if (button.dataset.action === 'replay') {
+    animate(lesson.id === 'swim' && model.step === 2 ? 2300 : 680);
+  }
+});
+show(0, false);
+</script>
+</body>
+</html>
