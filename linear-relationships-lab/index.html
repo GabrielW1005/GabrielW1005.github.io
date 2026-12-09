@@ -3,60 +3,60 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#f5f3ff">
+<meta name="theme-color" content="#f1f7f8">
 <meta name="description" content="An interactive middle-school lesson on slope, proportional relationships, and recognizing linear and nonlinear patterns.">
 <title>Linear Relationships Lab</title>
 <style>
   :root {
     color-scheme: light;
-    --ink: #191837; --body: #464363; --muted: #625d7b; --paper: #fff;
-    --bg: #f5f3ff; --edge: #dfdaf1; --violet: #5635c7; --teal: #08796d;
-    --yellow: #ffcc4d; --soft-violet: #efe9ff; --soft-teal: #e4f6f1;
-    --shadow: 0 14px 40px #38217a10;
+    --ink: #10273e; --body: #344d5e; --muted: #4d6472; --paper: #fff;
+    --bg: #f1f7f8; --edge: #d1e1e5; --blue: #145e96; --teal: #08796d;
+    --yellow: #ffcc4d; --soft-blue: #e6f2fa; --soft-teal: #e4f6f1;
+    --shadow: 0 14px 40px #14394212;
     font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     font-size: 100%;
   }
   *, *::before, *::after { box-sizing: border-box; }
-  body { margin: 0; color: var(--ink); background: radial-gradient(ellipse at 85% -10%, #e7ddff 0%, transparent 47%), var(--bg); overflow: hidden; }
+  body { margin: 0; color: var(--ink); background: radial-gradient(ellipse at 85% -10%, #d3eeea 0%, transparent 47%), var(--bg); overflow: hidden; }
   button, select, input { font: inherit; }
   button, select { color: inherit; }
   button { cursor: pointer; }
   button:disabled { opacity: .52; cursor: default; }
   button, select { -webkit-tap-highlight-color: transparent; }
-  :focus-visible { outline: 3px solid var(--violet); outline-offset: 3px; }
+  :focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
   [hidden] { display: none !important; }
   .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .app { height: 100vh; height: 100dvh; max-width: 1650px; margin: auto; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: clamp(9px, 1.5vh, 18px); padding: clamp(12px, 2vh, 23px) clamp(16px, 3vw, 54px); }
   .top { display: grid; grid-template-columns: auto 1fr auto; grid-template-areas: "brand tabs fullscreen"; align-items: center; gap: 13px 24px; }
   .brand { grid-area: brand; display: flex; align-items: center; gap: 11px; font-weight: 810; line-height: 1.12; font-size: 1.04rem; letter-spacing: -.02em; }
-  .mark { width: 35px; height: 35px; flex: 0 0 35px; border-radius: 11px; background: var(--violet); position: relative; box-shadow: 0 3px 7px #4630a53c; }
+  .mark { width: 35px; height: 35px; flex: 0 0 35px; border-radius: 11px; background: var(--blue); position: relative; box-shadow: 0 3px 7px #10426c38; }
   .mark::before { content: ""; position: absolute; inset: 9px; border-left: 1.5px solid #ffffff90; border-bottom: 1.5px solid #ffffff90; }
   .mark::after { content: ""; position: absolute; left: 10px; top: 16px; width: 17px; height: 3px; border-radius: 3px; background: var(--yellow); transform: rotate(-39deg); }
   .tabs { grid-area: tabs; justify-self: center; display: flex; align-items: center; gap: 3px; min-width: 0; border: 1px solid var(--edge); padding: 3px; border-radius: 14px; background: #ffffff9e; }
   .tabs button { min-height: 38px; white-space: nowrap; border: 0; border-radius: 10px; background: transparent; font-size: .83rem; font-weight: 720; padding: 6px 11px; color: var(--body); }
-  .tabs button:hover, .button.ghost:hover { background: var(--soft-violet); }
-  .tabs button[aria-current="step"] { color: #fff; background: var(--violet); }
+  .tabs button:hover, .button.ghost:hover { background: var(--soft-blue); }
+  .tabs button[aria-current="step"] { color: #fff; background: var(--blue); }
   .select-wrap { display: none; grid-area: tabs; }
   .fullscreen { grid-area: fullscreen; justify-self: end; }
   .button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 44px; padding: 8px 15px; border: 1px solid var(--edge); border-radius: 11px; background: var(--paper); color: var(--ink); font-weight: 750; font-size: .9rem; line-height: 1.15; text-align: center; }
-  .button.primary { border-color: var(--violet); background: var(--violet); color: white; }
-  .button.primary:hover:not(:disabled) { background: #4527af; }
+  .button.primary { border-color: var(--blue); background: var(--blue); color: white; }
+  .button.primary:hover:not(:disabled) { background: #0e4875; }
   .button.ghost { background: #ffffffb8; }
   .button:active:not(:disabled) { transform: translateY(1px); }
   main, .lesson, .quiz { min-height: 0; min-width: 0; }
   main { display: grid; }
   .lesson { display: grid; grid-template-columns: minmax(265px, .82fr) minmax(0, 1.18fr); gap: clamp(15px, 3vw, 58px); align-items: stretch; }
   .brief { display: flex; justify-content: center; flex-direction: column; align-items: flex-start; gap: clamp(9px, 1.75vh, 22px); min-width: 0; min-height: 0; }
-  .tag { font-size: .85rem; line-height: 1.05; font-weight: 800; color: var(--violet); letter-spacing: .06em; text-transform: uppercase; margin: 0; }
+  .tag { font-size: .85rem; line-height: 1.05; font-weight: 800; color: var(--blue); letter-spacing: .06em; text-transform: uppercase; margin: 0; }
   h1, h2, h3, p { margin: 0; }
   h1 { font-size: clamp(1.75rem, min(4.45vw, 6.4vh), 4.1rem); line-height: .99; letter-spacing: -.061em; font-weight: 850; max-width: 16ch; }
   .lead { max-width: 39ch; font-size: clamp(.9rem, min(1.55vw, 2.58vh), 1.28rem); line-height: 1.37; color: var(--body); }
-  .feedback { width: 100%; max-width: 490px; display: grid; gap: 6px; padding: clamp(9px, 1.6vh, 16px) clamp(12px, 2vw, 21px); border: 1px solid #ded1ff; border-left: 4px solid var(--violet); border-radius: 13px; background: var(--soft-violet); min-height: min(97px, 16vh); align-content: center; }
+  .feedback { width: 100%; max-width: 490px; display: grid; gap: 6px; padding: clamp(9px, 1.6vh, 16px) clamp(12px, 2vw, 21px); border: 1px solid #c8e0f1; border-left: 4px solid var(--blue); border-radius: 13px; background: var(--soft-blue); min-height: min(97px, 16vh); align-content: center; }
   .feedback h2 { font-size: clamp(.95rem, min(1.64vw, 2.5vh), 1.29rem); line-height: 1.14; font-weight: 820; }
   .feedback p { font-size: clamp(.84rem, min(1.25vw, 2.18vh), 1.02rem); line-height: 1.27; color: var(--body); }
   .feedback.final { border-color: #b9e5d8; border-left-color: var(--teal); background: var(--soft-teal); }
   .controls { display: flex; gap: 7px; flex-wrap: wrap; align-items: center; }
-  .controls .button[aria-pressed="true"] { color: #fff; background: var(--violet); border-color: var(--violet); }
+  .controls .button[aria-pressed="true"] { color: #fff; background: var(--blue); border-color: var(--blue); }
   .counter { display: grid; grid-template-columns: 44px 1fr 44px; gap: 2px; align-items: center; border: 1px solid var(--edge); border-radius: 12px; background: white; }
   .counter .button { border: 0; padding: 7px; }
   .counter output { text-align: center; min-width: 4ch; padding: 0 4px; font-weight: 810; }
@@ -67,19 +67,34 @@
   .panel figcaption { border-top: 1px solid var(--edge); display: flex; flex-wrap: wrap; gap: 5px 14px; padding-top: 8px; min-height: 30px; color: var(--body); line-height: 1.18; font-size: clamp(.77rem, 1.45vw, 1rem); }
   .panel figcaption strong { color: var(--ink); }
   .models { display: grid; grid-template-columns: 1.26fr 1fr; gap: 9px; }
-  .model { background: #f7f5ff; border: 1px solid #e6e0f7; border-radius: 11px; padding: 6px 9px; min-width: 0; line-height: 1.17; font-size: clamp(.72rem, 1.4vw, .95rem); }
+  .model { background: #eff7fc; border: 1px solid #d9e8ef; border-radius: 11px; padding: 6px 9px; min-width: 0; line-height: 1.17; font-size: clamp(.72rem, 1.4vw, .95rem); }
   .model:nth-child(2) { background: #edf9f6; border-color: #d4ebe5; }
   .model b { display: block; margin-bottom: 3px; }
   .model samp { font-family: inherit; font-weight: 800; font-size: 1.05em; color: var(--teal); }
   table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
   table td, table th { padding: 2px 4px; text-align: center; white-space: nowrap; font-size: inherit; }
-  table tr + tr { border-top: 1px solid #e0d9f1; }
+  table tr + tr { border-top: 1px solid #d4e4e9; }
+  .equation-panel { justify-content: center; gap: clamp(9px, 2.1vh, 22px); }
+  .equation-panel h2 { font-size: clamp(1rem, min(2.3vw, 3.25vh), 1.65rem); }
+  .example-switch { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+  .xy-table { font-size: clamp(1rem, min(2.4vw, 3.7vh), 1.8rem); border-collapse: separate; border: 1px solid var(--edge); border-radius: 13px; overflow: hidden; }
+  .xy-table th, .xy-table td { padding: clamp(5px, 1.35vh, 13px) 6px; min-width: 0; font-weight: 760; }
+  .xy-table th { background: #f1f7f9; text-align: left; padding-left: clamp(6px, 1.25vw, 16px); }
+  .xy-table th span { display: block; font-size: .57em; color: var(--muted); font-weight: 650; line-height: 1.12; white-space: normal; }
+  .xy-table tr + tr th, .xy-table tr + tr td { border-top: 1px solid var(--edge); }
+  .xy-table td + td { border-left: 1px solid var(--edge); }
+  .xy-table td.active-pair { background: #dfedf8; color: #094774; }
+  .xy-table td.checked-pair { background: var(--soft-teal); color: #075e54; }
+  .ratio-strip { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; padding: clamp(7px, 1.4vh, 14px) clamp(8px, 1.5vw, 18px); border-radius: 13px; color: var(--ink); background: #eaf4f7; border: 1px solid #d1e5ed; min-height: min(93px, 17vh); }
+  .ratio-strip strong { font-size: clamp(1.02rem, min(2.65vw, 4.1vh), 2rem); font-weight: 800; line-height: 1.15; }
+  .ratio-strip span { font-size: clamp(.77rem, 1.35vw, .98rem); color: var(--body); }
+  .equation-panel .panel-note { font-size: clamp(.78rem, 1.4vw, 1rem); color: var(--body); }
   .bottom { min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
   .progress { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: .88rem; font-weight: 730; }
   .progress progress { width: clamp(55px, 10vw, 155px); height: 7px; border: 0; border-radius: 8px; overflow: hidden; appearance: none; }
-  .progress progress::-webkit-progress-bar { background: #e1daf6; }
-  .progress progress::-webkit-progress-value { background: var(--violet); border-radius: 8px; }
-  .progress progress::-moz-progress-bar { background: var(--violet); }
+  .progress progress::-webkit-progress-bar { background: #d4e7ec; }
+  .progress progress::-webkit-progress-value { background: var(--blue); border-radius: 8px; }
+  .progress progress::-moz-progress-bar { background: var(--blue); }
   .nav-buttons { display: flex; gap: 8px; }
   .nav-buttons .button { min-width: 84px; }
   .quiz { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: clamp(7px, 1.5vh, 16px); }
@@ -89,12 +104,14 @@
   .quiz-cards { min-height: 0; display: grid; grid-template: repeat(2, minmax(0, 1fr)) / repeat(3, minmax(0, 1fr)); gap: clamp(7px, 1vw, 15px); }
   .quiz-card { display: grid; grid-template-rows: auto minmax(0,1fr) auto; gap: 4px; min-width: 0; min-height: 0; border: 1px solid var(--edge); border-radius: 17px; background: var(--paper); box-shadow: var(--shadow); padding: clamp(7px, 1.35vh, 14px) clamp(8px, 1.25vw, 16px); }
   .quiz-card h2 { font-size: clamp(.86rem, 1.4vw, 1.13rem); line-height: 1.1; letter-spacing: -.012em; }
-  .clue { position: relative; display: grid; align-content: center; min-height: 0; padding: 1px 0; color: var(--body); font-size: clamp(.78rem, 1.4vw, 1rem); line-height: 1.25; }
-  .clue canvas { width: 100%; height: 100%; position: absolute; inset: 0; }
-  .clue table { max-width: 34ch; }
+  .clue { display: grid; align-content: center; min-height: 0; padding: 1px 0; color: var(--body); font-size: clamp(.82rem, 1.5vw, 1.12rem); line-height: 1.28; max-width: 38ch; }
+  .quiz[data-revealed="true"] .quiz-card { grid-template-rows: auto auto minmax(0,1fr) auto; }
+  .quiz[data-revealed="true"] .clue { max-width: none; font-size: clamp(.72rem, 1.15vw, .92rem); }
+  .quiz-plot { min-height: 0; position: relative; }
+  .quiz-plot canvas { width: 100%; height: 100%; position: absolute; inset: 0; }
   .guesses { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
-  .guess { color: var(--violet); min-height: 35px; font-size: clamp(.78rem, 1.2vw, .92rem); background: #f5f1ff; padding: 4px; }
-  .guess[aria-pressed="true"] { background: var(--violet); color: white; border-color: var(--violet); }
+  .guess { color: var(--blue); min-height: 35px; font-size: clamp(.78rem, 1.2vw, .92rem); background: #eef7fb; padding: 4px; }
+  .guess[aria-pressed="true"] { background: var(--blue); color: white; border-color: var(--blue); }
   .solution { min-height: 36px; line-height: 1.18; font-size: clamp(.74rem, 1.27vw, .94rem); color: #164c45; background: var(--soft-teal); padding: 5px 7px; border-radius: 8px; }
   .solution strong { font-weight: 850; }
   .solution.incorrect { color: #5b3709; background: #fff1cc; }
@@ -132,6 +149,8 @@
     .panel { padding: 10px; }
     .panel h2 { font-size: 1rem; }
     .panel figcaption { padding-top: 5px; min-height: 20px; }
+    .equation-panel { justify-content: center; gap: 7px; }
+    .ratio-strip { min-height: 0; }
     .quiz-cards { grid-template: repeat(3,minmax(0,1fr)) / repeat(2,minmax(0,1fr)); }
     .quiz-top { align-items: start; }
     .quiz-top .controls { justify-content: flex-end; }
@@ -154,6 +173,8 @@
     .lead { font-size: .8rem; }
     .feedback { padding-block: 5px; }
     .quiz-card .clue { line-height: 1.11; }
+    .quiz[data-revealed="true"] .quiz-card { grid-template-rows: auto minmax(0,1fr) auto; }
+    .quiz[data-revealed="true"] .clue { display: none; }
     .solution { font-size: .7rem; }
     .quiz-top .controls { flex-direction: column; align-items: stretch; gap: 3px; }
     .quiz-top .controls .button { min-height: 30px; }
@@ -182,12 +203,12 @@
 (() => {
   'use strict';
 
-  const ink = '#171a34';
-  const muted = '#515773';
-  const grid = '#e4e6f2';
-  const axis = '#77809c';
-  const violet = '#6947df';
-  const violetWash = '#eee8ff';
+  const ink = '#10273e';
+  const muted = '#425d70';
+  const grid = '#dfe9ed';
+  const axis = '#6a8593';
+  const blue = '#1767ab';
+  const blueWash = '#e6f2fa';
   const teal = '#078879';
   const tealWash = '#dcf5f0';
   const yellow = '#ffcc4d';
@@ -337,7 +358,7 @@
     const ay = graph.y(first[1]);
     const bx = graph.x(second[0]);
     const by = graph.y(second[1]);
-    curve(ctx, graph, value => value * scaling, 0, Math.min(xMax, yMax / scaling), violet, graph.small ? 2.8 : 3.6);
+    curve(ctx, graph, value => value * scaling, 0, Math.min(xMax, yMax / scaling), blue, graph.small ? 2.8 : 3.6);
 
     const labelSize = graph.small ? 11 : 14;
     const xOffset = (stage === 1 ? progress : 1) * (bx - ax);
@@ -359,13 +380,13 @@
         pill(ctx, rise, bx + shiftX, (ay + by) / 2, width, height, yellowWash, '#734307', labelSize);
       }
     }
-    marker(ctx, graph, first, violet);
-    marker(ctx, graph, second, violet);
+    marker(ctx, graph, first, blue);
+    marker(ctx, graph, second, blue);
     if (stage > 1 || (stage === 1 && progress >= .98)) circle(ctx, bx, ay, 3.1, teal, white, 1);
     const coords = pt => `(${pt[0]}, ${number.format(pt[1])})`;
     const firstShift = revenue ? (graph.small ? -22 : -37) : 29;
-    pill(ctx, coords(first), ax + firstShift, ay - labelOffset, width, height, violetWash, '#4326a1', labelSize);
-    pill(ctx, coords(second), bx + (graph.small ? 12 : 20), by - labelOffset, width, height, violetWash, '#4326a1', labelSize);
+    pill(ctx, coords(first), ax + firstShift, ay - labelOffset, width, height, blueWash, '#124b78', labelSize);
+    pill(ctx, coords(second), bx + (graph.small ? 12 : 20), by - labelOffset, width, height, blueWash, '#124b78', labelSize);
   }
 
   function drawSwimmer(ctx, x, y, color, motion, scale) {
@@ -404,7 +425,7 @@
     const distanceX = value => left + laneWidth * value / 800;
     const motion = step === 2 && progress < 1 ? progress : 0;
     const swimmers = [
-      { name: 'Cam', rate: 52.2, distance: 783, color: violet, background: violetWash, limit: '#4526a4' },
+      { name: 'Cam', rate: 52.2, distance: 783, color: blue, background: blueWash, limit: '#124b78' },
       { name: 'Brittney', rate: 51.8, distance: 777, color: teal, background: tealWash, limit: '#055d52' }
     ];
 
@@ -413,7 +434,7 @@
       const swimmerY = laneTop + laneHeight * .68;
       const current = Math.round(swimmer.distance * complete);
       roundedRect(ctx, left - 7, laneTop, laneWidth + 14, laneHeight, 14, swimmer.background);
-      line(ctx, left, swimmerY, right, swimmerY, '#b3b7d1', 1.3, [4, 5]);
+      line(ctx, left, swimmerY, right, swimmerY, '#b0c9d4', 1.3, [4, 5]);
       if (complete > 0) line(ctx, left, swimmerY, distanceX(current), swimmerY, swimmer.color, 2.9);
       const labelHeight = laneTop + (small ? 14 : 17);
       write(ctx, swimmer.name, left + 6, labelHeight, { align: 'left', size: small ? 12 : 15, color: swimmer.limit, weight: 700 });
@@ -453,9 +474,9 @@
     }
     if (step >= 2) {
       const trace = step === 2 ? Math.max(progress, .02) : 1;
-      curve(ctx, graph, value => value * 78, 0, 3.2 * trace, violet, 2.9, [6, 4]);
-      if (trace >= .63) marker(ctx, graph, [2, 156], violet, 4);
-      pill(ctx, 'A  78 rot/s', graph.left + (graph.small ? 48 : 55), 49, width, height, violetWash, '#4326a1', size);
+      curve(ctx, graph, value => value * 78, 0, 3.2 * trace, blue, 2.9, [6, 4]);
+      if (trace >= .63) marker(ctx, graph, [2, 156], blue, 4);
+      pill(ctx, 'A  78 rot/s', graph.left + (graph.small ? 48 : 55), 49, width, height, blueWash, '#124b78', size);
       pill(ctx, 'B  75 rot/s', graph.left + (graph.small ? 48 : 55), 73, width, height, tealWash, '#055d52', size);
     }
     marker(ctx, graph, [2, 150], teal, 4.8);
@@ -469,8 +490,8 @@
       xTicks: [0, 1, 2, 3, 4, 5], yTicks: [0, 4, 8, 12, 16, 20],
       yTitle: 'Total', xTitle: 'Number of steps'
     });
-    curve(ctx, graph, value => 3 * value + extra, 0, 5.5, violet);
-    for (let value = 0; value <= 5; value += 1) marker(ctx, graph, [value, 3 * value + extra], violet, 3.6);
+    curve(ctx, graph, value => 3 * value + extra, 0, 5.5, blue);
+    for (let value = 0; value <= 5; value += 1) marker(ctx, graph, [value, 3 * value + extra], blue, 3.6);
     const point = [count, 3 * count + extra];
     marker(ctx, graph, point, teal, 6.4);
     pill(ctx, `(${point[0]}, ${point[1]})`, graph.x(count) + (graph.small ? 18 : 27), graph.y(point[1]) - 19, width, height, tealWash, '#055d52', graph.small ? 11 : 14);
@@ -485,8 +506,8 @@
       xTicks: [0, 1, 2, 3, 4, 5], yTicks: [0, 5, 10, 15, 20, 25, 30],
       yTitle: 'Tiles in square', xTitle: 'Tiles per side'
     });
-    curve(ctx, graph, value => value * value, 0, Math.sqrt(30), violet, 2.75);
-    for (let value = 0; value <= 5; value += 1) marker(ctx, graph, [value, value * value], violet, 4);
+    curve(ctx, graph, value => value * value, 0, Math.sqrt(30), blue, 2.75);
+    for (let value = 0; value <= 5; value += 1) marker(ctx, graph, [value, value * value], blue, 4);
     marker(ctx, graph, [count, count * count], teal, 6.3);
     pill(ctx, `(${count}, ${count * count})`, graph.x(count) + (graph.small ? 15 : 24), graph.y(count * count) - 17, graphWidth, height, tealWash, '#055d52', graph.small ? 11 : 13);
     if (!withTiles) return;
@@ -501,21 +522,10 @@
       for (let col = 0; col < 5; col += 1) {
         const selected = row < count && col < count;
         const edge = row === count - 1 || col === count - 1;
-        roundedRect(ctx, left + col * unit, top + row * unit, size, size, Math.min(5, size / 4), selected ? (edge ? yellow : violet) : '#edf0f7');
+        roundedRect(ctx, left + col * unit, top + row * unit, size, size, Math.min(5, size / 4), selected ? (edge ? yellow : blue) : '#e4eef2');
       }
     }
     write(ctx, `${count} × ${count} = ${count * count}`, graphWidth + area / 2, top + square + 19, { size: 15, color: orange, weight: 700 });
-  }
-
-  function drawQuizGraph(ctx, width, height, curved) {
-    const graph = plot(ctx, width, height, {
-      xMax: 4.2, yMax: curved ? 17 : 8.5,
-      xTicks: [0, 1, 2, 3, 4], yTicks: curved ? [0, 4, 8, 12, 16] : [0, 2, 4, 6, 8],
-      compact: true
-    });
-    const relationship = curved ? (value => value ** 2) : (value => 2 * value);
-    curve(ctx, graph, relationship, 0, curved ? Math.sqrt(17) : 4.2, violet, 2.2);
-    for (let value = 0; value <= 4; value += 1) marker(ctx, graph, [value, relationship(value)], violet, 2.4);
   }
 
   const drawings = {
@@ -524,9 +534,7 @@
     swim: (ctx, width, height, state, step, progress) => drawSwim(ctx, width, height, step, progress),
     toothbrush: (ctx, width, height, state, step, progress) => drawToothbrush(ctx, width, height, step, progress),
     linear: (ctx, width, height, state) => drawLinear(ctx, width, height, state),
-    nonlinear: (ctx, width, height, state) => drawNonlinear(ctx, width, height, state),
-    'quiz-line': (ctx, width, height) => drawQuizGraph(ctx, width, height, false),
-    'quiz-curve': (ctx, width, height) => drawQuizGraph(ctx, width, height, true)
+    nonlinear: (ctx, width, height, state) => drawNonlinear(ctx, width, height, state)
   };
 
   window.drawLessonGraphic = (canvas, scene, state = {}) => {
@@ -549,6 +557,139 @@
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
     draw(ctx, width, height, state, Number(state.step) || 0, clamp(Number(state.progress ?? 1), 0, 1));
+  };
+})();
+
+(() => {
+  'use strict';
+
+  const colors = {
+    ink: '#10273e',
+    blue: '#1767ab',
+    teal: '#077c6b',
+    axis: '#7b8a93',
+    grid: '#e6e2d9',
+    white: '#ffffff'
+  };
+  const fontFamily = 'system-ui, -apple-system, "Segoe UI", sans-serif';
+  const format = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 });
+
+  function selectTicks(ticks, project, minSpacing) {
+    if (ticks.length < 2) return ticks;
+    const first = ticks[0];
+    const last = ticks.at(-1);
+    const lastPosition = project(last);
+    const selected = [first];
+    let previous = project(first);
+    for (const tick of ticks.slice(1, -1)) {
+      const position = project(tick);
+      if (Math.abs(position - previous) >= minSpacing && Math.abs(lastPosition - position) >= minSpacing) {
+        selected.push(tick);
+        previous = position;
+      }
+    }
+    if (Math.abs(lastPosition - previous) >= minSpacing) selected.push(last);
+    return selected;
+  }
+
+  function line(ctx, x1, y1, x2, y2, color, width) {
+    ctx.beginPath();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.stroke();
+  }
+
+  function range(values) {
+    const min = Math.min(...values);
+    const max = Math.max(...values);
+    return [min, max === min ? min + 1 : max];
+  }
+
+  function write(ctx, label, x, y, alignment) {
+    ctx.fillStyle = colors.ink;
+    ctx.textAlign = alignment;
+    ctx.textBaseline = 'middle';
+    ctx.fillText(label, x, y);
+  }
+
+  function drawGraph(ctx, width, height, scenario) {
+    const points = scenario.points.filter(([x, y]) => Number.isFinite(x) && Number.isFinite(y));
+    if (!points.length) return;
+    const xTicks = [...new Set(scenario.xTicks)].filter(Number.isFinite).sort((a, b) => a - b);
+    const yTicks = [...new Set(scenario.yTicks)].filter(Number.isFinite).sort((a, b) => a - b);
+    const [xMin, xMax] = range([...xTicks, ...points.map(([x]) => x)]);
+    const [yMin, yMax] = range([...yTicks, ...points.map(([, y]) => y)]);
+    const nominal = height < 48 ? 9 : height < 75 ? 10 : 11;
+    const showUnits = height >= 71 && width >= 220;
+    ctx.font = `600 ${nominal}px ${fontFamily}`;
+    const leftWidth = Math.max(12, ...yTicks.map(value => ctx.measureText(format.format(value)).width));
+    const endWidth = Math.max(8, ctx.measureText(format.format(xTicks.at(-1) ?? xMax)).width / 2);
+    const left = Math.ceil(leftWidth) + 7;
+    const right = width - Math.ceil(endWidth) - 3;
+    const top = showUnits && scenario.yLabel ? 18 : Math.max(5, Math.ceil(nominal / 2));
+    const bottom = height - (showUnits && scenario.xLabel ? 31 : nominal + 5);
+    if (right - left < 20 || bottom - top < 8) return;
+    const x = value => left + (value - xMin) * (right - left) / (xMax - xMin);
+    const y = value => bottom - (value - yMin) * (bottom - top) / (yMax - yMin);
+
+    for (const value of xTicks) line(ctx, x(value), top, x(value), bottom, colors.grid, .8);
+    for (const value of yTicks) line(ctx, left, y(value), right, y(value), colors.grid, .8);
+    line(ctx, left, top, left, bottom, colors.axis, 1.08);
+    line(ctx, left, bottom, right, bottom, colors.axis, 1.08);
+
+    for (const value of selectTicks(xTicks, x, Math.max(24, 2 * endWidth + 5))) {
+      write(ctx, format.format(value), x(value), bottom + nominal / 2 + 3, 'center');
+    }
+    for (const value of selectTicks(yTicks, y, nominal + 3)) {
+      write(ctx, format.format(value), left - 5, y(value), 'right');
+    }
+    if (showUnits) {
+      ctx.font = `700 ${nominal}px ${fontFamily}`;
+      if (scenario.yLabel) write(ctx, scenario.yLabel, left, 8, 'left');
+      if (scenario.xLabel) write(ctx, scenario.xLabel, (left + right) / 2, height - 6, 'center');
+    }
+
+    if (!scenario.discrete && points.length > 1) {
+      const orderedPoints = points.slice().sort(([a], [b]) => a - b);
+      ctx.beginPath();
+      ctx.strokeStyle = colors.blue;
+      ctx.lineWidth = height < 45 ? 1.8 : 2.4;
+      for (const [index, [px, py]] of orderedPoints.entries()) {
+        if (index === 0) ctx.moveTo(x(px), y(py));
+        else ctx.lineTo(x(px), y(py));
+      }
+      ctx.stroke();
+    }
+    const radius = height < 45 ? 1.8 : 2.45;
+    const markedPoints = scenario.discrete || points.length <= 10 ? points : points.filter(([px]) => xTicks.includes(px));
+    for (const [px, py] of markedPoints) {
+      ctx.beginPath();
+      ctx.arc(x(px), y(py), radius, 0, 2 * Math.PI);
+      ctx.fillStyle = colors.teal;
+      ctx.fill();
+      ctx.strokeStyle = colors.white;
+      ctx.lineWidth = .75;
+      ctx.stroke();
+    }
+  }
+
+  window.drawScenarioGraph = (canvas, scenario) => {
+    const { width, height } = canvas.getBoundingClientRect();
+    if (width < 45 || height < 25) return;
+    const density = Math.min(window.devicePixelRatio || 1, 2.5);
+    const pixelsWide = Math.round(width * density);
+    const pixelsHigh = Math.round(height * density);
+    if (canvas.width !== pixelsWide) canvas.width = pixelsWide;
+    if (canvas.height !== pixelsHigh) canvas.height = pixelsHigh;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    ctx.setTransform(pixelsWide / width, 0, 0, pixelsHigh / height, 0, 0);
+    ctx.clearRect(0, 0, width, height);
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    drawGraph(ctx, width, height, scenario);
   };
 })();
 
@@ -578,6 +719,7 @@ const lessons = [
     ], actions: ['Show the days', 'Show the dollars', 'Interpret the slope'],
     captions: ['Read two points | Day 3 at $500 · Day 6 at $1,000', 'Run | 6 − 3 = 3 days', 'Rise | $1,000 − $500 = $500', 'Rate | $500 ÷ 3 days']
   },
+  { id: 'equation', tab: 'Find m', source: 'Classwork 8', title: 'Find m and write y = mx' },
   {
     id: 'swim', tab: 'Compare rates', source: 'Classwork 8', title: 'Who swims faster?', figure: 'Distance after 15 minutes',
     lead: 'Cam recorded his swims in a table. Brittney swims 51.8 meters per minute. Compare them over the same time.',
@@ -611,13 +753,73 @@ const lessons = [
   },
   { id: 'quiz', tab: 'Guess & reveal' }
 ];
+const equationExamples = [
+  {
+    name: 'Worksheet example', title: 'Classwork 8 table', xName: 'input', yName: 'output',
+    x: [0, 4, 8, 12], y: [0, 3, 6, 9],
+    lead: 'Each column gives an input x and its output y. Find the number that multiplies x to give y.',
+    steps: [
+      ['Choose one pair', 'Use x = 4 and y = 3 from the same column. Choose a column with x different from 0.'],
+      ['m = 3 ÷ 4 = 3/4', 'Divide y by x. The output is 3/4 of the input.'],
+      ['Check that the ratio stays the same', '6 ÷ 8 and 9 ÷ 12 also equal 3/4. The table also has (0, 0).'],
+      ['y = (3/4)x', 'Replace m with 3/4. For example, when x = 16, y = (3/4) × 16 = 12.']
+    ],
+    work: [
+      ['y = m × x', 'm is the multiplier from x to y.'],
+      ['m = y ÷ x = 3 ÷ 4 = 3/4', 'Use the numbers in the highlighted column.'],
+      ['3/4 = 6/8 = 9/12', 'All three nonzero-input columns give the same m.'],
+      ['y = (3/4)x', 'Check a pair: when x = 12, (3/4) × 12 = 9.']
+    ]
+  },
+  {
+    name: 'Robot example', title: 'Robot test track', xName: 'time (min)', yName: 'distance (m)',
+    x: [0, 2, 4, 6], y: [0, 10, 20, 30],
+    lead: 'A robot rolls along a test track. The table shows how far it has traveled at several times.',
+    steps: [
+      ['Choose one pair', 'Use x = 2 minutes and y = 10 meters from the same column.'],
+      ['m = 10 ÷ 2 = 5 m/min', 'Divide the distance by the time. The robot travels 5 meters per minute.'],
+      ['Check that the ratio stays the same', '20 ÷ 4 and 30 ÷ 6 also equal 5. After 0 minutes the robot has traveled 0 meters.'],
+      ['y = 5x', 'Replace m with 5. At 8 minutes, the robot has traveled 5 × 8 = 40 meters.']
+    ],
+    work: [
+      ['y = m × x', 'The multiplier m is the speed in meters per minute.'],
+      ['m = y ÷ x = 10 ÷ 2 = 5', 'Use the distance and time in the highlighted column.'],
+      ['10/2 = 20/4 = 30/6 = 5', 'The rate is 5 meters per minute in every nonzero-input column.'],
+      ['y = 5x', 'Check a pair: at 6 minutes, the robot has traveled 5 × 6 = 30 meters.']
+    ]
+  }
+];
 const questions = [
-  { title: 'Museum tickets', type: 'quiz-line', alt: 'Graph through (0, 0), (1, 2), (2, 4), (3, 6), and (4, 8).', linear: true, reason: 'Equal steps in x add 2 to y.' },
-  { title: 'Game points', table: [1, 2, 4, 8], linear: false, reason: 'The changes are +1, +2, then +4.' },
-  { title: 'Arcade card', clue: 'A card costs $5 up front. Each game adds $2 to the total.', linear: true, reason: 'The total increases by $2 per game.' },
-  { title: 'Square garden', type: 'quiz-curve', alt: 'Graph through (0, 0), (1, 1), (2, 4), (3, 9), and (4, 16).', linear: false, reason: 'Equal side-length steps add different areas.' },
-  { title: 'Water tank', table: [10, 7, 4, 1], linear: true, reason: 'The tank loses 3 units each step.' },
-  { title: 'Share $24', clue: 'Split $24 equally. Compare each share with the number of people.', linear: false, reason: 'The share is 24 ÷ group size, so the rate changes.' }
+  {
+    title: 'Arcade night', clue: 'The arcade charges $5 for a card and $2 for every game. How does the total cost change as you play more games?',
+    linear: true, reason: 'Every game adds $2.', xLabel: 'Games played', yLabel: 'Total cost ($)',
+    xTicks: [0, 1, 2, 3, 4, 5], yTicks: [0, 5, 10, 15], points: [[0, 5], [1, 7], [2, 9], [3, 11], [4, 13], [5, 15]], discrete: true
+  },
+  {
+    title: 'Robot sprint', clue: 'After 1 second a robot has traveled 2 meters. Its total distance doubles each second for the next four seconds.',
+    linear: false, reason: 'The distance added each second grows.', xLabel: 'Elapsed time (s)', yLabel: 'Distance traveled (m)',
+    xTicks: [1, 2, 3, 4, 5], yTicks: [0, 8, 16, 24, 32], points: [[1, 2], [2, 4], [3, 8], [4, 16], [5, 32]], discrete: true
+  },
+  {
+    title: 'Drone battery', clue: 'A drone starts at 100% battery and drains 8 percentage points each minute. Compare minutes flown with battery remaining.',
+    linear: true, reason: 'The battery loses 8 percentage points each minute.', xLabel: 'Flight time (min)', yLabel: 'Battery charge (%)',
+    xTicks: [0, 1, 2, 3, 4, 5], yTicks: [50, 60, 70, 80, 90, 100], points: [[0, 100], [1, 92], [2, 84], [3, 76], [4, 68], [5, 60]]
+  },
+  {
+    title: 'Glow-tile dance floor', clue: 'A dance floor is a square made of glow tiles. Compare the number of tiles along one side with the total number of tiles.',
+    linear: false, reason: 'The side length is squared.', xLabel: 'Tiles per side', yLabel: 'Total tiles',
+    xTicks: [0, 1, 2, 3, 4, 5], yTicks: [0, 5, 10, 15, 20, 25], points: [[0, 0], [1, 1], [2, 4], [3, 9], [4, 16], [5, 25]], discrete: true
+  },
+  {
+    title: 'Target challenge', clue: 'An esports team earns 4 points for each target it hits. Compare targets hit with the team’s score.',
+    linear: true, reason: 'Each target adds exactly 4 points.', xLabel: 'Targets hit', yLabel: 'Team score',
+    xTicks: [0, 1, 2, 3, 4, 5], yTicks: [0, 4, 8, 12, 16, 20], points: [[0, 0], [1, 4], [2, 8], [3, 12], [4, 16], [5, 20]], discrete: true
+  },
+  {
+    title: 'Pizza after the game', clue: 'Players split a $48 pizza bill equally. Compare the number of players with what each person pays.',
+    linear: false, reason: 'The share is $48 divided by the number of players.', xLabel: 'Players sharing', yLabel: 'Cost per player ($)',
+    xTicks: [1, 2, 3, 4, 5, 6], yTicks: [0, 12, 24, 36, 48], points: [[1, 48], [2, 24], [3, 16], [4, 12], [5, 9.6], [6, 8]], discrete: true
+  }
 ];
 
 const content = document.querySelector('#content');
@@ -629,7 +831,7 @@ const progress = document.querySelector('#progress');
 const pageCount = document.querySelector('#page-count');
 const fullscreen = document.querySelector('#fullscreen');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-const state = lessons.map(lesson => ({ step: 0, progress: 1, mode: 'origin', count: lesson.id === 'nonlinear' ? 1 : 0 }));
+const state = lessons.map(lesson => ({ step: 0, progress: 1, mode: 'origin', count: lesson.id === 'nonlinear' ? 1 : 0, example: 0 }));
 const guesses = Array(questions.length).fill(null);
 let revealed = false;
 let current = 0;
@@ -647,12 +849,14 @@ function stopAnimation() {
 }
 function drawCanvases() {
   const model = state[current];
-  content.querySelectorAll('canvas').forEach(canvas => window.drawLessonGraphic(canvas, canvas.dataset.scene, model));
+  content.querySelectorAll('canvas[data-scene]').forEach(canvas => window.drawLessonGraphic(canvas, canvas.dataset.scene, model));
+  content.querySelectorAll('canvas[data-scenario]').forEach(canvas => window.drawScenarioGraph(canvas, questions[Number(canvas.dataset.scenario)]));
 }
 function watchCanvases() {
   if (!('ResizeObserver' in window)) return;
+  observer?.disconnect();
   observer = new ResizeObserver(drawCanvases);
-  content.querySelectorAll('.graphic, .clue').forEach(element => observer.observe(element));
+  content.querySelectorAll('.graphic, .quiz-plot').forEach(element => observer.observe(element));
 }
 function animate(duration) {
   const model = state[current];
@@ -679,6 +883,35 @@ function animate(duration) {
 function counter(id) {
   const unit = id === 'linear' ? 'packs' : 'side length';
   return `<div class="counter" aria-label="Change ${unit}"><button type="button" class="button" data-counter="-1" aria-label="Decrease ${unit}">−</button><output id="count-value"></output><button type="button" class="button" data-counter="1" aria-label="Increase ${unit}">+</button></div>`;
+}
+function renderEquation(lesson) {
+  content.innerHTML = `<section class="lesson" aria-labelledby="heading"><div class="brief">
+    <p class="tag">${lesson.source}</p><h1 id="heading" tabindex="-1">${lesson.title}</h1><p class="lead" id="example-lead"></p>
+    <div class="feedback" id="feedback" aria-live="polite" aria-atomic="true"><h2 id="stage-title"></h2><p id="stage-note"></p></div>
+    <div class="controls"><button type="button" class="button primary" data-action="equation-step"></button></div>
+    </div><section class="panel equation-panel" aria-labelledby="equation-table-title">
+    <div class="example-switch controls" role="group" aria-label="Worked examples">${equationExamples.map((example, index) => `<button type="button" class="button ghost" data-example="${index}">${example.name}</button>`).join('')}</div>
+    <h2 id="equation-table-title"></h2><table class="xy-table" aria-labelledby="equation-table-title"></table>
+    <div class="ratio-strip"><strong id="equation-work"></strong><span id="equation-detail"></span></div>
+    </section></section>`;
+  updateEquation();
+}
+function updateEquation() {
+  const model = state[current];
+  const example = equationExamples[model.example];
+  const step = model.step;
+  const last = step === example.steps.length - 1;
+  const styleFor = index => step >= 2 ? 'checked-pair' : (index === 1 ? 'active-pair' : '');
+  content.querySelector('#example-lead').textContent = example.lead;
+  content.querySelector('#equation-table-title').textContent = example.title;
+  content.querySelector('.xy-table').innerHTML = `<tbody>${[['x', example.xName, example.x], ['y', example.yName, example.y]].map(([variable, unit, values]) => `<tr><th scope="row">${variable}<span>${unit}</span></th>${values.map((value, i) => `<td class="${styleFor(i)}">${value}</td>`).join('')}</tr>`).join('')}</tbody>`;
+  content.querySelector('#stage-title').textContent = example.steps[step][0];
+  content.querySelector('#stage-note').textContent = example.steps[step][1];
+  content.querySelector('#equation-work').textContent = example.work[step][0];
+  content.querySelector('#equation-detail').textContent = example.work[step][1];
+  content.querySelector('[data-action="equation-step"]').textContent = ['Divide y by x', 'Check the other pairs', 'Write the equation', 'Start the example again'][step];
+  content.querySelector('#feedback').classList.toggle('final', last);
+  content.querySelectorAll('[data-example]').forEach(button => button.setAttribute('aria-pressed', String(Number(button.dataset.example) === model.example)));
 }
 function renderLesson(lesson) {
   const manipulation = lesson.id === 'linear' || lesson.id === 'nonlinear';
@@ -734,39 +967,29 @@ function updateLesson() {
   content.querySelector('#feedback').classList.toggle('final', final);
 }
 
-function clueFor(question) {
-  if (question.type) return `<canvas data-scene="${question.type}" role="img" aria-label="${question.alt}"></canvas>`;
-  if (question.table) return `<table aria-label="${question.title} data"><tr><th scope="row">x</th><td>0</td><td>1</td><td>2</td><td>3</td></tr><tr><th scope="row">y</th>${question.table.map(value => `<td>${value}</td>`).join('')}</tr></table>`;
-  return `<p>${question.clue}</p>`;
+function quizStatus() {
+  const answered = guesses.filter(value => value !== null).length;
+  const correct = guesses.filter((value, i) => value === questions[i].linear).length;
+  if (revealed) return answered ? `${correct} of ${answered} guesses correct. All six graphs are shown.` : 'All six graphs are shown.';
+  return answered ? `${answered} of 6 guesses made.` : 'Read each situation and make a guess.';
 }
 function renderQuiz() {
-  const answered = guesses.filter(value => value !== null).length;
-  const correct = guesses.filter((value, i) => value === questions[i].linear).length;
-  const status = revealed ? (answered ? `${correct} of ${answered} guesses correct. All six answers are shown.` : 'All six answers are shown.') : `${answered} of 6 guesses made.`;
-  content.innerHTML = `<section class="quiz" aria-labelledby="heading"><div class="quiz-top"><div><h1 id="heading" tabindex="-1">Linear or nonlinear?</h1><p id="quiz-status" aria-live="polite">${status}</p></div><div class="controls"><button class="button primary" type="button" data-action="reveal">Reveal all</button><button class="button ghost" type="button" data-action="reset">Reset guesses</button></div></div>
+  content.innerHTML = `<section class="quiz" data-revealed="${revealed}" aria-labelledby="heading"><div class="quiz-top"><div><h1 id="heading" tabindex="-1">Linear or nonlinear?</h1><p id="quiz-status" aria-live="polite">${quizStatus()}</p></div><div class="controls"><button class="button primary" type="button" data-action="reveal"${revealed ? ' disabled' : ''}>Reveal all graphs</button><button class="button ghost" type="button" data-action="reset">Reset guesses</button></div></div>
   <div class="quiz-cards">${questions.map((question, i) => {
     const mine = guesses[i];
-    const matches = mine === question.linear;
-    return `<article class="quiz-card"><h2>${question.title}</h2><div class="clue">${clueFor(question)}</div>
-    <div class="guesses"${revealed ? ' hidden' : ''}>${[true, false].map(value => `<button class="button guess" type="button" data-guess="${i}" data-linear="${value}" aria-label="${question.title}: ${labelFor(value)}" aria-pressed="${mine === value}">${labelFor(value)}</button>`).join('')}</div>
-    <p class="solution${mine !== null && !matches ? ' incorrect' : ''}"${revealed ? '' : ' hidden'}><strong>${labelFor(question.linear)}.</strong> ${question.reason}</p></article>`;
+    const incorrect = mine !== null && mine !== question.linear;
+    const result = revealed
+      ? `<div class="quiz-plot"><canvas data-scenario="${i}" role="img" aria-label="${question.yLabel} versus ${question.xLabel}. Points ${question.points.map(([x, y]) => `(${x}, ${y})`).join(', ')}."></canvas></div>
+      <p class="solution${incorrect ? ' incorrect' : ''}">${incorrect ? `<span class="sr-only">Your guess was ${labelFor(mine)}. </span>` : ''}<strong>${labelFor(question.linear)}.</strong> ${question.reason}</p>`
+      : `<div class="guesses">${[true, false].map(value => `<button class="button guess" type="button" data-guess="${i}" data-linear="${value}" aria-label="${question.title}: ${labelFor(value)}" aria-pressed="${mine === value}">${labelFor(value)}</button>`).join('')}</div>`;
+    return `<article class="quiz-card"><h2>${question.title}</h2><div class="clue"><p>${question.clue}</p></div>${result}</article>`;
   }).join('')}</div></section>`;
-  content.querySelector('[data-action="reveal"]').disabled = revealed;
 }
-function refreshQuiz() {
-  const button = content.querySelector('[data-action="reveal"]');
-  button.disabled = revealed;
-  content.querySelectorAll('.quiz-card').forEach((card, i) => {
-    const selected = guesses[i];
-    card.querySelector('.guesses').hidden = revealed;
-    card.querySelector('.solution').hidden = !revealed;
-    card.querySelector('.solution').classList.toggle('incorrect', selected !== null && selected !== questions[i].linear);
-    card.querySelectorAll('.guess').forEach(choice => choice.setAttribute('aria-pressed', String(selected === (choice.dataset.linear === 'true'))));
-  });
-  const answered = guesses.filter(value => value !== null).length;
-  const correct = guesses.filter((value, i) => value === questions[i].linear).length;
-  content.querySelector('#quiz-status').textContent = revealed ? (answered ? `${correct} of ${answered} guesses correct. All six answers are shown.` : 'All six answers are shown.') : `${answered} of 6 guesses made.`;
+function refreshQuiz(focusAction) {
+  renderQuiz();
+  watchCanvases();
   drawCanvases();
+  content.querySelector(`[data-action="${focusAction}"]`).focus({ preventScroll: true });
 }
 function show(index, focus = true) {
   if (index < 0 || index >= lessons.length) return;
@@ -774,7 +997,9 @@ function show(index, focus = true) {
   current = index;
   state[current].progress = 1;
   const lesson = lessons[index];
-  if (lesson.id === 'quiz') renderQuiz(); else renderLesson(lesson);
+  if (lesson.id === 'quiz') renderQuiz();
+  else if (lesson.id === 'equation') renderEquation(lesson);
+  else renderLesson(lesson);
   tabs.querySelectorAll('button').forEach((tab, n) => {
     if (n === index) tab.setAttribute('aria-current', 'step'); else tab.removeAttribute('aria-current');
   });
@@ -828,16 +1053,24 @@ content.addEventListener('click', event => {
   const lesson = lessons[current];
   const model = state[current];
   if (button.dataset.guess !== undefined) {
-    guesses[Number(button.dataset.guess)] = button.dataset.linear === 'true';
-    refreshQuiz();
+    const index = Number(button.dataset.guess);
+    guesses[index] = button.dataset.linear === 'true';
+    button.closest('.guesses').querySelectorAll('.guess').forEach(choice => choice.setAttribute('aria-pressed', String(choice === button)));
+    content.querySelector('#quiz-status').textContent = quizStatus();
   } else if (button.dataset.action === 'reveal') {
     revealed = true;
-    refreshQuiz();
-    content.querySelector('[data-action="reset"]').focus({ preventScroll: true });
+    refreshQuiz('reset');
   } else if (button.dataset.action === 'reset') {
     guesses.fill(null);
     revealed = false;
-    refreshQuiz();
+    refreshQuiz('reveal');
+  } else if (button.dataset.example !== undefined) {
+    model.example = Number(button.dataset.example);
+    model.step = 0;
+    updateEquation();
+  } else if (button.dataset.action === 'equation-step') {
+    model.step = (model.step + 1) % equationExamples[model.example].steps.length;
+    updateEquation();
   } else if (button.dataset.counter) {
     const min = lesson.id === 'nonlinear' ? 1 : 0;
     model.count = Math.max(min, Math.min(5, model.count + Number(button.dataset.counter)));
