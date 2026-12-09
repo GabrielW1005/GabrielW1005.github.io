@@ -2,7 +2,8 @@
   'use strict';
 
   const atlas = window.MythicAtlas;
-  const roles = {top:'Male parent', side:'Female parent'};
+  const animalRoles = {top:'Male parent', side:'Female parent'};
+  const plantRoles = {top:'Pollen parent', side:'Seed parent'};
   const loci = [0, 1, 2];
   const el = id => document.getElementById(id);
   const dialog = document.createElement('dialog');
@@ -41,9 +42,7 @@
     </div>`;
   document.body.append(dialog);
 
-  for (const [key, animal] of Object.entries(atlas.species)) {
-    el('studio-species').add(new Option(animal.name, key));
-  }
+  atlas.appendSpeciesOptions(el('studio-species'));
 
   let session;
   const gene = (trait, value) => {
@@ -57,8 +56,8 @@
     };
   }
   function changes(draft) {
-    const changed = loci.filter(i => Object.keys(roles).some(axis =>
-      draft[axis][i] !== draft.original[axis][i]));
+    const changed = loci.filter(i =>
+      draft.top[i] !== draft.original.top[i] || draft.side[i] !== draft.original.side[i]);
     return changed.length ? changed : [...draft.indices];
   }
 
@@ -111,8 +110,12 @@
     const draft = session.drafts.get(speciesId);
     const adult = draft[axis];
     const species = atlas.species[speciesId];
+    const plant = species.kind === 'plant';
+    const roles = plant ? plantRoles : animalRoles;
+    el('studio-title').textContent = plant ? 'Customize plants' : 'Customize creatures';
     el('studio-species').value = speciesId;
     for (const button of dialog.querySelectorAll('[data-studio-axis]')) {
+      button.textContent = roles[button.dataset.studioAxis];
       button.setAttribute('aria-pressed', String(button.dataset.studioAxis === axis));
     }
     for (const input of dialog.querySelectorAll('[data-studio-locus]')) {

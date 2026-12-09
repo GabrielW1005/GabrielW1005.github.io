@@ -409,6 +409,21 @@
   }
 
   const render = {drake, jackalope, griffin, phoenix, kelpie, kitsune, owlbear, moonmoth};
+  for (const collection of [window.MythicFlowers, window.MythicPlants]) {
+    if (!collection) continue;
+    Object.assign(species, collection.species);
+    Object.assign(render, collection.drawings);
+  }
+  function appendSpeciesOptions(select) {
+    for (const [kind, label] of [['animal', 'Fantasy animals'], ['plant', 'Fantasy plants & flowers']]) {
+      const group = document.createElement('optgroup');
+      group.label = label;
+      for (const [key, item] of Object.entries(species)) {
+        if ((item.kind || 'animal') === kind) group.append(new Option(item.name, key));
+      }
+      if (group.children.length) select.append(group);
+    }
+  }
   let counter = 0;
   function portrait(speciesId, genotypeCodes, uid = '') {
     if (!Object.hasOwn(species, speciesId)) throw new TypeError('Unknown atlas species.');
@@ -422,5 +437,5 @@
     const id = 'atlas-' + String(uid).replace(/[^A-Za-z0-9_-]/g,'').slice(0,48) + '-' + (++counter) + '-';
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 240" preserveAspectRatio="xMidYMid meet" class="atlas-portrait" role="img" aria-label="${label}"><g stroke="${ink}" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">${render[speciesId](id,expression)}</g></svg>`;
   }
-  window.MythicAtlas = {species, portrait};
+  window.MythicAtlas = {species, portrait, appendSpeciesOptions};
 })();

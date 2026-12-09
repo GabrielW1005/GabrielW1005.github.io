@@ -15,10 +15,10 @@
     <div class="intro-head">
     <div class="intro">
       <h1 id="topic">Dominant and recessive alleles</h1>
-      <p>An <strong>allele</strong> is a version of a gene. Each baby inherits one allele from each parent.</p>
+      <p>An <strong>allele</strong> is a version of a gene. Each offspring inherits one allele from each parent.</p>
     </div>
-    <label class="browse-label" for="browse">Browse all eight creatures
-      <select id="browse"><option value="">Original three animals</option><optgroup id="species-list" label="All eight creatures"></optgroup></select>
+    <label class="browse-label" for="browse">Browse animals, plants &amp; flowers
+      <select id="browse"><option value="">Original three animals</option></select>
     </label>
     </div>
     <table aria-label="Alleles, visible traits, and genotypes for all three fantasy animals">
@@ -57,7 +57,9 @@
   </dialog>
 </div>
 <script src="../creatures.js?v=3"></script>
-<script src="../atlas.js"></script>
+<script src="../flower-atlas.js?v=9"></script>
+<script src="../plant-atlas.js?v=9"></script>
+<script src="../atlas.js?v=9"></script>
 <script>
 (() => {
   'use strict';
@@ -149,7 +151,8 @@
     const sample = codes(trait.letter);
     const title = make('strong', '', 'A hybrid with genotype ' + sample[1]);
     byId('example').replaceChildren(title, ' shows the dominant form (' + trait.dominant + ') and can pass either ',
-      make('b', '', trait.letter.toUpperCase()), ' or ', make('b', '', trait.letter.toLowerCase()), ' to its offspring.');
+      make('b', '', trait.letter.toUpperCase()), ' or ', make('b', '', trait.letter.toLowerCase()),
+      creature.kind === 'plant' ? ' to the embryo in a seed.' : ' to its offspring.');
   }
   function browseOriginal() {
     byId('topic').textContent = 'Dominant and recessive alleles';
@@ -203,9 +206,7 @@
     else browseOriginal();
     updateReturn();
   }
-  for (const [id, creature] of Object.entries(atlas?.species || {})) {
-    byId('species-list').append(new Option(creature.name, id));
-  }
+  atlas?.appendSpeciesOptions(picker);
   picker.parentElement.hidden = !atlas;
   const defaultView = source === 'crosses'
     ? (validSpecies(originSpecies) ? originSpecies : Object.keys(atlas?.species || {})[0])

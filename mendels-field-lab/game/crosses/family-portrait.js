@@ -39,13 +39,15 @@
   function open(data, trigger) {
     if (dialog.open) return;
     const {speciesId, male, female, offspring, indices, row, column} = data;
-    const {name, traits} = window.MythicAtlas.species[speciesId];
+    const {name, traits, kind} = window.MythicAtlas.species[speciesId];
+    const plant = kind === 'plant';
     opener = trigger;
     dialog.querySelector('[data-location]').textContent = name + ' · Row ' + row + ', column ' + column;
     dialog.querySelector('.portrait-parents').replaceChildren(
-      parentFigure(speciesId, male, 'Male parent', traits),
-      parentFigure(speciesId, female, 'Female parent', traits)
+      parentFigure(speciesId, male, plant ? 'Pollen parent' : 'Male parent', traits),
+      parentFigure(speciesId, female, plant ? 'Seed parent' : 'Female parent', traits)
     );
+    dialog.querySelector('.portrait-description h3').textContent = plant ? 'Selected offspring at maturity' : 'Selected offspring';
     dialog.querySelector('.portrait-offspring-art').innerHTML = drawingFor(speciesId, offspring);
     const features = traits.map((trait, i) => {
       const div = document.createElement('div'), dt = document.createElement('dt'), dd = document.createElement('dd');

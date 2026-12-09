@@ -45,8 +45,14 @@
   function render(){
     const g=goal(), appearance=g.pieces.map(p=>p.appearance);
     const conjunction=new Intl.ListFormat('en',{style:'long',type:'conjunction'}).format(appearance);
-    dialog.querySelector('[data-goal]').textContent='Choose parents that give each offspring a '+chance(g.prob)+' chance of showing '+conjunction+'.';
-    dialog.querySelector('[data-parents]').textContent='Your cross is '+genes(active.top)+' × '+genes(active.side)+'.';
+    const plant=window.MythicAtlas.species[active.speciesId].kind==='plant';
+    dialog.querySelector('h2').textContent=plant?'Plant cross goal':'Breeding goal';
+    dialog.querySelector('[data-goal]').textContent=plant
+      ? 'Choose parents so each seed has a '+chance(g.prob)+' chance of growing into a plant with '+conjunction+'.'
+      : 'Choose parents that give each offspring a '+chance(g.prob)+' chance of showing '+conjunction+'.';
+    dialog.querySelector('[data-parents]').textContent=plant
+      ? 'Pollen parent '+genes(active.top)+' × seed parent '+genes(active.side)+'.'
+      : 'Your cross is '+genes(active.top)+' × '+genes(active.side)+'.';
     dialog.querySelector('[data-feedback]').textContent='';
     dialog.querySelector('details').open=false;
     dialog.querySelector('[data-hint]').textContent=g.pieces.map(p=>'Aim for '+p.individual*100+'% '+p.appearance+'.').join(' ')+(g.pieces.length>1?' Multiply these independent probabilities to get the combined chance.':' Check how many boxes show that trait.');

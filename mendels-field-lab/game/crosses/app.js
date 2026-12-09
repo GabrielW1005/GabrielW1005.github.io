@@ -43,9 +43,21 @@
   const form=(i,g)=>g===2?trait(i).recessive:trait(i).dominant;
   const percent=p=>Number((p*100).toFixed(3))+'%';
   const amount=n=>Number(n.toFixed(2))+'';
-  const subject=(p,axis)=>p.number?'Adult #'+p.number:axis==='top'?'Founder A':'Founder B';
+  const isPlant=()=>model().kind==='plant';
+  const memberName=()=>isPlant()?'Plant':'Adult';
+  const membersName=()=>isPlant()?'plants':'adults';
+  const batchName=()=>isPlant()?'Seed batch':'Litter';
+  const batchPlural=()=>isPlant()?'seed batches':'litters';
+  const subject=(p,axis)=>p.number?memberName()+' #'+p.number:axis==='top'?'Founder A':'Founder B';
   const cloneParent=p=>({...p,g:[...p.g]});
-  const roleName=axis=>axis==='top'?'Male':'Female';
+  function roleName(axis){
+    if(isPlant())return axis==='top'?'Pollen':'Seed';
+    return axis==='top'?'Male':'Female';
+  }
+  function parentLabel(axis){
+    if(isPlant())return roleName(axis)+' parent';
+    return axis==='top'?'Top parent':'Left parent';
+  }
   function nextAdultNumber(){
     const lastLitter=state.records.at(-1), lastSquare=state.squareAdults.at(-1);
     return Math.max(lastLitter?.adults.at(-1)?.number||0,lastSquare?.number||0)+1;
@@ -54,7 +66,7 @@
   const record=()=>state.records.find(r=>r.id===state.record)||state.records.at(-1);
   const selectedAdult=r=>r.adults.find(a=>a.number===state.adult)||r.adults[0];
   const portrait=g=>atlas.portrait(id,g,'cross-'+(++serial));
-  const recName=r=>'G'+r.generation+' · Litter '+r.id+' · '+r.adults.length+' adults';
+  const recName=r=>'G'+r.generation+' · '+batchName()+' '+r.id+' · '+r.adults.length+' '+membersName();
   const geneText=(indices,genotypes)=>indices.map((i,j)=>genotype(i,genotypes[j])).join(' ');
   const gameteText=(indices,gamete)=>indices.map((i,j)=>allele(i,gamete[j])).join('');
   const pictureKey=g=>g.map(n=>Number(n===2)).join('');
@@ -68,7 +80,7 @@
     state.view=view;statsPage=0;expandedSquare=view==='cross'&&shortLandscape.matches;
   }
   function recordMenu(){
-    return '<label class="record-select">Litter <select id="record-select">'+state.records.map(r=>'<option value="'+r.id+'" '+(r===record()?'selected':'')+'>'+recName(r)+'</option>').join('')+'</select></label>';
+    return '<label class="record-select">'+batchName()+' <select id="record-select">'+state.records.map(r=>'<option value="'+r.id+'" '+(r===record()?'selected':'')+'>'+recName(r)+'</option>').join('')+'</select></label>';
   }
   function adultText(g){
     return '<div class="adult-traits">'+all.map(i=>'<div><b>'+genotype(i,g[i])+'</b><span>'+clean(trait(i).name)+' · '+clean(form(i,g[i]))+'</span></div>').join('')+'</div>';
@@ -76,7 +88,7 @@
   function profile(axis){
     const p=state[axis],role=roleName(axis)+' parent · '+(axis==='top'?'top':'left');
     return '<div class="adult-card '+axis+'"><div class="adult-art" aria-hidden="true">'+portrait(p.g)+'</div><div class="adult-info"><span class="role-label">'+role+'</span><strong>'+subject(p,axis)+'</strong>'+
-      (availableSources(axis).length?button('Choose adult','pick',axis,'text-btn','aria-label="Choose an adult for the '+roleName(axis).toLowerCase()+' parent"'):'')+'</div></div>';
+      (availableSources(axis).length?button('Choose '+memberName().toLowerCase(),'pick',axis,'text-btn','aria-label="Choose '+(isPlant()?'a plant':'an adult')+' for the '+roleName(axis).toLowerCase()+' parent"'):'')+'</div></div>';
   }
   function traitChooser(){
     return '<div class="trait-block"><span class="trait-label">Track 1–3 traits</span><div class="trait-toggles">'+all.map(i=>{
@@ -85,8 +97,8 @@
     }).join('')+'</div></div>';
   }
   function parentSettings(){
-    const select=(axis,i)=>'<select id="'+axis+'-'+i+'" class="'+axis+'" data-axis="'+axis+'" data-locus="'+i+'" aria-label="'+(axis==='top'?'Top':'Left')+' parent '+clean(trait(i).name)+' genotype">'+all.map(g=>'<option value="'+g+'" '+(state[axis].g[i]===g?'selected':'')+'>'+genotype(i,g)+'</option>').join('')+'</select>';
-    return '<div class="settings"><div class="gene-row head"><span>Genotype</span><span>Top parent</span><span>Left parent</span></div>'+state.indices.map(i=>
+    const select=(axis,i)=>'<select id="'+axis+'-'+i+'" class="'+axis+'" data-axis="'+axis+'" data-locus="'+i+'" aria-label="'+parentLabel(axis)+' '+clean(trait(i).name)+' genotype">'+all.map(g=>'<option value="'+g+'" '+(state[axis].g[i]===g?'selected':'')+'>'+genotype(i,g)+'</option>').join('')+'</select>';
+    return '<div class="settings"><div class="gene-row head"><span>Genotype</span><span>'+parentLabel('top')+'</span><span>'+parentLabel('side')+'</span></div>'+state.indices.map(i=>
       '<div class="gene-row"><span class="locus">'+clean(trait(i).name)+'</span>'+select('top',i)+select('side',i)+'</div>').join('')+'</div>';
   }
   function traitKey(){
@@ -118,7 +130,7 @@
       '<div class="tree-lines tree-connector" aria-hidden="true"><span></span></div>'+
       '<div class="tree-child square-offspring" data-genotype="'+genotype.join(',')+'">'+
       '<button type="button" class="offspring-art" data-enlarge-family data-action="enlarge-family" aria-label="Enlarge selected offspring and family tree">'+portrait(genotype)+'<span class="tree-enlarge-cue">Enlarge</span></button>'+
-      '<div class="offspring-info"><div class="offspring-heading"><strong class="offspring-label">Selected offspring</strong>'+
+      '<div class="offspring-info"><div class="offspring-heading"><strong class="offspring-label">'+(isPlant()?'Selected offspring plant':'Selected offspring')+'</strong>'+
       '<span class="square-location">Row '+(q.row+1)+' · Column '+(q.col+1)+'</span></div>'+
       '<span class="offspring-genes">'+geneText(all,genotype)+'</span><span class="offspring-features">'+traits+'</span>'+
       (state.indices.length<3?'<small class="untracked-note">Other traits are sampled from these parents.</small>':'')+
@@ -134,15 +146,15 @@
     };
     state.squareAdults.push(candidate);
     useParent(axis,candidate);
-    announce('The offspring from row '+(q.row+1)+', column '+(q.col+1)+' is now the '+roleName(axis).toLowerCase()+' parent, adult #'+candidate.number+'. The square now shows the next cross.');
+    announce('The offspring from row '+(q.row+1)+', column '+(q.col+1)+' is now the '+roleName(axis).toLowerCase()+' parent, '+memberName().toLowerCase()+' #'+candidate.number+'. The square now shows the next cross.');
   }
   function crossControls(q){
     const g=nextGeneration(state.top,state.side);
-    const chooseSize='<label class="litter-size">Litter size <select id="litter-size">'+sizes.map(n=>'<option value="'+n+'" '+(n===state.size?'selected':'')+'>'+n+'</option>').join('')+'</select></label>';
+    const chooseSize='<label class="litter-size">'+(isPlant()?'Seeds':'Litter size')+' <select id="litter-size">'+sizes.map(n=>'<option value="'+n+'" '+(n===state.size?'selected':'')+'>'+n+'</option>').join('')+'</select></label>';
     return '<section class="panel cross-panel"><div class="eyebrow">Generation '+g+' · '+clean(model().name)+'</div><div class="section-head"><h1 tabindex="-1">Plan a cross</h1>'+
-      '<div class="panel-actions">'+button('Customize','customize','','button customize-button','aria-label="Customize creatures"')+button('New family','reset-open','','text-btn')+'</div></div>'+traitChooser()+familyTree(q)+
-      '<details id="gene-controls" class="gene-controls" '+(genesOpen?'open':'')+'><summary>Parent genotypes &amp; allele key</summary>'+parentSettings()+traitKey()+'</details>'+
-      '<div class="actions">'+chooseSize+button('Breed litter','breed','','primary')+button('Breeding goal','goal')+'</div></section>';
+      '<div class="panel-actions">'+button('Customize','customize','','button customize-button','aria-label="Customize '+(isPlant()?'plants':'creatures')+'"')+button('New family','reset-open','','text-btn')+'</div></div>'+traitChooser()+familyTree(q)+
+      '<details id="gene-controls" class="gene-controls" '+(genesOpen?'open':'')+'><summary>Parent genotypes &amp; allele key</summary><div class="gene-controls-body">'+parentSettings()+traitKey()+'</div></details>'+
+      '<div class="actions">'+chooseSize+button(isPlant()?'Pollinate':'Breed litter','breed','','primary')+button(isPlant()?'Plant cross goal':'Breeding goal','goal')+'</div></section>';
   }
   function currentSquare(){
     const s=math.square(state.top.g,state.side.g,state.indices),n=s.topGametes.length;
@@ -161,7 +173,7 @@
       if(q.zoom)right='<select id="quadrant" aria-label="Rows and columns to display">'+['Rows 1–4 · cols 1–4','Rows 1–4 · cols 5–8','Rows 5–8 · cols 1–4','Rows 5–8 · cols 5–8'].map((name,i)=>'<option value="'+i+'" '+(q.startRow/2+q.startCol/4===i?'selected':'')+'>'+name+'</option>').join('')+'</select>';
       right+=button(q.zoom?'Full 8×8':'Zoom 4×4','zoom');
     }
-    return '<div class="matrix-tools"><span><span class="axis-top">Top gametes ↓</span> · <span class="axis-side">Left gametes →</span></span><div class="line">'+right+'</div></div>';
+    return '<div class="matrix-tools"><span><span class="axis-top">'+(isPlant()?'Pollen parent':'Top gametes')+' ↓</span> · <span class="axis-side">'+(isPlant()?'Seed parent':'Left gametes')+' →</span></span><div class="line">'+right+'</div></div>';
   }
   function matrix(q){
     const indices=state.indices,{s,n,visible:k,startRow:r0,startCol:c0}=q;
@@ -188,7 +200,7 @@
   function crossPage(){
     const q=currentSquare();
     const expandLabel=shortLandscape.matches?(expandedSquare?'Edit cross':'Show square'):(expandedSquare?'Show parents':'Expand square');
-    return crossControls(q)+'<section class="matrix-panel"><div class="matrix-head"><h2>Punnett square</h2><div class="line">'+button(expandLabel,'expand-square','','button phone-square','aria-expanded="'+expandedSquare+'"')+'<b>'+q.n+' × '+q.n+'</b><button class="button help" type="button" data-square-help="'+state.indices.length+'" aria-label="How to read this square">?</button></div></div>'+
+    return crossControls(q)+'<section class="matrix-panel"><div class="matrix-head"><h2>Punnett square</h2><div class="line">'+button(expandLabel,'expand-square','','button phone-square','aria-expanded="'+expandedSquare+'"')+'<b>'+q.n+' × '+q.n+'</b><button class="button help" type="button" data-square-help="'+state.indices.length+'" data-square-species="'+id+'" data-square-loci="'+state.indices.join(',')+'" aria-label="How to read this square">?</button></div></div>'+
       squareTools(q)+matrix(q)+cellDetail(q)+'</section>';
   }
   function breed(top,side,indices,size){
@@ -198,7 +210,7 @@
     const adults=Array.from({length:size},(_,j)=>({number:first+j,g:math.breed(top.g,side.g),generation}));
     const group={id:(last?.id||0)+1,generation,top:cloneParent(top),side:cloneParent(side),indices:[...indices],adults};
     state.records.push(group);setRecord(group);setView('litter');
-    announce('Litter '+group.id+' has '+size+' adults in generation '+generation+'.');
+    announce(batchName()+' '+group.id+' has '+size+' '+membersName()+' in generation '+generation+'.');
   }
   function gallery(r,a){
     const symbols=new Map();let defs='';
@@ -212,9 +224,9 @@
     const cards=r.adults.map(adult=>{
       const use=symbols.get(pictureKey(adult.g));
       const image='<svg aria-hidden="true" viewBox="'+use.vb+'"><use href="#'+use.symbolId+'" width="100%" height="100%"/></svg>';
-      return button(image+'<strong>#'+adult.number+'</strong>','inspect',adult.number,'gallery-adult','aria-pressed="'+(a.number===adult.number)+'" aria-label="Adult '+adult.number+', '+clean(all.map(i=>form(i,adult.g[i])).join(', '))+'"');
+      return button(image+'<strong>#'+adult.number+'</strong>','inspect',adult.number,'gallery-adult','aria-pressed="'+(a.number===adult.number)+'" aria-label="'+memberName()+' '+adult.number+', '+clean(all.map(i=>form(i,adult.g[i])).join(', '))+'"');
     }).join('');
-    return '<section class="gallery"><div class="gallery-head"><h2>Whole litter</h2>'+recordMenu()+'</div><div class="gallery-grid" style="--cols:'+cols+';--rows:'+rows+'"><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>'+defs+'</defs></svg>'+cards+'</div></section>';
+    return '<section class="gallery"><div class="gallery-head"><h2>'+(isPlant()?'Seed-grown plants':'Whole litter')+'</h2>'+recordMenu()+'</div><div class="gallery-grid" style="--cols:'+cols+';--rows:'+rows+'"><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>'+defs+'</defs></svg>'+cards+'</div></section>';
   }
   function litterPage(){
     const r=record(),a=selectedAdult(r);
@@ -222,7 +234,7 @@
       const other=axis==='top'?state.side:state.top,disabled=other.number===a.number;
       return button('Use as '+roleName(axis).toLowerCase()+' parent','reuse-'+axis,'','button '+axis,disabled?'disabled title="Already selected as the other parent"':'');
     };
-    return gallery(r,a)+'<section class="panel selected-panel">'+title('Adult #'+a.number,'Generation '+r.generation+' · '+model().name)+
+    return gallery(r,a)+'<section class="panel selected-panel">'+title(memberName()+' #'+a.number,'Generation '+r.generation+' · '+model().name)+(isPlant()?'<p class="notes plant-seed-note">Each seed is shown as a mature plant.</p>':'')+
       '<div class="trait-portrait" aria-hidden="true">'+portrait(a.g)+'</div>'+adultText(a.g)+
       '<div class="actions reuse">'+station('top')+station('side')+'</div><div class="actions">'+button('Repeat this cross','repeat')+button('View statistics','view','stats')+'</div></section>';
   }
@@ -239,20 +251,21 @@
       rows+='<tr><th scope="row">'+label+'</th><td class="num">'+amount(n*p)+' · '+percent(p)+'</td><td class="num">'+tally[outcome]+' · '+percent(tally[outcome]/n)+'</td></tr>';
     }
     const pager=pages===1?'':'<div class="table-pager">'+button('Previous','stats-prev','','button',statsPage===0?'disabled':'')+'<span>'+(statsPage*pageSize+1)+'–'+Math.min(k,(statsPage+1)*pageSize)+' of '+k+' combinations</span>'+button('Next','stats-next','','button',statsPage===pages-1?'disabled':'')+'</div>';
-    const pairDescription='<p class="sub"><b>Top</b> '+subject(r.top,'top')+' · '+geneText(idx,idx.map(i=>r.top.g[i]))+'<br><b>Left</b> '+subject(r.side,'side')+' · '+geneText(idx,idx.map(i=>r.side.g[i]))+'</p>';
-    return '<section class="panel stats-intro">'+title('Litter statistics','Generation '+r.generation+' · '+model().name)+recordMenu()+pairDescription+
-      '<div class="trait-portrait" aria-hidden="true">'+portrait(selected.g)+'</div><div class="actions">'+button('See all '+n+' adults','view','litter','primary')+button('Repeat this cross','repeat')+'</div></section>'+
-      '<section class="stats-panel"><div><h2>Expected and observed</h2><p class="notes">Counts and percentages for '+n+' adults. Expected count = probability × '+n+'.</p></div><table class="stats-table"><thead><tr><th scope="col">'+(idx.length===1?'Appearance':'Trait combination')+'</th><th scope="col">Expected</th><th scope="col">Observed</th></tr></thead><tbody>'+rows+'</tbody></table>'+pager+'</section>';
+    const pairDescription='<p class="sub"><b>'+(isPlant()?'Pollen parent':'Top')+'</b> '+subject(r.top,'top')+' · '+geneText(idx,idx.map(i=>r.top.g[i]))+'<br><b>'+(isPlant()?'Seed parent':'Left')+'</b> '+subject(r.side,'side')+' · '+geneText(idx,idx.map(i=>r.side.g[i]))+'</p>';
+    return '<section class="panel stats-intro">'+title(batchName()+' statistics','Generation '+r.generation+' · '+model().name)+recordMenu()+pairDescription+
+      '<div class="trait-portrait" aria-hidden="true">'+portrait(selected.g)+'</div><div class="actions">'+button('See all '+n+' '+membersName(),'view','litter','primary')+button('Repeat this cross','repeat')+'</div></section>'+
+      '<section class="stats-panel"><div><h2>Expected and observed</h2><p class="notes">Counts and percentages for '+n+' '+membersName()+'. Expected count = probability × '+n+'.</p></div><table class="stats-table"><thead><tr><th scope="col">'+(idx.length===1?'Appearance':'Trait combination')+'</th><th scope="col">Expected</th><th scope="col">Observed</th></tr></thead><tbody>'+rows+'</tbody></table>'+pager+'</section>';
   }
   function render(){
     if(state.view!=='cross'&&!state.records.length)state.view='cross';
     $('species').value=id;$('guide').href='../traits/?from=crosses&species='+encodeURIComponent(id);
     $('main').className=state.view+(state.view==='cross'&&expandedSquare?' expanded-square':'');$('main').innerHTML=state.view==='cross'?crossPage():state.view==='litter'?litterPage():statsPageHTML();
-    $('tabs').innerHTML=['cross','litter','stats'].map((v,i)=>button(['Cross','Litter','Statistics'][i],'view',v,'tab'+(state.view===v?' active':''),(state.view===v?'aria-current="page" ':'')+(!state.records.length&&v!=='cross'?'disabled':''))).join('');
+    $('saved-families').hidden=isPlant();
+    $('tabs').innerHTML=['cross','litter','stats'].map((v,i)=>button(['Cross',batchName(),'Statistics'][i],'view',v,'tab'+(state.view===v?' active':''),(state.view===v?'aria-current="page" ':'')+(!state.records.length&&v!=='cross'?'disabled':''))).join('');
   }
   function parentSources(){
     const groups=state.records.map(r=>({key:String(r.id),label:recName(r),adults:r.adults}));
-    if(state.squareAdults.length)groups.push({key:'squares',label:'Adults from selected squares',adults:state.squareAdults});
+    if(state.squareAdults.length)groups.push({key:'squares',label:(isPlant()?'Plants':'Adults')+' from selected squares',adults:state.squareAdults});
     return groups;
   }
   function pickable(recordId,axis){
@@ -273,12 +286,12 @@
     picker.number=chosen.number;
     $('picker-title').textContent='Choose the '+roleName(axis).toLowerCase()+' parent';
     $('picker-body').innerHTML='<label class="dialog-field">Choose from<select id="picker-record">'+availableSources(axis).map(group=>'<option value="'+group.key+'" '+(group.key===String(picker.record)?'selected':'')+'>'+group.label+'</option>').join('')+
-      '</select></label><label class="dialog-field">Adult<select id="picker-adult">'+available.map(a=>'<option value="'+a.number+'" '+(a.number===chosen.number?'selected':'')+'>#'+a.number+' · '+geneText(all,a.g)+'</option>').join('')+
-      '</select></label><div class="picker-art" aria-hidden="true">'+portrait(chosen.g)+'</div>'+adultText(chosen.g)+button('Use adult #'+chosen.number,'pick-apply','','primary');
+      '</select></label><label class="dialog-field">'+memberName()+'<select id="picker-adult">'+available.map(a=>'<option value="'+a.number+'" '+(a.number===chosen.number?'selected':'')+'>#'+a.number+' · '+geneText(all,a.g)+'</option>').join('')+
+      '</select></label><div class="picker-art" aria-hidden="true">'+portrait(chosen.g)+'</div>'+adultText(chosen.g)+button('Use '+memberName().toLowerCase()+' #'+chosen.number,'pick-apply','','primary');
   }
   function useParent(axis,a){
     if(!a||(axis==='top'?state.side:state.top).number===a.number)return;
-    state[axis]=cloneParent(a);state.cell=0;setView('cross');announce('Adult '+a.number+' is the '+roleName(axis).toLowerCase()+' parent.');
+    state[axis]=cloneParent(a);state.cell=0;setView('cross');announce(memberName()+' '+a.number+' is the '+roleName(axis).toLowerCase()+' parent.');
   }
   function changeSpecies(next){
     if(!ids.includes(next))return;id=next;load();
@@ -336,8 +349,8 @@
       const n=state.records.length;
       const squareCount=state.squareAdults.length;
       const items=[];
-      if(n)items.push(n+' recorded '+(n===1?'litter':'litters'));
-      if(squareCount)items.push(squareCount+' saved '+(squareCount===1?'adult':'adults')+' from selected squares');
+      if(n)items.push(n+' recorded '+(n===1?batchName().toLowerCase():batchPlural()));
+      if(squareCount)items.push(squareCount+' saved '+(squareCount===1?memberName().toLowerCase():membersName())+' from selected squares');
       $('reset-description').textContent='Start a new '+model().name+' family? '+(items.length?'This clears '+items.join(' and ')+' for this species on this device.':'This resets your parent and trait selections for this species.');
       $('reset-family').showModal();$('keep-family').focus();return;
     }
@@ -418,7 +431,7 @@
   window.matchMedia('(max-width:720px), (max-height:650px)').addEventListener('change',()=>{if(state)render()});
   shortLandscape.addEventListener('change',()=>{expandedSquare=shortLandscape.matches;if(state?.view==='cross')render()});
   window.addEventListener('storage',e=>{if(e.key===prefix+id||e.key===null)refreshIfChanged()});
-  $('species').innerHTML=ids.map(s=>'<option value="'+clean(s)+'">'+clean(species[s].name)+'</option>').join('');
+  atlas.appendSpeciesOptions($('species'));
   load();
   const count=Number(params.get('count'));
   if([1,2,3].includes(count)){

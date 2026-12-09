@@ -17,7 +17,7 @@ main{display:grid;grid-template-columns:minmax(265px,.76fr) minmax(0,1.18fr);ali
 .links a.free-mode{flex-direction:column;gap:1px;background:var(--paper);color:var(--a);box-shadow:inset 0 0 0 1px currentColor}.links a.free-mode:hover{background:#e7efff;filter:none}
 @media(max-width:460px) and (orientation:portrait){.navbox .links{display:grid;grid-template-columns:1fr 1.2fr .72fr;width:100%;gap:5px}.links a{padding:5px;text-align:center;line-height:1.2}}
 .links a.free-mode small{font-size:clamp(10px,.82vw,14px);font-weight:550;line-height:1.12}@media(max-width:460px) and (orientation:portrait){.navbox .links{grid-template-columns:1fr 1.14fr 1fr}}
-</style>
+.more-activities{display:flex;flex-wrap:wrap;align-items:center;gap:4px 15px}.garden-link{color:#315a43;font-weight:650}</style>
 </head>
 <body>
 <div class="room">
@@ -25,7 +25,7 @@ main{display:grid;grid-template-columns:minmax(265px,.76fr) minmax(0,1.18fr);ali
 <button class="full" id="full"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg><span>Fullscreen</span></button></header>
 <main>
 <section class="intro"><div class="introCopy"><div class="topic">Mendel’s pea plants</div><h1>Punnett square</h1><p class="instruction">Take one letter from the <strong class="a">top</strong> and one from the <strong class="b">left</strong>. Tap any box to trace its pair.</p></div>
-<nav class="navbox" aria-label="Class activities"><div class="links"><a href="./lesson/#square">Teach the square</a><a href="./game/?v=7#square">Play the breeding game</a><a class="free-mode" href="./game/crosses/" title="Choose a species and explore its inherited traits">Free Mode<small>8 creatures · 1–3 traits</small></a></div><a class="minor" href="./lesson/">Full Mendel mini-lesson</a></nav></section>
+<nav class="navbox" aria-label="Class activities"><div class="links"><a href="./lesson/#square">Teach the square</a><a href="./game/?v=7#square">Play the breeding game</a><a class="free-mode" href="./game/crosses/" title="Choose a species and explore its inherited traits">Free Mode<small>14 species · 1–3 traits</small></a></div><div class="more-activities"><a class="minor garden-link" href="./game/crosses/?species=moonbell">Open the flower garden</a><a class="minor" href="./lesson/">Full Mendel mini-lesson</a></div></nav></section>
 <section class="panel" aria-label="Interactive Punnett square">
 <div class="panelhead"><span>Pea flower color</span><span><b class="a">Pp</b> × <b class="b">Pp</b></span></div>
 <div class="boardbody"><div class="board">
