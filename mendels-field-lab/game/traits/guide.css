@@ -93,3 +93,63 @@ tbody td { border-left: 1px solid var(--line); padding: 3px clamp(4px,1.05vw,16p
   .letter { font-size: 20px; } .feature strong { font-size: 13px; } .feature small { font-size: 11px; margin: 0; }
   tbody th span { font-size: 16px; } tbody th small { font-size: 11px; }
 }
+
+/* The comparison stays in view while the selector changes its three rows. */
+.intro-head { display: flex; align-items: center; justify-content: space-between; gap: clamp(12px,2vw,32px); }
+.intro-head .intro { min-width: 0; }
+.browse-label { display: grid; gap: 3px; flex-shrink: 0; color: var(--muted); font-size: clamp(13px,1.1vw,16px); font-weight: 600; }
+.browse-label[hidden] { display: none; }
+.browse-label select {
+  appearance: none;
+  font: inherit;
+  font-size: clamp(15px,1.3vw,19px);
+  font-weight: 600;
+  color: var(--ink);
+  border: 1px solid #989587;
+  border-radius: 7px;
+  padding: 7px 34px 7px 10px;
+  min-height: 40px;
+  max-width: 100%;
+  background: #fffdf7 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23294e73' stroke-width='2'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E") right 10px center/14px no-repeat;
+  cursor: pointer;
+}
+.zoom { display: inline-flex; align-items: center; gap: 6px; background: transparent; border: 0; padding: 4px 2px; color: var(--dom); font: 600 clamp(13px,1.05vw,16px)/1.25 'Trebuchet MS',Arial,sans-serif; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; min-height: 32px; }
+.zoom::before { content: ''; width: 14px; height: 14px; background: center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23294e73' stroke-width='1.85' stroke-linecap='round'%3E%3Ccircle cx='8' cy='8' r='5.25'/%3E%3Cpath d='m12.2 12.2 4.8 4.8M5.5 8h5M8 5.5v5'/%3E%3C/svg%3E"); }
+.phenotype::first-letter { text-transform: uppercase; }
+dialog { width: min(850px,93vw); max-height: 94dvh; margin: auto; padding: clamp(14px,2.5vw,30px); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 15px 75px #14243155; color: var(--ink); background: #faf7ef; }
+dialog::backdrop { background: #11253db3; }
+.closeup-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 13px; }
+.closeup-top h2 { font: 600 clamp(24px,3.4vw,40px)/1.1 Georgia,serif; margin: 3px 0 0; }
+.closeup-species { color: var(--muted); font-size: 15px; margin: 0; }
+#close-portrait { min-height: 40px; border: 1px solid var(--line); border-radius: 6px; padding: 5px 13px; color: var(--ink); background: white; font: inherit; cursor: pointer; }
+.closeup-pair { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: clamp(6px,1.5vw,20px); }
+.closeup-pair section { background: #fffdf7; border: 1px solid var(--line); border-radius: 9px; overflow: hidden; }
+.closeup-pair h3 { color: #fff; background: var(--dom); padding: .45em .8em; margin: 0; font-size: clamp(15px,1.7vw,21px); }
+.closeup-pair .recessive h3 { background: var(--rec); }
+.closeup-pair .feature { display: flex; align-items: stretch; flex-direction: column; gap: 1px; padding: 3px 12px 12px; }
+.closeup-pair .art svg { height: clamp(82px,34dvh,285px); width: 100%; }
+.closeup-pair .trait-description { display: grid; grid-template-columns: auto 1fr; gap: 1px 10px; align-items: center; }
+.closeup-pair .letter { grid-row: span 2; }
+.closeup-pair .feature small { margin: 0; }
+@media (min-width:661px) and (max-width:950px) {
+  .intro-head .intro h1 { font-size: clamp(26px,4vw,38px); }
+}
+@media (max-width:660px) and (orientation: portrait) {
+  .intro-head { align-items: start; flex-direction: column; gap: 6px; }
+  .browse-label { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; font-size: 12px; }
+  .browse-label select { min-height: 33px; font-size: 13px; padding-top: 4px; padding-bottom: 4px; }
+  .zoom { min-height: 25px; padding: 2px; font-size: 12px; }
+  .zoom::before { width: 12px; height: 12px; }
+  .closeup-pair .feature { padding: 2px 7px 10px; }
+  .closeup-pair .art svg { height: min(25vh,170px); }
+}
+@media (orientation: landscape) and (max-height:500px) {
+  .intro-head { gap: 10px; }
+  .browse-label { font-size: 11px; }
+  .browse-label select { min-height: 30px; padding: 2px 28px 2px 8px; font-size: 13px; }
+  .zoom { min-height: 22px; padding: 1px; font-size: 11px; }
+  dialog { padding: 10px; }
+  .closeup-top { margin-bottom: 4px; }
+  .closeup-top h2 { font-size: 23px; }
+  .closeup-pair h3 { padding: 3px 8px; }
+}

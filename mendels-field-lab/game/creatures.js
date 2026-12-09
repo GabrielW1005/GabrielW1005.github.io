@@ -229,109 +229,8 @@
     return {defs,graphic};
   }
 
-  function youngEye(x,y,size,iris) {
-    return `<g transform="translate(${x} ${y}) scale(${size})"><g class="field-guide-eye">` +
-      path("M-9 1 Q-10 -10 -1 -12 Q8 -12 10 -2 Q12 8 3 10 Q-6 12 -9 1Z","#fff7df",'stroke-width="1.8"') +
-      `<ellipse cx="1" cy="-.5" rx="6.6" ry="8.1" fill="${iris}" stroke-width="1.2"/><ellipse cx="0" cy="-.5" rx="3.7" ry="5.2" fill="#292737" stroke="none"/><circle cx="-1.6" cy="-4.3" r="2.7" fill="#fff" stroke="none"/><circle cx="3.3" cy="2.6" r=".95" fill="#fff" stroke="none"/></g></g>`;
-  }
-
-  function youngDrake(id,dom) {
-    const palette = dom ? ["#fff19e","#f9bb33","#c78036"] : ["#fbffff","#bfd7e7","#788fae"];
-    const low = dom ? "#b57932" : "#6d87a0";
-    const pale = dom ? "#ffeab0" : "#f0f7f8";
-    const defs = grad(id+"youngskin",...palette) + grad(id+"youngwing","#d8b5d8","#a286bd","#74678f") +
-                 grad(id+"younghorn","#fff1c3","#e8c79a","#b89277");
-    const skin = `url(#${id}youngskin)`, wing = `url(#${id}youngwing)`, horn = `url(#${id}younghorn)`;
-    const graphic =
-      // Fledgling wings, a stubby tail and big, rounded hind feet.
-      path("M156 140 Q155 101 177 77 Q184 89 198 93 Q215 99 225 108 Q209 105 202 115 Q191 112 183 124 Q170 120 161 139Z","#9882ab") +
-      path("M195 152 Q214 168 235 151 Q244 143 247 128 Q251 116 261 110 Q259 126 260 136 Q260 159 244 172 Q221 191 197 176Z",skin,'stroke-width="3.8"') +
-      path("M112 144 Q113 116 142 113 Q172 110 191 127 Q211 144 213 166 Q214 187 196 197 Q167 213 131 199 Q108 190 107 167Z",skin,'stroke-width="3.6"') +
-      path("M109 144 Q127 145 143 165 Q153 179 154 194 Q132 193 120 181 Q110 170 109 153Z",pale,'stroke="none"') +
-      path("M164 153 Q169 117 184 93 Q194 112 211 117 Q228 121 235 130 Q220 126 209 138 Q198 134 190 147 Q179 142 168 156Z",wing,'stroke-width="3.2"') +
-      line("M166 151 Q176 120 184 97 M185 96 Q187 121 191 145 M185 96 Q196 120 208 136","#6f637f",2.2) +
-      path("M171 182 Q179 168 193 173 Q208 180 206 194 Q210 200 206 204 Q198 211 184 207 L165 202 Q160 196 168 191Z",skin,'stroke-width="3"') +
-      path("M108 172 Q121 166 132 181 Q138 191 135 197 Q139 204 131 207 Q112 210 101 201 Q96 195 102 187Z",skin,'stroke-width="3"') +
-      line("M111 203 q-2 -6 1 -9 m10 12 q-1 -6 2 -10 m65 10 q-1 -5 2 -8 m8 7 q0 -6 3 -8",low,2.1) +
-      // Broad head, short snout and little milk horns.
-      path("M84 80 Q74 67 78 47 Q91 51 99 71Z",horn,'stroke-width="3.5"') +
-      path("M119 66 Q127 46 142 43 Q146 59 132 76Z",horn,'stroke-width="3.5"') +
-      path("M72 97 Q75 73 103 67 Q126 60 147 73 Q164 85 165 110 Q173 115 178 115 L169 126 L174 128 Q166 139 155 142 Q144 162 118 163 Q94 165 78 152 Q55 151 49 136 Q43 117 56 107 Q62 101 72 101Z",skin,'stroke-width="3.8"') +
-      path("M52 128 Q61 139 79 138 Q101 148 122 133 Q133 145 153 136 Q139 155 120 158 Q95 163 78 148 Q60 147 52 137Z",pale,'stroke="none"') +
-      path("M154 95 Q164 86 180 89 L171 98 L182 101 L167 108 L170 112 L158 115Z",wing,'stroke-width="2.6"') +
-      youngEye(78,106,1.01,"#68b5a4") + youngEye(116,102,1.57,"#68b5a4") +
-      line("M67 94 Q72 89 78 91 M104 81 Q113 76 122 80",low,2) +
-      path("M51 119 Q62 111 73 116 Q78 122 74 130 Q65 140 54 132 Q49 129 51 119Z",skin,'stroke="none"') +
-      path("M56 121 q4 -4 8 0 q-2 5 -6 4Z",ink,'stroke="none"') +
-      line("M56 134 Q69 140 80 135 Q87 141 96 137 M134 111 q3 5 7 0 m1 6 q3 4 7 -1 m-14 6 q3 3 6 -1",low,2.0) +
-      path("M83 138 l4 7 l5 -7Z","#fff6d7",'stroke-width="1.4"');
-    return {defs,graphic};
-  }
-
-  function youngJackalope(id,dom) {
-    const defs = grad(id+"kitfur","#f6bf8a","#e19765","#b87455") + grad(id+"kitcream","#fff6df","#f8dfb6","#d9b394") +
-                 grad(id+"kitbone","#fff3c8","#e8bb80","#bb8958");
-    const fur = `url(#${id}kitfur)`, cream = `url(#${id}kitcream)`, bone = `url(#${id}kitbone)`;
-    const leftHorn = dom ?
-      "M124 86 Q116 73 107 65 Q92 62 84 49 Q91 55 102 55 Q98 44 102 33 Q105 45 116 53 Q120 46 122 37 Q128 51 121 62 Q126 68 134 78Z" :
-      "M124 86 Q112 71 105 58 Q98 44 102 33 Q106 48 116 56 Q128 68 134 78Z";
-    const graphic =
-      // Uneven floppy ears frame the antlers and are independent of phenotype.
-      path("M127 106 Q97 101 74 85 Q51 67 53 55 Q69 52 94 64 Q119 78 133 93Z",fur,'stroke-width="3.4"') +
-      path("M121 96 Q94 86 66 62 Q90 69 111 85Z","#e8968d",'stroke="none"') +
-      path("M170 98 Q176 75 196 58 Q215 42 234 46 Q235 64 219 80 Q199 103 176 110Z",fur,'stroke-width="3.4"') +
-      path("M181 98 Q200 66 225 54 Q217 73 200 85Z","#edaa99",'stroke="none"') +
-      path(leftHorn,bone,'stroke-width="3.4"') +
-      `<g transform="translate(300 0) scale(-1 1)">` + path(leftHorn,bone,'stroke-width="3.4"') + "</g>" +
-      path("M201 151 Q218 139 230 147 Q239 148 241 156 L245 156 Q249 170 237 178 Q229 185 211 178Z",cream,'stroke-width="3"') +
-      path("M116 135 Q129 117 160 120 Q187 118 209 141 Q230 167 217 191 Q201 211 168 207 L130 207 Q103 199 102 174 Q103 153 116 135Z",fur,'stroke-width="3.4"') +
-      path("M113 143 Q130 139 147 148 Q158 157 163 175 Q166 191 153 201 Q131 203 117 190 Q108 177 113 143Z",cream,'stroke="none"') +
-      path("M172 176 Q182 155 201 164 Q220 174 213 191 Q205 206 181 205 Q159 210 151 202 Q150 195 161 191 L175 190",fur,'stroke-width="2.8"') +
-      path("M113 178 Q122 175 131 184 Q136 194 131 201 Q121 208 108 204 Q97 201 102 192Z",cream,'stroke-width="2.8"') +
-      path("M144 179 Q153 174 161 183 Q169 197 158 204 Q146 209 136 204 Q128 199 134 189Z",cream,'stroke-width="2.8"') +
-      line("M110 202 l2 -6 m8 8 l1 -7 m19 7 l2 -6 m8 6 l1 -7 m15 4 l5 -4 m5 4 l4 -4","#b78869",1.8) +
-      path("M104 104 Q112 80 138 76 Q151 71 164 76 Q190 79 200 98 Q207 113 205 125 L211 128 L206 133 L211 135 Q207 148 194 152 Q178 166 154 165 Q128 170 110 156 Q97 151 95 145 L101 145 Q92 136 97 123 Q97 111 104 104Z",fur,'stroke-width="3.6"') +
-      path("M105 135 Q118 129 132 134 Q140 138 146 147 Q154 139 164 136 Q180 130 194 134 Q197 149 182 155 Q166 167 149 160 Q127 166 112 154 Q104 148 105 135Z",cream,'stroke="none"') +
-      youngEye(122,121,1.26,"#865a43") + youngEye(168,118,1.52,"#865a43") +
-      path("M137 142 Q143 138 150 141 Q152 145 145 149 Q137 148 137 142Z","#7e5558",'stroke-width="1.6"') +
-      line("M145 149 q-1 6 -8 5 m8 -5 q1 5 7 4 M125 143 q-17 -5 -33 -3 m33 8 q-17 0 -29 7 m67 -14 q20 -7 37 -6 m-37 11 q22 -1 39 5","#855d51",1.6) +
-      line("M133 92 l4 -3 m4 0 l4 -3 m9 4 l4 2 m27 38 l5 -2 m-5 6 l5 -2 m10 23 l6 2 m-7 2 l4 2","#aa7556",1.65);
-    return {defs,graphic};
-  }
-
-  function youngGriffin(id,dom) {
-    const defs = grad(id+"cub","#f9dca1","#e8af70","#b77b5b") + grad(id+"chick","#fff9e7","#f4e9d0","#c8b6ba") +
-                 grad(id+"pinions","#b4ddd0","#72aba8","#607e95") + grad(id+"chickbeak","#ffe391","#edb14f","#c28042") +
-                 grad(id+"chickcrest","#f6aa8e","#d27172","#995778");
-    const fur = `url(#${id}cub)`, down = `url(#${id}chick)`, wing = `url(#${id}pinions)`, beak = `url(#${id}chickbeak)`;
-    const graphic =
-      path("M186 159 Q206 172 223 159 Q236 151 236 136 Q236 132 240 129 Q242 128 243 132 Q245 153 231 165 Q212 183 194 176Z",fur,'stroke-width="3"') +
-      path("M236 134 Q227 128 230 117 Q236 125 236 115 Q238 107 248 106 Q243 114 247 119 Q250 128 240 135Z","#a68489",'stroke-width="2.4"') +
-      path("M142 136 Q143 116 159 101 Q159 108 163 111 Q170 100 181 98 Q183 109 174 119 Q182 113 189 114 Q186 127 169 137Z","#89a6ac",'stroke-width="2.6"') +
-      path("M120 127 Q143 116 169 125 Q192 132 204 150 Q217 172 202 191 Q189 206 163 206 Q139 210 116 197 Q96 183 99 159 Q101 139 120 127Z",fur,'stroke-width="3.6"') +
-      path("M108 154 Q116 147 130 146 Q141 158 142 171 Q143 187 128 194 Q111 190 106 177Z","#f6dcb3",'stroke="none"') +
-      path("M176 180 Q189 170 201 180 Q211 188 206 196 Q214 204 203 207 Q188 212 170 205 Q155 200 166 192Z",fur,'stroke-width="2.8"') +
-      path("M146 158 Q151 141 162 131 Q176 121 190 119 Q192 126 185 132 Q196 127 201 129 Q196 141 184 148 Q191 146 195 146 Q191 159 170 164 L174 160 Q159 168 147 163Z",wing,'stroke-width="3"') +
-      line("M155 158 Q166 139 181 132 M164 158 Q175 148 185 143","#4f7f86",1.8) +
-      path("M108 185 L117 185 L118 194 L129 198 Q135 204 128 205 L114 202 L101 206 Q94 205 99 201 L106 194Z",beak,'stroke-width="2.6"') +
-      path("M146 190 L151 189 L153 197 L164 201 Q169 207 163 208 L149 205 L137 209 Q130 207 135 203 L142 199Z",beak,'stroke-width="2.6"') +
-      line("M107 194 L114 196 M142 198 L149 200 m34 6 l4 -4 m7 4 l4 -4","#af824d",1.4) +
-      // Downy, rounded bird head with a large eye and a tiny hooked beak.
-      path("M85 89 Q94 66 120 63 Q143 58 159 71 Q178 83 178 106 Q177 120 185 129 L178 128 Q184 141 193 145 Q185 151 174 146 L179 153 Q170 156 160 151 L163 158 Q155 160 146 153 Q139 159 140 163 Q129 161 125 155 Q118 160 112 157 L113 152 Q100 153 94 144 Q77 140 76 124 Q71 105 85 89Z",down,'stroke-width="3.6"') +
-      (dom ? path("M107 69 Q100 55 107 41 Q112 50 120 54 Q123 41 136 31 Q133 48 131 52 Q143 40 161 39 Q151 48 144 59 Q158 52 174 56 Q163 62 156 74 Q143 67 129 66 Q118 67 108 72Z",`url(#${id}chickcrest)`,'stroke-width="3.2"') +
-        line("M121 60 l6 -15 m6 15 l15 -13 m-4 17 l15 -6","#ffcab0",2.1) : "") +
-      path("M80 119 Q102 109 115 120 Q110 130 101 132 Q113 137 122 131 Q122 141 134 148 Q121 146 114 140 Q91 141 82 130Z","#decdca",'stroke="none"') +
-      youngEye(92,105,1.02,"#be8b45") + youngEye(125,100,1.53,"#be8b45") +
-      path("M86 116 Q74 110 65 120 Q56 131 65 143 Q65 134 76 132 Q85 132 91 127 Q93 121 86 116Z",beak,'stroke-width="2.8"') +
-      path("M72 120 q4 -3 7 0 q-1 3 -6 3Z","#775948",'stroke="none"') +
-      line("M146 110 q7 0 10 -5 m-8 13 q7 -1 10 -6 m-4 14 q6 -2 8 -5 m-26 13 l5 -3 m-20 -51 q6 -6 13 -3","#b49c99",1.8);
-    return {defs,graphic};
-  }
-
   const forms = {drake, jackalope, griffin};
   const details = {drake: scalePlate, jackalope: antlerPlate, griffin: crownPlate};
-  const young = {drake: youngDrake, jackalope: youngJackalope, griffin: youngGriffin};
-  const babyFrames = {drake: "30 25 248 186", jackalope: "25 16 264 198", griffin: "33 20 256 192"};
   const detailFrames = {drake: "16 8 288 216", jackalope: "8 9 304 228", griffin: "6 0 296 222"};
   const labels = {
     drake: ["silver-scaled drake","golden-scaled drake"],
@@ -342,11 +241,10 @@
     if (!Object.prototype.hasOwnProperty.call(forms, species)) species = "drake";
     const dominant = variant !== "recessive";
     const id = "beast-" + String(uid).replace(/[^a-zA-Z0-9_-]/g, "").slice(0,64) + "-" + (++serial) + "-";
-    const isBaby = view === "baby";
     const isDetail = view === "trait";
-    const illustrators = isBaby ? young : isDetail ? details : forms;
-    const frame = isBaby ? babyFrames[species] : isDetail ? detailFrames[species] : "0 0 320 240";
-    const description = (isBaby ? "Young " : isDetail ? "Trait close-up of a " : "") + labels[species][Number(dominant)];
+    const illustrators = isDetail ? details : forms;
+    const frame = isDetail ? detailFrames[species] : "0 0 320 240";
+    const description = (isDetail ? "Trait close-up of a " : "") + labels[species][Number(dominant)];
     const {defs, graphic} = illustrators[species](id, dominant);
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${frame}" preserveAspectRatio="xMidYMid meet" class="creature-art" role="img" aria-label="${description}">
       <defs>${defs}<style>

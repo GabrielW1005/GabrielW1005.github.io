@@ -21,7 +21,7 @@
     return {number, g: top + side, top, side, col, row, cell: row * 2 + col};
   }
 
-  function hatch(topG, sideG, n, {start = 1, rng = Math.random} = {}) {
+  function generateLitter(topG, sideG, n, {start = 1, rng = Math.random} = {}) {
     const topAlleles = parentAlleles(topG);
     const sideAlleles = parentAlleles(sideG);
     if (!Number.isSafeInteger(n) || n < 0 || !Number.isSafeInteger(start) || start < 1 ||
@@ -63,11 +63,11 @@
     return String(s).replace(/[&<>"']/g, c => escapes[c]);
   }
 
-  // Draw each distinct baby form once, then reference its scalable portrait from each tile.
+  // Draw each distinct phenotype once, then reference its scalable portrait from each tile.
   function symbol(id, species, recessive) {
     if (typeof window.creatureArt !== "function") return "";
     const art = window.creatureArt({species, variant: recessive ? "recessive" : "dominant",
-      uid: id, view: "baby"});
+      uid: id, view: "adult"});
     const viewBox = art.match(/\bviewBox="([^"]+)"/)?.[1] || "0 0 320 240";
     return art.replace(/^\s*<svg\b[^>]*>/, '<symbol id="' + id + '" viewBox="' + viewBox + '">')
       .replace(/<\/svg>\s*$/, "</symbol>");
@@ -75,12 +75,12 @@
 
   function render({litters = [], page = 0, selected = null, species = "drake",
     letter = "G", dominant, recessive} = {}) {
-    if (!litters.length) return '<div class="br-empty">Hatch a brood to see each offspring.</div>';
+    if (!litters.length) return '<div class="br-empty">Generate a litter to see every offspring.</div>';
     const idx = Math.min(Math.max(Number.isInteger(page) ? page : 0, 0), litters.length - 1);
     const babies = litters[idx].babies;
     if (!babies?.length) return '<div class="br-empty">This brood has no recorded offspring.</div>';
     const id = "br-art-" + (++renderSerial);
-    const style = species === "jackalope" ? "Litter" : "Clutch";
+    const style = "Litter";
     const defaults = traits[species] || ["dominant trait", "recessive trait"];
     const phenos = [escapeText(dominant ?? defaults[0]), escapeText(recessive ?? defaults[1])];
     const upper = escapeText(String(letter).toUpperCase());
@@ -120,5 +120,5 @@
       cards + '</div><div class="br-detail" aria-live="polite">' + detail + '</div></section>';
   }
 
-  window.Broods = Object.freeze({hatch, stats, predict, render});
+  window.Broods = Object.freeze({generateLitter, hatch: generateLitter, stats, predict, render});
 })();

@@ -1,0 +1,26 @@
+dialog.sq-how {
+  box-sizing: border-box; position: fixed; inset: 0; margin: auto;
+  width: min(550px, 94vw); height: fit-content; max-height: 95dvh; overflow: auto;
+  border: 1px solid #aba898; border-radius: 12px; padding: clamp(14px,2.5vmin,26px);
+  color: #22344b; background: #fffaf1; box-shadow: 0 16px 48px #11233540;
+  font: 16px/1.4 'Trebuchet MS', Arial, sans-serif; text-align: left;
+}
+.sq-how::backdrop { background: #1d2d40aa; }
+.sq-how header { display:flex; align-items:center; justify-content:space-between; flex-wrap:nowrap; gap:8px; min-height:0; height:auto; padding:0 0 9px; border:0; background:none; }
+.sq-how h2,.sq-how h3 { color:#233752; margin:0; font:600 clamp(22px,3.8vmin,31px)/1.1 Georgia,serif; letter-spacing:-.025em; }
+.sq-how h3 { margin: 12px 0 5px; font-size:1.45em; }
+.sq-how h3 span,.sq-how small { color:#526274; }
+.sq-how p { margin:.65em 0; font:inherit; color:inherit; }
+.sq-how-picks { display:flex; gap:5px; }
+.sq-how button { font:600 14px/1.15 'Trebuchet MS',Arial,sans-serif; border:1px solid #b5b5a8; border-radius:5px; min-height:35px; padding:6px 12px; background:#fffdf8; color:#25405b; cursor:pointer; }
+.sq-how button[aria-pressed="true"] { color:white; background:#294b70; border-color:#294b70; }
+.sq-how-gametes span { display:block; font-weight:600; margin-bottom:4px; }
+.sq-how-gametes code { font:700 .98em/1.4 monospace; padding:1px 4px; background:#e9e5d9; border-radius:3px; display:inline-block; }
+.sq-how-box { display:flex; align-items:center; gap:8px; padding:9px; background:#f0ecdf; border-radius:5px; }
+.sq-how-box small { font-size:.78em; font-weight:600; display:block; }
+.sq-how-box strong { display:block; font:700 clamp(20px,3vmin,26px)/1.25 monospace; white-space:nowrap; }
+.sq-how-box div:first-child strong { color:#245c99; }
+.sq-how-box div:nth-child(3) strong { color:#983e28; }
+.sq-how a { color:#24538a; font-weight:650; text-underline-offset:2px; }
+.sq-how [hidden] { display:none; }
+@media (max-height:500px) { dialog.sq-how { font-size:13px; padding:10px 16px; } .sq-how p { margin:.35em 0; } .sq-how h3 { margin:6px 0 2px; } .sq-how-box { padding:4px 8px; } }

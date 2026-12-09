@@ -7,7 +7,7 @@
     jackalope: { name: 'Bramble Jackalope', allele: 'B', dominant: 'branched antlers', recessive: 'smooth antlers' },
     griffin: { name: 'Cloudspire Griffin', allele: 'C', dominant: 'crested crown', recessive: 'smooth crown' }
   };
-  const cssURL = new URL('practice.css?v=5', document.currentScript.src).href;
+  const cssURL = new URL('practice.css?v=7', document.currentScript.src).href;
   const percent = fraction => Number((100 * fraction).toFixed(1)) + '%';
   const alleles = code => [[0, 0], [0, 1], [1, 1]][code];
   const pairings = (top, side) => window.Broods.predict(top, side).cells.map(cell => cell.g);
@@ -31,7 +31,7 @@
     const futureN = [16, 20, 24, 32][record.generation % 4];
     const futureExpected = chance * futureN;
     const baby = record.baby;
-    const mature = genotypes[baby.g];
+    const genotype = genotypes[baby.g];
     const chooseProbability = baby.g === 1;
     // Pick a mate so the forward prediction is informative for this individual's genotype.
     const mate = baby.g === 0 ? 2 : 1;
@@ -72,7 +72,7 @@
         parentCard(mateG, 'Proposed mate', 'adult', 'side') + '</div>';
     }
     function tally() {
-      const entries = counts.map((count, g) => '<div class="fp-tally-row"><div>' + pictures(g, 'baby') + '</div><section><strong>' +
+      const entries = counts.map((count, g) => '<div class="fp-tally-row"><div>' + pictures(g, 'adult') + '</div><section><strong>' +
         genotypes[g] + '</strong><span>' + phenotype(g) + '</span></section><b>' + count + '</b></div>').join('');
       return '<div class="fp-evidence-title">' + tag + ' litter · ' + total + ' offspring</div><div class="fp-tally">' + entries + '</div>';
     }
@@ -99,27 +99,27 @@
         explanation: record.cross.filter(x=>x===2).length + ' of 4 boxes give ' + genotypes[2] + '. The expected count is ' + futureN + ' × ' + percent(chance) + ' = ' + futureExpected + '.'
       },
       {
-        title:'Predict the next generation', prompt:who + ' (' + mature + ') grows up and breeds with a ' + genotypes[mate] + ' mate. What is the chance that one ' + next + ' baby shows ' + futureTrait + '?',
+        title:'Predict the next generation', prompt:who + ' (' + genotype + ') breeds with a ' + genotypes[mate] + ' mate. What is the chance that one ' + next + ' offspring shows ' + futureTrait + '?',
         options: options([futureChance,'0%','25%','50%','75%','100%'],futureChance,baby.id),
         correct:futureChance,
         visual:() => picturePair(mate) + square(baby.g,mate),
         hint: futureTrait===model.dominant ? 'Count boxes that contain at least one uppercase ' + upper + '.' : 'Count boxes that contain two lowercase letters.',
-        explanation: futureMatches + ' of the 4 boxes predict ' + futureTrait + '. Each baby has a ' + futureChance + ' chance.'
+        explanation: futureMatches + ' of the 4 boxes predict ' + futureTrait + '. Each offspring has a ' + futureChance + ' chance.'
       },
       {
         title:'Choose a mate', prompt:chooseProbability
-          ? 'Which mate gives ' + who + ' (' + mature + ') a 25% chance of producing a baby with ' + model.recessive + '?'
-          : 'Which mate would give every baby of ' + who + ' (' + mature + ') exactly one ' + upper + ' and one ' + lower + '?',
+          ? 'Which mate gives ' + who + ' (' + genotype + ') a 25% chance of producing an offspring with ' + model.recessive + '?'
+          : 'Which mate would give every offspring of ' + who + ' (' + genotype + ') exactly one ' + upper + ' and one ' + lower + '?',
         options:genotypes, correct:genotypes[goalMate],
         visual:solved => solved ? picturePair(goalMate) + square(baby.g,goalMate) : '<div class="fp-evidence-title">Plan a ' + next + ' cross</div><div class="fp-solo">' + babyFigure() + '</div>',
         hint: chooseProbability ? 'Look for two parents who can each pass on either allele.' : 'Find a mate that always passes the other letter.',
-        explanation: chooseProbability ? mature + ' × ' + genotypes[goalMate] + ' gives ' + genotypes[2] + ' in 1 of 4 boxes.' :
-          mature + ' × ' + genotypes[goalMate] + ' gives ' + genotypes[1] + ' in all four boxes.'
+        explanation: chooseProbability ? genotype + ' × ' + genotypes[goalMate] + ' gives ' + genotypes[2] + ' in 1 of 4 boxes.' :
+          genotype + ' × ' + genotypes[goalMate] + ' gives ' + genotypes[1] + ' in all four boxes.'
       }
     ];
   }
 
-  // A class link records the actual box drawn for each newborn. Reopening it never rerolls the litter.
+  // A class link records the actual box drawn for each offspring. Reopening it never rerolls the litter.
   function linkFor(record) {
     if (!record.babies?.length) return null;
     const first=record.babies[0].number;

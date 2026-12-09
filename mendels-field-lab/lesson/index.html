@@ -147,7 +147,7 @@ function square(){
  const sel=s.squareFocus,mask=s.squareMask,active=sel>=0?squareFactors(sel):null;
  const primary=mask===15?btn('Teach step by step','sq-clear','','action'):btn('Fill next box','sq-next','','action');
  const secondary=mask===15?'':btn('Show all letters','sq-all')+(mask?btn('Clear','sq-clear'):'');
- copy('Two purple hybrids, <strong>Pp × Pp</strong>, can each pass on P or p. Each box combines one letter from the top with one from the side.','Tap any box to trace its two letters.','<div class="actions reveal-tools">'+primary+secondary+'</div>','<strong>P</strong> = purple (dominant). <strong>p</strong> = white (recessive). Only <strong>pp</strong> gives white flowers.');
+ copy('Two purple hybrids, <strong>Pp × Pp</strong>, can each pass on P or p. Each box combines one letter from the top with one from the side.','Tap any box to trace its two letters.','<div class="actions reveal-tools">'+primary+secondary+'<button type="button" class="control" data-square-help="3">More than one trait</button></div>','<strong>P</strong> = purple (dominant). <strong>p</strong> = white (recessive). Only <strong>pp</strong> gives white flowers.');
  let grid='<div class="square-board" role="group" aria-label="Punnett square of two hybrids, Pp crossed with Pp. Choose one of the four offspring boxes.">'
   +'<div class="sq-parent sq-top-axis">Sperm parent · Pp</div><div class="sq-parent sq-side-axis">Egg parent · Pp</div>';
  for(let n=0;n<2;n++){
@@ -239,4 +239,4 @@ $('sqshortcut').addEventListener('click',e=>{if(e.metaKey||e.ctrlKey||e.altKey||
 window.addEventListener('popstate',routeLesson);
 window.addEventListener('hashchange',routeLesson);
 routeLesson();
-</script></body></html>
+</script><script src="../game/square-help.js"></script></body></html>

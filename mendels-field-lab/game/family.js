@@ -8,7 +8,15 @@ const kinds={
  griffin:{name:'Cloudspire Griffin',letter:'C',forms:['crested crown','smooth crown'],trait:'Crown shape',founders:['Cirrus','Gale','Zephyr','Nimbus']}
 };
 const queryParams=new URLSearchParams(location.search);
-const freeMode=queryParams.get('mode')==='free';
+const oldFreeEntry=queryParams.get('mode')==='free'&&queryParams.get('guided')!=='1';
+if(oldFreeEntry&&queryParams.get('legacy')!=='1'){
+ const destination=new URL('../crosses/',location.href);
+ const requestedSpecies=queryParams.get('species');
+ if(Object.hasOwn(kinds,requestedSpecies))destination.searchParams.set('species',requestedSpecies);
+ location.replace(destination.href);
+ return;
+}
+const freeMode=oldFreeEntry;
 const labStore='gw.mythicHatchery.family.1',store=freeMode?'gw.mythicHatchery.free.1':labStore;
 const sizes=[4,8,12,16,20];
 const extraFounders={drake:['Auric','Rime'],jackalope:['Rowan','Reed'],griffin:['Alto','Mist']};
@@ -67,7 +75,8 @@ function updateTraitKey(){
  });
  el('species-key').setAttribute('aria-label',model().name+' trait key, '+model().trait);
  el('key-forms').innerHTML=panels.join('');
- el('all-traits').href='../traits/?from='+(freeMode?'free':'family')+'&species='+state.species;
+ el('all-traits').href='../traits/?from='+(freeMode?'free&mode=free&legacy=1':'family')+'&species='+state.species;
+ el('expanded-crosses').href='../crosses/?species='+encodeURIComponent(state.species);
 }
 function pct(v){return Number((v*100).toFixed(1))+'%'}
 function count(v){return Number(v.toFixed(2)).toString()}
@@ -105,7 +114,7 @@ function addRecord(top,side,n,sample=false,rng=Math.random){
  if(!top||!side||top.ref===side.ref||!sizes.includes(n))throw new TypeError('Choose two distinct parents and a supported litter size.');
  const f=family(),prev=f.records[f.records.length-1];
  const first=prev?prev.brood.babies.at(-1).number+1:1;
- const brood=engine().hatch(top.g,side.g,n,{start:first,rng});
+ const brood=engine().generateLitter(top.g,side.g,n,{start:first,rng});
  const rec={id:(prev?.id||0)+1,generation:genOf(top,side),top:top.ref,side:side.ref,brood,sample};
  f.records.push(rec);return rec;
 }
@@ -126,14 +135,14 @@ function freeParentCard(member,axis,title){
   '<select class="free-genotype" id="free-'+axis+'-g" aria-label="'+title+' founder genotype">'+options+'</select>'+
   '<span class="member-detail">'+appearance(member.g)+'</span>'+actButton('Choose animal','pick',axis,'free-animal','aria-label="Choose an individual for the '+title.toLowerCase()+'"')+'</div>';
 }
-function memberCard(m,axis,editable,offspringTitle='Possible offspring',offspring=false){
+function memberCard(m,axis,editable,offspringTitle='Possible offspring'){
  const title=axis==='top'?'Top parent':axis==='side'?'Left parent':offspringTitle;
  if(freeMode&&editable)return freeParentCard(m,axis,title);
  const open=editable?'<button type="button" class="member-card '+axis+'" data-do="pick" data-value="'+axis+'" aria-label="Choose '+title.toLowerCase()+'. Current '+m.name+', '+nameOfG(m.g)+'">':'<div class="member-card '+axis+'">';
- return open+'<span class="who">'+title+'</span><span class="pic" aria-hidden="true">'+specimen(m.g,offspring?'baby':'adult')+'</span><span class="member-name">'+m.name+'</span><span class="member-g">'+nameOfG(m.g)+'</span><span class="member-detail">'+appearance(m.g)+'</span>'+(editable?'<span class="edit">Change</span>':'')+(editable?'</button>':'</div>');
+ return open+'<span class="who">'+title+'</span><span class="pic" aria-hidden="true">'+specimen(m.g)+'</span><span class="member-name">'+m.name+'</span><span class="member-g">'+nameOfG(m.g)+'</span><span class="member-detail">'+appearance(m.g)+'</span>'+(editable?'<span class="edit">Change</span>':'')+(editable?'</button>':'</div>');
 }
 function familyStrip(top,side,baby,{edit=false,predicted=false}={}){
- return holder('family-strip',memberCard(top,'top',edit)+'<span class="family-symbol" aria-hidden="true">×</span>'+memberCard(side,'side',edit)+'<span class="family-symbol" aria-hidden="true">→</span>'+memberCard(baby,'baby',false,predicted?'Possible offspring':'Actual offspring',true));
+ return holder('family-strip',memberCard(top,'top',edit)+'<span class="family-symbol" aria-hidden="true">×</span>'+memberCard(side,'side',edit)+'<span class="family-symbol" aria-hidden="true">→</span>'+memberCard(baby,'baby',false,predicted?'Possible offspring':'Actual offspring'));
 }
 function pairColored(out){
  const top='<span class="from-top">'+letter(out.top)+'</span>',side='<span class="from-side">'+letter(out.side)+'</span>';
@@ -158,7 +167,7 @@ function crossPage(){
   pane+='<div class="free-predictions"><b>Predicted offspring</b><span>'+pct(1-rec)+' '+model().forms[0]+' · '+pct(rec)+' '+model().forms[1]+'</span>'+
    '<span class="free-gene-odds">'+P.genotypeProb.map((p,g)=>'<span><b>'+nameOfG(g)+'</b> '+pct(p)+'</span>').join('')+'</span></div>';
  }else pane+='<div class="lab-row"><b>Predicted</b><span>'+pct(1-rec)+' '+model().forms[0]+' · '+pct(rec)+' '+model().forms[1]+'</span></div>';
- pane+='<div class="lab-actions"><label class="lab-field">Litter size <select id="size">'+sizes.map(n=>'<option value="'+n+'" '+(f.size===n?'selected':'')+'>'+n+'</option>').join('')+'</select></label>'+actButton('Hatch this litter','hatch','','lab-main-action')+'</div>';
+ pane+='<div class="lab-actions"><label class="lab-field">Litter size <select id="size">'+sizes.map(n=>'<option value="'+n+'" '+(f.size===n?'selected':'')+'>'+n+'</option>').join('')+'</select></label>'+actButton('Generate litter','generate','','lab-main-action')+'</div>';
  return '<section class="lab-pane">'+pane+'</section>'+board(top,side,f.cell);
 }
 function selectRecord(r){
@@ -169,9 +178,9 @@ function litterPage(){
  let left=engine().render({litters:[r.brood],selected:baby.number,species:state.species,letter:model().letter,dominant:model().forms[0],recessive:model().forms[1]});
  let right=visibleTitle('Offspring #'+baby.number,r.guided?'Guided G'+r.generation+' · original #'+baby.guidedNumber+' · Litter '+r.id:'Generation '+r.generation+' · Litter '+r.id+(r.sample?' · simulated sample':''));
  right+=selectRecord(r)+'<p class="lab-sub"><b>'+top.name+' ('+nameOfG(top.g)+') × '+side.name+' ('+nameOfG(side.g)+')</b></p>';
- right+=holder('portrait-big',specimen(baby.g,'trait'))+holder('baby-facts','<b>'+nameOfG(baby.g)+'</b><span>'+appearance(baby.g)+'</span>');
+ right+=holder('portrait-big',specimen(baby.g))+holder('baby-facts','<b>'+nameOfG(baby.g)+'</b><span>'+appearance(baby.g)+'</span>');
  right+=holder('lab-model','<b>'+model().forms[1]+'</b> · Expected '+pct(p.phenotypeProb[1])+'. Observed '+stats.phenotypes[1]+' of '+stats.n+' ('+pct(stats.phenotypes[1]/stats.n)+').');
- right+=holder('lab-actions',actButton('Breed from #'+baby.number,'breed','top','lab-main-action')+(freeMode?actButton('Hatch the same cross','repeat-cross'):actButton('Practice questions','practice'))+actButton('View statistics','view','history'));
+ right+=holder('lab-actions',actButton('Breed from #'+baby.number,'breed','top','lab-main-action')+(freeMode?actButton('Breed this pair again','repeat-cross'):actButton('Practice questions','practice'))+actButton('View statistics','view','history'));
  return '<section class="broodholder" aria-label="All individual offspring">'+left+'</section><section class="lab-pane">'+right+'</section>';
 }
 function statsTable(r){
@@ -186,7 +195,7 @@ function historyPage(){
  let left=visibleTitle('Family records','Generation '+r.generation+' · Litter '+r.id+(r.guided?' · guided':r.sample?' · simulated sample':''));
  left+=selectRecord(r)+familyStrip(top,side,{g:baby.g,name:'#'+baby.number});
  left+='<p class="lab-sub"><b>Parents</b> · '+memberLabel(top)+' × '+memberLabel(side)+'</p>';
- left+=holder('lab-actions',actButton('See all '+r.brood.babies.length+' offspring','view','litter','lab-main-action')+(freeMode?actButton('Hatch the same cross','repeat-cross'):actButton('Practice questions','practice')));
+ left+=holder('lab-actions',actButton('See all '+r.brood.babies.length+' offspring','view','litter','lab-main-action')+(freeMode?actButton('Breed this pair again','repeat-cross'):actButton('Practice questions','practice')));
  return '<section class="lab-pane">'+left+'</section>'+statsTable(r);
 }
 function render(){
@@ -208,7 +217,7 @@ function pickerGroups(){
  const own=list(family().records,'');
  if(!freeMode)return own;
  const saved=list(labRecords(),'saved-');
- return (own?'<optgroup label="Free Mode litters">'+own+'</optgroup>':'')+
+ return (own?'<optgroup label="Saved breeding litters">'+own+'</optgroup>':'')+
   (saved?'<optgroup label="Saved Family lab litters">'+saved+'</optgroup>':'');
 }
 function drawPicker(){
@@ -226,8 +235,8 @@ function practice(){
  const r=currentRecord(),baby=currentBaby(r),p=engine().predict(r.brood.topG,r.brood.sideG);
  window.familyPractice.open({species:state.species,generation:r.generation,babies:r.brood.babies,counts:engine().stats(r.brood.babies).counts,cross:p.cells.map(c=>c.g),parents:[r.brood.topG,r.brood.sideG],baby:{id:baby.number,g:baby.g}});
 }
-// The guided game numbers babies from 1 in each generation. The lab gives every
-// baby a unique family number and keeps the original number for the classroom.
+// Each guided generation numbers its offspring from 1. The lab assigns unique family
+// numbers and retains each original number for classroom problems.
 function guidedParent(ref,generation,source,runId){
  if(!ref)return null;
  const id=typeof ref==='string'?ref:ref.id;
@@ -274,7 +283,7 @@ function importGuided(query){
  const stages=exp.gen===2?[{g:1,stats:exp.last,picks:exp.last?.picks,selected:exp.last?.selectedNumber,page:exp.last?.reportPage},{g:2,stats:exp.stats,picks:exp.picks,selected:exp.selectedNumber,page:exp.reportPage}]:
    [{g:1,stats:exp.stats,picks:exp.picks,selected:exp.selectedNumber,page:exp.reportPage}];
  if(!stages.some(s=>s.stats?.litters?.length)){
-  guidedNotice=stages.some(s=>s.stats?.n)?'This guided save has counts only. In the game, choose “Simulate more” to record individual offspring.':'Hatch a guided litter to bring it here, or choose parents here to start a new family.';return;
+  guidedNotice=stages.some(s=>s.stats?.n)?'This guided save has counts only. In the game, choose “Simulate more” to record individual offspring.':'Generate a guided litter to bring it here, or choose parents here to start a new family.';return;
  }
  if(!exp.runId){
   exp.runId=window.crypto?.randomUUID?.()||'guided-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,12);
@@ -293,7 +302,7 @@ function importGuided(query){
   chosen={record,baby:record.brood.babies.find(b=>b.guidedNumber===stage.selected)||record.brood.babies[0]};
  }
  if(chosen){setRecord(chosen.record,chosen.baby);family().view='litter'}
- if(partial||!chosen)guidedNotice='Some guided parents lack individual hatch records. In the game, hatch a new G1 litter and breed from one of its numbered offspring.';
+ if(partial||!chosen)guidedNotice='Some guided parents have only summary counts. In the game, generate a new G1 litter and breed from one of its numbered offspring.';
 }
 function sampleRng(seed){
  let value=seed;
@@ -313,6 +322,7 @@ function routeLitter(){
  const query=new URLSearchParams(location.search);
  if(!freeMode&&query.get('guided')==='1'){
   importGuided(query);query.delete('guided');query.delete('run');
+  if(query.get('mode')==='free'){query.delete('mode');query.delete('legacy')}
   const clean=query.toString();history.replaceState(history.state,'',location.pathname+(clean?'?'+clean:''));
   return;
  }
@@ -324,12 +334,12 @@ function routeLitter(){
 function removeLitterHash(){if(location.hash==='#litter')history.replaceState(history.state,'',location.pathname+location.search)}
 function handle(act,v){
  const f=family();
- if(['hatch','breed','sample','pick'].includes(act))guidedNotice='';
+ if(['generate','breed','sample','pick'].includes(act))guidedNotice='';
  if(act==='view'){if(v!=='litter')removeLitterHash();enter(v,true);return}
  if(act==='pick'){openPicker(v);return}
  if(freeMode&&act==='reset-free'){
   const n=f.records.length;
-  el('free-reset-detail').textContent='Start a new '+model().name+' family? '+(n?'This removes this species’ '+n+' saved Free Mode '+(n===1?'litter.':'litters.'):'This resets this species’ parent choices.');
+  el('free-reset-detail').textContent='Start a new '+model().name+' family? '+(n?'This removes this species’ '+n+' saved '+(n===1?'litter.':'litters.'):'This resets this species’ parent choices.');
   el('free-reset').showModal();el('keep-family').focus();return;
  }
  if(freeMode&&act==='confirm-free-reset'&&el('free-reset').open){
@@ -339,14 +349,14 @@ function handle(act,v){
  if(freeMode&&act==='repeat-cross'){
   const original=currentRecord();if(!original)return;
   f.top=original.top;f.side=original.side;f.size=original.brood.babies.length;
-  handle('hatch');return;
+  handle('generate');return;
  }
  if(act==='apply-parent'&&picking){const axis=picking.axis,chosen=findMember(picking.ref);if(!chosen)return;
   if(chosen.saved){f.sourceParents??={};f.sourceParents[chosen.ref]={...chosen}}
   f[axis]=chosen.ref;picking=null;el('chooser').close();f.cell=0;render();el('content').querySelector('[data-do="pick"][data-value="'+axis+'"]')?.focus({preventScroll:true});saveAndAnnounce('Parent changed. The Punnett square and predictions have updated.');return}
  if(act==='cell'){f.cell=Number(v);const c=engine().predict(...parents().map(p=>p.g)).cells[f.cell];render();saveAndAnnounce(nameOfG(c.g)+', '+appearance(c.g));return}
- if(act==='hatch'){const [top,side]=parents();const r=addRecord(top,side,f.size);setRecord(r);enter('litter',true);notify('Hatched '+r.brood.babies.length+' offspring in generation '+r.generation+'.');return}
- if(act==='breed'){const r=currentRecord(),baby=currentBaby(r);f.top='b'+baby.number;if(f.side===f.top)f.side='f3';f.cell=0;removeLitterHash();enter('cross',true);notify('Offspring '+baby.number+' has grown up. Change the other parent to explore a new pairing.');return}
+ if(act==='generate'){const [top,side]=parents();const r=addRecord(top,side,f.size);setRecord(r);enter('litter',true);notify('Generated '+r.brood.babies.length+' offspring in generation '+r.generation+'.');return}
+ if(act==='breed'){const r=currentRecord(),baby=currentBaby(r);f.top='b'+baby.number;if(f.side===f.top)f.side='f3';f.cell=0;removeLitterHash();enter('cross',true);notify('Offspring '+baby.number+' is selected as the top parent. Choose a mate to breed another litter.');return}
  if(!freeMode&&act==='practice'){practice();return}
  if(!freeMode&&act==='sample'){showSample();return}
 }
@@ -388,8 +398,8 @@ document.addEventListener('fullscreenchange',()=>{const text=document.fullscreen
 el('chooser').addEventListener('close',()=>{picking=null});
 window.addEventListener('hashchange',()=>{if(location.hash==='#litter'){routeLitter();render()}});
 if(freeMode){
- document.title='Free Mode · Mythic Hatchery';el('family-app').classList.add('free-mode');
- el('lab-name').textContent='Free Mode';el('family-action').textContent='New family';el('family-action').dataset.do='reset-free';
+ document.title='Saved families · Mythic Hatchery';el('family-app').classList.add('free-mode');
+ el('lab-name').textContent='Saved families';el('family-action').textContent='New family';el('family-action').dataset.do='reset-free';
  window.addEventListener('storage',e=>{
   if(e.key===labStore||e.key===null)labFamilies=readLabFamilies();
   if(e.key===store||e.key===null)refreshFreeState();

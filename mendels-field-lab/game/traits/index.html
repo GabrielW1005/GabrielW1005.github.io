@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#faf7ef"><title>Dominant and recessive alleles · Mythic Hatchery</title>
+<meta name="theme-color" content="#faf7ef"><title>Illustrated Trait Guide · Mythic Hatchery</title>
 <link rel="stylesheet" href="./guide.css">
 </head>
 <body>
@@ -12,14 +12,19 @@
     <nav aria-label="Activities"><a href="../?v=6">Breeding game</a><a id="family" href="../family/?v=6">Family Lab</a><button id="full" type="button" aria-label="Enter fullscreen" title="Fullscreen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button></nav>
   </header>
   <main>
+    <div class="intro-head">
     <div class="intro">
-      <h1>Dominant and recessive alleles</h1>
+      <h1 id="topic">Dominant and recessive alleles</h1>
       <p>An <strong>allele</strong> is a version of a gene. Each baby inherits one allele from each parent.</p>
+    </div>
+    <label class="browse-label" for="browse">Browse all eight creatures
+      <select id="browse"><option value="">Original three animals</option><optgroup id="species-list" label="All eight creatures"></optgroup></select>
+    </label>
     </div>
     <table aria-label="Alleles, visible traits, and genotypes for all three fantasy animals">
       <colgroup><col class="first"><col><col></colgroup>
       <thead><tr>
-        <th scope="col" class="animal-header">Animal</th>
+        <th scope="col" class="animal-header" id="row-label">Animal</th>
         <th scope="col" class="dominant"><strong>Dominant allele</strong><span>Uppercase · One copy is enough</span></th>
         <th scope="col" class="recessive"><strong>Recessive allele</strong><span>Lowercase · Two copies needed</span></th>
       </tr></thead>
@@ -41,46 +46,196 @@
         </tr>
       </tbody>
     </table>
-    <p class="example"><strong>Why is a <b>Gg</b> drake golden?</strong> Its <b>G</b> allele gives it golden scales. It can pass either <b>G</b> or <b>g</b> to a baby.</p>
+    <p class="example" id="example"><strong>Why is a <b>Gg</b> drake golden?</strong> Its <b>G</b> allele gives it golden scales. It can pass either <b>G</b> or <b>g</b> to a baby.</p>
   </main>
+  <dialog id="closeup" aria-labelledby="closeup-title">
+    <div class="closeup-top">
+      <div><p class="closeup-species" id="closeup-species"></p><h2 id="closeup-title"></h2></div>
+      <button type="button" id="close-portrait" aria-label="Close illustrations">Close</button>
+    </div>
+    <div class="closeup-pair" id="closeup-pair"></div>
+  </dialog>
 </div>
 <script src="../creatures.js?v=3"></script>
+<script src="../atlas.js"></script>
 <script>
-for (const row of document.querySelectorAll('tr[data-species]')) {
-  for (const frame of row.querySelectorAll('.art')) {
-    frame.innerHTML = window.creatureArt({species: row.dataset.species, variant: frame.dataset.variant, view: 'trait'});
+(() => {
+  'use strict';
+  const byId = id => document.getElementById(id);
+  const query = new URLSearchParams(location.search);
+  const source = query.get('from');
+  const originalSpecies = ['drake', 'jackalope', 'griffin'];
+  const atlas = window.MythicAtlas;
+  const validSpecies = id => !!atlas && Object.hasOwn(atlas.species, id);
+  const originSpecies = query.get('species');
+  const picker = byId('browse');
+  const table = document.querySelector('table');
+  const rows = table.tBodies[0];
+  const defaultRows = rows.cloneNode(true);
+  const defaultExample = byId('example').innerHTML;
+  const closeup = byId('closeup');
+  let current = '';
+  let serial = 0;
+  const make = (tag, className, text) => {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  };
+  function codes(letter) {
+    const upper = letter.toUpperCase();
+    const lower = letter.toLowerCase();
+    return [upper + upper, upper + lower, lower + lower];
   }
-}
-const full = document.getElementById('full');
-if (!document.fullscreenEnabled) full.hidden = true;
-full.addEventListener('click', () => {
-  const action = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
-  action.catch(() => {});
-});
-document.addEventListener('fullscreenchange', () => full.setAttribute('aria-label', document.fullscreenElement ? 'Exit fullscreen' : 'Enter fullscreen'));
-const query = new URLSearchParams(location.search);
-const from = query.get('from');
-if (from === 'family' || from === 'free') {
-  const family = document.getElementById('family');
-  const returnURL = new URL(family.href);
-  if (from === 'free') {
-    returnURL.search = '?mode=free';
-    family.textContent = 'Back to Free Mode';
+  function art(speciesId, traitIndex, recessive, legacy = false) {
+    const uid = 'guide-portrait-' + ++serial;
+    if (legacy) {
+      return window.creatureArt({species: speciesId, variant: recessive ? 'recessive' : 'dominant', view: 'trait', uid});
+    }
+    // Changing one gene at a time makes its visible effect directly comparable.
+    const genes = [0, 0, 0];
+    if (recessive) genes[traitIndex] = 2;
+    return atlas.portrait(speciesId, genes, uid);
   }
-  const species = query.get('species');
-  if (['drake', 'jackalope', 'griffin'].includes(species)) returnURL.searchParams.set('species', species);
-  family.href = returnURL.href;
-  const previous = document.referrer && new URL(document.referrer);
-  if (history.length > 1 && previous && previous.origin === returnURL.origin && previous.pathname === returnURL.pathname &&
-      (previous.searchParams.get('mode') === 'free') === (from === 'free')) {
-    family.onclick = (event) => {
+  function featureCell(speciesId, index, recessive, enlarged = false) {
+    const item = atlas.species[speciesId].traits[index];
+    const pair = codes(item.letter);
+    const label = recessive ? item.recessive : item.dominant;
+    const form = recessive ? 'recessive' : 'dominant';
+    const frame = make(enlarged ? 'section' : 'td', form);
+    if (enlarged) frame.append(make('h3', '', recessive ? 'Recessive allele' : 'Dominant allele'));
+    const feature = make('div', 'feature');
+    const image = make('span', 'art');
+    image.innerHTML = art(speciesId, index, recessive);
+    const description = make('div', 'trait-description');
+    const letter = make('b', 'letter', recessive ? item.letter.toLowerCase() : item.letter.toUpperCase());
+    letter.setAttribute('aria-label', (recessive ? 'lowercase ' : 'uppercase ') + letter.textContent);
+    const appearance = make('strong', 'phenotype', label);
+    const genotypes = make('small');
+    if (recessive) genotypes.append(make('b', '', pair[2]));
+    else genotypes.append(make('b', '', pair[0]), ' or ', make('b', '', pair[1]));
+    description.append(letter, appearance, genotypes);
+    feature.append(image, description);
+    frame.append(feature);
+    return frame;
+  }
+  function enlarge(index) {
+    const creature = atlas.species[current];
+    byId('closeup-species').textContent = creature.name;
+    byId('closeup-title').textContent = creature.traits[index].name;
+    byId('closeup-pair').replaceChildren(featureCell(current, index, false, true), featureCell(current, index, true, true));
+    closeup.showModal();
+  }
+  function browseCreature(id) {
+    const creature = atlas.species[id];
+    byId('topic').textContent = creature.name;
+    byId('row-label').textContent = 'Trait';
+    table.setAttribute('aria-label', creature.name + ' allele, phenotype, and genotype comparisons');
+    rows.replaceChildren();
+    creature.traits.forEach((trait, index) => {
+      const row = make('tr');
+      const label = make('th');
+      label.scope = 'row';
+      label.append(make('span', '', trait.name));
+      const zoom = make('button', 'zoom', 'Enlarge');
+      zoom.type = 'button';
+      zoom.setAttribute('aria-label', 'Enlarge ' + trait.name + ' illustrations');
+      zoom.addEventListener('click', () => enlarge(index));
+      label.append(zoom);
+      row.append(label, featureCell(id, index, false), featureCell(id, index, true));
+      rows.append(row);
+    });
+    const trait = creature.traits[0];
+    const sample = codes(trait.letter);
+    const title = make('strong', '', 'A hybrid with genotype ' + sample[1]);
+    byId('example').replaceChildren(title, ' shows the dominant form (' + trait.dominant + ') and can pass either ',
+      make('b', '', trait.letter.toUpperCase()), ' or ', make('b', '', trait.letter.toLowerCase()), ' to its offspring.');
+  }
+  function browseOriginal() {
+    byId('topic').textContent = 'Dominant and recessive alleles';
+    byId('row-label').textContent = 'Animal';
+    table.setAttribute('aria-label', 'Alleles, visible traits, and genotypes for the original three fantasy animals');
+    rows.replaceChildren(...Array.from(defaultRows.children, r => r.cloneNode(true)));
+    for (const row of rows.children) {
+      for (const frame of row.querySelectorAll('.art')) {
+        frame.innerHTML = art(row.dataset.species, 0, frame.dataset.variant === 'recessive', true);
+      }
+    }
+    byId('example').innerHTML = defaultExample;
+  }
+  function directory(path) {
+    return path.replace(/index\.html$/, '').replace(/\/?$/, '/');
+  }
+  function updateReturn() {
+    const link = byId('family');
+    link.onclick = null;
+    const family = source === 'family' || source === 'free';
+    const free = source === 'free' || query.get('mode') === 'free';
+    let target;
+    if (source === 'crosses' || (!family && current)) {
+      const backSpecies = validSpecies(originSpecies) && source === 'crosses' ? originSpecies : current;
+      target = new URL('../crosses/', location.href);
+      if (backSpecies) target.searchParams.set('species', backSpecies);
+      link.textContent = 'Back to Free Mode';
+    } else {
+      target = new URL('../family/', location.href);
+      if (family && originalSpecies.includes(originSpecies)) target.searchParams.set('species', originSpecies);
+      if (family && free) target.searchParams.set('mode', 'free');
+      if (family && (free || query.get('legacy') === '1')) target.searchParams.set('legacy', '1');
+      link.textContent = family ? (free ? 'Back to Free Mode' : 'Back to Family Lab') : 'Family Lab';
+    }
+    link.href = target.href;
+    if (!source || !document.referrer || history.length <= 1) return;
+    const prev = new URL(document.referrer);
+    if (prev.origin !== target.origin || directory(prev.pathname) !== directory(target.pathname)) return;
+    if (family && (prev.searchParams.get('mode') === 'free') !== free) return;
+    link.onclick = event => {
       if (event.button === 0 && !event.ctrlKey && !event.shiftKey && !event.metaKey && !event.altKey) {
         event.preventDefault();
         history.back();
       }
     };
   }
-}
+  function show(id) {
+    current = validSpecies(id) ? id : '';
+    picker.value = current;
+    if (current) browseCreature(current);
+    else browseOriginal();
+    updateReturn();
+  }
+  for (const [id, creature] of Object.entries(atlas?.species || {})) {
+    byId('species-list').append(new Option(creature.name, id));
+  }
+  picker.parentElement.hidden = !atlas;
+  const defaultView = source === 'crosses'
+    ? (validSpecies(originSpecies) ? originSpecies : Object.keys(atlas?.species || {})[0])
+    : (!source && validSpecies(originSpecies) ? originSpecies : '');
+  const initial = query.has('browse') ? query.get('browse') : defaultView;
+  show(initial);
+  picker.addEventListener('change', () => {
+    show(picker.value);
+    const next = new URL(location.href);
+    next.searchParams.set('browse', current);
+    history.replaceState(history.state, '', next.href);
+  });
+  byId('close-portrait').addEventListener('click', () => closeup.close());
+  closeup.addEventListener('click', e => {
+    if (e.target !== closeup) return;
+    const bounds = closeup.getBoundingClientRect();
+    if (e.clientX < bounds.left || e.clientX > bounds.right || e.clientY < bounds.top || e.clientY > bounds.bottom) closeup.close();
+  });
+  const full = byId('full');
+  if (!document.fullscreenEnabled) full.hidden = true;
+  full.addEventListener('click', () => {
+    const action = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+    action.catch(() => {});
+  });
+  document.addEventListener('fullscreenchange', () => {
+    const label = document.fullscreenElement ? 'Exit fullscreen' : 'Enter fullscreen';
+    full.setAttribute('aria-label', label);
+    full.title = label;
+  });
+})();
 </script>
 </body>
 </html>
