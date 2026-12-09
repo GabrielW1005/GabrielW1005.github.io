@@ -80,8 +80,8 @@ export function mountHabitatNavigation({getState, getCamera, getSelection, panTo
     if (!w || !h) return;
     const resized = map.width !== w || map.height !== h;
     if (resized) {
-      map.width = terrain.width = w;
-      map.height = terrain.height = h;
+      map.width = w;
+      map.height = h;
     }
     if (resized || cacheWorld !== state.world || cacheExploration !== state.exploration || cacheRevision !== state.exploration.revision) {
       terrain.width = w;

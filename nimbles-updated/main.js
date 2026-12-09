@@ -1,4 +1,4 @@
-import {mountHabitatNavigation} from './habitat-navigation.js?v=20261209plumage';
+import {mountHabitatNavigation} from './habitat-navigation.js?v=20261209plumage2';
 import {inheritPigments,coatAppearance,coatMatch,backgroundName,displayStrength} from './appearance-genetics.js?v=20261209plumage';
 import {Renderer} from './render.js?v=20261209plumage';
 import {ReproductionView} from './reproduction.js?v=20261209plumage';
