@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d1e34">
+<title>Math Skills Review for Quiz 1 · Teaching Slides</title>
+<style>
+:root{color-scheme:dark;--navy:#0b1b2e;--panel:#142b45;--line:#2b4058;--white:#f6f8fb;--gold:#ffd166;--red:#ff8675;--fade:#afbed0;--work:#f8f9f8;font-family:"Aptos","Segoe UI",Arial,sans-serif;font-synthesis:none}
+*{box-sizing:border-box}[hidden]{display:none!important}html,body{margin:0;width:100%;height:100%;overflow:hidden}body{background:var(--navy);color:var(--white)}
+button{font-family:inherit;color:inherit;cursor:pointer;border:0;font-size:1rem;font-weight:650;line-height:1;background:transparent;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:focus-visible,textarea:focus-visible{outline:3px solid #3796db;outline-offset:3px}button:disabled{cursor:default;opacity:.38}
+button,button span{display:inline-flex;align-items:center;justify-content:center}button .icon{display:block;width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#app{width:100%;height:100%;height:100dvh;max-width:2100px;margin:auto;display:grid;grid-template-rows:clamp(58px,9vh,86px) minmax(0,1fr) clamp(64px,9.5vh,85px);padding:0 clamp(16px,2.2vw,48px);gap:0}
+.bar,footer{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.identity,.bar-tools,.nav,.progress,.work-tools,.mode-group{display:flex;align-items:center}.identity{gap:12px}.brand{width:43px;height:43px}.brandtitle{font-size:clamp(19px,1.65vw,27px);letter-spacing:-.035em;font-weight:720}.subtitle{font-size:clamp(11px,.92vw,16px);color:var(--fade);margin-top:2px}.bar-tools{gap:10px}
+.ghost,.back,.slidepick{border:1px solid #3c5067;gap:8px;border-radius:9px;padding:0 14px;min-height:40px;color:#e5edf5;background:#12253c}.square{width:40px;padding:0}.ghost:hover,.back:enabled:hover,.slidepick:hover{background:#203953}
+main{display:grid;grid-template-columns:minmax(0,.87fr) minmax(0,1.13fr);gap:clamp(12px,1.4vw,26px);min-height:0}
+.problem,.workspace{border-radius:19px;overflow:hidden;min-width:0;min-height:0}
+.problem{background:var(--panel);border:1px solid #2b4561;display:flex;flex-direction:column}
+.problem-copy{padding:clamp(16px,2.3vw,36px) clamp(18px,2.35vw,42px) 0}
+.topic{font-size:clamp(12px,.95vw,18px);font-weight:750;color:var(--gold);margin:0 0 clamp(6px,1.2vh,13px);display:flex;align-items:center;gap:8px;letter-spacing:.075em;text-transform:uppercase}
+.topic:before{content:"";width:22px;height:3px;border-radius:8px;background:var(--red)}
+h1{font-size:clamp(30px,3.3vw,64px);line-height:1.04;letter-spacing:-.055em;margin:0;font-weight:730;text-wrap:balance}
+.question{font-size:clamp(19px,1.74vw,34px);line-height:1.42;letter-spacing:-.015em;margin:clamp(8px,1.7vh,21px) 0 clamp(7px,1vh,13px);color:#eff3f8}.question strong{color:var(--gold);font-weight:720}
+.media-wrap{position:relative;flex:1;min-height:90px;display:grid;place-items:center;margin:6px clamp(10px,1.2vw,22px) 0;border-radius:12px;overflow:hidden;}
+#visual{position:absolute;inset:0;display:grid;place-items:center;overflow:hidden;border-radius:11px}#visual>svg{width:100%;height:100%;max-height:100%;display:block}
+.motion{position:absolute;right:9px;bottom:8px;width:33px;height:33px;background:#0b1d32e8;border:1px solid #4a5e73;color:#e3eaf2;border-radius:50%;z-index:1}.motion .icon{width:15px;height:15px}.motion:hover{background:#2a425e}
+.problem-actions{padding:clamp(9px,1.7vh,18px) clamp(18px,2.35vw,42px) clamp(13px,2.7vh,26px);display:flex;}
+.reveal{border-radius:9px;gap:9px;padding:0 16px;height:42px;min-width:138px;background:#203b57;border:1px solid #526b84;color:#f8fbff}.reveal:hover{background:#2f4d69}.reveal[aria-expanded=true]{border-color:var(--gold);color:var(--gold)}
+.solution{position:absolute;inset:0;padding:clamp(10px,1.5vw,24px);display:flex;flex-direction:column;justify-content:center;gap:8px;background:#142b45;border-top:1px solid #485d73;z-index:2;animation:rise .2s ease-out}
+.sol-label{color:#a9c0d4;font-size:clamp(12px,1vw,16px);font-weight:650;text-transform:uppercase;letter-spacing:.085em}
+#steps{font-family:"Cambria Math",Georgia,serif;font-size:clamp(16px,1.45vw,29px);line-height:1.42}.result{display:flex;align-items:baseline;gap:9px}.result strong{color:var(--gold);font-size:clamp(28px,2.75vw,53px);line-height:1}.result span{color:var(--fade);font-size:.92rem}
+.workspace{color:#172d45;display:flex;flex-direction:column;background:var(--work);border:1px solid #c6d3db;}
+.workbar{min-height:clamp(52px,7.6vh,73px);display:flex;align-items:center;justify-content:space-between;gap:10px;background:#fff;padding:0 clamp(10px,1.5vw,23px);border-bottom:1px solid #d6dee4}
+.workbar h2{margin:0;font-size:clamp(17px,1.3vw,25px);letter-spacing:-.035em;font-weight:700}.work-tools{gap:5px}.mode-group{border:1px solid #cfdae2;border-radius:9px;padding:2px;gap:1px;}
+.tool{color:#425971;border-radius:6px;width:34px;height:32px}.tool[aria-pressed=true]{background:#dce9f4;color:#123655}.tool:hover:enabled{background:#e8eef3}.tool[aria-pressed=true]:hover{background:#cddfee}.undo{margin-left:5px}
+.board{position:relative;flex:1;overflow:hidden;background-color:#fafbfa;background-image:radial-gradient(#cbd6df 0.9px,transparent 1.2px);background-size:24px 24px;background-position:11px 11px;min-height:0;isolation:isolate}
+#ink,#typed{position:absolute;inset:0;width:100%;height:100%;display:block}
+#ink{z-index:2;cursor:crosshair;touch-action:none;user-select:none}#typed{background:transparent;border:0;color:#173f6c;padding:clamp(16px,2vw,31px);font:500 clamp(20px,1.9vw,36px)/1.4 "Aptos","Segoe UI",Arial,sans-serif;resize:none;outline:none;caret-color:#144a87;overflow:auto;z-index:1;pointer-events:none}
+.board.typing #ink{pointer-events:none}.board.typing #typed{pointer-events:auto}.board.typing #typed:focus-visible{outline:0;box-shadow:inset 0 0 0 2px #4c8db9}
+.progress{gap:15px}.slidepick{font-variant-numeric:tabular-nums;font-size:14px;font-weight:650;min-width:99px}.track{display:flex;gap:4px}.track i{width:clamp(6px,.95vw,16px);height:4px;border-radius:4px;background:#34475d}.track i.done{background:#677f97}.track i.current{background:var(--gold)}
+.nav{gap:10px}.back,.next{min-height:43px;padding:0 20px;font-size:16px}.next{background:var(--gold);color:#182437;border:1px solid #f3c45a;border-radius:9px;gap:12px;min-width:98px}.next:hover{background:#ffdf88}
+dialog{background:#11283f;color:#f2f6fb;border:1px solid #49627b;border-radius:17px;padding:20px;max-width:min(580px,94vw);width:490px;max-height:88dvh;overflow:auto;box-shadow:0 18px 60px #00102070}dialog::backdrop{background:#021124a6}.dialog-head{display:flex;align-items:center;justify-content:space-between;gap:15px}.dialog-head h2{margin:0;font-size:25px;letter-spacing:-.035em}.close{color:#d7e3f0;width:34px;height:34px;border:1px solid #435a71;border-radius:8px}.formula-list{margin:9px 0 0}.formula-list>div{padding:13px 0;border-top:1px solid #42586d}.formula-list dt{color:var(--gold);font-size:14px;font-weight:650}.formula-list dd{margin:5px 0 0}.formula-list b{font:600 19px Georgia,serif}.formula-list small{display:block;color:#c5d4e2;line-height:1.4;font-size:14px;margin-top:4px}
+#slide-list{margin-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:5px}#slide-list button{line-height:1.22;justify-content:flex-start;text-align:left;gap:9px;padding:10px 8px;border:1px solid transparent;border-radius:7px;font-size:14px}#slide-list button:hover{background:#203e5a}#slide-list button[aria-current=true]{border-color:#c39850;background:#28394a}#slide-list small{font:600 12px monospace;color:var(--gold)}
+.sr{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}@keyframes rise{from{opacity:.2;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media(min-width:1700px){.tool{width:44px;height:38px}.reveal,.ghost,.back,.next{height:49px;font-size:19px}}
+@media(max-height:620px) and (min-width:701px){#app{grid-template-rows:49px minmax(0,1fr) 51px}.brand{width:32px;height:32px}.problem-copy{padding:12px 19px 0}.topic{margin-bottom:5px;font-size:11px}h1{font-size:clamp(26px,3.1vw,38px)}.question{font-size:clamp(16px,1.65vw,23px);line-height:1.25;margin:7px 0 2px}.problem-actions{padding:6px 17px 8px}.reveal{height:34px}.workbar{min-height:42px}.media-wrap{min-height:80px}.solution{gap:4px}.ghost,.back,.next,.slidepick{min-height:34px}}
+@media(max-width:820px){.track{display:none}.work-tools{gap:1px}.tool{width:30px}.undo{margin-left:2px}}
+@media(max-width:700px) and (orientation:portrait){#app{grid-template-rows:50px minmax(0,1fr) 51px;padding:0 8px}.brand{width:32px;height:32px}.identity{gap:7px}.brandtitle{font-size:17px}.subtitle{font-size:10px}.bar-tools,.nav{gap:5px}.ghost{font-size:13px;min-height:34px;padding:0 8px}.square{width:34px}.ghost .icon{width:16px}.bar{gap:5px}main{grid-template-columns:1fr;grid-template-rows:minmax(0,1.03fr) minmax(0,1fr);gap:7px}.problem,.workspace{border-radius:13px}.problem{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.72fr);grid-template-rows:minmax(0,1fr) 44px;position:relative}.problem-copy{padding:13px 0 0 13px;align-self:center}.topic{font-size:10px;letter-spacing:.04em;margin-bottom:6px}.topic:before{width:12px;height:2px}h1{font-size:clamp(20px,5.8vw,32px);line-height:1.05}.question{font-size:clamp(14px,3.65vw,20px);line-height:1.26;margin:7px 0 2px}.media-wrap{grid-column:2;grid-row:1 / span 2;margin:4px 4px 4px 7px;align-self:stretch}.problem-actions{grid-column:1;grid-row:2;padding:3px 0 8px 13px}.reveal{min-width:0;font-size:13px;height:31px;padding:0 9px}.motion{width:29px;height:29px;right:3px;bottom:4px}.workbar{min-height:41px;padding:0 8px 0 12px}.workbar h2{font-size:16px}.tool{width:31px;height:28px}.board{background-size:19px 19px}.back,.next,.slidepick{min-height:35px;padding:0 10px;font-size:14px}.next{min-width:78px}.solution{padding:7px;gap:6px}.sol-label{font-size:10px}#steps{font-size:15px}.result strong{font-size:25px}.result span{font-size:10px}.result{gap:4px}.progress{gap:0}}
+@media(max-height:440px) and (orientation:landscape){#app{grid-template-rows:39px minmax(0,1fr) 39px;padding:0 8px}main{gap:7px;grid-template-columns:1fr 1fr}.identity{gap:5px}.brand{width:25px;height:25px}.brandtitle{font-size:15px}.subtitle{font-size:9px}.bar-tools{gap:5px}.ghost,.slidepick,.back,.next{min-height:29px;font-size:12px;padding:0 9px}.square{width:31px}.problem,.workspace{border-radius:10px}.problem-copy{padding:7px 11px 0}.topic{font-size:9px;margin:0 0 3px}h1{font-size:23px}.question{font-size:14px;line-height:1.2;margin:4px 0 0}.problem-actions{padding:3px 10px 5px}.reveal{height:27px;font-size:12px;min-width:0}.media-wrap{min-height:45px;margin:3px 5px 0}.motion{width:24px;height:24px;bottom:3px;right:3px}.workbar{min-height:34px;padding:0 7px}.workbar h2{font-size:14px}.tool{width:28px;height:24px}.mode-group{padding:1px}.solution{padding:2px 6px;gap:2px}.sol-label{display:none}#steps{font-size:13px;line-height:1.17}.result strong{font-size:19px}.track{display:none}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition:none!important}}
+
+</style>
+</head>
+<body>
+<div id="app">
+<header class="bar"><div class="identity">
+<svg class="brand" aria-hidden="true" viewBox="0 0 44 44" fill="none"><rect x="1" y="1" width="42" height="42" rx="11" fill="#1c3652"/><path d="M8 30h28M11 28l21-12" stroke="#f6c55b" stroke-width="3" stroke-linecap="round"/><path d="M22 25l-4 5h8z" fill="#ef806b"/><circle cx="32" cy="12" r="4" fill="#feecbd"/></svg>
+<div><div class="brandtitle">Math Skills Review</div><div class="subtitle">Quiz 1 · Grade 8 Physical Science</div></div></div>
+<div class="bar-tools"><button class="ghost" id="formulas"><span data-icon="formulas"></span><span>Formulas</span></button><button class="ghost square" id="full" title="Enter fullscreen" aria-label="Enter fullscreen"><span data-icon="fullscreen"></span></button></div></header>
+<main>
+<section class="problem" aria-labelledby="slide-title">
+<div class="problem-copy">
+<p class="topic" id="topic"></p>
+<h1 id="slide-title"></h1>
+<p class="question" id="question"></p></div>
+<div class="media-wrap"><div id="visual" role="img"></div><button id="motion" class="motion" title="Pause animation" aria-label="Pause animation"></button>
+<div class="solution" id="solution" hidden role="region" aria-label="Worked answer"><div class="sol-label">Worked answer</div><div id="steps"></div><div class="result"><strong id="result"></strong><span id="unitnote"></span></div></div>
+</div>
+<div class="problem-actions"><button class="reveal" id="reveal" aria-expanded="false" aria-controls="solution"><span data-icon="eye"></span><span id="reveal-text">Reveal answer</span></button></div>
+</section>
+<section class="workspace" aria-label="Work space">
+<div class="workbar"><h2>Work space</h2><div class="work-tools">
+<div class="mode-group" role="group" aria-label="Writing mode"><button class="tool" id="pen" aria-label="Pen" title="Write with pen" aria-pressed="true"><span data-icon="pen"></span></button><button class="tool type-tool" id="type" aria-label="Type" title="Type work" aria-pressed="false"><span data-icon="type"></span></button></div>
+<button class="tool undo" id="undo" aria-label="Undo" title="Undo last change"><span data-icon="undo"></span></button>
+<button class="tool" id="clear" aria-label="Clear work" title="Clear this slide’s work"><span data-icon="clear"></span></button></div></div>
+<div class="board" id="board"><textarea id="typed" aria-label="Type your work for this example" spellcheck="false" readonly tabindex="-1"></textarea><svg xmlns="http://www.w3.org/2000/svg" id="ink" aria-label="Draw your work here using a finger, stylus, or mouse" role="img" viewBox="0 0 1000 1000" preserveAspectRatio="none"></svg></div>
+</section>
+</main>
+<footer>
+<div class="progress"><button class="slidepick" id="jump" aria-haspopup="dialog" title="Choose a slide"><span data-icon="grid"></span><span id="count"></span></button><div class="track" id="track" aria-hidden="true"></div></div>
+<div class="nav"><button class="back" id="back"><span data-icon="back"></span><span>Back</span></button><button class="next" id="next"><span id="next-label">Next</span><span data-icon="forward"></span></button></div>
+</footer>
+</div>
+<dialog id="formula-dialog"><div class="dialog-head"><h2>Formula reference</h2><button class="close" aria-label="Close formulas" data-close="formula-dialog"><span data-icon="close"></span></button></div>
+<dl class="formula-list"><div><dt>Work</dt><dd><b>W = F × d</b><small>Force in newtons (N) × distance in meters (m) gives work in joules (J).</small></dd></div><div><dt>Power</dt><dd><b>P = W ÷ t</b><small>Work in joules (J) ÷ time in seconds (s) gives power in watts (W).<br>1 W = 1 J/s &nbsp; · &nbsp; 1 min = 60 s</small></dd></div><div><dt>Mechanical advantage</dt><dd><b>MA = output force ÷ input force</b><small>Use newtons for both forces. Mechanical advantage has no units.</small></dd></div></dl></dialog>
+<dialog id="jump-dialog"><div class="dialog-head"><h2>Choose an example</h2><button class="close" aria-label="Close slide list" data-close="jump-dialog"><span data-icon="close"></span></button></div><div id="slide-list"></div></dialog>
+<span id="status" role="status" class="sr"></span>
+<script>
+const slides = [
+ {title:"Pushing a supply box", kind:"box", section:"Work and distance", text:"You push a supply box **4 m** across the floor with a steady horizontal force of **22 N**. How much work do you do on the box?", steps:["W = F × d","W = 22 N × 4 m"], answer:"88 J", alt:"A horizontal push moves a supply box across the floor."},
+ {title:"Sliding a desk", kind:"desk", section:"Work and distance", text:"A steady **25 N** push does **350 J** of work on a desk. How far does the desk slide in the direction of the push?", steps:["d = W ÷ F","d = 350 J ÷ 25 N"], answer:"14 m", alt:"A desk slides across the floor in the direction of the push."},
+ {title:"Raising a crate", kind:"lift", section:"Work and distance", text:"You lift a crate **3 m** with a steady upward force of **58 N**. How much work do you do on the crate?", steps:["W = F × d","W = 58 N × 3 m"], answer:"174 J", alt:"A crate rises as an upward force acts on its handle."},
+ {title:"Lifting a box", kind:"lift", section:"Power", text:"A student does **135 J** of work lifting a box in **9 s**. What is the student’s average power?", steps:["P = W ÷ t","P = 135 J ÷ 9 s"], answer:"15 W", alt:"A box rises under an upward force."},
+ {title:"Rolling a cart", kind:"cart", section:"Power", text:"You do **264 J** of work pushing a cart for **12 s**. What is your average power?", steps:["P = W ÷ t","P = 264 J ÷ 12 s"], answer:"22 W", alt:"A push moves a wheeled cart across the floor."},
+ {title:"Moving a loaded cart", kind:"cart", section:"Power", text:"A worker does **4,560 J** of work pushing a loaded cart for **4 min**. What is the worker’s average power in watts?", steps:["4 min × 60 s/min = 240 s","P = W ÷ t = 4,560 J ÷ 240 s"], answer:"19 W", alt:"A loaded cart rolls under an applied force."},
+ {title:"Cracking a walnut", kind:"nutcracker", section:"Mechanical advantage", text:"You apply **19 N** to the handles of a nutcracker. The jaws exert **76 N** on a walnut. What is the mechanical advantage?", steps:["MA = output force ÷ input force","MA = 76 N ÷ 19 N"], answer:"4", note:"Unitless", alt:"The handles of a nutcracker squeeze its jaws against a walnut."},
+ {title:"Lifting with a lever", kind:"lever", section:"Mechanical advantage", text:"A lever has a mechanical advantage of **5**. You apply an input force of **31 N**. What output force does the lever exert?", steps:["Output force = MA × input force","Output force = 5 × 31 N"], answer:"155 N", alt:"Pressing the long end of a lever down lifts the load on the short end."},
+ {title:"A pulley in action", kind:"pulley", section:"Mechanical advantage", text:"You pull a rope with **56 N** of force. The pulley system exerts **112 N** of upward force on a block. What is its mechanical advantage?", steps:["MA = output force ÷ input force","MA = 112 N ÷ 56 N"], answer:"2", note:"Unitless", alt:"Two strands of rope support a movable pulley and its load."},
+ {title:"How far does it slide?", kind:"box", section:"Mixed practice", text:"A steady horizontal push of **36 N** does **396 J** of work on a box. How far does the box move in the direction of the push?", steps:["d = W ÷ F","d = 396 J ÷ 36 N"], answer:"11 m", alt:"A horizontal force pushes a box across a level floor."},
+ {title:"Prying up a board", kind:"lever", section:"Mixed practice", text:"A crowbar has a mechanical advantage of **8**. You push on the handle with **23 N**. What force does the crowbar exert on the board?", steps:["Output force = MA × input force","Output force = 8 × 23 N"], answer:"184 N", alt:"A bar pivots on its fulcrum to lift the board."},
+ {title:"Moving supplies", kind:"cart", section:"Mixed practice", text:"You do **8,700 J** of work moving supply carts in **5 min**. What is your average power in watts?", steps:["5 min × 60 s/min = 300 s","P = W ÷ t = 8,700 J ÷ 300 s"], answer:"29 W", alt:"A supply cart rolls through the work area."}
+];
+
+/* Standalone SVG teaching diagrams. One instance can be placed on each slide. */
+let practiceDiagramSerial = 0;
+function renderScene(kind) {
+  const descriptions = {
+    box: ['Pushing a crate', 'A horizontal push to the right slides the crate along the floor.'],
+    desk: ['Moving a desk', 'The horizontal applied force and the motion of the desk point to the right.'],
+    lift: ['Lifting a crate', 'A hand lifts the handle straight up. The crate rises in the same direction as the applied force.'],
+    cart: ['Pushing a loaded cart', 'The push acts on the handle and the loaded cart travels horizontally across the floor.'],
+    nutcracker: ['A nutcracker in action', 'Two handles pivot at the hinge. Squeezing the long handles closes the short jaws against the nut.'],
+    lever: ['A crowbar lifts a board', 'A downward push on the long arm pivots the crowbar over its support. The short tip lifts the board.'],
+    pulley: ['A moving pulley lifts a load', 'One end of the rope is anchored overhead. The rope passes under a pulley attached to the load. Pulling the free end upward raises the load half as far.']
+  };
+  if (!Object.hasOwn(descriptions, kind)) kind = 'box';
+  const id = 'pv' + ++practiceDiagramSerial;
+  const url = name => 'url(#' + id + '-' + name + ')';
+  const edge = '#142a44', metal = '#adc7df', effort = '#ff8980', gold = '#ffcd68';
+  const arrow = (x1,y1,x2,y2,color,sw=3) => {
+    const a=Math.atan2(y2-y1,x2-x1), h=9, d=4.8;
+    const p=(x,y)=>x.toFixed(1)+' '+y.toFixed(1);
+    const x=x2-h*Math.cos(a), y=y2-h*Math.sin(a);
+    return '<path d="M'+p(x1,y1)+' L'+p(x,y)+'" fill="none" stroke="'+color+'" stroke-width="'+sw+'" stroke-linecap="round"/><path d="M'+p(x2,y2)+' L'+p(x-d*Math.sin(a),y+d*Math.cos(a))+' L'+p(x+d*Math.sin(a),y-d*Math.cos(a))+' Z" fill="'+color+'"/>';
+  };
+  const note=(x,y,label,color,align='start')=>'<text x="'+x+'" y="'+y+'" text-anchor="'+align+'" fill="'+color+'" font-family="Arial, sans-serif" font-size="10" font-weight="700" letter-spacing=".9">'+label+'</text>';
+  const ruler=(x1,x2,y)=>'<g fill="none" stroke="'+gold+'" stroke-width="1.2" opacity=".8"><path d="M'+x1+' '+(y-4)+'v8m0 -4 H'+x2+'m0 -4v8"/></g>';
+  const crate=(x,y,scale=1,hue='blue')=>{
+    const front = hue==='blue' ? url('crate') : url('tan');
+    const top = hue==='blue' ? '#afcce4' : '#f2d598';
+    const side = hue==='blue' ? '#356188' : '#977340';
+    const rib = hue==='blue' ? '#b9d3e7' : '#ffe1a7';
+    return '<g transform="translate('+x+' '+y+') scale('+scale+')" stroke-linejoin="round"><path d="M0 13 20 1 112 1 92 13Z" fill="'+top+'" stroke="'+edge+'" stroke-width="1.6"/><path d="M92 13 112 1V66L92 79Z" fill="'+side+'" stroke="'+edge+'" stroke-width="1.6"/><rect x="0" y="13" width="92" height="66" rx="1" fill="'+front+'" stroke="'+edge+'" stroke-width="1.6"/><path d="M5 18H87V74H5Z M7 21 85 71 M7 71 85 21" fill="none" stroke="'+rib+'" opacity=".72" stroke-width="4"/><path d="M2 32H90m-88 13h88m-88 13h88m6-34 13-8m-13 24 13-8m-13 24 13-8" fill="none" stroke="'+edge+'" opacity=".28" stroke-width="1.3"/><g fill="'+edge+'"><circle cx="7" cy="20" r="1.4"/><circle cx="85" cy="20" r="1.4"/><circle cx="7" cy="72" r="1.4"/><circle cx="85" cy="72" r="1.4"/></g></g>';
+  };
+  const wheel=(x,y,r)=>'<g transform="translate('+x+' '+y+')"><circle r="'+r+'" fill="'+edge+'" stroke="#a5c4dd" stroke-width="2.7"/><g class="pv-roll pv-a"><path d="M0 '+(-r+2)+'V'+(r-2)+' M'+(-r+2)+' 0H'+(r-2)+'" stroke="#7096b5" stroke-width="2.1"/></g><circle r="3" fill="#bdcfe0"/></g>';
+  const floor='<g fill="none" stroke="#3d5b79" stroke-width="1"><path d="M22 159H457"/><path d="M23 164H457" opacity=".38"/><path d="m40 164 -7 5m32-5 -7 5m32-5 -7 5m32-5 -7 5m32-5 -7 5m32-5 -7 5m32-5 -7 5m32-5 -7 5m32-5 -7 5m32-5 -7 5m32-5 -7 5m32-5 -7 5m32-5 -7 5m32-5 -7 5m32-5 -7 5m32-5 -7 5" opacity=".35"/></g>';
+  const trace=(x,y,w)=>'<ellipse cx="'+x+'" cy="'+y+'" rx="'+w+'" ry="4" fill="#071323" opacity=".65"/>';
+  const ghost='<path d="M329 151V92m0-4v-4m0-4v-4" fill="none" stroke="#8cacc9" stroke-dasharray="3 5" opacity=".38"/>';
+  const forceRight=(x,y,len)=>note(x,y-11,'PUSH',effort)+arrow(x,y,x+len,y,effort,3.8);
+  const board='<path d="m0 0 103-10 12-6L11-6Z" fill="#eed799" stroke="'+edge+'" stroke-width="1.5"/><path d="M0 0 103-10v12L0 13Z" fill="'+url('tan')+'" stroke="'+edge+'" stroke-width="1.5"/><path d="m103-10 12-6V-4L103 2Z" fill="#9a7847" stroke="'+edge+'" stroke-width="1.2"/>';
+  let art='';
+  if(kind==='box'){
+    art=floor+ghost+ruler(182,328,181)+note(255,196,'DISTANCE',gold,'middle')+
+      '<g class="pv-slide pv-a">'+trace(243,159,68)+crate(177,78,1.02)+forceRight(67,124,106)+'</g>';
+  } else if(kind==='desk'){
+    art=floor+ghost+ruler(175,329,181)+note(252,196,'DISTANCE',gold,'middle')+
+      '<g class="pv-slide pv-a">'+trace(248,158,86)+
+      '<g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M208 94v50m93-56v54" stroke="#456582" stroke-width="7"/><path d="M178 99v57m99-58v58" stroke="#8badc9" stroke-width="8"/><path d="M177 118h100m0 0 23-14m-122 15 26-14" stroke="#577c9b" stroke-width="3"/><path d="M176 157h6m92 0h6" stroke="#bdd2e2" stroke-width="3"/></g>'+
+      '<path d="m170 93 33-14h112l-32 14z" fill="#b8d3e5" stroke="'+edge+'" stroke-width="2"/><path d="M170 93h113v8H170z" fill="#7799b6" stroke="'+edge+'" stroke-width="1.4"/><path d="m283 93 32-14v8l-32 14z" fill="#456a8c" stroke="'+edge+'" stroke-width="1.4"/><path d="M181 102h94v11h-94z" fill="'+url('crate')+'"/><path d="m241 78 11-5h34l-11 5v3h-34z" fill="#d4a75b"/><path d="m245 74 11-5h32l-12 6v3h-31z" fill="#8db4cf"/>'+
+      forceRight(62,98,104)+'</g>';
+  } else if(kind==='lift'){
+    art=floor+trace(246,157,62)+
+      '<path d="M167 151h-15m15-59h-15" stroke="#6786a2" stroke-width="1.5"/>'+
+      '<g class="pv-rise pv-a">'+crate(188,78,.88)+
+      '<path d="M208 87v-5q0-8 7-8h36q7 0 7 8v5" fill="none" stroke="'+edge+'" stroke-width="8"/><path d="M208 87v-5q0-8 7-8h36q7 0 7 8v5" fill="none" stroke="'+metal+'" stroke-width="4"/>'+
+      '<path d="m203 39 21 7 12 15 6 3q5 2 4 7l-1 5q-.5 4-4 3-3 3-6 0-3 2-6-1-5 0-5-4l1-7-11-6-18-5z" fill="#d3b299" stroke="'+edge+'" stroke-width="2"/><path d="m232 69-1 8m6-8-1 9m6-9-1 9" stroke="#977e70" stroke-width="1.25"/><path d="m149 17 63 18-8 26-69-17z" fill="'+url('sleeve')+'" stroke="'+edge+'" stroke-width="2"/><path d="m201 33 9 2-8 25-8-2z" fill="#c0d4e1"/></g>'+
+      arrow(156,140,156,91,effort,3.6)+note(145,117,'LIFT',effort,'end')+
+      arrow(305,149,305,101,gold,2.6)+note(318,131,'HEIGHT',gold);
+  } else if(kind==='cart'){
+    art=floor+ghost+ruler(191,332,181)+note(262,196,'DISTANCE',gold,'middle')+
+      '<g class="pv-slide pv-a">'+trace(243,158,86)+wheel(205,147,11)+wheel(300,147,11)+
+      '<path d="m174 130 19-7h127l-13 9z" fill="#abcbe1" stroke="'+edge+'" stroke-width="1.5"/><path d="M174 130h137v8H178z" fill="#6e94b3" stroke="'+edge+'" stroke-width="1.5"/>'+
+      crate(216,69,.71,'gold')+
+      '<path d="M182 132 164 79q-1-5-8-5h-12" stroke="'+edge+'" fill="none" stroke-width="9" stroke-linecap="round"/><path d="M182 132 164 79q-1-5-8-5h-12" stroke="#89aac4" fill="none" stroke-width="5" stroke-linecap="round"/><path d="M142 74h15" stroke="#bbcfe1" stroke-width="7.5" stroke-linecap="round"/>'+
+      forceRight(63,74,74)+'</g>';
+  } else if(kind==='nutcracker'){
+    art=trace(235,173,120)+
+      '<g class="pv-jaw-top pv-a"><path d="M133 108q12-23 38-32 17-5 34 0l23-8 113-37q12-3 15 5 3 9-7 13L224 91l-17 9-10-12-10 4-4-5-8 7-5-3-20 18z" fill="'+url('tool')+'" stroke="'+edge+'" stroke-width="2"/><path d="m247 66 94-31q9-3 11 2 2 5-6 8l-95 32z" fill="'+url('grip')+'"/><path d="m249 71 88-30" stroke="#f5a59a" stroke-width="1.6" opacity=".74"/></g>'+
+      '<g class="pv-jaw-bottom pv-a"><path d="M133 104q12 23 38 32 17 5 34 0l23 8 113 37q12 3 15-5 3-9-7-13l-125-42-17-9-10 12-10-4-4 5-8-7-5 3-20-18z" fill="'+url('tool')+'" stroke="'+edge+'" stroke-width="2"/><path d="m247 146 94 31q9 3 11-2 2-5-6-8l-95-32z" fill="'+url('grip')+'"/><path d="m249 141 88 30" stroke="#f5a59a" stroke-width="1.6" opacity=".74"/></g>'+
+      '<path d="M192 88c10 0 19 7 20 18 1 9-7 18-18 19-11 0-19-7-19-17 0-8 6-18 17-20z" fill="'+url('nut')+'" stroke="#573d25" stroke-width="2"/><path d="M194 91c-3 5 4 7 0 13s3 9-2 17m-8-24c4 3 0 7 3 11m14-12c4 5 0 9 2 13" fill="none" stroke="#916833" stroke-width="1.5"/>'+
+      '<circle cx="140" cy="106" r="10" fill="#97aec2" stroke="'+edge+'" stroke-width="2"/><circle cx="140" cy="106" r="4.6" fill="#3e556b"/><path d="m137 108 6-4" stroke="#c5d6e3" stroke-width="1.6"/>'+
+      arrow(365,28,365,64,effort,3)+arrow(365,183,365,147,effort,3)+note(374,111,'SQUEEZE',effort)+
+      '<path d="M126 113 99 128H79" stroke="#7390a8" fill="none"/>'+note(75,132,'HINGE','#a9c6dc','end');
+  } else if(kind==='lever'){
+    art=floor+'<path d="m407 108 19-2v52h-19z" fill="#3c5c77" stroke="'+edge+'" stroke-width="1.5"/><path d="m426 106 9-5v53l-9 4z" fill="#273e53" stroke="'+edge+'" stroke-width="1.2"/><path d="m264 157 17-32 18 32z" fill="#8aa9c0" stroke="'+edge+'" stroke-width="1.8"/><path d="m281 125 9-4 18 33-9 3z" fill="#54799a" stroke="'+edge+'" stroke-width="1.6"/><path d="M263 159h48" stroke="#9ab4ca" stroke-width="2"/>'+
+      '<g class="pv-rock pv-a"><path d="M106 65q-7-3-9 2-3 5 4 8l171 62q14 5 27-2l31-16 14-4-1-5-20 4-31 13q-7 4-16 1z" fill="'+url('tool')+'" stroke="'+edge+'" stroke-width="2"/><path d="m108 65 54 19-4 11-55-19q-12-4-8-11 3-5 13 0z" fill="'+url('grip')+'" stroke="'+edge+'" stroke-width="1.5"/><path d="m102 68 54 19" stroke="#ffa397" stroke-width="1.6"/></g>'+
+      '<g class="pv-board pv-a"><g transform="translate(324 103)">'+board+'</g></g>'+
+      arrow(118,26,118,63,effort,3.6)+note(104,37,'PUSH',effort,'end')+
+      arrow(392,86,392,51,gold,3)+note(403,70,'LIFT',gold)+
+      '<path d="m279 162-17 17h-34" stroke="#7994aa" fill="none"/>'+note(222,183,'FULCRUM','#a8c3d8','end');
+  } else if(kind==='pulley'){
+    art='<g stroke="'+edge+'" stroke-width="1.5"><path d="M177 16h62v8h-62z" fill="#8cacbf"/><path d="m179 15 5-5h63l-7 6z" fill="#bfd2df"/><path d="m239 15 8-5v7l-8 7z" fill="#537895"/></g>'+
+      '<circle cx="216" cy="26" r="3" fill="#d0e0e7"/>'+
+      '<g fill="none" stroke="#eed09c" stroke-width="3.1"><path class="pv-anchor-rope pv-a" d="M216 27v78"/><g class="pv-pulley-rise pv-a"><path class="pv-free-rope pv-a" d="M262 105V67"/></g></g>'+
+      '<g class="pv-pulley-rise pv-a"><circle cx="239" cy="105" r="21" fill="'+url('tool')+'" stroke="'+edge+'" stroke-width="2"/><circle cx="239" cy="105" r="16" fill="#355875" stroke="#7299b7" stroke-width="1.5"/><g class="pv-sheave pv-a" stroke="#9db6c8" stroke-width="2"><path d="m239 92v26m-11-20 22 14m-22 0 22-14"/></g><path d="M216 105a23 23 0 0 0 46 0" fill="none" stroke="#eed09c" stroke-width="3.2"/><path d="M235 104q0-4 4-4t4 4l-1 28h-6z" fill="#a7bdca" stroke="'+edge+'" stroke-width="1.4"/><circle cx="239" cy="104" r="2.5" fill="#405a75"/><path d="M239 132v4m-12 6 12-7 12 7" fill="none" stroke="#b4cbd9" stroke-width="2.5"/>'+crate(210,141,.53,'gold')+'</g>'+
+      '<g class="pv-free-end pv-a"><path d="M262 67v-8" stroke="#efbc9a" stroke-width="3"/><rect x="258" y="54" width="8" height="13" rx="3.6" fill="'+effort+'" stroke="'+edge+'" stroke-width="1"/></g>'+
+      arrow(286,78,286,33,effort,3.6)+note(299,50,'PULL',effort)+
+      arrow(289,165,289,136,gold,2.8)+note(302,154,'LIFT',gold)+
+      '<path d="M207 25h-27l-10 9h-34" stroke="#7390a8" fill="none"/>'+note(130,38,'ANCHOR','#a9c6dc','end');
+  }
+  return '<svg xmlns="http://www.w3.org/2000/svg" class="physviz" width="100%" height="100%" viewBox="0 0 480 204" role="img" aria-labelledby="'+id+'-title '+id+'-desc" preserveAspectRatio="xMidYMid meet">'+
+    '<title id="'+id+'-title">'+descriptions[kind][0]+'</title><desc id="'+id+'-desc">'+descriptions[kind][1]+'</desc>'+
+    '<defs>'+[
+      ['crate','#8bb2cf','#5a84a5'],['tan','#deb77b','#b89155'],['sleeve','#739aba','#406583'],['tool','#c5d5e0','#708ca6'],['grip','#e98276','#ad4e4e'],['nut','#fbd779','#d39b44']
+    ].map(([key,a,b])=>'<linearGradient id="'+id+'-'+key+'" x1="0" y1="0" x2="1" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="'+a+'"/><stop offset="1" stop-color="'+b+'"/></linearGradient>').join('')+'</defs>'+
+    '<style>'+
+    '.physviz{display:block;overflow:visible}.physviz .pv-a{animation-timing-function:ease-in-out;animation-iteration-count:infinite;animation-duration:4.5s}'+
+    '.physviz .pv-slide{animation-name:pv-slide}.physviz .pv-roll{transform-origin:0 0;animation-name:pv-roll}.physviz .pv-rise{animation-name:pv-rise}.physviz .pv-jaw-top{transform-origin:140px 106px;animation-name:pv-close-top}.physviz .pv-jaw-bottom{transform-origin:140px 106px;animation-name:pv-close-bottom}.physviz .pv-rock{transform-origin:281px 131px;animation-name:pv-rock}.physviz .pv-board{transform-origin:428px 108px;animation-name:pv-board}.physviz .pv-pulley-rise{animation-name:pv-pulley-rise}.physviz .pv-free-end{animation-name:pv-free-end}.physviz .pv-anchor-rope{transform-origin:216px 27px;animation-name:pv-anchor-rope}.physviz .pv-free-rope{transform-origin:262px 105px;animation-name:pv-free-rope}.physviz .pv-sheave{transform-origin:239px 105px;animation-name:pv-sheave}'+
+    '@keyframes pv-slide{0%,13%{transform:translateX(-12px);opacity:1}76%,84%{transform:translateX(22px);opacity:1}93%{transform:translateX(22px);opacity:.12}94%{transform:translateX(-12px);opacity:.12}100%{transform:translateX(-12px);opacity:1}}'+
+    '@keyframes pv-roll{0%,13%,100%{transform:rotate(0deg)}76%,93%{transform:rotate(170deg)}94%{transform:rotate(0deg)}}'+
+    '@keyframes pv-rise{0%,12%,100%{transform:translateY(7px)}50%,68%{transform:translateY(-14px)}}'+
+    '@keyframes pv-close-top{0%,18%,100%{transform:rotate(-2deg)}48%,63%{transform:rotate(4deg)}}@keyframes pv-close-bottom{0%,18%,100%{transform:rotate(2deg)}48%,63%{transform:rotate(-4deg)}}'+
+    '@keyframes pv-rock{0%,17%,100%{transform:rotate(0deg)}48%,65%{transform:rotate(-7deg)}}@keyframes pv-board{0%,17%,100%{transform:rotate(0deg)}48%,65%{transform:rotate(3.4deg)}}'+
+    '@keyframes pv-pulley-rise{0%,15%,100%{transform:translateY(0)}55%,70%{transform:translateY(-20px)}}@keyframes pv-free-end{0%,15%,100%{transform:translateY(0)}55%,70%{transform:translateY(-40px)}}'+
+    '@keyframes pv-anchor-rope{0%,15%,100%{transform:scaleY(1)}55%,70%{transform:scaleY(.74359)}}@keyframes pv-free-rope{0%,15%,100%{transform:scaleY(1)}55%,70%{transform:scaleY(1.526316)}}@keyframes pv-sheave{0%,15%,100%{transform:rotate(0)}55%,70%{transform:rotate(-50deg)}}'+
+    '.paused .physviz .pv-a,.physviz.paused .pv-a,[data-motion="off"] .physviz .pv-a{animation-play-state:paused!important}.paused .physviz .pv-slide,.physviz.paused .pv-slide{opacity:1!important}@media(prefers-reduced-motion:reduce){.physviz .pv-a{animation:none!important}}'+
+    '</style>'+art+'</svg>';
+}
+
+const $ = id => document.getElementById(id);
+const iconShapes = {
+  formulas:'<path d="M3 6h7c2 0 2.5.8 2.5 1.5C12.5 6.8 13 6 15 6h6v13h-6c-1.3 0-2.2.3-2.5 1-.4-.7-1.2-1-2.5-1H3z"/><path d="M12.5 8v11"/>',
+  fullscreen:'<path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/>',
+  exitfull:'<path d="M3 8h5V3m8 0v5h5M3 16h5v5m8 0v-5h5"/>',
+  pen:'<path d="m4 16-1 5 5-1L20 8l-4-4zM13 7l4 4"/>',
+  type:'<path d="M4 7V4h16v3m-8-3v16m-4 0h8"/>',
+  undo:'<path d="m9 5-6 5 6 5M4 10h9a7 7 0 0 1 7 7"/>',
+  clear:'<path d="m3.5 14 9-10a2 2 0 0 1 3 0l5 4a2 2 0 0 1 0 3l-8 9H9zM9 9l8 7m-5 4h9"/>',
+  eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="2.8"/>',
+  back:'<path d="m13.5 6-6 6 6 6"/>',forward:'<path d="m9 6 6 6-6 6"/>',grid:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+  close:'<path d="m5 5 14 14M19 5 5 19"/>',pause:'<path d="M8.5 6v12m7-12v12" stroke-width="3"/>',play:'<path d="m8 5 10 7-10 7Z" fill="currentColor" stroke="none"/>'
+};
+function ico(name){return '<svg class="icon" aria-hidden="true" viewBox="0 0 24 24">'+iconShapes[name]+'</svg>'}
+document.querySelectorAll('[data-icon]').forEach(el=>el.innerHTML=ico(el.dataset.icon));
+const ns='http://www.w3.org/2000/svg', key='math-skills-review-quiz1-v1';
+function saved(){try{return JSON.parse(localStorage.getItem(key))||{}}catch{return {}}}
+const stored=saved();
+const notes=slides.map((_,i)=>{
+ const n=stored.pages?.[i];return {text:typeof n?.text==='string'?n.text:'',strokes:Array.isArray(n?.strokes)?n.strokes.filter(s=>typeof s==='string'):[],history:[]};
+});
+let current=0, mode=stored.mode==='type'?'type':'pen', revealed=false, active=null, paused=Boolean(stored.paused), timer;
+function persist(){
+ clearTimeout(timer);
+ try{localStorage.setItem(key,JSON.stringify({current,mode,paused,pages:notes.map(({text,strokes})=>({text,strokes}))}));}catch{}
+}
+function queueSave(){clearTimeout(timer);timer=setTimeout(persist,180)}
+window.addEventListener('pagehide',persist);
+function readHash(){const m=/^#slide-(\d+)$/.exec(location.hash);if(!m)return null;const n=Number(m[1]);return n>=1&&n<=slides.length?n-1:null}
+const track=$('track');track.innerHTML=slides.map(()=>'<i></i>').join('');
+const list=$('slide-list');
+slides.forEach((s,i)=>{let b=document.createElement('button');b.innerHTML='<small>'+String(i+1).padStart(2,'0')+'</small>'+s.title;b.addEventListener('click',()=>{$('jump-dialog').close();show(i)});list.append(b)});
+function show(i){
+ if(active)endStroke();
+ current=Math.max(0,Math.min(slides.length-1,i));const s=slides[current];revealed=false;
+ $('topic').textContent=s.section;$('slide-title').textContent=s.title;$('question').innerHTML=s.text.replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>');
+ $('visual').innerHTML=renderScene(s.kind);$('visual').setAttribute('aria-label',s.alt);
+ $('steps').replaceChildren(...s.steps.map(eq=>{const d=document.createElement('div');d.textContent=eq;return d}));
+ $('result').textContent=s.answer;$('unitnote').textContent=s.note||'';
+ $('count').textContent=(current+1)+' / '+slides.length;
+ [...track.children].forEach((el,j)=>el.className=j===current?'current':j<current?'done':'');
+ [...list.children].forEach((el,j)=>el.setAttribute('aria-current',String(j===current)));
+ $('back').disabled=current===0;
+ $('next-label').textContent=current===slides.length-1?'First slide':'Next';
+ $('next').setAttribute('aria-label',current===slides.length-1?'Return to first slide':'Next slide');
+ $('jump').setAttribute('aria-label','Choose a slide. Current slide '+(current+1)+' of '+slides.length);
+ $('typed').value=notes[current].text;drawNotes();setMode(mode,false);renderReveal();setMotion();
+ try{history.replaceState(null,'','#slide-'+(current+1))}catch{}
+ $('status').textContent='Example '+(current+1)+'. '+s.title;
+ persist();
+}
+function renderReveal(){
+ $('solution').hidden=!revealed;$('visual').hidden=revealed;$('motion').hidden=revealed||matchMedia('(prefers-reduced-motion: reduce)').matches;
+ $('reveal').setAttribute('aria-expanded',String(revealed));$('reveal-text').textContent=revealed?'Hide answer':'Reveal answer';
+ if(revealed)$('status').textContent='Answer: '+slides[current].answer;
+}
+function setMotion(){
+ $('visual').classList.toggle('paused',paused||revealed);
+ const label=paused?'Play animation':'Pause animation';$('motion').setAttribute('aria-label',label);$('motion').title=label;$('motion').innerHTML=ico(paused?'play':'pause');
+}
+$('motion').onclick=()=>{paused=!paused;setMotion();persist()};
+$('reveal').onclick=()=>{revealed=!revealed;renderReveal();setMotion()};
+$('next').onclick=()=>show((current+1)%slides.length);
+$('back').onclick=()=>{if(current>0)show(current-1)};
+window.addEventListener('hashchange',()=>{let i=readHash();if(i!==null&&i!==current)show(i)});
+function openDialog(id){const d=$(id);d.showModal();d.querySelector('button').focus()}
+$('formulas').onclick=()=>openDialog('formula-dialog');$('jump').onclick=()=>openDialog('jump-dialog');
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>$(b.dataset.close).close());
+document.querySelectorAll('dialog').forEach(d=>d.addEventListener('click',e=>{if(e.target!==d)return;const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()}));
+$('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{$('status').textContent='Fullscreen is unavailable in this browser.'}};
+if(!document.fullscreenEnabled)$('full').hidden=true;
+document.addEventListener('fullscreenchange',()=>{const full=Boolean(document.fullscreenElement);$('full').innerHTML=ico(full?'exitfull':'fullscreen');const t=full?'Exit fullscreen':'Enter fullscreen';$('full').title=t;$('full').setAttribute('aria-label',t)});
+document.addEventListener('keydown',e=>{
+ if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||e.target.matches('input,textarea,select')||document.querySelector('dialog[open]'))return;
+ if(e.key==='ArrowRight'&&current<slides.length-1){e.preventDefault();show(current+1)}
+ if(e.key==='ArrowLeft'&&current>0){e.preventDefault();show(current-1)}
+});
+function setMode(value,focus){
+ if(active)endStroke();
+ mode=value;const typing=mode==='type';$('board').classList.toggle('typing',typing);
+ $('typed').readOnly=!typing;$('typed').tabIndex=typing?0:-1;$('pen').setAttribute('aria-pressed',String(!typing));$('type').setAttribute('aria-pressed',String(typing));
+ if(focus&&typing)$('typed').focus({preventScroll:true});queueSave();
+}
+$('pen').onclick=()=>setMode('pen',true);$('type').onclick=()=>setMode('type',true);
+function pathNode(path){
+ const el=document.createElementNS(ns,'path');
+ for(const [k,v] of Object.entries({d:path,fill:'none',stroke:'#173f6c','stroke-width':'3.3','stroke-linecap':'round','stroke-linejoin':'round','vector-effect':'non-scaling-stroke'}))el.setAttribute(k,v);
+ return el;
+}
+function drawNotes(){$('ink').replaceChildren(...notes[current].strokes.map(pathNode));buttons()}
+function buttons(){const n=notes[current];$('undo').disabled=!n.history.length;$('clear').disabled=!n.text&&!n.strokes.length}
+function remember(){
+ const n=notes[current];n.history.push({text:n.text,strokes:n.strokes.slice()});if(n.history.length>45)n.history.shift();
+}
+const ink=$('ink');
+function xy(e){
+ const r=ink.getBoundingClientRect(),v=(x,a,length)=>Math.round(Math.max(0,Math.min(1000,(x-a)/length*1000))*10)/10;
+ return v(e.clientX,r.left,r.width)+' '+v(e.clientY,r.top,r.height);
+}
+ink.addEventListener('pointerdown',e=>{
+ if(mode!=='pen'||active||!e.isPrimary||e.button!==0)return;
+ e.preventDefault();ink.setPointerCapture(e.pointerId);const p=xy(e),el=pathNode('M'+p+' l0.01 0');ink.append(el);active={id:e.pointerId,d:'M'+p,last:p,el};
+});
+ink.addEventListener('pointermove',e=>{
+ if(!active||e.pointerId!==active.id)return;
+ const samples=e.getCoalescedEvents?.()||[];for(const s of samples.length?samples:[e]){const p=xy(s);if(p!==active.last){active.d+=' L'+p;active.last=p}}active.el.setAttribute('d',active.d+' l0.01 0');
+});
+function endStroke(){
+ if(!active)return;remember();notes[current].strokes.push(active.d+' l0.01 0');active=null;buttons();queueSave();
+}
+['pointerup','pointercancel','lostpointercapture'].forEach(event=>ink.addEventListener(event,e=>{if(active?.id===e.pointerId)endStroke()}));
+$('typed').addEventListener('input',()=>{const n=notes[current];if(n.text===$('typed').value)return;remember();n.text=$('typed').value;buttons();queueSave()});
+$('undo').onclick=()=>{if(active)endStroke();const n=notes[current],prior=n.history.pop();if(!prior)return;n.text=prior.text;n.strokes=prior.strokes;$('typed').value=n.text;drawNotes();persist()};
+$('clear').onclick=()=>{if(active)endStroke();const n=notes[current];if(!n.text&&!n.strokes.length)return;remember();n.strokes=[];n.text='';$('typed').value='';drawNotes();persist()};
+const start=readHash()??(Number.isInteger(stored.current)?stored.current:0);show(start);
+
+</script>
+</body></html>
