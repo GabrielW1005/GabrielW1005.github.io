@@ -1,0 +1,689 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#17334c">
+<title>DNA Field Lab · Lesson 3</title>
+<style>
+*{box-sizing:border-box} :root{color-scheme:light;--ink:#19354c;--quiet:#496272;--paper:#f5f6f3;--rule:#c6d2d5;--blue:#13578b;--blue-soft:#e9f2f8;--sun:#f4c95f;--white:#fff;--serif:Georgia,'Times New Roman',serif;--sans:'Segoe UI',Arial,sans-serif}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.42 var(--sans)} button,input,textarea{font:inherit;color:inherit}button{border:0;cursor:pointer}button:disabled{cursor:default;opacity:.4}button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:3px solid #bb5f11;outline-offset:3px}button{touch-action:manipulation} h1,h2,h3,p{margin:0} .icon{width:19px;height:19px;display:inline-block;vertical-align:middle;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.visually-hidden{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%)}[hidden]{display:none!important}
+.app{height:100vh;height:100dvh;min-height:390px;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto}.mast{background:#17334c;color:#fff}.mastin,.wrap,.footin{width:min(100%,1650px);margin:0 auto}.mastin{min-height:66px;padding:0 clamp(16px,3vw,52px);display:flex;align-items:center;gap:15px}.brand{font:700 24px/1 var(--serif);white-space:nowrap;letter-spacing:-.8px}.mark{width:40px;height:40px;background:var(--sun);color:#17334c;display:grid;place-items:center;border-radius:11px}.mark svg{width:30px;height:30px}.course{border-left:1px solid #607484;padding-left:16px;color:#d1dfe6;font-size:15px}.toptools{display:flex;gap:7px;align-items:center;margin-left:auto}.mastbtn,.iconbtn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:7px;background:transparent;min-height:40px;padding:0 12px;font-size:14px;font-weight:650}.mastbtn:hover,.iconbtn:hover{background:#2a4860}.mastbtn{border:1px solid #607484;color:white}.iconbtn{width:41px;padding:0;color:white}
+.lead{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:clamp(12px,2.2vh,25px) clamp(16px,3vw,52px) clamp(11px,1.8vh,22px)}.lead h1{font:normal clamp(27px,3.1vw,46px)/1.07 var(--serif);letter-spacing:-.045em}.lesson{font-size:13px;letter-spacing:.08em;font-weight:750;text-transform:uppercase;padding-top:2px;color:var(--blue);margin-bottom:5px}.pagestatus{display:flex;align-items:center;gap:12px;color:var(--quiet);font-size:15px;white-space:nowrap}.pips{position:relative;display:flex;align-items:center;gap:4px}.pips i{display:block;height:5px;width:16px;background:#cbd6d8;border-radius:3px}.pips i.on{background:#28658a}
+.panes{display:grid;grid-template-columns:minmax(0,1.82fr) minmax(272px,1fr);gap:clamp(12px,1.5vw,24px);width:min(100%,1650px);margin:0 auto;padding:0 clamp(16px,3vw,52px) 14px;min-height:0}.panel{min-height:0;border:1px solid var(--rule);border-radius:15px;background:#fff;box-shadow:0 2px 4px #1b384309;overflow:hidden}.model{display:flex;flex-direction:column}.modelhead{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:clamp(12px,1.9vh,22px) clamp(15px,1.6vw,28px) 10px}.cap{font-size:12px;line-height:1.25;letter-spacing:.11em;text-transform:uppercase;font-weight:760;color:#3d657e;display:flex;align-items:center;gap:7px}.cap .icon{width:16px;height:16px}.modelhead h2{font:580 clamp(21px,2vw,32px)/1.1 var(--serif);letter-spacing:-.035em;margin:5px 0 0}.modelview{min-height:0;flex:1;display:grid;place-items:center;background:#f1f7fa;isolation:isolate;border-block:1px solid #dce5e8;overflow:hidden}.modelview>svg{display:block;width:100%;height:100%;min-height:0}.transport{display:flex;align-items:center;gap:12px;padding:11px clamp(12px,1.6vw,28px) 9px}.playbtn,.actionbtn,.solidbtn{font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:7px;border-radius:7px;min-height:40px;padding:0 15px;white-space:nowrap}.playbtn{background:var(--ink);color:#fff;min-width:88px}.playbtn:hover,.solidbtn:hover{background:#254f6c}.stepbtn{background:#fff;border:1px solid var(--rule);border-radius:7px;min-width:37px;min-height:40px;display:grid;place-items:center}.stepbtn:hover,.actionbtn:hover{background:#edf4f7}.timebar{width:100%;min-width:40px;margin:0;accent-color:var(--blue);cursor:pointer;height:26px}.checkpoint{margin:0 clamp(12px,1.6vw,28px) 12px;font-size:clamp(14px,1.04vw,17px);color:#355469;min-height:1.45em;line-height:1.3}.checkpoint b{color:#183f60}
+.sheet{display:flex;flex-direction:column}.sheetbody{padding:clamp(13px,2.1vh,24px) clamp(16px,1.6vw,28px);min-height:0;flex:1;overflow-y:auto;scrollbar-width:thin}.qmeta{display:flex;align-items:center;gap:10px}.qnum{display:inline-grid;place-items:center;width:38px;height:36px;border-radius:7px;background:#ffe39b;color:#403316;font-size:18px;font-weight:750;font-variant-numeric:tabular-nums}.qmeta span:last-child{font-size:13px;color:var(--quiet);font-weight:650}.qprompt{font:normal clamp(21px,1.95vw,31px)/1.21 var(--serif);letter-spacing:-.027em;margin:12px 0 15px}.options{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:5px 9px;margin:0 0 14px;padding:0}.options li{font-size:14px;display:flex;align-items:baseline;gap:7px}.options b{color:var(--blue);font-size:13px}.figure{display:block;margin:0 auto 13px;width:170px;max-height:72px;object-fit:contain}.flowmini{display:flex;align-items:center;justify-content:center;gap:4px;margin-bottom:14px}.flowmini span{width:25px;height:15px;border:1.4px solid #28495c;border-radius:2px}.flowmini i{width:9px;border-top:1.5px solid #28495c}.tabs{display:flex;border-bottom:1px solid var(--rule);gap:16px;margin-bottom:13px}.tab{background:none;padding:7px 0 9px;font-weight:650;color:var(--quiet);font-size:15px;border-bottom:3px solid transparent}.tab[aria-selected=true]{border-color:var(--blue);color:var(--blue)}.guidepane p,.notespane p{font-size:clamp(15px,1.12vw,18px);line-height:1.4}.smallheading{font-size:13px;font-weight:700;color:var(--quiet);margin:12px 0 6px}.hintbtn{display:inline-flex;align-items:center;gap:7px;background:#edf5fb;color:#164e79;font-size:14px;font-weight:700;border:1px solid #b8cfdf;border-radius:7px;min-height:36px;padding:5px 10px;margin-top:12px}.hintbtn:hover,.term:hover{background:#dbebf5}.hintlist{margin:9px 0 0;padding-left:20px}.hintlist li{font-size:15px;margin:4px 0}.termrow{display:flex;flex-wrap:wrap;gap:6px}.term{background:#fff;border:1px solid #bacbd3;border-radius:16px;color:#2e546b;padding:3px 10px;font-size:14px}.notespane textarea{resize:none;width:100%;height:clamp(66px,12vh,110px);padding:10px;font-size:16px;border:1px solid #97adb9;border-radius:7px;background:#fbfcfc;margin:8px 0 1px}.savestatus{color:var(--quiet);font-size:12px}.foot{border-top:1px solid var(--rule);background:#fff}.footin{padding:9px clamp(16px,3vw,52px);display:flex;align-items:center;justify-content:space-between;gap:10px}.qnav{display:flex;gap:clamp(4px,.54vw,10px);align-items:center}.qnavlabel{font-size:14px;font-weight:650;margin-right:8px}.qnav button{width:clamp(30px,3.1vw,45px);height:38px;border:1px solid #cbd7db;border-radius:7px;background:#fff;font-size:15px;font-weight:650;line-height:1}.qnav button:hover{background:#eef3f6}.qnav button[aria-current=step]{background:#214e72;color:#fff;border-color:#214e72}.footactions{display:flex;gap:8px}.actionbtn{background:#fff;border:1px solid var(--rule)}.solidbtn{background:var(--ink);color:#fff}.mobiletabs{display:none}
+dialog{width:min(790px,calc(100% - 28px));height:min(550px,calc(100% - 30px));color:var(--ink);padding:0;border:1px solid #91a7b2;border-radius:15px;box-shadow:0 18px 70px #102a4640;background:#fff}dialog::backdrop{background:#122d43a8}.modalwrap{height:100%;display:flex;flex-direction:column}.modalhead{display:flex;align-items:center;justify-content:space-between;padding:17px 21px;border-bottom:1px solid var(--rule);gap:12px}.modalhead h2{font:normal 29px/1.1 var(--serif);letter-spacing:-.03em}.closer{width:36px;height:36px;border-radius:8px;background:#edf2f5;display:grid;place-items:center}.searchbox{padding:14px 20px 0}.searchbox input{width:100%;padding:9px 12px;border-radius:7px;border:1px solid #a3b7be;background:#fafcfc}.dictlayout{display:grid;grid-template-columns:minmax(150px,.72fr) 1.4fr;min-height:0;flex:1;margin:13px 20px 20px;border:1px solid var(--rule);border-radius:9px;overflow:hidden}.dictlist{overflow-y:auto;background:#f5f8f9;padding:5px;border-right:1px solid var(--rule)}.dictlist button,.chaptertabs button{display:block;width:100%;border:1px solid transparent;background:transparent;text-align:left;padding:9px;border-radius:5px;font-size:15px;line-height:1.25}.dictlist button[aria-pressed=true],.chaptertabs button[aria-pressed=true]{background:#dfedf6;border-color:#c0d3e1;color:#143f62;font-weight:700}.dictdetail,.chapterbody{overflow-y:auto;padding:clamp(16px,3vw,28px)}.dictdetail h3,.chapterbody h3{font:normal clamp(23px,3vw,34px)/1.12 var(--serif);margin:3px 0 13px;letter-spacing:-.036em}.dictdetail p,.chapterbody p{line-height:1.55;margin-bottom:12px}.dictdetail .ex{border-left:3px solid var(--sun);padding-left:12px}.empty{padding:12px;color:var(--quiet)}.chaptertabs{padding:8px;background:#f5f8f9;border-right:1px solid var(--rule);overflow-y:auto}.chapterwrap{margin-top:18px}.chapterbody .cap{margin-bottom:10px}.chapterbody .hintbtn{margin-top:2px}.ref{color:#306187;font-size:14px;text-underline-offset:3px}.sources{margin-top:18px}.noteclosed{font-size:14px;color:var(--quiet)}
+@media(min-width:1600px){.app{max-height:1350px;margin:auto}}
+@media(max-height:720px) and (min-width:781px){.mastin{min-height:52px}.lead{padding-top:9px;padding-bottom:9px}.lead h1{font-size:30px}.lesson{margin-bottom:2px;font-size:12px}.modelhead{padding-top:10px;padding-bottom:8px}.sheetbody{padding-top:12px;padding-bottom:10px}.qprompt{font-size:clamp(20px,1.65vw,25px);margin:8px 0 10px}.qnum{height:29px;width:31px;font-size:16px}.footin{padding-top:5px;padding-bottom:5px}.tabs{margin-bottom:7px}.smallheading{margin:8px 0 4px}.checkpoint{margin-bottom:8px}.panes{padding-bottom:8px}.transport{padding-top:6px;padding-bottom:6px}.hintbtn{margin-top:7px}}
+@media(max-width:900px){.qnavlabel{display:none}.mastin{gap:9px}.course{padding-left:10px}.qnav{gap:4px}.transport{gap:7px}.panes{grid-template-columns:minmax(0,1.53fr) minmax(245px,1fr)}}
+@media(max-width:780px){.app{grid-template-rows:auto auto auto minmax(0,1fr) auto}.mastin{min-height:54px}.course{display:none}.mastbtn{font-size:14px;padding:0 7px;min-height:36px}.toptools{gap:4px}.brand{font-size:21px}.mark{width:32px;height:32px}.mark svg{width:25px;height:25px}.lead{padding-top:10px;padding-bottom:8px}.lesson{font-size:12px}.pips{display:none}.pagestatus{font-size:14px}.mobiletabs{display:flex;gap:5px;margin:0 16px 7px}.mobiletabs button{border:1px solid var(--rule);border-radius:6px;background:white;padding:5px 12px;font-size:14px;font-weight:650}.mobiletabs button[aria-pressed=true]{background:#e1edf5;border-color:#8aaabe;color:#173f60}.panes{display:flex;padding:0 12px 8px}.panel{width:100%}.app[data-mobile=model] .sheet,.app[data-mobile=sheet] .model{display:none}.footin{padding:7px 12px}.footactions button{padding:0 9px;min-height:35px;font-size:14px}.qnav button{width:29px;height:33px}.modelhead{padding:10px 14px}.sheetbody{padding:14px 17px}.qprompt{font-size:24px}.checkpoint{font-size:15px}.guidepane p,.notespane p{font-size:16px}.panel{border-radius:10px}}
+@media(max-width:560px){.mastin{padding:0 10px;gap:7px}.mastbtn .icon{display:none}.mastbtn{font-size:13px}.iconbtn{width:28px}.brand{font-size:19px}.mark{width:28px;height:30px}.lead{padding-left:12px;padding-right:12px}.lead h1{font-size:27px}.qnav button{width:23px;height:29px;font-size:13px}.qnav{gap:2px}.footin{gap:4px;padding:7px}.footactions{gap:3px}.footactions button{padding:0 6px;min-height:32px;font-size:12px}.transport{gap:7px}.playbtn{min-width:68px;padding:0 8px}.dictlayout{grid-template-columns:minmax(100px,.7fr) 1.25fr;margin:10px}.dictdetail,.chapterbody{padding:12px}.dictlist button,.chaptertabs button{padding:8px 5px}.modalhead{padding:14px}.searchbox{padding:10px 10px 0}.pagestatus{font-size:13px}}
+@media(max-width:425px){.qnav{gap:1px}.qnav button{width:21px}.footactions button{padding:0 5px}.brand{letter-spacing:-1px}.iconbtn{width:25px}.mastbtn{padding:0 6px}.stepbtn{min-width:34px}.toptools{gap:3px}}
+@media(max-width:365px){.qnav button{width:18px}.mastbtn{font-size:12px}.mark{display:none}}
+</style></head>
+<body><main id="app" class="app" data-mobile="model">
+<header class="mast"><div class="mastin">
+<div class="mark" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M7 3C7 16 25 16 25 29M25 3C25 16 7 16 7 29"/><path d="M9 7h14M12 11h8M12 21h8M9 25h14"/></svg></div>
+<div class="brand">DNA Field Lab</div><span class="course">Life science</span>
+<div class="toptools"><button class="mastbtn" id="openGuide"><i data-ico="book"></i>Chapter guide</button><button class="mastbtn" id="openDict"><i data-ico="terms"></i>Glossary</button><button id="full" class="iconbtn" aria-label="Enter fullscreen" title="Fullscreen"><i data-ico="full"></i></button></div>
+</div></header>
+<div class="lead wrap"><div><p class="lesson">Lesson 3 review</p><h1>DNA and genetics</h1></div><div class="pagestatus"><span id="count"></span><div class="pips" id="pips" aria-hidden="true"></div></div></div>
+<div class="mobiletabs" aria-label="Choose a view"><button id="mobileModel" aria-pressed="true">Animation</button><button id="mobileSheet" aria-pressed="false">Worksheet &amp; hints</button></div>
+<div class="panes">
+<section class="model panel" aria-labelledby="modelTitle"><div class="modelhead"><div><div class="cap"><i data-ico="lens"></i>Interactive model</div><h2 id="modelTitle"></h2></div></div>
+<div class="modelview"><svg id="modelSvg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 380" role="img" aria-label="Scientific animation"></svg></div>
+<div class="transport"><button class="playbtn" id="play"></button><button class="stepbtn" id="stepBack" aria-label="Previous animation step" title="Previous animation step"><i data-ico="rewind"></i></button><input class="timebar" type="range" id="timeline" min="0" max="1000" step="1" value="0" aria-label="Animation timeline"><button class="stepbtn" id="stepNext" aria-label="Next animation step" title="Next animation step"><i data-ico="forward"></i></button></div>
+<p class="checkpoint"><b>Observe. </b><span id="checkpoint"></span></p></section>
+<section class="sheet panel" aria-label="Worksheet question and field notes"><div class="sheetbody" id="sheetbody"><div class="qmeta"><span class="qnum" id="qnum"></span><span id="category"></span></div>
+<h2 class="qprompt" id="qprompt"></h2><div id="qextra"></div>
+<div class="tabs" role="tablist" aria-label="Question tools"><button class="tab" role="tab" aria-controls="guidance" aria-selected="true" id="tabGuide">Field guide</button><button class="tab" role="tab" aria-controls="notes" aria-selected="false" id="tabNotes">My notes</button></div>
+<div id="guidance" class="guidepane" role="tabpanel" aria-labelledby="tabGuide"><p id="focus"></p><ol class="hintlist" id="hintlist"></ol><button class="hintbtn" id="hint"></button><div class="smallheading">Vocabulary</div><div class="termrow" id="related"></div></div>
+<div id="notes" class="notespane" role="tabpanel" aria-labelledby="tabNotes" hidden><p id="notePrompt"></p><label class="visually-hidden" for="note">Your observations for this question</label><textarea id="note" placeholder="Record your observations…"></textarea><div id="saved" class="savestatus"></div></div>
+</div></section></div>
+<footer class="foot"><div class="footin"><nav class="qnav" id="qnav" aria-label="Worksheet questions"><span class="qnavlabel">Questions</span></nav><div class="footactions"><button class="actionbtn" id="prev">Back</button><button class="solidbtn" id="next">Next</button></div></div></footer></main>
+<dialog id="dictDlg" aria-labelledby="dictTitle"><div class="modalwrap"><div class="modalhead"><h2 id="dictTitle">Genetics glossary</h2><button class="closer" aria-label="Close glossary" data-close="dictDlg"><i data-ico="x"></i></button></div><div class="searchbox"><label for="search" class="visually-hidden">Find a vocabulary term</label><input type="search" id="search" placeholder="Find a vocabulary term…" autocomplete="off"></div><div class="dictlayout"><div class="dictlist" id="termList" aria-label="Vocabulary terms"></div><div class="dictdetail" id="definition" aria-live="polite"></div></div></div></dialog>
+<dialog id="chapterDlg" aria-labelledby="chapterTitle"><div class="modalwrap"><div class="modalhead"><h2 id="chapterTitle">Chapter guide</h2><button class="closer" aria-label="Close chapter guide" data-close="chapterDlg"><i data-ico="x"></i></button></div><div class="dictlayout chapterwrap"><nav class="chaptertabs" aria-label="Chapter topics" id="chapterTabs"></nav><article class="chapterbody" id="chapterBody"></article></div></div></dialog>
+<script>// Student prompts preserve the numbering of the Lesson 3 Review.
+window.LessonContent = {
+  questions: [
+    {
+      n: 1, section: "Use Vocabulary", title: "Two ways to read a message",
+      prompt: "Distinguish between transcription and translation.",
+      focus: "Follow what each molecular machine reads and what it builds.",
+      hints: [
+        "Look at the units being joined. Are they nucleotides in a strand or amino acids in a chain?",
+        "For each process, finish this thought in your own words: “It reads ___ to make ___.”"
+      ],
+      checkpoints: [
+        "Which strand supplies the pattern for the first machine?",
+        "What kind of repeating unit makes up the message?",
+        "Compare the chain at the ribosome with the strand made from the template."
+      ],
+      related: ["Template", "Messenger RNA (mRNA)", "Amino acid"],
+      observation: "What difference between the two products can you see?"
+    },
+    {
+      n: 2, section: "Use Vocabulary", title: "Inside one building block",
+      prompt: "Use the terms DNA and nucleotide in a sentence.",
+      focus: "Find the three parts of one unit, then locate that unit in the strand.",
+      hints: [
+        "Think about a relationship you could describe: one unit and a structure made of many units.",
+        "Look at the letters on two neighboring units. What can vary from unit to unit?"
+      ],
+      checkpoints: [
+        "Look for the three parts of a single unit.",
+        "Which part carries the letter you see in the strand?",
+        "Find neighboring units along the same strand."
+      ],
+      related: ["Nitrogen base", "Deoxyribose", "Phosphate group"],
+      observation: "What did the close-up help you notice about one unit?"
+    },
+    {
+      n: 3, section: "Use Vocabulary", title: "Spot the edit",
+      prompt: "A change in the sequence of nitrogen bases in a gene is called a(n) ______.",
+      focus: "Compare the two short sequences one letter at a time.",
+      hints: [
+        "Count the letters, then compare their order. Length alone can miss a change.",
+        "A letter can be added, lost, or replaced. The blank asks for a term that covers all three possibilities."
+      ],
+      checkpoints: [
+        "Read the original sequence from one end to the other.",
+        "Find the first place where the sequences differ.",
+        "Could you describe the difference without naming the process?"
+      ],
+      related: ["Gene", "Nitrogen base", "Substitution", "Insertion", "Deletion"],
+      observation: "What single piece of evidence tells you the sequence changed?"
+    },
+    {
+      n: 4, section: "Understand Key Concepts", title: "Follow the message",
+      prompt: "Where does the process of transcription occur?",
+      options: ["cytoplasm", "ribosomes", "cell nucleus", "outside the cell"],
+      focus: "Watch where RNA first appears in this cell with an enclosed DNA compartment.",
+      hints: [
+        "Pause while the new strand is still touching the DNA. Which boundary surrounds both?",
+        "Follow the message after it leaves the DNA. Which part shows its destination?"
+      ],
+      checkpoints: [
+        "Locate the DNA before any message travels.",
+        "Where is the RNA while it is being built?",
+        "What boundary does the finished message cross?"
+      ],
+      related: ["Transcription", "Template", "Messenger RNA (mRNA)"],
+      observation: "Which moment in the animation helped you choose a location?"
+    },
+    {
+      n: 5, section: "Understand Key Concepts", title: "Watch a chain grow",
+      prompt: "Illustrate Make a drawing that illustrates the process of translation.",
+      focus: "Track one delivery and decide which changes your drawing should show.",
+      hints: [
+        "Pause before and after a delivery. Which small piece becomes part of the growing chain?",
+        "Use an arrow for motion. Label the message, the carrier, and the place where they meet."
+      ],
+      checkpoints: [
+        "Find a three-letter group on the message.",
+        "Which small molecule brings an amino acid to the ribosome?",
+        "What changed about the chain after a delivery?"
+      ],
+      related: ["Codon", "Anticodon", "Transfer RNA (tRNA)", "Ribosome", "Amino acid"],
+      observation: "Where would you put your first arrow, and what would it show?"
+    },
+    {
+      n: 6, section: "Understand Key Concepts", title: "Trace the twisted ladder",
+      prompt: "Distinguish between the sides of the DNA double helix and the teeth of the DNA double helix.",
+      focus: "Trace a path down one edge, then a second path across the middle.",
+      hints: [
+        "Along the edge, count how many different kinds of part repeat in a pattern.",
+        "Across the middle, inspect the paired shapes. What changes as you move to the next pair?"
+      ],
+      checkpoints: [
+        "Follow one continuous strand through the twist.",
+        "Trace the repeating shapes along a single edge.",
+        "Now trace across one rung. What kind of parts meet in the middle?"
+      ],
+      related: ["Double helix", "Deoxyribose", "Phosphate group", "Base pair"],
+      observation: "What labels would you put on your two tracing paths?"
+    },
+    {
+      n: 7, section: "Interpret Graphics", title: "Track the original strands",
+      prompt: "Identify The products of what process are shown in the figure below?",
+      focus: "Track an original strand from the starting molecule into a product.",
+      hints: [
+        "Count the double-stranded molecules at the start and at the end.",
+        "Trace each original strand into a finished molecule. What is its partner?"
+      ],
+      checkpoints: [
+        "Count strands in the starting double helix.",
+        "As the strands separate, where does new material appear?",
+        "Which starting strand can you find in each finished molecule?"
+      ],
+      related: ["Double helix", "Template", "Base pair"],
+      observation: "Which two clues in the figure support the process you chose?"
+    },
+    {
+      n: 8, section: "Interpret Graphics", title: "Plan the handoffs",
+      prompt: "Sequence Draw a graphic organizer like the one below about important steps in making a protein, beginning with DNA and ending with protein.",
+      focus: "Watch what happens to the information at each handoff.",
+      hints: [
+        "Write one action on a scrap of paper. What must already exist before that action can happen?",
+        "For each arrow you draw, explain how the first box makes the next one possible."
+      ],
+      checkpoints: [
+        "Find the instructions that stay in place.",
+        "Which object carries information from one location to another?",
+        "Which material changes length as the message is read?"
+      ],
+      related: ["Gene", "Messenger RNA (mRNA)", "Ribosome", "Amino acid"],
+      observation: "Choose one arrow in your organizer. What does it mean?"
+    },
+    {
+      n: 9, section: "Critical Thinking", title: "When new messages stop",
+      prompt: "Hypothesize What would happen if a cell were unable to make mRNA?",
+      focus: "Compare what a ribosome can use just after the cutoff and later.",
+      hints: [
+        "At the cutoff, take inventory. Which messages and proteins might the cell already have?",
+        "Imagine the cell needs more of one protein later. What would its ribosomes need then?"
+      ],
+      checkpoints: [
+        "Look for messages that are already present.",
+        "Follow an existing message after new messages stop arriving.",
+        "As old messages break down, what can a ribosome still read?"
+      ],
+      related: ["Messenger RNA (mRNA)", "Ribosome", "Protein"],
+      observation: "How might your prediction differ for the first moment and for much later?"
+    },
+    {
+      n: 10, section: "Critical Thinking", title: "Check the copy",
+      prompt: "Assess What is the importance of DNA replication occurring without any mistakes?",
+      focus: "Look for a pair that breaks the usual pairing rule, then follow what happens.",
+      hints: [
+        "Compare each new base with the original base across from it. What would catch your eye?",
+        "Imagine an error escapes the check and this strand later becomes a template. What could the next cell inherit?"
+      ],
+      checkpoints: [
+        "Choose a template base and predict its usual DNA partner.",
+        "Find the pair that does not follow the pattern.",
+        "Compare the pair before and after the check."
+      ],
+      related: ["Base pair", "Proofreading", "DNA replication", "Gene"],
+      observation: "Why might a change in one copy matter after another round of copying?"
+    }
+  ],
+  glossary: [
+    {term: "Amino acid", definition: "A small molecule that can link to other amino acids to form a chain. The order of amino acids helps determine how a protein folds and works.", example: "Methionine and glycine are two different amino acids."},
+    {term: "Anticodon", definition: "Three bases on a tRNA that pair with a matching codon on mRNA. This pairing helps the ribosome receive the right amino acid."},
+    {term: "Base pair", definition: "Two bases that fit together on facing strands. In DNA, adenine pairs with thymine (A–T), and cytosine pairs with guanine (C–G). RNA uses uracil (U) in place of thymine."},
+    {term: "Codon", definition: "Three consecutive bases read together on mRNA. A codon specifies an amino acid or signals the ribosome to stop.", example: "The mRNA codon GGU specifies glycine."},
+    {term: "Cytoplasm", definition: "The material inside a cell membrane and outside the nucleus in a cell that has one. It includes the fluid and structures such as ribosomes."},
+    {term: "Deletion", definition: "A change in which one or more nucleotides are lost from a DNA sequence.", example: "Removing the middle C from ACA leaves AA."},
+    {term: "Deoxyribose", definition: "The five-carbon sugar in a DNA nucleotide. It connects to a base and helps form the strand’s backbone."},
+    {term: "DNA", definition: "Deoxyribonucleic acid, the molecule that stores hereditary information in the order of its bases. In cells it usually consists of two strands twisted together."},
+    {term: "DNA replication", definition: "The process a cell uses to copy its DNA. Each original strand serves as the pattern for building a partner strand."},
+    {term: "Double helix", definition: "A shape formed by two strands winding around each other. A twisted ladder is a useful model for the shape of DNA."},
+    {term: "Gene", definition: "A stretch of DNA whose sequence gives a cell instructions for making a functional RNA. For many genes, that RNA carries instructions for a protein."},
+    {term: "Insertion", definition: "A change in which one or more nucleotides are added to a DNA sequence.", example: "Adding a T between the A and C of ACG produces ATCG."},
+    {term: "Messenger RNA (mRNA)", definition: "An RNA molecule that carries a gene’s protein-building instructions. A ribosome can read these instructions in groups of three bases."},
+    {term: "Mutation", definition: "A lasting change in a DNA sequence. Its effect depends on where the change occurs and what it changes. Some mutations have no noticeable effect."},
+    {term: "Nitrogen base", definition: "The part of a nucleotide represented by a letter in a sequence. DNA uses adenine (A), thymine (T), cytosine (C), and guanine (G). RNA uses U in place of T."},
+    {term: "Nucleotide", definition: "A building block of DNA or RNA. Each one contains a sugar, a phosphate group, and a nitrogen base."},
+    {term: "Nucleus", definition: "The compartment enclosed by a double membrane that holds most of the DNA in an animal or plant cell. Small openings called pores let selected materials pass."},
+    {term: "Phosphate group", definition: "A chemical group that includes phosphorus and oxygen. In a DNA strand, phosphate groups connect neighboring sugars along the backbone."},
+    {term: "Proofreading", definition: "A check made by many DNA-copying enzymes as they add nucleotides. An enzyme can remove a wrongly paired nucleotide and try again. Some errors can escape the check."},
+    {term: "Protein", definition: "A molecule made from one or more chains of amino acids. Proteins carry out jobs such as moving materials, speeding up reactions, and giving cells structure.", example: "Hemoglobin is a protein that carries oxygen in red blood cells."},
+    {term: "Ribosome", definition: "A cell structure made of RNA and proteins. It reads an mRNA message and links amino acids together in the order the message specifies."},
+    {term: "RNA", definition: "Ribonucleic acid, a molecule usually made of a single strand of nucleotides. Its bases are A, U, C, and G. Different RNAs can carry instructions, transport amino acids, or help build ribosomes."},
+    {term: "Substitution", definition: "A change in which one DNA base is replaced by a different one.", example: "Changing ACG to ATG replaces the middle base."},
+    {term: "Template", definition: "A pattern used to build a matching molecule. In cells, the bases in a template strand guide the order of bases added to a new strand."},
+    {term: "Transcription", definition: "The process in which a cell uses one strand of DNA as a template to build RNA. During copying, an A on the DNA template pairs with a U on the new RNA."},
+    {term: "Transfer RNA (tRNA)", definition: "An RNA that carries a specific amino acid to a ribosome. Each tRNA has an anticodon that can pair with a codon on mRNA."},
+    {term: "Translation", definition: "The process in which a ribosome reads mRNA codons and joins amino acids to build a chain. The chain can fold into a working protein."}
+  ]
+};
+</script>
+<script>/* Interactive classroom schematics. Progress is supplied by the host, so every
+   scene can be paused, stepped, and inspected in either direction. */
+(() => {
+  'use strict';
+  const ink = '#173451', muted = '#4c6379', blue = '#1269a8', cyan = '#4489be';
+  const pale = '#e7f2fb', sky = '#afd4ed', red = '#ae402e', coral = '#f2b8a7';
+  const gold = '#eeb64b', amber = '#795015', cream = '#fff0c9', white = '#ffffff';
+  const clamp = (x, lo=0, hi=1) => Math.min(hi, Math.max(lo, x));
+  const mix = (a,b,t) => a + (b-a)*t;
+  const phase = (t,a,b) => { const u=clamp((t-a)/(b-a)); return u*u*(3-2*u); };
+  const num = n => Number(n.toFixed(2));
+  const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  function path(d, stroke=ink, sw=2, fill='none', more='') {
+    return '<path d="'+d+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+sw+'" stroke-linecap="round" stroke-linejoin="round" '+more+'/>';
+  }
+  function line(x1,y1,x2,y2,color=ink,sw=2,extra='') {return path('M'+[x1,y1]+' L'+[x2,y2],color,sw,'none',extra);}
+  function rect(x,y,w,h,fill,stroke='none',r=9,sw=1.5) {
+    return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+sw+'"/>';
+  }
+  function circle(x,y,r,fill,stroke='none',sw=1.5) {
+    return '<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+sw+'"/>';
+  }
+  function ellipse(x,y,rx,ry,fill,stroke='none',sw=1.5,more='') {
+    return '<ellipse cx="'+x+'" cy="'+y+'" rx="'+rx+'" ry="'+ry+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+sw+'" '+more+'/>';
+  }
+  function label(x,y,value,size=16,anchor='middle',color=ink,weight=650) {
+    return '<text x="'+x+'" y="'+y+'" text-anchor="'+anchor+'" font-size="'+size+'" font-weight="'+weight+'" fill="'+color+'">'+esc(value)+'</text>';
+  }
+  function group(s,x=0,y=0,scale=1,opacity=1) {
+    return '<g transform="translate('+num(x)+' '+num(y)+') scale('+num(scale)+')" opacity="'+num(opacity)+'">'+s+'</g>';
+  }
+  function arrow(x1,y1,x2,y2,c=muted) {
+    const a=Math.atan2(y2-y1,x2-x1),w=7;
+    return line(x1,y1,x2,y2,c,2)+path('M'+[x2-w*Math.cos(a-.52),y2-w*Math.sin(a-.52)]+' L'+[x2,y2]+' L'+[x2-w*Math.cos(a+.52),y2-w*Math.sin(a+.52)],c,2);
+  }
+  function chip(x,y,letter,fill=white,stroke=blue,w=32,h=27) {
+    return rect(x-w/2,y-h/2,w,h,fill,stroke,5,1.6)+label(x,y+5,letter,15,'middle',ink,750);
+  }
+  function card(x,y,w,h) {return rect(x,y,w,h,'#ffffff','#cddfea',16,1.5);}
+  function header(x,y,title){return label(x,y,title,17,'start',ink,750);}
+  function leader(x1,y1,x2,y2,c=muted) {return line(x1,y1,x2,y2,c,1.5)+circle(x2,y2,2.8,c);}
+  function amino(x,y,name,fill=gold,r=19) {
+    return circle(x,y,r,fill,amber,1.6)+label(x,y+4.5,name,13,'middle',ink,800);
+  }
+  function phosphate(x,y,r=9) {return circle(x,y,r,gold,amber,1.7);}
+  function sugar(x,y,s=13,flip=1) {
+    let p=''; for(let i=0;i<5;i++) {const a=-Math.PI/2+2*Math.PI*i/5;p+=(i?'L':'M')+[num(x+s*Math.cos(a)),num(y+flip*s*Math.sin(a))];}
+    return path(p+' Z',blue,1.8,sky);
+  }
+  function pointsPath(points){return points.map(([x,y],i)=>(i?'L':'M')+num(x)+','+num(y)).join(' ');}
+  function helix(x,y,w,amp,turns,rot=0,colors=[blue,red]) {
+    const u=i=> Math.sin(i/w*2*Math.PI*turns+rot);
+    let r='',a=[],b=[];
+    for(let i=0;i<=w;i+=2){a.push([x+i,y+amp*u(i)]);b.push([x+i,y-amp*u(i)]);}
+    for(let i=4;i<w;i+=9) {
+      const v=amp*u(i);
+      r+=line(x+i,y+v,x+i,y,'#9fc5df',3.3)+line(x+i,y,x+i,y-v,'#eeb66a',3.3);
+    }
+    return r+path(pointsPath(a),colors[0],3.7)+path(pointsPath(b),colors[1],3.7);
+  }
+  function rna(x,y,w,amp=5) {
+    const pts=[];let bars='';
+    for(let i=0;i<=w;i+=2)pts.push([x+i,y+amp*Math.sin(i/w*2.7*Math.PI)]);
+    for(let i=5;i<w;i+=7){const h=amp*Math.sin(i/w*2.7*Math.PI);bars+=line(x+i,y+h,x+i+1.5,y+h-5,amber,2.2);}
+    return bars+path(pointsPath(pts),red,3);
+  }
+  function smallRib(x,y,s=1) {
+    return group(path('M-25,3 C-27,-7 -18,-16 -11,-14 C-8,-25 2,-22 8,-16 C19,-20 29,-8 26,1 Q6,4 -25,3Z',blue,2,sky)+path('M-24,8 Q0,4 23,7 C27,19 -20,21 -24,8Z',blue,2,'#83b6da'),x,y,s);
+  }
+  function folded(x,y,s=1) {
+    return group(path('M-21,3 C-25,-13 -11,-16 -7,-5 S-1,9 4,2 S4,-14 13,-12 S23,1 18,8 S0,16 -4,5 S-13,-6 -15,2 S-11,12 -5,13',amber,5)+circle(-21,3,3.4,gold,amber)+circle(-5,13,3.4,gold,amber),x,y,s);
+  }
+  const pair = {A:'T',T:'A',C:'G',G:'C'};
+  const dash='stroke-dasharray="3 5"';
+
+  const scenes = {};
+  scenes[1] = function(t) {
+    let s=card(16,44,335,281)+card(368,44,336,281);
+    s+=header(34,76,'Follow the template')+header(386,76,'Follow the reader');
+    s+=label(38,112,'DNA template',15,'start',blue,700)+label(391,109,'mRNA segment',15,'start',red,700);
+    const dna='CGAAAG',msg='GCUUUC',start=61,spacing=47;
+    const n=mix(0,6,phase(t,0,.49));
+    s+=line(51,150,310,150,blue,5)+line(51,217,Math.max(51,51+259*n/6),217,red,5);
+    for(let i=0;i<6;i++){
+      const x=start+i*spacing;
+      s+=chip(x,154,dna[i],pale,blue);
+      const a=clamp(n-i); if(a>0) s+=group(line(x,171,x,199,'#8399a8',1.5,dash)+chip(x,214,msg[i],cream,red),0,3*(1-a),1,a);
+    }
+    s+=label(33,159,'3′',13)+label(324,159,'5′',13);
+    s+=label(33,219,'5′',13)+label(40,266,'RNA copy',15,'start',red,700);
+    const ax=63+Math.min(5,n)*47;
+    if(n<5.95)s+=rect(ax-20,132,40,45,'none',gold,9,3);
+    const centers=[464,601];
+    const read=phase(t,.49,1);
+    const moving=mix(centers[0],centers[1],phase(read,.40,.74));
+    s+=rect(moving-58,128,116,68,pale,blue,19,2);
+    s+=line(395,163,680,163,red,4);
+    for(let i=0;i<6;i++){let j=Math.floor(i/3);s+=chip(centers[j]+(i%3-1)*31,164,msg[i],cream,red,28,29);}
+    s+=label(390,189,'5′',13)+label(682,189,'3′',13)+label(388,228,'Amino acids',15,'start',amber,700);
+    const a=phase(read,.07,.35),b=phase(read,.75,1);
+    if(b>0)s+=group(line(477,265,524,265,amber,4),0,0,1,b);
+    s+=group(amino(464,265,'Ala'),0,-13*(1-a),1,a)+group(amino(541,265,'Phe',coral),0,-13*(1-b),1,b);
+    return {s,caption:t<.5?'Trace the letters of the new strand as it forms.':'Watch what the reader adds when it reaches the next three letters.',desc:'A short DNA template is paired with a growing RNA copy. In another view, a reader follows the RNA in groups of three and links amino acids.'};
+  };
+
+  scenes[2] = function(t) {
+    let s=card(16,44,342,282)+card(374,44,330,282);
+    s+=header(34,77,'Exploded view')+header(392,77,'Same unit in a strand');
+    const a=phase(t,.04,.65);
+    let px=mix(64,106,a),py=mix(132,157,a),sx=168,sy=189,bx=mix(293,253,a),by=mix(245,193,a);
+    s+=line(px,py,sx,sy,muted,2.8)+line(sx,sy,bx,by,muted,2.8);
+    s+=phosphate(px,py,18)+sugar(sx,sy,28)+chip(bx,by,'A',cream,amber,47,34);
+    s+=leader(83,107,px-4,py-18)+label(38,101,'Phosphate',15,'start');
+    s+=leader(116,262,sx-4,sy+25)+label(78,283,'Sugar',15,'start');
+    s+=leader(293,141,bx+3,by-17)+label(322,129,'Base',15,'end');
+    let xs=[416,474,532,590,648],sy2=181;
+    for(let i=0;i<5;i++){
+      let x=xs[i]; if(i>0){s+=line(x-58,sy2,x,sy2,blue,3)+phosphate(x-29,sy2,7);}
+      s+=line(x,sy2,x,226,muted,2.3)+sugar(x,sy2,13)+chip(x,226,'GTACT'[i],cream,amber,30,28);
+    }
+    s+=group(rect(494,151,60,97,'none',red,13,3),0,0,1,phase(t,.5,.78));
+    s+=label(538,281,'One strand, enlarged',15,'middle',muted,600);
+    return {s,caption:t<.6?'Identify each shape before the diagram brings them together.':'Find the same three shapes within the outlined unit.',desc:'An exploded diagram brings a phosphate, deoxyribose sugar, and a base together. A matching three-part unit is highlighted within a DNA strand.'};
+  };
+
+  scenes[3] = function(t) {
+    let s=card(16,43,688,281)+header(36,77,'Compare the same stretch of DNA');
+    const old='AGTCAGCA',after='AGTTAGCA',start=186,dx=60;
+    const idx=mix(0,7,phase(t,.03,.93));
+    for(const [row,str,nam] of [[137,old,'Earlier'],[235,after,'Later']]){
+      s+=label(42,row+7,nam,18,'start')+line(159,row,631,row,blue,4);
+      for(let i=0;i<8;i++)s+=chip(start+dx*i,row,str[i],i===3 && t>.55?cream:pale,blue,43,39);
+      s+=label(151,row+5,'5′',13,'end',muted)+label(644,row+5,'3′',13,'start',muted);
+    }
+    const x=start+idx*dx;
+    s+=rect(x-25,105,50,161,'none',amber,10,2.5);
+    if(t>.48)s+=group(circle(start+dx*3,188,6,gold,amber),0,0,1,phase(t,.48,.65));
+    s+=label(394,296,'Read each strand in the same direction.',15,'middle',muted,600);
+    return {s,caption:t<.5?'Compare one position at a time.':'Check the length of each strand as well as the order of the letters.',desc:'Two eight-base DNA snapshots are aligned at the same starting point. A comparison window moves across both rows. One letter differs.'};
+  };
+
+  scenes[4] = function(t) {
+    let s='';
+    // Leaving gaps in the two envelope outlines makes the nuclear pore visible.
+    s+=path('M32 192 C28 95 137 51 286 55 C466 37 652 69 685 165 C727 273 585 318 380 318 C172 337 37 302 32 192Z','#5489ac',3,'#edf6fa');
+    s+=path('M378 162 C366 96 308 78 210 92 C126 103 104 155 119 216 C141 290 246 304 320 260 C353 241 371 221 378 188 L367 188 C358 219 346 234 314 251 C240 293 150 278 130 212 C119 164 137 115 211 102 C284 90 353 105 367 163Z','#608ca8',2,'#b5d2e4');
+    s+=path('M367 162 C350 106 286 90 211 102 C138 115 119 164 130 212 C149 276 240 293 314 251 C345 234 358 218 367 188 L367 162Z','none',0,'#dceaf4');
+    s+=rect(363,156,20,9,'#8fb5d0',blue,4)+rect(363,185,20,9,'#8fb5d0',blue,4);
+    s+=helix(161,164,124,19,1.3,t*.5,[blue,'#3b779d']);
+    s+=label(180,123,'DNA',17,'start',ink,760)+leader(194,128,199,145);
+    s+=smallRib(567,203,1.15)+leader(584,229,598,246)+label(601,269,'Ribosome',16);
+    s+=label(429,105,'Pore',15)+leader(427,114,380,160);
+    s+=label(90,294,'Cell membrane',15,'start',muted)+leader(150,275,122,291);
+    const a=phase(t,0,.32),b=phase(t,.33,.9),x=mix(196,529,b),y=179-12*Math.sin(Math.PI*b)+25*b;
+    s+=rna(x,y,Math.max(3,64*a),4);
+    if(a>.55 && b<.72)s+=group(label(254,233,'RNA',16,'middle',red,750),b*75,0,1,Math.min(1,(a-.55)*3,1-b*.9));
+    return {s,caption:t<.36?'Watch where the short strand first appears.':t<.75?'Track the short strand as it crosses the envelope.':'Compare the short strand’s destination with DNA’s location.',desc:'In a eukaryotic cell, a short RNA forms beside DNA within a double envelope and passes through a pore toward a ribosome. DNA stays inside.'};
+  };
+
+  // Adapter icon has an amino-acid attachment point opposite its anticodon.
+  function adapter(x,y,trip) {
+    let s=path('M-8 0 L-8 23 Q-14 18 -22 23 Q-31 30 -21 37 L-11 39 L-10 48 Q-21 49 -20 57 Q-19 65 -9 61 L-9 70 Q0 78 9 70 L9 61 Q20 66 21 57 Q21 49 11 47 L11 39 L20 37 Q31 29 21 22 Q13 18 8 23 L8 0Z','#366b8e',2.2,'#d2e7f4');
+    s+=line(-8,0,8,0,blue,2);
+    for(let j=-1;j<=1;j++)s+=label(j*23,88,trip[j+1],14,'middle',ink,760);
+    return group(s,x,y);
+  }
+  scenes[5] = function(t) {
+    let s=header(26,66,'One step along a message');
+    const dock=phase(t,.02,.35),transfer=phase(t,.37,.63),shift=phase(t,.66,.98);
+    const offset=118*shift,r0=151+offset;
+    // Translocation moves the ribosome by one codon relative to the fixed RNA.
+    s+=group(path('M0 182 C-13 155 0 126 25 118 C20 97 36 81 61 87 C85 58 121 66 130 85 C159 68 200 79 207 103 C249 96 264 139 248 175 L241 193 Q142 218 3 196Z','#5f93b4',2.4,'#d8ebf6')+path('M5 233 Q122 226 246 235 C247 263 24 277 5 233Z','#6599b9',2.3,'#b3d7eb'),r0,7);
+    s+=label(525+shift*45,114,'Ribosome',15,'start',blue)+leader(522+shift*45,120,385+offset,157);
+    let centers=[220,338,456],codons=['AUG','GCU','UUU'];
+    s+=line(120,245,567,245,red,5);
+    centers.forEach((c,j)=>{for(let i=0;i<3;i++)s+=chip(c+(i-1)*28,245,codons[j][i],cream,red,25,25);});
+    s+=label(111,250,'5′',15,'end')+label(575,250,'3′',15,'start');
+    s+=label(130,301,'mRNA',16,'start',red,720)+leader(158,286,174,249);
+    const oldx=220-103*shift,oldy=137-33*shift;
+    const newx=mix(442,338,dock),newy=mix(61,137,dock);
+    // Each anticodon is represented 3′ to 5′ over its 5′ to 3′ codon.
+    s+=adapter(oldx,oldy,'UAC')+adapter(newx,newy,'CGA');
+    for(const [c,a] of [[220,1-shift],[338,dock]]) {
+      for(let j=-1;j<=1;j++)s+=group(line(c+j*23,226,c+j*27,231,muted,1.4),0,0,1,a);
+    }
+    const ax=220+91*transfer,ay=118-23*transfer;
+    if(transfer>.45)s+=group(line(ax,ay,newx,newy-19,amber,3.6),0,0,1,phase(transfer,.45,.79));
+    s+=amino(ax,ay,'Met',gold,16)+amino(newx,newy-19,'Ala',coral,16);
+    s+=label(37,149,'tRNA',16,'start',blue,730)+leader(82,147,oldx-15,oldy+26);
+    s+=label(462,307,'Reading direction',15,'start',muted,600)+arrow(460,320,591,320,muted);
+    return {s,caption:t<.36?'Watch the incoming adapter approach a group of three RNA bases.':t<.66?'Follow the link between the two carried amino acids.':'Track the reader as it moves to the next group of three.',desc:'A tRNA carrying alanine matches the GCU codon next to a tRNA carrying methionine. Methionine is transferred to alanine, then the ribosome shifts one codon along mRNA.'};
+  };
+
+  scenes[6] = function(t) {
+    let s=card(16,44,264,282)+card(297,44,407,282);
+    s+=header(34,76,'Twisted view')+header(314,76,'Unwound detail');
+    s+=helix(35,176,224,37,1.85,t*1.5,[blue,'#6099bf']);
+    s+=rect(125,128,49,98,'none',amber,10,2.5);
+    s+=line(174,130,303,93,'#b0a37c',1.7,dash)+line(174,225,303,271,'#b0a37c',1.7,dash);
+    s+=label(145,283,'DNA double helix',16);
+    const xs=[365,451,537,623], seq='ACGT',y1=128,y2=244;
+    for(let i=0;i<4;i++){
+      const x=xs[i];
+      if(i){for(const y of [y1,y2])s+=line(x-86,y,x,y,blue,3)+phosphate(x-43,y,6.5);}
+      s+=line(x,y1,x,159,blue,2)+line(x,y2,x,210,blue,2);
+      s+=sugar(x,y1,12)+sugar(x,y2,12,-1);
+      s+=chip(x,164,seq[i],cream,amber,39,29)+chip(x,208,pair[seq[i]],cream,amber,39,29);
+      const bonds='CG'.includes(seq[i])?[-7,0,7]:[-4,4];
+      for(const off of bonds)s+=line(x+off,180,x+off,192,'#8f815f',1.25,'stroke-dasharray="3 3"');
+    }
+    const focus=phase(t,.07,.24)*(1-phase(t,.53,.68));
+    s+=group(rect(344,111,301,35,'none',red,10,2.4),0,0,1,focus);
+    s+=group(rect(428,145,46,83,'none',red,10,2.4),0,0,1,phase(t,.58,.78));
+    s+=phosphate(328,294,7)+label(340,299,'Phosphate',13,'start')+sugar(432,294,9)+label(446,299,'Sugar',13,'start');
+    s+=rect(511,286,17,15,cream,amber,3)+label(536,299,'Base',13,'start');
+    return {s,caption:t<.55?'Follow one outside edge in the unwound detail. Which shapes repeat?':'Look across from one edge to the other. Which shapes pair in the middle?',desc:t<.55?'Along the flattened molecule’s edge, a circle sits between two pentagons. The key identifies circles as phosphates and pentagons as sugars.':'In the magnified center, lettered tiles face one another: A faces T and C faces G. The key labels a letter tile as a base.'};
+  };
+
+  scenes[7] = function(t) {
+    let s=header(24,62,'Follow the original strands');
+    s+=line(418,55,445,55,blue,5)+label(454,60,'Original',14,'start');
+    s+=line(540,55,568,55,red,5)+label(579,60,'New',14,'start');
+    const sep=phase(t,.06,.5),newness=phase(t,.51,.94);
+    const up=mix(174,101,sep),lo=mix(221,279,sep);
+    const upperNew=up+45,lowerNew=lo-45,seq='ATGCATG',start=145,dx=71;
+    function strand(y,dir,letters,fresh){
+      const c=fresh?red:blue,fill=fresh?cream:pale;
+      let r=line(105,y,615,y,c,4);
+      for(let i=0;i<letters.length;i++){const x=start+i*dx;
+        r+=line(x,y,x,y+dir*7,c,2)+chip(x,y+dir*12,letters[i],fill,c,30,18);
+      }
+      r+=label(92,y+4,dir>0?'5′':'3′',13,'end',c)+label(628,y+4,dir>0?'3′':'5′',13,'start',c);
+      return r;
+    }
+    const complement=seq.split('').map(q=>pair[q]).join('');
+    s+=strand(up,1,seq,false)+strand(lo,-1,complement,false);
+    for(let i=0;i<seq.length;i++){
+      const x=start+i*dx;
+      if(sep<.65)s+=group(line(x,up+21,x,lo-21,muted,1.8,dash),0,0,1,1-sep/.65);
+      if(newness>0)s+=group(line(x,up+21,x,upperNew-21,muted,1.8)+line(x,lowerNew+21,x,lo-21,muted,1.8),0,0,1,newness);
+    }
+    s+=group(strand(upperNew,-1,complement,true)+strand(lowerNew,1,seq,true),0,0,1,newness);
+    return {s,caption:t<.45?'Track each blue strand as the starting pair separates.':'Compare the histories of the two strands in each resulting molecule.',desc:'A time-lapse compares strand ancestry. The two original strands move apart. A new complementary partner appears beside each original strand, producing two double-stranded molecules.'};
+  };
+
+  scenes[8] = function(t) {
+    let s=header(26,68,'Trace one message through the cell');
+    s+=rect(21,88,677,223,'#edf6fa','#a7c7db',29,2);
+    s+=path('M56 103 C123 90 212 111 231 179 M231 211 C213 272 133 295 54 295','#94b4c8',9);
+    s+=helix(56,173,122,21,1.25,0,[blue,'#5394be'])+label(115,241,'DNA',17);
+    s+=smallRib(416,195,1.55)+label(416,257,'Ribosome',16);
+    const grow=phase(t,0,.25),travel=phase(t,.25,.61), x=mix(97,378,travel);
+    s+=rna(x,197,Math.max(2,73*grow),4);
+    const synth=phase(t,.59,.85),fold=phase(t,.83,1);
+    const stretched=[[419,160],[435,150],[452,153],[463,138],[480,140],[488,124],[505,125]];
+    const compact=[[0,0],[9,-11],[21,-6],[15,5],[26,13],[36,3],[29,-8]];
+    let pts=[];let chain='';
+    for(let i=0;i<7;i++){
+      // New residues enter at the ribosome while older residues move outward.
+      const age=synth*7-i;
+      const amount=clamp(age*3);if(!amount)continue;
+      const pos=clamp(age-1,0,6),k=Math.floor(pos),f=pos-k;
+      const [x0,y0]=stretched[k],[x1,y1]=stretched[Math.min(6,k+1)];
+      const sx=mix(x0,x1,f),sy=mix(y0,y1,f),[cx,cy]=compact[6-i];
+      const px=mix(sx,565+cx,fold),py=mix(sy,178+cy,fold);
+      if(pts.length)chain+=group(line(pts.at(-1)[0],pts.at(-1)[1],px,py,amber,3),0,0,1,amount);
+      chain+=group(circle(px,py,5.5,i%2?coral:gold,amber,1),0,0,1,amount);pts.push([px,py]);
+    }
+    s+=chain;
+    if(t>.84)s+=group(label(585,242,'Folded chain',15),0,0,1,fold);
+    return {s,caption:t<.27?'Where does the information begin?':t<.61?'Follow the mobile molecule. What stays behind?':t<.85?'What builds up at the reader while the message is present?':'What shape does the linked chain take after release?',desc:t<.27?'A new short strand appears next to a DNA region.':t<.61?'The short strand moves through an opening while DNA stays behind.':t<.85?'A chain of linked beads emerges from the reader where the message is held.':'The chain moves away from the reader and assumes a compact shape.'};
+  };
+
+  scenes[9] = function(t) {
+    let s=card(16,43,440,281)+card(470,43,234,281);
+    s+=header(34,76,'Available messages')+header(488,76,'Protein pool');
+    const stopped=t>=.14;
+    s+=rect(32,90,406,37,stopped?'#fae9e4':pale,'none',8);
+    s+=circle(49,108,5.5,stopped?red:blue)+label(63,114,stopped?'New message production paused':'New message production active',15,'start',stopped?red:blue,750);
+    const ends=[.48,.72,.93], ys=[158,211,264];
+    ends.forEach((end,i)=>{
+      const fade=1-phase(t,end-.095,end),y=ys[i];
+      s+=label(34,y+4,'RNA '+(i+1),14,'start',muted);
+      s+=line(95,y+14,407,y+14,'#e1eaf0',1);
+      let contents=rna(111,y,268,3.5);
+      const rx=133+210*clamp(t/(end-.05));
+      const rib=smallRib(rx+12*(1-fade),y-4-7*(1-fade),.72);
+      if(fade<1){
+        let bits='';for(let j=0;j<6;j++)bits+=rna(123+j*39,y+5*j%12,15,2.5);
+        s+=group(bits,0,8*(1-fade),1,Math.sin((1-fade)*Math.PI)*.75);
+      }
+      s+=group(contents,0,0,1,fade)+rib;
+    });
+    const coords=[[527,132],[612,126],[558,187],[636,199],[516,245],[595,258]];
+    coords.forEach(([x,y],i)=>{const appear=i<3?1:phase(t,[0,0,0,.23,.42,.65][i],[0,0,0,.3,.49,.72][i]);s+=group(folded(x,y,.85),0,5*(1-appear),1,appear);});
+    s+=label(588,297,'Existing + newly made',14,'middle',muted);
+    return {s,caption:t<.15?'Start by counting the messages already in use.':t<.7?'After production pauses, track what the remaining messages can still do.':'Compare the message supply with the proteins still present.',desc:'When new RNA production stops, existing messages remain active for different lengths of time before breaking down. Proteins made earlier remain visible over this short time span.'};
+  };
+
+  scenes[10] = function(t) {
+    let s=card(16,43,688,282)+header(36,77,'Inspect a newly added base');
+    const seq='TAGCAG',comp='ATCGTC',start=200,dx=68;
+    s+=label(42,145,'Template',16,'start',blue)+label(42,232,'New strand',16,'start',red);
+    s+=line(173,144,570,144,blue,4)+label(149,149,'3′',14)+label(592,149,'5′',14);
+    const removal=phase(t,.24,.45),arrival=phase(t,.49,.7),ext=phase(t,.75,.97);
+    const length=mix(mix(3,2,removal),3,arrival)+2*ext;
+    s+=line(174,228,start+length*dx,228,red,4)+label(148,234,'5′',14);
+    for(let i=0;i<seq.length;i++){
+      const x=start+i*dx;
+      s+=chip(x,146,seq[i],pale,blue);
+      if(i<3){s+=chip(x,228,comp[i],cream,red)+line(x,164,x,209,muted,1.6,dash);}
+      if(i>3){const a=clamp(ext*2-(i-4));s+=group(chip(x,228,comp[i],cream,red)+line(x,164,x,209,muted,1.6,dash),0,0,1,a);}
+    }
+    const xx=start+3*dx;
+    if(removal<1)s+=group(chip(xx,228,'A','#f7e0d9',red),18*removal,44*removal,1,1-removal);
+    if(arrival>0)s+=group(chip(xx,228,'G',cream,red),20*(1-arrival),48*(1-arrival),1,arrival);
+    if(arrival>.75)s+=group(line(xx,164,xx,209,muted,1.6,dash),0,0,1,arrival);
+    if(t<.77)s+=group(rect(xx-25,120,50,130,'none',amber,10,2.6),0,0,1,1-phase(t,.7,.77));
+    const status=t<.24?'Check the end of the growing strand':t<.49?'One base leaves the growing end':t<.75?'A different base arrives':'Extension resumes';
+    s+=label(365,288,status,16,'middle',muted,650);
+    return {s,caption:t<.45?'Use the other base pairs as a reference when you inspect this pair.':'Follow the repair in this example. What if a mismatch escaped detection?',desc:'At the end of a growing DNA strand, A is mismatched with template C. The incorrect A is removed, G is added opposite C, and copying continues.'};
+  };
+
+  const titles=['','Two ways to use a sequence','Inside a building block','Look for a change','Follow a new message','A ribosome at work','Explore the double helix','Track the strands','From message to molecule','Pause the supply','Check a copy'];
+  const cache=new WeakMap();
+  function draw(svg,id,progress) {
+    id=Number(id);const fn=scenes[id];if(!svg || !fn)return;
+    const t=Math.round(clamp(Number(progress)||0)*240)/240,key=id+'-'+t;
+    if(cache.get(svg)===key)return;
+    cache.set(svg,key);
+    const frame=fn(t);
+    svg.setAttribute('viewBox','0 0 720 380');
+    svg.setAttribute('role','img');
+    svg.setAttribute('aria-label',titles[id]+'. '+frame.desc+' '+frame.caption);
+    svg.innerHTML='<title>'+esc(titles[id])+'</title><desc>'+esc(frame.desc+' '+frame.caption)+'</desc>'+
+      '<g font-family="system-ui, -apple-system, Segoe UI, sans-serif">'+
+      rect(0,0,720,380,'#f4f8fb','none',0)+
+      label(24,26,'MOLECULAR VIEW',12,'start',muted,750)+
+      label(696,26,'Schematic · not to scale',12,'end',muted,550)+frame.s+
+      rect(16,337,688,34,'#e6eef5','none',8)+label(360,359,frame.caption,14,'middle',ink,620)+'</g>';
+  }
+  window.LessonModels={draw,titles};
+})();
+</script>
+<script>"use strict";
+const $ = id => document.getElementById(id);
+const paths = {
+ book:'<path d="M3 5c3-1 6 0 9 2 3-2 6-3 9-2v14c-3-1-6 0-9 2-3-2-6-3-9-2z"/><path d="M12 7v14"/>',
+ terms:'<path d="M4 5h16M4 12h16M4 19h16"/><path d="M7 3v4m4 3v4m4 3v4"/>',
+ full:'<path d="M4 9V4h5m6 0h5v5m0 6v5h-5M9 20H4v-5"/>',
+ exit:'<path d="M9 4v5H4m16 0h-5V4m0 16v-5h5M4 15h5v5"/>',
+ lens:'<circle cx="10" cy="10" r="6"/><path d="m15 15 5 5m-12-10h4m-2-2v4"/>',
+ play:'<path d="m7 4 12 8-12 8z" fill="currentColor" stroke="none"/>',
+ pause:'<path d="M7 5h3v14H7zm7 0h3v14h-3z" fill="currentColor" stroke="none"/>',
+ replay:'<path d="M5 10a7 7 0 1 1 0 5M4 4v6h6"/>',
+ rewind:'<path d="M5 5v14m13-13-9 6 9 6z"/>',forward:'<path d="M19 5v14M6 6l9 6-9 6z"/>',
+ spark:'<path d="M8 15c0-2-2-3-2-6a6 6 0 1 1 12 0c0 3-2 4-2 6zM9 18h6m-5 3h4"/>',
+ x:'<path d="m6 6 12 12M18 6 6 18"/>'
+};
+function icon(name){return '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">'+paths[name]+'</svg>';}
+document.querySelectorAll('[data-ico]').forEach(el=>el.outerHTML=icon(el.dataset.ico));
+const qs=LessonContent.questions, glossary=[...LessonContent.glossary].sort((a,b)=>a.term.localeCompare(b.term));
+const chapters=[
+ {name:'The structure of DNA',title:'A shape that holds information',paragraphs:[
+ 'Picture a stretch of DNA untwisting. The two strands separate at the paired bases in the middle. Along either strand, the repeating sugar and phosphate groups stay linked.',
+ 'A strand can keep the same outline while the order of its bases changes. Try reading a short part from one end, then cover one letter. What information would its partner strand give you?'],q:6,ref:'https://www.genome.gov/about-genomics/fact-sheets/Deoxyribonucleic-Acid-Fact-Sheet',source:'NHGRI · DNA fact sheet'},
+ {name:'How cells use genes',title:'Reading instructions at two scales',paragraphs:[
+ 'A skin cell and a muscle cell can have the same DNA but make different amounts of particular proteins. Which genes each cell uses helps explain the difference.',
+ 'Zoom in on a protein-coding gene. RNA can carry a working copy of its information to a ribosome. The ribosome reads the message in three-base groups. Carriers bring individual amino acids, and the order in which they join helps determine how the finished chain folds.'],q:5,ref:'https://www.genome.gov/genetics-glossary/Translation',source:'NHGRI · Translation'},
+ {name:'Copying and checking',title:'How a cell keeps a record',paragraphs:[
+ 'Before a typical body cell divides, it copies its DNA. Pairing rules help each exposed strand serve as a template. Imagine uncovering a C on an old strand. Which DNA base would usually fit across from it?',
+ 'Copying enzymes can check newly added nucleotides. A mismatch may be removed and replaced. Other repair systems also help, although some changes persist and can be copied again.'],q:10,ref:'https://www.genome.gov/genetics-glossary/DNA-Replication',source:'NHGRI · DNA replication'},
+ {name:'Changes in a sequence',title:'What a changed letter can tell you',paragraphs:[
+ 'Line up two short DNA sequences from the same region. Read them from the same end. Count their bases, then look for the first place where they differ. A sequence can change even when the number of bases stays the same.',
+ 'A difference in DNA does not always produce a visible difference in an organism. Some changes affect a protein or the amount a cell makes. Others leave its function unchanged. The position of a change matters.'],q:3,ref:'https://www.genome.gov/genetics-glossary/Mutation',source:'NHGRI · Mutation'}
+];
+const storeKey='dnaFieldLab.lesson3.v1';let state={index:0,notes:{}};let canSave=true;
+try{const old=JSON.parse(localStorage.getItem(storeKey)||'{}');if(Number.isInteger(old.index)&&old.index>=0&&old.index<qs.length)state.index=old.index;
+ if(old.notes&&typeof old.notes==='object')qs.forEach(q=>{if(typeof old.notes[q.n]==='string')state.notes[q.n]=old.notes[q.n];});}
+catch{canSave=false;}
+const hashQ=location.hash.match(/^#q(10|[1-9])$/);if(hashQ)state.index=Number(hashQ[1])-1;
+function save(){try{localStorage.setItem(storeKey,JSON.stringify(state));canSave=true;}catch{canSave=false;}}
+function status(){ $('saved').textContent=canSave?'Notes save automatically on this device.':'Notes are available for this session.'; }
+let progress=0,playing=false,frame=0,started=0,lastDraw=0,currentPhase=-1,hints=0;
+const duration=14500;
+const qbuttons=qs.map((q,i)=>{const b=document.createElement('button');b.textContent=q.n;b.title='Question '+q.n;b.setAttribute('aria-label','Question '+q.n);b.addEventListener('click',()=>selectQuestion(i));$('qnav').append(b);return b;});
+const pips=qs.map(()=>{const el=document.createElement('i');$('pips').append(el);return el;});
+function playLabel(){const text=playing?'Pause':progress>=1?'Replay':'Play';$('play').innerHTML=icon(playing?'pause':progress>=1?'replay':'play')+text;$('play').setAttribute('aria-label',text+' animation');}
+function pause(){playing=false;cancelAnimationFrame(frame);playLabel();}
+function renderModel(){
+ const q=qs[state.index];LessonModels.draw($('modelSvg'),q.n,progress);
+ $('timeline').value=Math.round(progress*1000);$('timeline').setAttribute('aria-valuetext',Math.round(progress*100)+' percent');
+ const phase=progress<.31?0:progress<.76?1:2;if(phase!==currentPhase){currentPhase=phase;$('checkpoint').textContent=q.checkpoints[phase];}
+ $('stepBack').disabled=progress<=0;$('stepNext').disabled=progress>=1;
+}
+function tick(now){if(!playing)return;if(now-lastDraw>=45){progress=Math.min(1,(now-started)/duration);renderModel();lastDraw=now;}
+ if(progress>=1){pause();return;}frame=requestAnimationFrame(tick);}
+function togglePlay(){if(playing){pause();return;}if(progress>=1){progress=0;renderModel();}playing=true;started=performance.now()-progress*duration;lastDraw=0;playLabel();frame=requestAnimationFrame(tick);}
+function seek(x){pause();progress=Math.min(1,Math.max(0,x));renderModel();playLabel();}
+$('play').onclick=togglePlay;$('timeline').oninput=e=>seek(Number(e.target.value)/1000);
+const stops=[0,.17,.34,.5,.67,.83,1];
+$('stepBack').onclick=()=>seek([...stops].reverse().find(s=>s<progress-.001)??0);
+$('stepNext').onclick=()=>seek(stops.find(s=>s>progress+.001)??1);
+function setTab(which){const notes=which==='notes';$('notes').hidden=!notes;$('guidance').hidden=notes;$('tabGuide').setAttribute('aria-selected',String(!notes));$('tabNotes').setAttribute('aria-selected',String(notes));status();}
+$('tabGuide').onclick=()=>setTab('guide');$('tabNotes').onclick=()=>setTab('notes');
+for(const b of [$('tabGuide'),$('tabNotes')])b.onkeydown=e=>{if(['ArrowLeft','ArrowRight','Home','End'].includes(e.key)){e.preventDefault();const next=e.key==='Home'?'guide':e.key==='End'?'notes':$('notes').hidden?'notes':'guide';setTab(next);$(next==='notes'?'tabNotes':'tabGuide').focus();}};
+$('note').oninput=()=>{state.notes[qs[state.index].n]=$('note').value;save();status();};
+function mobile(view){$('app').dataset.mobile=view;$('mobileModel').setAttribute('aria-pressed',String(view==='model'));$('mobileSheet').setAttribute('aria-pressed',String(view==='sheet'));if(view==='sheet')pause();}
+$('mobileModel').onclick=()=>mobile('model');$('mobileSheet').onclick=()=>mobile('sheet');
+function showHints(){const q=qs[state.index];$('hintlist').replaceChildren();q.hints.slice(0,hints).forEach(h=>{const li=document.createElement('li');li.textContent=h;$('hintlist').append(li);});$('hintlist').hidden=!hints;
+ $('hint').innerHTML=icon('spark')+(hints===0?'Show a hint':hints<q.hints.length?'Show another hint':'Hide hints');}
+$('hint').onclick=()=>{hints=hints<qs[state.index].hints.length?hints+1:0;showHints();};
+function selectQuestion(i,persist=true){if(i<0||i>=qs.length)return;pause();state.index=i;const q=qs[i];if(persist){save();try{history.replaceState(null,'','#q'+q.n);}catch{}}
+ progress=0;hints=0;currentPhase=-1;$('count').textContent='Question '+q.n+' of '+qs.length;$('qnum').textContent=String(q.n).padStart(2,'0');$('category').textContent=q.section;$('modelTitle').textContent=q.title;
+ $('qprompt').replaceChildren();const verb=q.prompt.match(/^(Illustrate|Identify|Sequence|Hypothesize|Assess) (.*)$/);if(verb){const v=document.createElement('strong');v.textContent=verb[1]+'. ';$('qprompt').append(v,verb[2]);}else $('qprompt').textContent=q.prompt;
+ $('qextra').replaceChildren();
+ if(q.options){const ol=document.createElement('ol');ol.className='options';q.options.forEach((o,j)=>{const li=document.createElement('li'),b=document.createElement('b');b.textContent=String.fromCharCode(65+j)+'.';li.append(b,o);ol.append(li);});$('qextra').append(ol);}
+ if(q.n===7){const img=document.createElement('img');img.className='figure';img.alt='Worksheet figure with one twisted double strand branching into two double strands.';img.src='data:image/png;base64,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';$('qextra').append(img);}
+ if(q.n===8){const c=document.createElement('div');c.className='flowmini';c.setAttribute('role','img');c.setAttribute('aria-label','Five empty organizer boxes connected in order.');for(let k=0;k<5;k++){if(k)c.append(document.createElement('i'));c.append(document.createElement('span'));}$('qextra').append(c);}
+ $('focus').textContent=q.focus;$('notePrompt').textContent=q.observation;$('note').value=state.notes[q.n]||'';
+ $('related').replaceChildren();q.related.forEach(term=>{const b=document.createElement('button');b.className='term';b.textContent=term;b.onclick=()=>openDict(term);$('related').append(b);});
+ qbuttons.forEach((b,j)=>{if(j===i)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');});pips.forEach((e,j)=>e.classList.toggle('on',j<=i));
+ $('prev').disabled=i===0;$('next').disabled=i===qs.length-1;showHints();setTab('guide');$('sheetbody').scrollTop=0;renderModel();playLabel();
+}
+$('prev').onclick=()=>selectQuestion(state.index-1);$('next').onclick=()=>selectQuestion(state.index+1);
+const searchNorm=s=>s.toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g,'');
+let selectedTerm='DNA';
+function listTerms(term){const query=searchNorm($('search').value);const entries=glossary.filter(g=>searchNorm(g.term).includes(query));$('termList').replaceChildren();$('definition').replaceChildren();
+ if(!entries.length){const e=document.createElement('p');e.className='empty';e.textContent='No matching terms. Try DNA, RNA, or a shorter word.';$('definition').append(e);return;}
+ const selected=entries.find(t=>t.term===term)||entries[0];selectedTerm=selected.term;
+ entries.forEach(g=>{const b=document.createElement('button');b.textContent=g.term;b.setAttribute('aria-pressed',String(g===selected));b.onclick=()=>{listTerms(g.term);$('termList').querySelector('[aria-pressed=true]')?.focus({preventScroll:true});};$('termList').append(b);});
+ const head=document.createElement('h3'),d=document.createElement('p');head.textContent=selected.term;d.textContent=selected.definition;$('definition').append(head,d);if(selected.example){const ex=document.createElement('p');ex.className='ex';ex.textContent=selected.example;$('definition').append(ex);}
+ $('definition').scrollTop=0;
+}
+function openDict(term){pause();$('search').value='';listTerms(typeof term==='string'?term:selectedTerm);$('dictDlg').showModal();$('termList').querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest'});}
+$('openDict').onclick=()=>openDict('DNA');$('search').oninput=()=>listTerms(selectedTerm);
+let chapterIndex=0;function showChapter(i){chapterIndex=i;const topic=chapters[i];$('chapterTabs').replaceChildren();chapters.forEach((c,j)=>{const b=document.createElement('button');b.textContent=c.name;b.setAttribute('aria-pressed',String(i===j));b.onclick=()=>{showChapter(j);$('chapterTabs').querySelector('[aria-pressed=true]').focus();};$('chapterTabs').append(b);});$('chapterBody').replaceChildren();
+ const h=document.createElement('h3');h.textContent=topic.title;$('chapterBody').append(h);
+ topic.paragraphs.forEach(t=>{const p=document.createElement('p');p.textContent=t;$('chapterBody').append(p);});const b=document.createElement('button');b.className='hintbtn';b.textContent='Explore model '+topic.q;b.onclick=()=>{$('chapterDlg').close();selectQuestion(topic.q-1);mobile('model');};$('chapterBody').append(b);
+ const p=document.createElement('div'),a=document.createElement('a');p.className='sources';a.className='ref';a.textContent=topic.source;a.href=topic.ref;a.target='_blank';a.rel='noopener noreferrer';p.append(a);$('chapterBody').append(p);$('chapterBody').scrollTop=0;
+}
+$('openGuide').onclick=()=>{pause();showChapter(chapterIndex);$('chapterDlg').showModal();};
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>$(b.dataset.close).close());document.querySelectorAll('dialog').forEach(d=>d.addEventListener('click',e=>{if(e.target===d){const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close();}}));
+const full=$('full');if(!document.fullscreenEnabled)full.hidden=true;
+full.onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen();}catch{full.hidden=true;}};document.addEventListener('fullscreenchange',()=>{const yes=!!document.fullscreenElement;full.innerHTML=icon(yes?'exit':'full');full.setAttribute('aria-label',yes?'Exit fullscreen':'Enter fullscreen');});
+document.addEventListener('keydown',e=>{if(document.querySelector('dialog[open]')||e.defaultPrevented||e.altKey||e.metaKey||e.ctrlKey||e.shiftKey||e.target.closest('input,textarea,button,a,[contenteditable]'))return;if(e.key==='ArrowRight'){e.preventDefault();selectQuestion(state.index+1);}else if(e.key==='ArrowLeft'){e.preventDefault();selectQuestion(state.index-1);}else if(e.code==='Space'){e.preventDefault();togglePlay();}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});
+selectQuestion(state.index,false);
+</script>
+</body></html>
