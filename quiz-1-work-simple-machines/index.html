@@ -7,11 +7,18 @@
 <title>Quiz 1 Review — Work and Simple Machines</title>
 <link rel="stylesheet" href="style.css?v=2">
 <style>
-.modes .math-review{display:inline-flex;align-items:center;min-height:36px;padding:0 13px;border-radius:7px;color:#425b7e;font-size:.94rem;font-weight:660;line-height:1.14;white-space:nowrap;text-decoration:none}
-.math-review:hover{background:var(--blue-wash)}.math-review:focus-visible{outline:3px solid #b54222;outline-offset:2px}
-@media(max-width:760px){.modes .math-review{min-height:34px;padding:0 8px;font-size:.81rem}}
-@media(max-width:540px){.modes .math-review{min-height:28px;padding:0 11px}}
-@media(max-width:360px){.modes button,.modes .math-review{padding:0 6px}}
+.modes .review-link{display:inline-flex;align-items:center;min-height:36px;padding:0 13px;border-radius:7px;color:#425b7e;font-size:.94rem;font-weight:660;line-height:1.14;white-space:nowrap;text-decoration:none}
+.review-link:hover{background:var(--blue-wash)}.review-link:focus-visible{outline:3px solid #b54222;outline-offset:2px}
+@media(max-width:760px){.modes .review-link{min-height:34px;padding:0 8px;font-size:.81rem}}
+@media(max-width:540px){.modes .review-link{min-height:28px;padding:0 11px}}
+@media(min-width:541px) and (max-width:850px){
+  .topbar{display:grid;grid-template-columns:1fr auto;gap:2px 10px}
+  .brand{grid-area:1/1}.top-actions{grid-area:1/2}.modes{grid-area:2/1/3/3;justify-self:start}
+}
+@media(max-width:460px){
+  .modes{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .modes .review-link{justify-content:center}
+}
 </style>
 </head>
 <body>
@@ -23,7 +30,8 @@
   <nav class="modes" aria-label="Review mode">
     <button id="lessons" aria-label="Class slides"><i data-icon="slides"></i><span>Class slides</span></button>
     <button id="practice" aria-label="Problem coach"><i data-icon="bulb"></i><span>Problem coach</span></button>
-    <a href="math-skills-review/" class="math-review" aria-label="Math skills review slides">Math skills</a>
+    <a href="math-skills-review/" class="review-link" aria-label="Math skills review slides">Math skills</a>
+    <a href="concept-review/" class="review-link">Concept review</a>
   </nav>
   <div class="top-actions">
     <button id="contents" aria-label="Contents" title="Contents"><i data-icon="grid"></i><span>Contents</span></button>
