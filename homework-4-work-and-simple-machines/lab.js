@@ -1,100 +1,98 @@
 'use strict';
-const lessons = [
- {group:'Work', label:'Work in each trial', title:'Sliding a book', model:'book', diagram:'Spring-scale model',
-  prompt:'How much work does the student do on the book in each trial? Use work = force × distance.',
-  data:[['Desk','2 N'],['Floor','8 N'],['Distance','0.5 m each']],
-  observe:'Follow the book from one mark to the other. Switch surfaces to read each spring scale.',
-  hints:['The student pulls horizontally while the book slides at constant speed. The scale shows the pulling force in newtons.','For each surface, pair its own scale reading with the distance the book travels in that trial.','Multiply force in newtons by distance in meters. Record each result in joules (J) on your worksheet.']},
- {group:'Work',label:'Friction and work',title:'Friction and work',model:'book',diagram:'Forces on the book',
-  prompt:'The book moves the same distance in both trials. Why does the student do more work on one surface? Use the force readings in your explanation.',
-  data:[['Desk','2 N'],['Floor','8 N'],['Distance','0.5 m each']],
-  observe:'Watch the friction arrow, then switch surfaces and compare the force readings.',
-  hints:['Friction acts along the surface and opposes the sliding motion. Find its arrow on the book.','The student keeps the book moving at a constant speed. Think about how the pull and friction balance horizontally.','In work = force × distance, which factor is the same in both trials? Use both scale readings to explain the difference.']},
- {group:'Power',label:'Power in each task',title:'Comparing power',model:'power',diagram:'Work meter & stopwatch',
-  prompt:'Task A takes 24 s and requires 1,440 J of work. Task B takes 75 s and requires 3,000 J. Calculate the average power for each task.',
-  data:[],observe:'Read the total work and elapsed time for one task at a time. The animation plays at six times actual speed.',
-  hints:['Write two labeled rows, one for Task A and one for Task B. Keep each work measurement paired with its own time.','Average power = work ÷ elapsed time. Put joules (J) on top and seconds (s) on the bottom.','Divide separately for each task and label both results in watts (W). One watt is one joule per second.']},
- {group:'Power',label:'Energy per second',title:'Energy per second',model:'power',diagram:'One-second interval',
-  prompt:'Which task transfers energy faster? How many joules does it transfer each second?',
-  data:[['Task A','1,440 J in 24 s'],['Task B','3,000 J in 75 s']],
-  observe:'Find a one-second interval on the stopwatch. Think about energy transferred within that interval.',
-  hints:['A task’s total energy and its energy transferred per second are different measurements. Which one describes a rate?','Use the two average powers you found in Question 3. Compare the values in the same units.','One watt means one joule per second. Use that relationship to express your chosen rate in J/s.']},
- {group:'Mechanical advantage',label:'Force ratios',title:'Lifting clay with a ruler',model:'lever',diagram:'Ruler lever',
-  prompt:'Calculate the mechanical advantage in each trial. Divide the output force (the weight of the clay) by the input force (the pull on the scale).',
-  data:[['Clay','6 N'],['Trial A pull','3 N'],['Trial B pull','2 N']],
-  observe:'Switch trials to see where the clay sits. Read the load and the pull separately.',
-  hints:['The ruler pivots at the taped end. The clay is the load, and the scale pulls up at the free end.','For each trial write MA = output force ÷ input force. Find the clay’s weight and the matching scale reading.','Both forces are measured in newtons. The units cancel when you divide, so the mechanical advantage is a number without units.']},
- {group:'Mechanical advantage',label:'Where to lift',title:'Moving the clay',model:'lever',diagram:'Clay position & pivot',
-  prompt:'Which position makes the clay easier to lift? Explain how the input force and the mechanical advantage change when the clay moves closer to the pivot.',
-  data:[['Trial A','15 cm · 3 N pull'],['Trial B','10 cm · 2 N pull']],
-  observe:'Compare the distance from the pivot to the clay. The scale stays at the 30 cm end.',
-  hints:['The same piece of clay is used in both trials. To decide which lift feels easier, look for the pull the student needs to supply.','Compare the two scale readings. Then look back at the mechanical advantages you calculated for Question 5.','Build your explanation in three parts: the position of the clay, the change in input force, and the change in mechanical advantage.']},
- {group:'Simple machines',label:'The car jack',title:'Lifting a car',model:'jack',diagram:'Scissor jack',
-  prompt:'A driver uses a jack to lift a car. How does the size of the force the jack exerts on the car compare with the force the driver applies?',
-  data:[],observe:'Follow the handle through a turn. Switch to the lifting pad and replay the same motion.',
-  hints:['Locate the input, where the driver turns the handle, and the output, where the pad pushes on the car.','Trace the path of the handle through several turns. Compare it with the vertical distance traveled by the lifting pad.','A machine trades force for distance. Use the two paths to reason about how the input force compares with the output force.']},
- {group:'Simple machines',label:'The baseball swing',title:'Tracing a swing',model:'bat',diagram:'Baseball bat · top view',
-  prompt:'A player swings a baseball bat. Which moves a greater distance during the swing, the player’s hands or the barrel that hits the ball?',
-  data:[],observe:'Trace the hands and the barrel separately. Compare their paths over one complete swing.',
-  hints:['Find the pivot and the two points marked on the bat. Each point follows a curved path called an arc.','Compare the paths over the same turn, starting and stopping at the same two bat positions.','Which point is farther from the pivot? Think about how that distance changes the length of the arc it traces.']}
-];
-const views={book:['Desk','Floor'],power:['Task A','Task B'],lever:['Trial A','Trial B'],jack:['Handle','Lifting pad'],bat:['Hands','Barrel']};
+const E=window.practiceExamples;
 const $=id=>document.getElementById(id);
-const key='motionLabHomework4.v1';
-let saved={};try{saved=JSON.parse(localStorage.getItem(key))||{};}catch{}
-const clamp=(value,max)=>Number.isInteger(value)?Math.max(0,Math.min(max,value)):0;
-function fromHash(){const m=location.hash.match(/^#q([1-8])$/);return m?Number(m[1])-1:null;}
-let page=fromHash()??clamp(saved.page,7);
-let states=lessons.map((_,n)=>({view:clamp(saved.states?.[n]?.view,1),hint:clamp(saved.states?.[n]?.hint,2)}));
-let position=0,playing=false,frame=null,startTime=0;
-function save(){try{localStorage.setItem(key,JSON.stringify({page,states}));}catch{}}
-function stop(){playing=false;cancelAnimationFrame(frame);frame=null;$('play').classList.remove('playing');}
-function progress(value){
- position=Math.max(0,Math.min(1,value));$('scrub').value=Math.round(position*1000);
- $('scrub').setAttribute('aria-valuetext',Math.round(position*100)+' percent of animation');
- window.labMotion[lessons[page].model]($('scene'),position,page+1,states[page].view);
- $('playText').textContent=playing?'Pause':position>=1?'Replay':'Play';
+const frac=(a,b)=>'<span class="frac"><span>'+a+'</span><span>'+b+'</span></span>';
+const eq=(str)=>'<span class="formulaPair">'+str+'</span>';
+const references={
+ work:['Work',eq('<i>W</i> = <i>F</i> × <i>d</i>'),'Use force along the motion in newtons (N) and distance in meters (m). Work is measured in joules (J).'],
+ distance:['Distance from work',eq('<i>d</i> = '+frac('W','F')),'Divide work in joules by force along the motion in newtons to find distance in meters.'],
+ power:['Average power',eq('<i>P</i> = '+frac('W','t')),'Use work in joules and time in seconds. 1 W = 1 J/s. One minute is 60 seconds.'],
+ workpower:['Work and average power',eq('<i>W</i> = <i>F</i> × <i>d</i>')+'<span class="sep">•</span>'+eq('<i>P</i> = '+frac('W','t')),'Work is in joules. Divide by time in seconds to get watts (W). One watt is one joule per second.'],
+ ma:['Mechanical advantage',eq('MA = '+frac('output force','input force')),'Use the same force unit in the numerator and denominator. Mechanical advantage has no unit.'],
+ output:['Output force',eq('<i>F</i><sub>out</sub> = MA × <i>F</i><sub>in</sub>'),'MA is the mechanical advantage. If input force is in newtons, output force is also in newtons.'],
+ ramp:['Ideal ramp',eq('<i>W</i><sub>in</sub> = <i>W</i><sub>out</sub>'),'At constant speed on a frictionless ramp, push × path length equals weight × vertical rise.'],
+ efficiency:['Efficiency',eq('efficiency = '+frac('useful work out','total work in')+' × 100%'),'Compare work in the same units. Friction transfers energy to the load and surroundings as thermal energy.'],
+ arc:['Concept','Rotation about a fixed point','A turning object sweeps out an angle. The path traced by each point depends on its distance from the pivot.'],
+ compound:['Concept','Simple machines working together','A compound machine combines two or more simple machines. Look at the job done by each part.'],
+ classify:['Concept','Simple machine families','Lever · wheel and axle · inclined plane · wedge · screw · pulley. Compare how the moving parts transmit force.']
+};
+const memory='motionPracticeExamples.v2';
+let remembered={};try{remembered=JSON.parse(localStorage.getItem(memory))||{};}catch{}
+function idxFromHash(){let tag=location.hash.substring(1);const match=E.findIndex(e=>e.id===tag);if(match>=0)return match;const legacy=tag.match(/^q([1-8])$/);return legacy?[0,1,5,6,7,8,10,13][Number(legacy[1])-1]:-1;}
+const urlIndex=idxFromHash();
+let index=urlIndex>=0?urlIndex:Math.max(0,E.findIndex(e=>e.id===remembered.page));
+let views=E.map(e=>Number(remembered?.views?.[e.id])===1&&e.views.length>1?1:0);
+let board=false,t=0,playing=false,raf=0,started=0;
+const context=$('model').getContext('2d');
+function save(){try{localStorage.setItem(memory,JSON.stringify({page:E[index].id,views:Object.fromEntries(E.map((e,i)=>[e.id,views[i]]))}));}catch{}}
+function renderFrame(){
+ if(board)return;
+ const canvas=$('model'),w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;
+ const dpr=Math.min(window.devicePixelRatio||1,2),bw=Math.round(w*dpr),bh=Math.round(h*dpr);
+ if(canvas.width!==bw||canvas.height!==bh){canvas.width=bw;canvas.height=bh;}
+ context.setTransform(1,0,0,1,0,0);context.clearRect(0,0,bw,bh);
+ const scale=Math.min(bw/800,bh/420);
+ context.setTransform(scale,0,0,scale,(bw-800*scale)/2,(bh-420*scale)/2);
+ context.save();window.models[E[index].model](context,t,E[index],views[index]);context.restore();
 }
-function duration(){return lessons[page].model==='power'?(states[page].view===0?24:75)*1000/6:4600;}
-function animate(now){if(!playing)return;const t=(now-startTime)/duration();if(t>=1){stop();progress(1);return;}progress(t);frame=requestAnimationFrame(animate);}
-function play(){if(playing){stop();progress(position);return;}if(position>=1)position=0;playing=true;startTime=performance.now()-position*duration();$('play').classList.add('playing');progress(position);frame=requestAnimationFrame(animate);}
-function resetAnimation(){stop();progress(0);}
-function closeMenu(){const b=$('mobileMenu');$('rail').classList.remove('open');b.setAttribute('aria-expanded','false');}
-function navigate(n,focus=true,updateUrl=true){page=clamp(n,7);closeMenu();if(updateUrl&&fromHash()!==page)history.pushState(null,'','#q'+(page+1));draw();if(focus){$('title').focus({preventScroll:true});window.scrollTo(0,0);}save();}
-function drawHints(){const hint=states[page].hint;$('hintCount').textContent=(hint+1)+' / 3';$('hintBody').textContent=lessons[page].hints[hint];$('previousHint').hidden=hint===0;$('nextHint').hidden=hint===2;}
-function drawScene(){
- stop();const d=lessons[page],s=states[page];const graphic=$('scene');
- const markup=window.labScenes[d.model](page+1,s.view);graphic.innerHTML=markup;
- const named=graphic.querySelector('svg[aria-label]');const title=graphic.querySelector('title');const desc=graphic.querySelector('desc');
- graphic.setAttribute('aria-label',named?.getAttribute('aria-label')||[title?.textContent,desc?.textContent].filter(Boolean).join('. ')||d.diagram);
- $('choices').replaceChildren(...views[d.model].map((label,v)=>{const b=document.createElement('button');b.textContent=label;b.setAttribute('aria-pressed',String(v===s.view));b.addEventListener('click',()=>{if(v===s.view)return;s.view=v;save();drawScene();$('choices').children[v].focus({preventScroll:true});});return b;}));
- progress(0);
+function updateTimeline(){
+ $('scrub').value=Math.round(1000*t);$('scrub').setAttribute('aria-valuetext',Math.round(t*100)+' percent of model motion');
+ const label=playing?'Pause':t>=1?'Replay model':'Play model';$('playLabel').textContent=label;$('play').classList.toggle('playing',playing);
 }
-function buildNav(){
- const host=$('questionList');let section;
- lessons.forEach((d,i)=>{if(i===0||lessons[i-1].group!==d.group){section=document.createElement('div');section.className='group';const head=document.createElement('h3');head.textContent=d.group;section.append(head);host.append(section);}
- const b=document.createElement('button');b.className='qjump';b.dataset.page=i;const num=document.createElement('span');num.className='num';num.textContent=i+1;num.setAttribute('aria-hidden','true');b.append(num,document.createTextNode(d.label));b.setAttribute('aria-label','Question '+(i+1)+', '+d.label);b.addEventListener('click',()=>navigate(i));section.append(b);});
+function halt(){cancelAnimationFrame(raf);playing=false;updateTimeline();}
+function seek(v){t=Math.min(1,Math.max(0,v));renderFrame();updateTimeline();}
+function duration(){
+ const id=E[index].id,variant=views[index];if(id==='twomotors')return variant?9000:6000;
+ if(id==='rateclaim')return variant?6000:4000;if(id==='motor')return 7500;return 5200;
 }
-function draw(){
- const d=lessons[page],num=page+1;
- $('title').textContent=d.title;$('kicker').textContent='Homework 4  /  '+d.group;$('qnumber').textContent='Question '+num+' of 8';$('mobIndex').textContent='Homework 4 · '+num+' of 8';
- $('prompt').textContent=d.prompt;$('sceneTitle').textContent=d.diagram;$('observe').textContent=d.observe;
- $('givens').replaceChildren(...d.data.map(([label,value])=>{const t=document.createElement('span');t.className='datum';const b=document.createElement('strong');b.textContent=label;t.append(b,document.createTextNode(value));return t;}));
- for(const b of $('questionList').querySelectorAll('.qjump')){if(Number(b.dataset.page)===page)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');}
- document.querySelector('.track').innerHTML=lessons.map((_,i)=>i===page?'<i class="current"></i>':'<i></i>').join('');
- $('previous').disabled=page===0;$('next').textContent=page===7?'Back to start':'Next question';
- drawHints();drawScene();
+function animate(stamp){if(!playing)return;const p=(stamp-started)/duration();if(p>=1){halt();seek(1);return;}seek(p);raf=requestAnimationFrame(animate);}
+function togglePlay(){if(playing){halt();return;}if(t>=1)t=0;playing=true;started=performance.now()-t*duration();updateTimeline();raf=requestAnimationFrame(animate);}
+function setBoard(on){
+ if(board)window.practiceBoard.close();board=on;halt();
+ $('boardTab').setAttribute('aria-pressed',String(on));$('modelTab').setAttribute('aria-pressed',String(!on));
+ $('drawpanel').hidden=!on;$('boardTools').hidden=!on;$('modelArea').hidden=on;$('transport').hidden=on;$('variants').hidden=on;
+ $('look').textContent=on?'Draw with a pen, touch or mouse, or type below. Your work is saved on this device.':E[index].look;
+ if(on)window.practiceBoard.open(E[index].id);else renderFrame();
 }
-$('play').addEventListener('click',play);$('reset').addEventListener('click',resetAnimation);$('scrub').addEventListener('input',()=>{stop();progress(Number($('scrub').value)/1000);});
-$('next').addEventListener('click',()=>navigate((page+1)%8));$('previous').addEventListener('click',()=>navigate(page-1));
-function changeHint(delta){states[page].hint=clamp(states[page].hint+delta,2);drawHints();save();if(document.activeElement.hidden)(delta>0?$('previousHint'):$('nextHint')).focus({preventScroll:true});}
-$('previousHint').addEventListener('click',()=>changeHint(-1));$('nextHint').addEventListener('click',()=>changeHint(1));
-$('mobileMenu').addEventListener('click',()=>{const open=$('rail').classList.toggle('open');$('mobileMenu').setAttribute('aria-expanded',String(open));});
-document.addEventListener('click',ev=>{if(!ev.target.closest('#rail, #mobileMenu'))closeMenu();});
-document.addEventListener('keydown',e=>{if(e.defaultPrevented||e.altKey||e.ctrlKey||e.metaKey)return;if(e.key==='Escape'){if($('rail').classList.contains('open')){$('mobileMenu').focus();closeMenu();}return;}if(e.target.matches('input, select, textarea, [contenteditable="true"]'))return;if(e.key==='ArrowRight'&&page<7){e.preventDefault();navigate(page+1);}if(e.key==='ArrowLeft'&&page>0){e.preventDefault();navigate(page-1);}});
-window.addEventListener('hashchange',()=>navigate(fromHash()??0,false,false));
-window.addEventListener('pagehide',stop);document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing){stop();progress(position);}});
-const full=$('fullscreen');if(!document.fullscreenEnabled)full.hidden=true;
-full.addEventListener('click',async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen();}catch{full.hidden=true;}});
-document.addEventListener('fullscreenchange',()=>{const active=!!document.fullscreenElement;const name=active?'Exit fullscreen':'Enter fullscreen';full.setAttribute('aria-label',name);full.title=name;full.querySelector('use').setAttribute('href',active?'#i-small':'#i-expand');});
-buildNav();draw();save();
+function variantControls(){
+ const e=E[index],v=views[index];$('variants').replaceChildren(...e.views.map((name,i)=>{
+ const b=document.createElement('button');b.type='button';b.textContent=name;b.setAttribute('aria-pressed',String(i===v));
+ b.onclick=()=>{if(views[index]===i)return;views[index]=i;halt();seek(0);variantControls();$('variants').children[i].focus({preventScroll:true});save();};return b;}));
+ const selected=e.views[v]?' Selected view: '+e.views[v]+'.':'';
+ $('model').setAttribute('aria-label',e.name+'. '+e.look+selected+' '+e.question);
+}
+function buildMenu(){
+ const list=$('menuList');let group,title;
+ for(const [i,e] of E.entries()){if(e.group!==title){title=e.group;group=document.createElement('section');group.className='menuGroup';const h=document.createElement('h3');h.textContent=title;group.append(h);list.append(group);}
+ const b=document.createElement('button');b.className='menuItem';b.dataset.index=i;const n=document.createElement('span');n.className='n';n.textContent=String(i+1).padStart(2,'0');b.append(n,document.createTextNode(e.name));b.onclick=()=>{$('menu').close();go(i);};group.append(b);}
+}
+function display(){
+ const e=E[index],ref=references[e.formula];t=0;
+ $('title').textContent=e.name;$('group').textContent=e.group;$('counter').textContent=String(index+1).padStart(2,'0');
+ $('qLabel').textContent=e.type==='Calculate'?'Calculate':'Discuss & explain';$('question').textContent=e.question;
+ $('refLabel').textContent=ref[0];$('formula').classList.toggle('words',ref[0]==='Concept');$('formula').innerHTML=ref[1];$('units').textContent=ref[2];$('guide').textContent=e.guide;
+ $('detailKicker').textContent='Example '+(index+1)+' · Explain more';$('detailTitle').textContent=e.name;
+ $('steps').replaceChildren(...e.steps.map(s=>{const li=document.createElement('li');li.textContent=s;return li;}));
+ $('back').disabled=index===0;$('next').textContent=index===E.length-1?'Back to start':'Next example';
+ for(const b of $('menuList').querySelectorAll('.menuItem')){if(Number(b.dataset.index)===index)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');}
+ const track=document.querySelector('.progress');track.replaceChildren(...E.map((_,i)=>{const p=document.createElement('i');if(i===index)p.className='active';return p;}));track.setAttribute('aria-label','Example '+(index+1)+' of '+E.length);
+ variantControls();setBoard(false);save();
+}
+function go(i,push=true){halt();if(board){window.practiceBoard.close();board=false;}index=i;if(push&&idxFromHash()!==i)history.pushState(null,'','#'+E[i].id);display();$('title').focus({preventScroll:true});scrollTo(0,0);}
+function openDialog(id){halt();$(id).showModal();}
+$('directory').onclick=$('jump').onclick=()=>openDialog('menu');$('explain').onclick=()=>openDialog('detail');
+$('menu').querySelector('[data-close]').onclick=()=>$('menu').close();$('detail').querySelector('[data-close]').onclick=$('return').onclick=()=>$('detail').close();
+for(const d of document.querySelectorAll('dialog')){d.addEventListener('click',ev=>{const r=d.getBoundingClientRect();if(ev.target===d&&(ev.clientX<r.left||ev.clientX>r.right||ev.clientY<r.top||ev.clientY>r.bottom))d.close();});}
+$('back').onclick=()=>{if(index>0)go(index-1);};$('next').onclick=()=>go((index+1)%E.length);
+$('boardTab').onclick=()=>{if(!board)setBoard(true);};$('modelTab').onclick=()=>{if(board)setBoard(false);};
+$('undo').onclick=()=>window.practiceBoard.undo();$('clear').onclick=()=>window.practiceBoard.clear();
+$('play').onclick=togglePlay;$('replay').onclick=()=>{halt();seek(0);};$('scrub').oninput=()=>{halt();seek(Number($('scrub').value)/1000);};
+window.addEventListener('hashchange',()=>{const i=idxFromHash();go(i<0?0:i,false);});
+document.addEventListener('keydown',ev=>{if(ev.altKey||ev.metaKey||ev.ctrlKey||ev.target.closest('input,textarea,dialog,[contenteditable="true"]')||document.querySelector('dialog[open]'))return;
+ if(ev.key==='ArrowRight'&&index<E.length-1){ev.preventDefault();go(index+1);}else if(ev.key==='ArrowLeft'&&index>0){ev.preventDefault();go(index-1);}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)halt();});
+const fs=$('full');if(!document.fullscreenEnabled)fs.hidden=true;
+fs.onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen();}catch{fs.hidden=true;}};
+document.addEventListener('fullscreenchange',()=>{const label=document.fullscreenElement?'Exit fullscreen':'Enter fullscreen';fs.setAttribute('aria-label',label);fs.title=label;});
+new ResizeObserver(()=>{if(board)window.practiceBoard.resize();else renderFrame();}).observe(document.querySelector('.instrument'));
+buildMenu();display();

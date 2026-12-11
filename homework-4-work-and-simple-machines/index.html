@@ -1,40 +1,34 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#172946"><title>Homework 4 · Motion Lab</title><link rel="stylesheet" href="./lab.css"></head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0c121d"><title>Motion Lab · Work &amp; machines practice</title><link rel="stylesheet" href="lab.css?v=practice2"></head>
 <body>
-<svg width="0" height="0" class="symbols" aria-hidden="true"><defs>
- <symbol id="i-sheet" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM15 3v5h4M9 12h7M9 16h7"/></symbol>
- <symbol id="i-expand" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></symbol>
- <symbol id="i-small" viewBox="0 0 24 24"><path d="M9 4v5H4m16 0h-5V4m0 16v-5h5M4 15h5v5"/></symbol>
- <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 2 7M4 5v6h6"/></symbol>
- <symbol id="i-guide" viewBox="0 0 24 24"><path d="M4 5q5-2 8 1 3-3 8-1v14q-4-2-8 0-4-2-8 0zM12 6v13"/></symbol>
- <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="2.6"/></symbol>
- <symbol id="i-menu" viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></symbol>
+<svg aria-hidden="true" width="0" height="0" class="defs"><defs>
+<symbol id="library" viewBox="0 0 24 24"><rect x="3" y="4" width="7" height="6" rx="1.4"/><rect x="14" y="4" width="7" height="6" rx="1.4"/><rect x="3" y="14" width="7" height="6" rx="1.4"/><rect x="14" y="14" width="7" height="6" rx="1.4"/></symbol>
+<symbol id="screen" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></symbol>
+<symbol id="pencil" viewBox="0 0 24 24"><path d="m3 20 1-5L16 3a2 2 0 0 1 3 0l2 2a2 2 0 0 1 0 3L9 20l-6 1zM14 6l5 5"/></symbol>
+<symbol id="modelIcon" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10"/></symbol>
+<symbol id="bulb" viewBox="0 0 24 24"><path d="M8 16c0-3-3-3.5-3-7a7 7 0 1 1 14 0c0 3.5-3 4-3 7zM9 19h6m-5 3h4"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+<symbol id="reset" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 2 8M4 4v6h6"/></symbol>
+<symbol id="view" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="2.5"/></symbol>
 </defs></svg>
-<header class="top">
- <div class="brand"><svg aria-hidden="true" width="35" height="34" viewBox="0 0 38 38"><rect x="1" y="1" width="36" height="36" rx="9" fill="#f8ce58"/><g transform="rotate(-16 19 19)" fill="none" stroke="#172946" stroke-width="1.8"><ellipse cx="19" cy="19" rx="13" ry="5"/><ellipse cx="19" cy="19" rx="13" ry="5" transform="rotate(61 19 19)"/><ellipse cx="19" cy="19" rx="13" ry="5" transform="rotate(119 19 19)"/><circle cx="19" cy="19" r="2" fill="#172946" stroke="none"/></g></svg><span>Motion Lab</span></div>
- <span class="course">Grade 8 <span> / </span> Physical Science</span>
- <div class="topactions"><a href="./worksheet.pdf" target="_blank" rel="noopener" class="topbtn" aria-label="Open blank worksheet in a new tab"><svg class="icon"><use href="#i-sheet"/></svg><span>Worksheet</span></a><button class="topbtn fs" id="fullscreen" aria-label="Enter fullscreen" title="Enter fullscreen"><svg class="icon"><use href="#i-expand"/></svg></button></div>
-</header>
-<div class="shell">
-<aside class="rail" id="rail" aria-label="Question navigation">
- <div class="assignment"><div class="eyebrow">Physical science</div><h2>Homework 4</h2><div class="unit">Work and simple machines</div></div>
- <nav id="questionList" aria-label="Homework questions"></nav>
-</aside>
-<main class="main" id="main">
- <div class="mobilemenu"><button class="ghost" id="mobileMenu" aria-expanded="false" aria-controls="rail"><svg class="icon"><use href="#i-menu"/></svg>Questions</button><span id="mobIndex"></span></div>
- <div class="heading"><div class="eyebrow mainkicker" id="kicker"></div><h1 id="title" tabindex="-1"></h1></div>
- <div class="work-area">
- <section class="lab" aria-labelledby="sceneTitle">
-  <div class="labheading"><div class="frameTitle"><span class="signal" aria-hidden="true"></span><h2 id="sceneTitle"></h2></div><div id="choices" class="choices" role="group" aria-label="Choose view"></div></div>
-  <div class="viewport"><svg id="scene" viewBox="0 0 640 330" role="img"></svg></div>
-  <div class="transport"><button id="play" class="play"><span class="playicon" aria-hidden="true"></span><span id="playText">Play</span></button><input id="scrub" type="range" min="0" max="1000" value="0" step="1" aria-label="Animation position"><button class="replay" id="reset" aria-label="Reset animation" title="Reset animation"><svg class="icon"><use href="#i-reset"/></svg></button></div>
-  <div class="observation"><svg class="icon"><use href="#i-eye"/></svg><span id="observe"></span></div>
- </section>
- <div class="companion">
-  <section class="qpanel"><div class="eyebrow qheading" id="qnumber"></div><p id="prompt"></p><div id="givens" class="givens"></div></section>
-  <section class="hintcard" aria-labelledby="hintTitle"><div class="hinttop"><div><svg class="icon"><use href="#i-guide"/></svg><h2 id="hintTitle">How to begin</h2></div><span id="hintCount"></span></div><p id="hintBody" aria-live="polite"></p><div class="hintactions"><button id="previousHint" aria-label="Previous hint">Previous hint</button><button id="nextHint">Next hint</button></div></section>
- </div></div>
- <footer class="steps"><button id="previous" class="navbtn prev">Back</button><div class="track" aria-hidden="true"></div><button id="next" class="navbtn next">Next question</button></footer>
-</main></div>
-<script>window.labScenes={};window.labMotion={};</script><script src="./book.js"></script><script src="./machines.js"></script><script src="./tools.js"></script><script src="./lab.js"></script>
+<header class="top"><div class="brand"><svg aria-hidden="true" width="34" height="34" viewBox="0 0 38 38"><rect x="1" y="1" width="36" height="36" rx="9" fill="#f4bf69"/><g fill="none" stroke="#172537" stroke-width="2" stroke-linecap="round"><path d="M6 25h6l5-14 4 18 5-13 2 5h4"/><circle cx="17" cy="11" r="2" fill="#172537"/></g></svg><span>Motion Lab</span></div><span class="topcourse">Physical science</span><div class="toplinks"><button id="directory" class="outline"><svg class="ic"><use href="#library"/></svg>Examples</button><button id="full" class="iconbtn" aria-label="Enter fullscreen" title="Enter fullscreen"><svg class="ic"><use href="#screen"/></svg></button></div></header>
+<main>
+<div class="titlebar"><div><div class="overline"><span class="goldrule"></span><span>Quiz 1 &amp; Homework 4</span><i></i><span id="group"></span></div><h1 tabindex="-1" id="title"></h1></div><div class="counter" aria-label="Current example"><span id="counter"></span><span class="counterEnd"> / 16</span></div></div>
+<div class="layout">
+<section class="instrument" aria-label="Interactive science model and workspace">
+<div class="instrumentHead"><div class="tabs" role="group" aria-label="Choose model or workspace"><button id="modelTab" aria-pressed="true"><svg class="ic"><use href="#modelIcon"/></svg>Model</button><button id="boardTab" aria-pressed="false"><svg class="ic"><use href="#pencil"/></svg>Work space</button></div><div id="variants" class="variants" role="group" aria-label="Compare views"></div><div id="boardTools" hidden><button id="undo">Undo</button><button id="clear">Clear</button></div></div>
+<div class="modelArea" id="modelArea"><span class="corner tl"></span><span class="corner tr"></span><span class="corner br"></span><span class="corner bl"></span><canvas id="model" width="800" height="420" role="img"></canvas></div>
+<div id="drawpanel" hidden><canvas id="ink" aria-label="Draw your work here with a mouse, pen, or touchscreen"></canvas><label for="scratchText">Typed work</label><textarea id="scratchText" placeholder="Type your work here…" rows="2"></textarea></div>
+<div class="transport" id="transport"><button id="play" class="play"><span class="triangle" aria-hidden="true"></span><span id="playLabel">Play model</span></button><input aria-label="Animation position" id="scrub" type="range" min="0" max="1000" step="1" value="0"><button id="replay" class="plainicon" aria-label="Reset animation" title="Reset animation"><svg class="ic"><use href="#reset"/></svg></button></div>
+<p class="observe"><svg class="ic"><use href="#view"/></svg><span id="look"></span></p>
+</section>
+<section class="guide" aria-labelledby="qLabel"><div class="overline" id="qLabel"></div><p id="question" class="question"></p>
+<div class="reference"><div class="refLabel" id="refLabel"></div><div class="expression" id="formula"></div><p id="units"></p></div>
+<div class="guidance"><p id="guide"></p><button class="explain" id="explain"><svg class="ic"><use href="#bulb"/></svg>Explain more</button></div>
+</section></div>
+<footer><div class="nav"><button id="back" class="back">Previous</button><button id="next" class="next">Next example</button></div><div class="progress" role="img" aria-label="Example progress"></div><button class="jump" id="jump">All examples</button></footer>
+</main>
+<dialog id="menu"><div class="modalheading"><div><div class="overline">Quiz 1 &amp; Homework 4</div><h2>Practice examples</h2></div><button class="iconbtn" aria-label="Close examples" data-close><svg class="ic"><use href="#close"/></svg></button></div><div id="menuList" class="menuList"></div><a class="pdfLink" href="./worksheet.pdf" target="_blank" rel="noopener">Open the blank Homework 4 worksheet</a></dialog>
+<dialog id="detail"><div class="modalheading"><div><div class="overline" id="detailKicker"></div><h2 id="detailTitle"></h2></div><button class="iconbtn" aria-label="Close explanation" data-close><svg class="ic"><use href="#close"/></svg></button></div><ol id="steps"></ol><button class="next" id="return">Back to example</button></dialog>
+<script>window.models={};</script><script src="work-model.js"></script><script src="rate-model.js"></script><script src="machine-model.js"></script><script src="identify-model.js"></script><script src="examples.js"></script><script src="board.js"></script><script src="lab.js?v=practice2"></script>
 </body></html>
