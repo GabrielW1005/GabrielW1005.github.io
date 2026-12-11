@@ -4,6 +4,11 @@ const $=id=>document.getElementById(id);
 const frac=(a,b)=>'<span class="frac"><span>'+a+'</span><span>'+b+'</span></span>';
 const eq=(str)=>'<span class="formulaPair">'+str+'</span>';
 const references={
+ direction:['Concept','Force and displacement','For work done by a particular force, look for displacement along that force’s direction.'],
+ pivot:['Concept','A turning force','The turning effect of a push depends on its size, its direction, and how far from the pivot it acts.'],
+ ropepath:['Concept','An ideal fixed pulley','The wheel can turn, but its axle stays in one place. Assume the rope is light and the pulley turns without friction.'],
+ rotation:['Concept','A wheel and its axle','A knob and its shaft turn together. Track a point on the rim and a point near the center over the same turn.'],
+ thread:['Concept','Rotation and forward motion','A thread follows a spiral path around a rod. Both models have a single continuous thread.'],
  work:['Work',eq('<i>W</i> = <i>F</i> × <i>d</i>'),'Use force along the motion in newtons (N) and distance in meters (m). Work is measured in joules (J).'],
  distance:['Distance from work',eq('<i>d</i> = '+frac('W','F')),'Divide work in joules by force along the motion in newtons to find distance in meters.'],
  power:['Average power',eq('<i>P</i> = '+frac('W','t')),'Use work in joules and time in seconds. 1 W = 1 J/s. One minute is 60 seconds.'],
@@ -43,6 +48,7 @@ function halt(){cancelAnimationFrame(raf);playing=false;updateTimeline();}
 function seek(v){t=Math.min(1,Math.max(0,v));renderFrame();updateTimeline();}
 function duration(){
  const id=E[index].id,variant=views[index];if(id==='twomotors')return variant?9000:6000;
+ if(id==='stairway-pause')return variant?6000:4000;
  if(id==='rateclaim')return variant?6000:4000;if(id==='motor')return 7500;return 5200;
 }
 function animate(stamp){if(!playing)return;const p=(stamp-started)/duration();if(p>=1){halt();seek(1);return;}seek(p);raf=requestAnimationFrame(animate);}
@@ -80,7 +86,7 @@ function display(){
 }
 function go(i,push=true){halt();if(board){window.practiceBoard.close();board=false;}index=i;if(push&&idxFromHash()!==i)history.pushState(null,'','#'+E[i].id);display();$('title').focus({preventScroll:true});scrollTo(0,0);}
 function openDialog(id){halt();$(id).showModal();}
-$('directory').onclick=$('jump').onclick=()=>openDialog('menu');$('explain').onclick=()=>openDialog('detail');
+$('directory').onclick=()=>openDialog('menu');$('jump').onclick=()=>go(E.findIndex(e=>e.group==='Concept practice'));$('explain').onclick=()=>openDialog('detail');
 $('menu').querySelector('[data-close]').onclick=()=>$('menu').close();$('detail').querySelector('[data-close]').onclick=$('return').onclick=()=>$('detail').close();
 for(const d of document.querySelectorAll('dialog')){d.addEventListener('click',ev=>{const r=d.getBoundingClientRect();if(ev.target===d&&(ev.clientX<r.left||ev.clientX>r.right||ev.clientY<r.top||ev.clientY>r.bottom))d.close();});}
 $('back').onclick=()=>{if(index>0)go(index-1);};$('next').onclick=()=>go((index+1)%E.length);
@@ -95,4 +101,5 @@ const fs=$('full');if(!document.fullscreenEnabled)fs.hidden=true;
 fs.onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen();}catch{fs.hidden=true;}};
 document.addEventListener('fullscreenchange',()=>{const label=document.fullscreenElement?'Exit fullscreen':'Enter fullscreen';fs.setAttribute('aria-label',label);fs.title=label;});
 new ResizeObserver(()=>{if(board)window.practiceBoard.resize();else renderFrame();}).observe(document.querySelector('.instrument'));
+$('total').textContent=' / '+E.length;
 buildMenu();display();
