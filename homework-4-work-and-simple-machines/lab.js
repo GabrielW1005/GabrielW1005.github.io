@@ -37,8 +37,20 @@ let views=E.map(e=>{
  return Number.isInteger(v)&&v>=0&&v<e.views.length?v:0;
 });
 let board=false,t=0,playing=false,raf=0,started=0;
+let tradeRatio=Number(remembered.tradeRatio)===2 ? 2 : 3;
+const ratioInputs=Array.from(document.querySelectorAll('input[name="trade-ratio"]'));
+function isTradeComparison(){return E[index].id==='same-trade';}
+function updateTradeControls(){
+ const active=isTradeComparison();
+ $('tradeControls').hidden=board||!active;
+ if(!active)return;
+ for(const input of ratioInputs)input.checked=Number(input.value)===tradeRatio;
+ const view=views[index],radius=4*tradeRatio;
+ const setups=['Lever arm '+radius+' cm · Drum radius 4 cm','Wheel radius '+radius+' cm · Drum radius 4 cm','12-tooth driver · '+12*tradeRatio+'-tooth output · Equal 4 cm crank and drum radii','Crank radius '+radius+' cm · Drum radius 4 cm'];
+ $('tradeSetup').textContent=setups[view];
+}
 const context=$('model').getContext('2d');
-function save(){try{localStorage.setItem(memory,JSON.stringify({page:E[index].id,views:Object.fromEntries(E.map((e,i)=>[e.id,views[i]]))}));}catch{}}
+function save(){try{localStorage.setItem(memory,JSON.stringify({page:E[index].id,tradeRatio,views:Object.fromEntries(E.map((e,i)=>[e.id,views[i]]))}));}catch{}}
 function renderFrame(){
  if(board)return;
  const canvas=$('model'),w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;
@@ -47,10 +59,21 @@ function renderFrame(){
  context.setTransform(1,0,0,1,0,0);context.clearRect(0,0,bw,bh);
  const scale=Math.min(bw/800,bh/420);
  context.setTransform(scale,0,0,scale,(bw-800*scale)/2,(bh-420*scale)/2);
- context.save();window.models[E[index].model](context,t,E[index],views[index]);context.restore();
+ context.save();
+ if(isTradeComparison())window.models.tradebridge(context,t,E[index],views[index],tradeRatio);
+ else window.models[E[index].model](context,t,E[index],views[index]);
+ context.restore();
 }
 function updateTimeline(){
- $('scrub').value=Math.round(1000*t);$('scrub').setAttribute('aria-valuetext',Math.round(t*100)+' percent of model motion');
+ $('scrub').value=Math.round(1000*t);
+ let description=Math.round(t*100)+' percent of model motion';
+ if(isTradeComparison()){
+   const rise=t*4;
+   const paths='Hand path: '+(rise*tradeRatio).toFixed(1)+' cm. Rope wound and load rise: '+rise.toFixed(1)+' cm.';
+   if($('tradeDistances').textContent!==paths)$('tradeDistances').textContent=paths;
+   description+='. '+paths;
+ }
+ $('scrub').setAttribute('aria-valuetext',description);
  const label=playing?'Pause':t>=1?'Replay model':'Play model';$('playLabel').textContent=label;$('play').classList.toggle('playing',playing);
 }
 function halt(){cancelAnimationFrame(raf);playing=false;updateTimeline();}
@@ -68,15 +91,24 @@ function setBoard(on){
  if(board)window.practiceBoard.close();board=on;halt();
  $('boardTab').setAttribute('aria-pressed',String(on));$('modelTab').setAttribute('aria-pressed',String(!on));
  $('drawpanel').hidden=!on;$('boardTools').hidden=!on;$('modelArea').hidden=on;$('transport').hidden=on;$('variants').hidden=on;
+ updateTradeControls();
  $('look').textContent=on?'Draw with a pen, touch or mouse, or type below. Your work is saved on this device.':E[index].look;
  if(on)window.practiceBoard.open(E[index].id);else renderFrame();
 }
 function variantControls(){
  const e=E[index],v=views[index];$('variants').replaceChildren(...e.views.map((name,i)=>{
  const b=document.createElement('button');b.type='button';b.textContent=name;b.setAttribute('aria-pressed',String(i===v));
- b.onclick=()=>{if(views[index]===i)return;views[index]=i;halt();seek(0);variantControls();$('variants').children[i].focus({preventScroll:true});save();};return b;}));
+ b.onclick=()=>{if(views[index]===i)return;views[index]=i;halt();seek(isTradeComparison()?t:0);variantControls();$('variants').children[i].focus({preventScroll:true});save();};return b;}));
+ updateTradeControls();
  const selected=e.views[v]?' Selected view: '+e.views[v]+'.':'';
- $('model').setAttribute('aria-label',e.name+'. '+e.look+selected+' '+e.question);
+ const model=$('model');
+ if(isTradeComparison()){
+   model.setAttribute('aria-describedby','tradeDistances');
+   model.setAttribute('aria-label',e.views[v]+' driving a winding reel. '+tradeRatio+' to 1 force advantage. '+$('tradeSetup').textContent+'. The hand applies '+30/tradeRatio+' N. A rope winds onto the drum and raises a 30 N load through 4 cm.');
+ }else{
+   model.removeAttribute('aria-describedby');
+   model.setAttribute('aria-label',e.name+'. '+e.look+selected+' '+e.question);
+ }
 }
 function buildMenu(){
  const list=$('menuList');let group,title;
@@ -120,6 +152,13 @@ for(const d of document.querySelectorAll('dialog')){d.addEventListener('click',e
 $('back').onclick=()=>{if(index>0)go(index-1);};$('next').onclick=()=>go((index+1)%E.length);
 $('boardTab').onclick=()=>{if(!board)setBoard(true);};$('modelTab').onclick=()=>{if(board)setBoard(false);};
 $('undo').onclick=()=>window.practiceBoard.undo();$('clear').onclick=()=>window.practiceBoard.clear();
+for(const input of ratioInputs){
+ input.onchange=()=>{
+   const ratio=Number(input.value);
+   if(!isTradeComparison()||!input.checked||(ratio!==2&&ratio!==3))return;
+   halt();tradeRatio=ratio;variantControls();seek(t);save();
+ };
+}
 $('play').onclick=togglePlay;$('replay').onclick=()=>{halt();seek(0);};$('scrub').oninput=event=>{const position=Number(event.target.value)/1000;halt();seek(position);};
 window.addEventListener('hashchange',()=>{
  const round=matchingRoutes[location.hash];

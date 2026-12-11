@@ -1,50 +1,186 @@
-/* Compare four ideal mechanisms with matched tangential path lengths. */
+/* One winding drum, four drives. All lengths in the model are in centimeters. */
 (() => {
- const sky='#85ccf1',amber='#f2c16f',ink='#eaf2f9',dim='#a7bacf',metal='#415875',rim='#8fa8c0';
- const tau=Math.PI*2;
- function line(c,x,y,ex,ey,col,w=2){c.beginPath();c.moveTo(x,y);c.lineTo(ex,ey);c.strokeStyle=col;c.lineWidth=w;c.stroke();}
- function circle(c,x,y,r,fill,stroke,w=2){c.beginPath();c.arc(x,y,r,0,tau);if(fill){c.fillStyle=fill;c.fill();}if(stroke){c.strokeStyle=stroke;c.lineWidth=w;c.stroke();}}
- function label(c,x,y,s,colour=ink,size=19,align='left'){c.font='600 '+size+'px Arial, sans-serif';c.fillStyle=colour;c.textAlign=align;c.textBaseline='middle';c.fillText(s,x,y);}
- function arc(c,x,y,r,a,b,col){if(Math.abs(b-a)<0.00001)return;c.beginPath();c.arc(x,y,r,a,b,b<a);c.strokeStyle=col;c.lineWidth=4;c.stroke();}
- function hub(c,x,y,r,angle){circle(c,x,y,r,'#213245',rim,3);for(let k=0;k<6;k++){const a=angle+k*tau/6;line(c,x,y,x+(r-5)*Math.cos(a),y+(r-5)*Math.sin(a),metal,5);}circle(c,x,y,6,dim);}
- function gear(c,x,y,r,n,a){const pts=n*4;c.beginPath();for(let i=0;i<pts;i++){const angle=a+(i/pts)*tau,rad=r+(i%4===1||i%4===2?3.5:-3.5);const xx=x+rad*Math.cos(angle),yy=y+rad*Math.sin(angle);if(i)c.lineTo(xx,yy);else c.moveTo(xx,yy);}c.closePath();c.fillStyle='#304966';c.fill();c.strokeStyle=rim;c.lineWidth=2;c.stroke();hub(c,x,y,r*.69,a);}
- function rope(c,x,y,t,l){const end=y+113-l*t;line(c,x,y,x,end,amber,3);c.fillStyle='#504333';c.strokeStyle=amber;c.lineWidth=2;c.fillRect(x-19,end,38,24);c.strokeRect(x-19,end,38,24);line(c,x-8,end+7,x+8,end+7,amber);}
- function dot(c,x,y,col){circle(c,x,y,7,col,'#17283a');}
- function points(c,x,y,r,a,start,end,color){arc(c,x,y,r,start,end,color);const px=x+r*Math.cos(a),py=y+r*Math.sin(a);dot(c,px,py,color);return [px,py];}
- function lever(c,t){
-  const x=316,y=150,rin=166,rout=rin/3,a=-.4*t;
-  c.fillStyle='#364a61';c.beginPath();c.moveTo(x,y);c.lineTo(x-23,y+38);c.lineTo(x+23,y+38);c.closePath();c.fill();
-  line(c,x-rin*Math.cos(a),y-rin*Math.sin(a),x+rout*Math.cos(a),y+rout*Math.sin(a),rim,15);
-  circle(c,x,y,8,'#101923',dim);points(c,x,y,rin,Math.PI+a,Math.PI,Math.PI+a,sky);points(c,x,y,rout,a,0,a,amber);
-  label(c,115,97,'Handle',sky);label(c,376,106,'Output tip',amber);label(c,319,213,'Pivot',dim,17,'center');
- }
- function shaft(c,t,reel){
-  const x=257,y=149,rin=96,rout=32,angle=.4*t;
-  if(reel){line(c,x-80,y+57,x-44,y+14,metal,12);line(c,x+74,y+57,x+44,y+14,metal,12);line(c,x-100,y+57,x+94,y+57,metal,10);circle(c,x,y,46,'#273c52',rim,3);}
-  else hub(c,x,y,rin,angle);
-  hub(c,x,y,rout,angle);
-  for(let i=0;i<3;i++)circle(c,x,y,rout-3*i,null,'#647d95',1);
-  rope(c,x-rout,y,t,rout*.4);const ax=-Math.PI/2+angle;line(c,x,y,x+rin*Math.cos(ax),y+rin*Math.sin(ax),rim,reel?13:5);
-  points(c,x,y,rin,ax,-Math.PI/2,ax,sky);
-  label(c,395,105,reel?'Crank handle':'Wheel rim',sky);label(c,395,145,reel?'Rope on spool':'Rope on axle',amber);dot(c,x-rout,y,amber);
- }
- function gears(c,t){
-  const x=170,y=145,r=34,ox=x+4*r,a=1.2*t,o=-.4*t;
-  gear(c,x,y,r,12,a);gear(c,ox,y,r*3,36,o+Math.PI/36);
-  const ax=-Math.PI/2+a;
-  hub(c,ox,y,r,o);rope(c,ox+r,y,t,r*.4);dot(c,ox+r,y,amber);
-  line(c,x,y,x+r*Math.cos(ax),y+r*Math.sin(ax),sky,5);points(c,x,y,r,ax,-Math.PI/2,ax,sky);
-  label(c,99,84,'12 teeth',sky,18);label(c,451,91,'36 teeth',amber,18);label(c,451,132,'Equal crank and',dim,17);label(c,451,154,'drum radii',dim,17);
- }
- window.models.tradebridge=(c,t,e,v)=>{
-  c.save();c.lineCap='round';c.lineJoin='round';const val=Math.max(0,Math.min(1,t));const view=Number(v)||0;
-  if(view===0)lever(c,val);else if(view===2)gears(c,val);else shaft(c,val,view===3);
-  line(c,55,273,745,273,'#324356',1);
-  const start=205,max=354;
-  [[306,'Hand path',12,sky],[348,view===0?'Output-tip path':'Rope travel',4,amber]].forEach(([y,txt,n,color])=>{
-    label(c,61,y,txt,color,18);line(c,start,y,start+max,y,'#26374a',8);if(val>.001)line(c,start,y,start+max*(n/12)*val,y,color,8);
-    label(c,584,y,(n*val).toFixed(1)+' cm',ink,20);
-  });
-  label(c,61,392,'Same distance scale',dim,16);label(c,739,392,'Ideal forces: hand 10 N  ·  load 30 N',ink,17,'right');c.restore();
- };
+  'use strict';
+  const blue = '#82cfff', gold = '#ffc46e', white = '#edf4fc', gray = '#a8bbcf';
+  const steel = '#677f97', edge = '#91a9be', shadow = '#213246', grid = '#324357';
+  const tau = 2 * Math.PI;
+  const pixelsPerCm = 8;
+  const faceWidth = 0.78; // Project the front faces. The axle runs horizontally across the scene.
+  const drumRadius = 4;
+  const loadForce = 30;
+  const centerY = 126;
+  const drumBack = 345, drumFront = 411;
+
+  function segment(c,x1,y1,x2,y2,color,width=2) {
+    c.beginPath(); c.moveTo(x1,y1); c.lineTo(x2,y2);
+    c.strokeStyle=color; c.lineWidth=width; c.stroke();
+  }
+  function ellipse(c,x,y,rx,ry,fill,stroke,width=2) {
+    c.beginPath(); c.ellipse(x,y,rx,ry,0,0,tau);
+    if(fill){c.fillStyle=fill;c.fill();}
+    if(stroke){c.strokeStyle=stroke;c.lineWidth=width;c.stroke();}
+  }
+  function polygon(c,points,fill,stroke,width=2){
+    c.beginPath(); points.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));
+    c.closePath(); if(fill){c.fillStyle=fill;c.fill();}
+    if(stroke){c.strokeStyle=stroke;c.lineWidth=width;c.stroke();}
+  }
+  function label(c,x,y,words,color,size=18,weight=600,align='left'){
+    c.fillStyle=color;c.font=weight+' '+size+'px Arial, sans-serif';
+    c.textBaseline='middle';c.textAlign=align;c.fillText(words,x,y);
+  }
+  function onFace(cx,r,angle) {
+    return [cx+faceWidth*r*Math.cos(angle),centerY+r*Math.sin(angle)];
+  }
+  function hoop(c,cx,r,fill,stroke,width=2) {
+    ellipse(c,cx,centerY,r*faceWidth,r,fill,stroke,width);
+  }
+  function trail(c,x,r,start,end,colour) {
+    if(start===end)return;
+    c.beginPath();c.ellipse(x,centerY,r*faceWidth,r,0,start,end,end<start);
+    c.strokeStyle=colour;c.lineWidth=4;c.stroke();
+  }
+  function foot(c,x) {
+    polygon(c,[[x-7,centerY],[x+7,centerY],[x+15,centerY+57],[x-15,centerY+57]],'#293d50','#53697c');
+    segment(c,x-26,centerY+58,x+26,centerY+58,'#778da3',4);
+  }
+  function gear(c,x,r,teeth,angle) {
+    const points=[];
+    for(let k=0;k<teeth;k++) {
+      for(const [offset,add] of [[-.5,-2.1],[-.31,-2.1],[-.20,2.3],[.20,2.3],[.31,-2.1]]) {
+        points.push(onFace(x,r+add,angle+tau*(k+offset)/teeth));
+      }
+    }
+    polygon(c,points,'#354d65',edge,1.6);
+    hoop(c,x,r*.70,'#1b2b3d','#566f88',1.3);
+    for(let k=0;k<5;k++){
+      const a=angle+k*tau/5;
+      segment(c,...onFace(x,r*.13,a),...onFace(x,r*.65,a),'#4c647d',Math.max(3,r*.09));
+    }
+    hoop(c,x,6,'#9cb1c4','#24374c');
+  }
+  function wheel(c,x,r,angle) {
+    hoop(c,x,r,'#182738',edge,7);
+    hoop(c,x,r-5,null,'#415971',2);
+    for(let k=0;k<8;k++) {
+      const a=angle+k*tau/8;
+      segment(c,x,centerY,...onFace(x,r-6,a),steel,4.5);
+    }
+    hoop(c,x,10,steel,edge);
+  }
+  function handle(c,x,r,a,view){
+    const grip=onFace(x,r,a);
+    if(view!==1) {
+      segment(c,x,centerY,...grip,'#182536',14);
+      segment(c,x,centerY,...grip,view===0?'#8cacc0':steel,9);
+    }
+    if(view===2||view===3) {
+      segment(c,...grip,grip[0]+14,grip[1],'#b0d6e8',7);
+      ellipse(c,grip[0]+14,grip[1],4,5,'#7dbadd',null);
+    }
+    ellipse(c,...grip,7,7,blue,'#162a3d',2);
+    hoop(c,x,5,'#a5b8c8','#273c50');
+  }
+  function windingDrum(c,angle,rise) {
+    const r=drumRadius*pixelsPerCm;
+    hoop(c,drumBack,r+6,'#344b5f',edge,2);
+    c.fillStyle='#344456';c.fillRect(drumBack,centerY-r,drumFront-drumBack,r*2);
+    segment(c,drumBack,centerY-r,drumFront,centerY-r,'#8497a4',2);
+    segment(c,drumBack,centerY+r,drumFront,centerY+r,'#64798d',2);
+    // Coils lie on the same barrel as the hanging rope. Its working radius stays constant.
+    for(let x=drumBack+6;x<=drumFront-4;x+=8){
+      c.beginPath();c.ellipse(x,centerY,r*faceWidth,r,0,-Math.PI/2,Math.PI/2);
+      c.strokeStyle='#c89d65';c.lineWidth=3.2;c.stroke();
+    }
+    hoop(c,drumFront,r+4,'#34495b',edge,2);
+    hoop(c,drumFront,r-4,'#263849','#617990',2);
+    const tip=onFace(drumFront,r-7,-.72+angle);
+    segment(c,drumFront,centerY,...tip,gold,3);
+    hoop(c,drumFront,6,'#acbfce','#243444');
+    // The rope leaves the right tangent. Counterclockwise rotation lifts this side.
+    const ropeX=drumFront-6+faceWidth*r;
+    const startHook=208, endHook=startHook-rise*pixelsPerCm;
+    segment(c,ropeX,centerY,ropeX,endHook,gold,3.4);
+    const span=13;
+    for(let y=centerY+span-((rise*pixelsPerCm)%span);y<endHook-2;y+=span){
+      if(y>centerY+2)segment(c,ropeX-1.7,y+1,ropeX+1.7,y-1,'#8b673f',1.6);
+    }
+    if(rise>.24){
+      c.save();c.setLineDash([4,5]);segment(c,ropeX-43,startHook+34,ropeX+51,startHook+34,'#8191a1',1.3);c.restore();
+    }
+    const top=endHook+10;
+    segment(c,ropeX-15,top,ropeX,endHook,'#e4b576',2);
+    segment(c,ropeX,endHook,ropeX+15,top,'#e4b576',2);
+    polygon(c,[[ropeX-27,top],[ropeX+27,top],[ropeX+25,top+24],[ropeX-25,top+24]],'#534435',gold,2);
+    label(c,ropeX,top+12,'30 N',white,16,700,'center');
+    const markX=ropeX+48;
+    segment(c,markX,startHook+34,markX,startHook+34-4*pixelsPerCm,'#788b9f',1.2);
+    for(let i=0;i<=4;i++){
+      const y=startHook+34-i*pixelsPerCm;
+      segment(c,markX-3,y,markX+3,y,'#91a2b6',1);
+    }
+    const markY=endHook+34;
+    polygon(c,[[markX+1,markY],[markX+8,markY-4],[markX+8,markY+4]],gold);
+  }
+  function measurements(c,hand,rise){
+    const left=199, width=425, units=width/12;
+    for(let tick=0;tick<=12;tick+=4) {
+      const x=left+tick*units;
+      segment(c,x,290,x,370,grid,1);
+      label(c,x,390,tick+' cm',gray,17,500,'center');
+    }
+    for(const [y,title,n,tint] of [[312,'Hand input',hand,blue],[355,'Load output',rise,gold]]){
+      label(c,37,y,title,tint,21);
+      segment(c,left,y,left+width,y,'#253548',8);
+      if(n>0) segment(c,left,y,left+n*units,y,tint,8);
+      ellipse(c,left+n*units,y,5.2,5.2,tint,null);
+      label(c,756,y,Number(n.toFixed(1))+' cm',white,25,650,'right');
+    }
+  }
+
+  window.models.tradebridge=(c,t,e,view,ratio=3)=>{
+    const gain=ratio===2?2:3;
+    const progress=Math.max(0,Math.min(1,t));
+    const drumAngle=-progress; // The measured lift uses one radian of drum travel.
+    const rise=-drumAngle*drumRadius;
+    const geared=view===2;
+    const driveX=geared?257:204;
+    const pitchRadius=22, drivenRadius=gain*pitchRadius;
+    const handX=geared?driveX-faceWidth*(pitchRadius+drivenRadius):driveX;
+    const handRadius=drumRadius*(geared?1:gain);
+    const inputAngle=geared?-gain*drumAngle:drumAngle;
+    const handTravel=Math.abs(inputAngle)*handRadius;
+    const startAngle=geared?-2.4:-2.50;
+    const a=startAngle+inputAngle;
+    c.save();c.lineCap='round';c.lineJoin='round';
+    segment(c,530,28,530,247,grid,1);
+    label(c,58,26,['Swing lever','Handwheel','Geared crank','Hand crank'][view],blue,20);
+    label(c,drumBack-10,26,'Winding reel',gold,20);
+    foot(c,driveX+33);foot(c,drumBack-20);
+    segment(c,driveX,centerY,drumFront,centerY,'#172433',17);
+    segment(c,driveX,centerY,drumFront,centerY,'#758ca1',11);
+    segment(c,driveX+4,centerY-3,drumFront,centerY-3,'#b5c6d2',2);
+    if(geared){
+      // At the pitch point an input tooth meets an output gap.
+      gear(c,driveX,drivenRadius,12*gain,Math.PI+Math.PI/(12*gain)+drumAngle);
+      gear(c,handX,pitchRadius,12,inputAngle);
+    }else if(view===1)wheel(c,driveX,handRadius*pixelsPerCm,inputAngle);
+    else hoop(c,driveX,14,'#384f64',edge,3);
+    windingDrum(c,drumAngle,rise);
+    const pathR=handRadius*pixelsPerCm;
+    c.save();c.setLineDash([4,5]);trail(c,handX,pathR,startAngle,startAngle+(geared?gain:-1),'#415f79');c.restore();
+    trail(c,handX,pathR,startAngle,a,blue);
+    ellipse(c,...onFace(handX,pathR,startAngle),4,4,'#152231',blue,1.5);
+    handle(c,handX,pathR,a,view);
+    const textX=550;
+    label(c,textX,51,geared?'Gear teeth':'Hand radius',gray,18,500);
+    label(c,textX,82,geared?'12 driving '+12*gain:handRadius+' cm',white,24,650);
+    label(c,textX,125,'Reel radius',gray,18,500);
+    label(c,textX,155,drumRadius+' cm',white,24,650);
+    label(c,textX,198,'Ideal hand force',blue,18,500);
+    label(c,textX,229,loadForce/gain+' N',white,24,650);
+    segment(c,32,266,766,266,grid,1.3);
+    measurements(c,handTravel,rise);
+    c.restore();
+  };
 })();

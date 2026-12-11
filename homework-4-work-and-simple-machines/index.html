@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0c121d"><title>Motion Lab · Work &amp; machines practice</title><link rel="stylesheet" href="lab.css?v=design4"><link rel="stylesheet" href="match-games.css?v=design4"></head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0c121d"><title>Motion Lab · Work &amp; machines practice</title><link rel="stylesheet" href="lab.css?v=reels5"><link rel="stylesheet" href="match-games.css?v=design4"></head>
 <body>
 <svg aria-hidden="true" width="0" height="0" class="defs"><defs>
 <symbol id="library" viewBox="0 0 24 24"><rect x="3" y="4" width="7" height="6" rx="1.4"/><rect x="14" y="4" width="7" height="6" rx="1.4"/><rect x="3" y="14" width="7" height="6" rx="1.4"/><rect x="14" y="14" width="7" height="6" rx="1.4"/></symbol>
@@ -17,6 +17,16 @@
 <div class="layout">
 <section class="instrument" aria-label="Interactive science model and workspace">
 <div class="instrumentHead"><div class="tabs" role="group" aria-label="Choose model or workspace"><button id="modelTab" aria-pressed="true"><svg class="ic"><use href="#modelIcon"/></svg>Model</button><button id="boardTab" aria-pressed="false"><svg class="ic"><use href="#pencil"/></svg>Work space</button></div><div id="variants" class="variants" role="group" aria-label="Compare views"></div><div id="boardTools" hidden><button id="undo">Undo</button><button id="clear">Clear</button></div></div>
+<div id="tradeControls" class="trade-controls" hidden>
+  <div class="trade-select"><span id="tradeRatioLabel">Force advantage</span>
+    <div class="trade-ratios" role="radiogroup" aria-labelledby="tradeRatioLabel">
+      <label><input type="radio" name="trade-ratio" value="2" aria-label="2 to 1"><span>2:1</span></label>
+      <label><input type="radio" name="trade-ratio" value="3" aria-label="3 to 1" checked><span>3:1</span></label>
+    </div>
+  </div>
+  <span id="tradeSetup" class="trade-setup"></span>
+  <span id="tradeDistances" class="trade-sr"></span>
+</div>
 <div class="modelArea" id="modelArea"><span class="corner tl"></span><span class="corner tr"></span><span class="corner br"></span><span class="corner bl"></span><canvas id="model" width="800" height="420" role="img"></canvas></div>
 <div id="drawpanel" hidden><canvas id="ink" aria-label="Draw your work here with a mouse, pen, or touchscreen"></canvas><label for="scratchText">Typed work</label><textarea id="scratchText" placeholder="Type your work here…" rows="2"></textarea></div>
 <div class="transport" id="transport"><button id="play" class="play"><span class="triangle" aria-hidden="true"></span><span id="playLabel">Play model</span></button><input aria-label="Animation position" id="scrub" type="range" min="0" max="1000" step="1" value="0"><button id="replay" class="plainicon" aria-label="Reset animation" title="Reset animation"><svg class="ic"><use href="#reset"/></svg></button></div>
@@ -30,5 +40,5 @@
 </main>
 <dialog id="menu"><div class="modalheading"><div><div class="overline">Quiz 1 &amp; Homework 4</div><h2>Practice examples</h2></div><button class="iconbtn" aria-label="Close examples" data-close><svg class="ic"><use href="#close"/></svg></button></div><div id="menuList" class="menuList"></div><a class="pdfLink" href="./worksheet.pdf" target="_blank" rel="noopener">Open the blank Homework 4 worksheet</a></dialog>
 <dialog id="detail"><div class="modalheading"><div><div class="overline" id="detailKicker"></div><h2 id="detailTitle"></h2></div><button class="iconbtn" aria-label="Close explanation" data-close><svg class="ic"><use href="#close"/></svg></button></div><ol id="steps"></ol><button class="next" id="return">Back to example</button></dialog>
-<script>window.models={};</script><script src="work-model.js"></script><script src="rate-model.js"></script><script src="machine-model.js"></script><script src="identify-model.js"></script><script src="concept-motion.js"></script><script src="concept-forces.js"></script><script src="concept-tools.js"></script><script src="concept-turning.js"></script><script src="examples.js?v=concept3"></script><script src="board.js"></script><script src="tool-challenges.js?v=design4"></script><script src="everyday-prompts.js?v=design4"></script><script src="challenge-energy.js?v=design4"></script><script src="challenge-drive.js?v=design4"></script><script src="challenge-grips.js?v=design4"></script><script src="challenge-screw.js?v=design4"></script><script src="distance-bridge.js?v=design4"></script><script src="match-games.js?v=design4"></script><script src="lab.js?v=design4"></script>
+<script>window.models={};</script><script src="work-model.js"></script><script src="rate-model.js"></script><script src="machine-model.js"></script><script src="identify-model.js"></script><script src="concept-motion.js"></script><script src="concept-forces.js"></script><script src="concept-tools.js"></script><script src="concept-turning.js"></script><script src="examples.js?v=concept3"></script><script src="board.js"></script><script src="tool-challenges.js?v=reels5"></script><script src="everyday-prompts.js?v=design4"></script><script src="challenge-energy.js?v=design4"></script><script src="challenge-drive.js?v=design4"></script><script src="challenge-grips.js?v=design4"></script><script src="challenge-screw.js?v=design4"></script><script src="distance-bridge.js?v=reels5"></script><script src="match-games.js?v=design4"></script><script src="lab.js?v=reels5"></script>
 </body></html>

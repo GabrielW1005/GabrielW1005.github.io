@@ -17,3 +17,16 @@ footer{display:flex;align-items:center;gap:26px;padding:14px 0 0;border-top:1px 
 .instrumentHead{flex-wrap:wrap}
 @media(max-width:730px){.promptModes{order:-2;margin:0}.top{gap:8px}.toplinks .outline{padding:4px 8px}.shortcuts #jump{display:none}.toplinks .ic{width:16px}.layout{gap:10px}}
 @media(max-width:455px){.toplinks .outline .ic{display:none}.top{padding:0 8px}.brand{gap:5px}.toplinks{gap:3px}.toplinks .outline{font-size:.79rem;padding:4px 6px}.brand{font-size:.95rem}.brand svg{width:24px;height:24px}.instrumentHead{gap:3px}.tabs button{font-size:.82rem}.variants button{padding:5px 4px}.shortcuts .jump{padding:5px;font-size:.76rem}.nav button{padding:8px 9px}}
+.trade-controls{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:5px 14px;padding:5px 13px;border-bottom:1px solid var(--frame);background:#111b28}
+.trade-select,.trade-ratios,.trade-ratios label{display:inline-flex;align-items:center}
+.trade-select{gap:8px;font-size:.86rem;color:#d0ddeb;font-weight:620}
+.trade-ratios{padding:2px;border:1px solid #3c5067;border-radius:6px;gap:1px}
+.trade-ratios label{position:relative;cursor:pointer}
+.trade-ratios input,.trade-sr{clip:rect(0,0,0,0);clip-path:inset(50%);position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;white-space:nowrap;border:0}
+.trade-ratios span{display:grid;place-items:center;min-width:43px;min-height:29px;color:#b9cadd;padding:1px 7px;border-radius:4px;font:650 .9rem ui-monospace,monospace}
+.trade-ratios label:hover span{background:#28374a}
+.trade-ratios input:checked+span{background:#3c3021;color:#ffcf89;box-shadow:inset 0 0 0 1px #98764a}
+.trade-ratios input:focus-visible+span{outline:2px solid var(--cool);outline-offset:1px}
+.trade-setup{color:#aabdd1;font-size:.82rem;line-height:1.3;text-align:right}
+@media(max-width:950px){.trade-controls{padding:4px 9px}.trade-setup{text-align:left}}
+@media(max-width:455px){.trade-controls{gap:3px 8px}.trade-select{gap:5px;font-size:.82rem}.trade-setup{font-size:.77rem}}
