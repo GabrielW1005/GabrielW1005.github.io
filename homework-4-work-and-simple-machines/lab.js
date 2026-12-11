@@ -104,7 +104,7 @@ function variantControls(){
  const model=$('model');
  if(isTradeComparison()){
    model.setAttribute('aria-describedby','tradeDistances');
-   model.setAttribute('aria-label',e.views[v]+' driving a winding reel. '+tradeRatio+' to 1 force advantage. '+$('tradeSetup').textContent+'. The hand applies '+30/tradeRatio+' N. A rope winds onto the drum and raises a 30 N load through 4 cm.');
+   model.setAttribute('aria-label',e.views[v]+(v===2?' with the winding reel centered on the output gear axle. ':' with the winding reel centered on its axle. ')+tradeRatio+' to 1 force advantage. '+$('tradeSetup').textContent+'. The hand applies '+30/tradeRatio+' N. A rope winds onto the drum and raises a 30 N load through 4 cm.');
  }else{
    model.removeAttribute('aria-describedby');
    model.setAttribute('aria-label',e.name+'. '+e.look+selected+' '+e.question);

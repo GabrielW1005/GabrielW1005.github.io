@@ -2,14 +2,12 @@
 (() => {
   'use strict';
   const blue = '#82cfff', gold = '#ffc46e', white = '#edf4fc', gray = '#a8bbcf';
-  const steel = '#677f97', edge = '#91a9be', shadow = '#213246', grid = '#324357';
+  const steel = '#677f97', edge = '#91a9be', grid = '#324357';
   const tau = 2 * Math.PI;
   const pixelsPerCm = 8;
-  const faceWidth = 0.78; // Project the front faces. The axle runs horizontally across the scene.
   const drumRadius = 4;
   const loadForce = 30;
-  const centerY = 126;
-  const drumBack = 345, drumFront = 411;
+  const centerY = 110; // Look along the axle so the driver and reel share a visible center.
 
   function segment(c,x1,y1,x2,y2,color,width=2) {
     c.beginPath(); c.moveTo(x1,y1); c.lineTo(x2,y2);
@@ -30,14 +28,14 @@
     c.textBaseline='middle';c.textAlign=align;c.fillText(words,x,y);
   }
   function onFace(cx,r,angle) {
-    return [cx+faceWidth*r*Math.cos(angle),centerY+r*Math.sin(angle)];
+    return [cx+r*Math.cos(angle),centerY+r*Math.sin(angle)];
   }
   function hoop(c,cx,r,fill,stroke,width=2) {
-    ellipse(c,cx,centerY,r*faceWidth,r,fill,stroke,width);
+    ellipse(c,cx,centerY,r,r,fill,stroke,width);
   }
   function trail(c,x,r,start,end,colour) {
     if(start===end)return;
-    c.beginPath();c.ellipse(x,centerY,r*faceWidth,r,0,start,end,end<start);
+    c.beginPath();c.ellipse(x,centerY,r,r,0,start,end,end<start);
     c.strokeStyle=colour;c.lineWidth=4;c.stroke();
   }
   function foot(c,x) {
@@ -81,26 +79,31 @@
     ellipse(c,...grip,7,7,blue,'#162a3d',2);
     hoop(c,x,5,'#a5b8c8','#273c50');
   }
-  function windingDrum(c,angle,rise) {
+  function windingDrum(c,cx,angle,rise) {
     const r=drumRadius*pixelsPerCm;
-    hoop(c,drumBack,r+6,'#344b5f',edge,2);
-    c.fillStyle='#344456';c.fillRect(drumBack,centerY-r,drumFront-drumBack,r*2);
-    segment(c,drumBack,centerY-r,drumFront,centerY-r,'#8497a4',2);
-    segment(c,drumBack,centerY+r,drumFront,centerY+r,'#64798d',2);
-    // Coils lie on the same barrel as the hanging rope. Its working radius stays constant.
-    for(let x=drumBack+6;x<=drumFront-4;x+=8){
-      c.beginPath();c.ellipse(x,centerY,r*faceWidth,r,0,-Math.PI/2,Math.PI/2);
-      c.strokeStyle='#c89d65';c.lineWidth=3.2;c.stroke();
+    hoop(c,cx,r+3,'#314357','#8c9eb0',2);
+    // The near flange is cut away to show the outer winding at its working radius.
+    hoop(c,cx,r-2,'#534434','#ba915d',2);
+    hoop(c,cx,r-5,null,'#94734f',1.5);
+    const ropeX=cx+r;
+    const startHook=224, endHook=startHook-rise*pixelsPerCm;
+    // The free rope and the outer winding are a single continuous path.
+    // At the right-hand tangent, counterclockwise rotation takes up the rope.
+    c.beginPath();c.moveTo(ropeX,endHook);c.lineTo(ropeX,centerY);
+    c.arc(cx,centerY,r,0,-1.84*Math.PI,true);
+    c.strokeStyle='#172230';c.lineWidth=6.2;c.stroke();
+    c.strokeStyle=gold;c.lineWidth=3.4;c.stroke();
+    for(let i=0;i<14;i++){
+      const theta=-((i*tau/14-angle)%tau);
+      if(theta < -1.84*Math.PI)continue;
+      const [x,y]=onFace(cx,r,theta);
+      segment(c,x-1.6*Math.cos(theta),y-1.6*Math.sin(theta),
+        x+1.6*Math.cos(theta),y+1.6*Math.sin(theta),'#906a3e',1.3);
     }
-    hoop(c,drumFront,r+4,'#34495b',edge,2);
-    hoop(c,drumFront,r-4,'#263849','#617990',2);
-    const tip=onFace(drumFront,r-7,-.72+angle);
-    segment(c,drumFront,centerY,...tip,gold,3);
-    hoop(c,drumFront,6,'#acbfce','#243444');
-    // The rope leaves the right tangent. Counterclockwise rotation lifts this side.
-    const ropeX=drumFront-6+faceWidth*r;
-    const startHook=208, endHook=startHook-rise*pixelsPerCm;
-    segment(c,ropeX,centerY,ropeX,endHook,gold,3.4);
+    hoop(c,cx,r-9,'#283d4e','#7f92a1',1.5);
+    // A key mark rotates with the drum. The bearing pin stays at its center.
+    segment(c,...onFace(cx,7,angle-.8),...onFace(cx,r-12,angle-.8),gold,3.5);
+    hoop(c,cx,6,'#afbeca','#192b3b',2);
     const span=13;
     for(let y=centerY+span-((rise*pixelsPerCm)%span);y<endHook-2;y+=span){
       if(y>centerY+2)segment(c,ropeX-1.7,y+1,ropeX+1.7,y-1,'#8b673f',1.6);
@@ -144,9 +147,9 @@
     const drumAngle=-progress; // The measured lift uses one radian of drum travel.
     const rise=-drumAngle*drumRadius;
     const geared=view===2;
-    const driveX=geared?257:204;
-    const pitchRadius=22, drivenRadius=gain*pitchRadius;
-    const handX=geared?driveX-faceWidth*(pitchRadius+drivenRadius):driveX;
+    const driveX=geared?290:248;
+    const pitchRadius=26, drivenRadius=gain*pitchRadius;
+    const handX=geared?driveX-(pitchRadius+drivenRadius):driveX;
     const handRadius=drumRadius*(geared?1:gain);
     const inputAngle=geared?-gain*drumAngle:drumAngle;
     const handTravel=Math.abs(inputAngle)*handRadius;
@@ -155,23 +158,26 @@
     c.save();c.lineCap='round';c.lineJoin='round';
     segment(c,530,28,530,247,grid,1);
     label(c,58,26,['Swing lever','Handwheel','Geared crank','Hand crank'][view],blue,20);
-    label(c,drumBack-10,26,'Winding reel',gold,20);
-    foot(c,driveX+33);foot(c,drumBack-20);
-    segment(c,driveX,centerY,drumFront,centerY,'#172433',17);
-    segment(c,driveX,centerY,drumFront,centerY,'#758ca1',11);
-    segment(c,driveX+4,centerY-3,drumFront,centerY-3,'#b5c6d2',2);
+    foot(c,driveX);
+    if(geared)foot(c,handX);
     if(geared){
       // At the pitch point an input tooth meets an output gap.
       gear(c,driveX,drivenRadius,12*gain,Math.PI+Math.PI/(12*gain)+drumAngle);
       gear(c,handX,pitchRadius,12,inputAngle);
     }else if(view===1)wheel(c,driveX,handRadius*pixelsPerCm,inputAngle);
     else hoop(c,driveX,14,'#384f64',edge,3);
-    windingDrum(c,drumAngle,rise);
     const pathR=handRadius*pixelsPerCm;
     c.save();c.setLineDash([4,5]);trail(c,handX,pathR,startAngle,startAngle+(geared?gain:-1),'#415f79');c.restore();
     trail(c,handX,pathR,startAngle,a,blue);
     ellipse(c,...onFace(handX,pathR,startAngle),4,4,'#152231',blue,1.5);
     handle(c,handX,pathR,a,view);
+    windingDrum(c,driveX,drumAngle,rise);
+    // Draw a leader to the drum face so the axle location reads clearly in every view.
+    const calloutStart=onFace(driveX,drumRadius*pixelsPerCm-8,-Math.PI/4);
+    segment(c,...calloutStart,driveX+75,48,'#d5af76',1.4);
+    segment(c,driveX+75,48,driveX+89,48,'#d5af76',1.4);
+    ellipse(c,...calloutStart,2.2,2.2,gold,null);
+    label(c,driveX+95,48,'Reel on axle',gold,18);
     const textX=550;
     label(c,textX,51,geared?'Gear teeth':'Hand radius',gray,18,500);
     label(c,textX,82,geared?'12 driving '+12*gain:handRadius+' cm',white,24,650);
