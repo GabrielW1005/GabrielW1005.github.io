@@ -4,6 +4,10 @@ const $=id=>document.getElementById(id);
 const frac=(a,b)=>'<span class="frac"><span>'+a+'</span><span>'+b+'</span></span>';
 const eq=(str)=>'<span class="formulaPair">'+str+'</span>';
 const references={
+ trade:['Ideal work trade',eq('<i>F</i><sub>in</sub> × <i>d</i><sub>in</sub> = <i>F</i><sub>out</sub> × <i>d</i><sub>out</sub>'),'At steady speed, compare travel along each force. A longer input path can give a stronger output force. Assume negligible friction.'],
+ geartrade:['Ideal force and travel',eq(frac('output force','input force')+' = '+frac('hand travel','rope travel')),'The crank and drum have equal radii here. Compare both distances over the same turn. Assume negligible friction.'],
+ hillmodel:['Work against gravity',eq('uphill force × path length')+'<span class="formulaPair">= weight × rise</span>','Compare a steady climb against gravity on each trail. Use newtons and meters to find work in joules.'],
+ enginepower:['Useful power',eq('<i>P</i> = '+frac('W','t'))+'<span class="sep">•</span>'+eq('<i>P</i><sub>total</sub> = <i>P</i>₁ + <i>P</i>₂'),'Use work in joules and time in seconds. One watt is one joule per second. Combine the useful power that each engine delivers.'],
  direction:['Concept','Force and displacement','For work done by a particular force, look for displacement along that force’s direction.'],
  pivot:['Concept','A turning force','The turning effect of a push depends on its size, its direction, and how far from the pivot it acts.'],
  ropepath:['Concept','An ideal fixed pulley','The wheel can turn, but its axle stays in one place. Assume the rope is light and the pulley turns without friction.'],
@@ -25,8 +29,13 @@ const memory='motionPracticeExamples.v2';
 let remembered={};try{remembered=JSON.parse(localStorage.getItem(memory))||{};}catch{}
 function idxFromHash(){let tag=location.hash.substring(1);const match=E.findIndex(e=>e.id===tag);if(match>=0)return match;const legacy=tag.match(/^q([1-8])$/);return legacy?[0,1,5,6,7,8,10,13][Number(legacy[1])-1]:-1;}
 const urlIndex=idxFromHash();
-let index=urlIndex>=0?urlIndex:Math.max(0,E.findIndex(e=>e.id===remembered.page));
-let views=E.map(e=>Number(remembered?.views?.[e.id])===1&&e.views.length>1?1:0);
+const firstDesign=E.findIndex(e=>e.group==='Design challenges');
+const previousIndex=E.findIndex(e=>e.id===remembered.page);
+let index=urlIndex>=0?urlIndex:previousIndex>=0?previousIndex:firstDesign;
+let views=E.map(e=>{
+ const v=Number(remembered?.views?.[e.id]);
+ return Number.isInteger(v)&&v>=0&&v<e.views.length?v:0;
+});
 let board=false,t=0,playing=false,raf=0,started=0;
 const context=$('model').getContext('2d');
 function save(){try{localStorage.setItem(memory,JSON.stringify({page:E[index].id,views:Object.fromEntries(E.map((e,i)=>[e.id,views[i]]))}));}catch{}}
@@ -48,6 +57,8 @@ function halt(){cancelAnimationFrame(raf);playing=false;updateTimeline();}
 function seek(v){t=Math.min(1,Math.max(0,v));renderFrame();updateTimeline();}
 function duration(){
  const id=E[index].id,variant=views[index];if(id==='twomotors')return variant?9000:6000;
+ if(id==='one-engine-or-two')return variant?4000:8000;
+ if(id==='choose-your-trail')return variant?9600:4800;
  if(id==='stairway-pause')return variant?6000:4000;
  if(id==='rateclaim')return variant?6000:4000;if(id==='motor')return 7500;return 5200;
 }
@@ -72,11 +83,19 @@ function buildMenu(){
  for(const [i,e] of E.entries()){if(e.group!==title){title=e.group;group=document.createElement('section');group.className='menuGroup';const h=document.createElement('h3');h.textContent=title;group.append(h);list.append(group);}
  const b=document.createElement('button');b.className='menuItem';b.dataset.index=i;const n=document.createElement('span');n.className='n';n.textContent=String(i+1).padStart(2,'0');b.append(n,document.createTextNode(e.name));b.onclick=()=>{$('menu').close();go(i);};group.append(b);}
 }
+function showPrompt(personal){
+ const e=E[index],prior=window.everydayPrompts[e.id];
+ $('challengePrompt').setAttribute('aria-pressed',String(!personal));
+ $('lifePrompt').setAttribute('aria-pressed',String(personal));
+ $('qLabel').textContent=personal?'Everyday connection':e.type==='Calculate'?'Calculate':e.type==='Design'?'Design challenge':'Discuss & explain';
+ $('question').textContent=personal?(e.reflection||prior.reflection):e.question;
+ $('guide').textContent=personal?'Tell a partner or sketch your example in the work space. Point to one detail in the model that helps explain it.':(prior?.challenge||e.guide);
+}
 function display(){
  const e=E[index],ref=references[e.formula];t=0;
  $('title').textContent=e.name;$('group').textContent=e.group;$('counter').textContent=String(index+1).padStart(2,'0');
- $('qLabel').textContent=e.type==='Calculate'?'Calculate':'Discuss & explain';$('question').textContent=e.question;
- $('refLabel').textContent=ref[0];$('formula').classList.toggle('words',ref[0]==='Concept');$('formula').innerHTML=ref[1];$('units').textContent=ref[2];$('guide').textContent=e.guide;
+ showPrompt(false);
+ $('refLabel').textContent=ref[0];$('formula').classList.toggle('words',ref[0]==='Concept');$('formula').innerHTML=ref[1];$('units').textContent=ref[2];
  $('detailKicker').textContent='Example '+(index+1)+' · Explain more';$('detailTitle').textContent=e.name;
  $('steps').replaceChildren(...e.steps.map(s=>{const li=document.createElement('li');li.textContent=s;return li;}));
  $('back').disabled=index===0;$('next').textContent=index===E.length-1?'Back to start':'Next example';
@@ -87,13 +106,26 @@ function display(){
 function go(i,push=true){halt();if(board){window.practiceBoard.close();board=false;}index=i;if(push&&idxFromHash()!==i)history.pushState(null,'','#'+E[i].id);display();$('title').focus({preventScroll:true});scrollTo(0,0);}
 function openDialog(id){halt();$(id).showModal();}
 $('directory').onclick=()=>openDialog('menu');$('jump').onclick=()=>go(E.findIndex(e=>e.group==='Concept practice'));$('explain').onclick=()=>openDialog('detail');
+$('challengePrompt').onclick=()=>showPrompt(false);
+$('lifePrompt').onclick=()=>showPrompt(true);
+$('designJump').onclick=()=>go(firstDesign);
+const matchingRoutes={'#matching-games':'tools','#matching-tools':'tools','#matching-tradeoffs':'tradeoffs','#matching-work-power':'work-power'};
+function openGames(round){halt();window.matchGames.open(round);}
+$('games').onclick=()=>{history.replaceState(null,'','#matching-games');openGames();};
+document.addEventListener('motion-game-close',()=>{
+ if(matchingRoutes[location.hash])history.replaceState(null,'','#'+E[index].id);
+});
 $('menu').querySelector('[data-close]').onclick=()=>$('menu').close();$('detail').querySelector('[data-close]').onclick=$('return').onclick=()=>$('detail').close();
 for(const d of document.querySelectorAll('dialog')){d.addEventListener('click',ev=>{const r=d.getBoundingClientRect();if(ev.target===d&&(ev.clientX<r.left||ev.clientX>r.right||ev.clientY<r.top||ev.clientY>r.bottom))d.close();});}
 $('back').onclick=()=>{if(index>0)go(index-1);};$('next').onclick=()=>go((index+1)%E.length);
 $('boardTab').onclick=()=>{if(!board)setBoard(true);};$('modelTab').onclick=()=>{if(board)setBoard(false);};
 $('undo').onclick=()=>window.practiceBoard.undo();$('clear').onclick=()=>window.practiceBoard.clear();
-$('play').onclick=togglePlay;$('replay').onclick=()=>{halt();seek(0);};$('scrub').oninput=()=>{halt();seek(Number($('scrub').value)/1000);};
-window.addEventListener('hashchange',()=>{const i=idxFromHash();go(i<0?0:i,false);});
+$('play').onclick=togglePlay;$('replay').onclick=()=>{halt();seek(0);};$('scrub').oninput=event=>{const position=Number(event.target.value)/1000;halt();seek(position);};
+window.addEventListener('hashchange',()=>{
+ const round=matchingRoutes[location.hash];
+ if(round){openGames(round);return;}
+ window.matchGames.close();const i=idxFromHash();go(i<0?firstDesign:i,false);
+});
 document.addEventListener('keydown',ev=>{if(ev.altKey||ev.metaKey||ev.ctrlKey||ev.target.closest('input,textarea,dialog,[contenteditable="true"]')||document.querySelector('dialog[open]'))return;
  if(ev.key==='ArrowRight'&&index<E.length-1){ev.preventDefault();go(index+1);}else if(ev.key==='ArrowLeft'&&index>0){ev.preventDefault();go(index-1);}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)halt();});
@@ -103,3 +135,4 @@ document.addEventListener('fullscreenchange',()=>{const label=document.fullscree
 new ResizeObserver(()=>{if(board)window.practiceBoard.resize();else renderFrame();}).observe(document.querySelector('.instrument'));
 $('total').textContent=' / '+E.length;
 buildMenu();display();
+if(matchingRoutes[location.hash])openGames(matchingRoutes[location.hash]);
