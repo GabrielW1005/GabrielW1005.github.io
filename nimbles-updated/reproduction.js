@@ -1,4 +1,4 @@
-import {coatAppearance} from './appearance-genetics.js?v=20261209plumage';
+import {coatAppearance} from './appearance-genetics.js?v=20261213valley';
 const GOLD = '#ffd35d', CYAN = '#78c9ff', WHITE = '#f4f3ed';
 const clamp = (n, a = 0, b = 1) => Math.max(a, Math.min(b, n));
 const smooth = n => { n = clamp(n); return n*n*(3-2*n); };

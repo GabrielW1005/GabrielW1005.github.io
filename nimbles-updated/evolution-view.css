@@ -1,0 +1,190 @@
+/* Research stays on a single, paused game screen. Only the active choice
+   page is painted, so catalog size has no effect on the habitat frame rate. */
+#panelDialog[open]:has(.evo-lab) {
+  --evo-ink: #142e4a;
+  --evo-blue: #275fa9;
+  --evo-sand: #ffce51;
+  --evo-line: #cddaea;
+  --evo-gap: clamp(8px, 1.7vh, 14px);
+  width: min(1110px, 96vw);
+  height: min(670px, 96dvh);
+  grid-template-rows: auto minmax(0,1fr);
+  padding: 0;
+  gap: 0;
+  border: 2px solid #f4f4e8;
+  color: var(--evo-ink);
+  background: #f7f5e9;
+  border-radius: 22px;
+}
+#panelDialog:has(.evo-lab) .dialog-header {
+  margin: 0;
+  padding: 17px 24px;
+  background: #153454;
+  border: none;
+  color: #fffdf2;
+}
+#panelDialog:has(.evo-lab) #panelEyebrow { color: #ffdb77; font-size: 11px; letter-spacing: .14em; }
+#panelDialog:has(.evo-lab) #panelTitle { font: 400 30px/1.1 var(--adventure-heading,system-ui); color: inherit; }
+#panelDialog:has(.evo-lab) #closePanel { background: #284969; color: #fffefa; border-radius: 50%; width: 36px; min-height: 36px; }
+#panelDialog:has(.evo-lab) #closePanel:hover { background: #3b6288; }
+.evo-lab {
+  display: grid;
+  grid-template-rows: auto minmax(0,1fr) auto auto;
+  grid-template-columns: minmax(0,1fr);
+  height: 100%;
+  padding: var(--evo-gap) 20px;
+  row-gap: var(--evo-gap);
+}
+.evo-lab [hidden] { display:none!important; }
+.evo-lab button, .evo-lab select { min-height: 36px; padding: 6px 13px; font-size: 14px; font-weight: 700; border-color: #bfcede; }
+.evo-lab :is(button, select):focus-visible { outline: 3px solid #1966c4; outline-offset: 1px; }
+.evo-lab :is(button, select):disabled { background: #edf2f7; color: #4e6480; opacity: 1; cursor: default; }
+.evo-toolbar,.evo-tabs,.evo-balance,.evo-bottom,#evoNavigation { display:flex; align-items:center; gap: 10px; }
+.evo-toolbar,.evo-bottom { justify-content: space-between; }
+.evo-tabs { gap: 3px; }
+.evo-tabs button { background: transparent; border: 1px solid transparent; color: #415976; }
+.evo-tabs button[aria-pressed="true"] { background: #224e80; color: white; }
+.evo-tabs button[aria-pressed="false"]:hover { background: #e2e8eb; }
+.evo-balance { white-space: nowrap; font-variant-numeric:tabular-nums; font-size: 17px; gap: 8px; }
+.evo-balance span { background: #ffcf59; color: #6e4a18; display: grid; place-items: center; width: 27px; height: 27px; border-radius:50%; border: 2px solid #e7a73d; }
+#evoBoard {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0,1fr);
+  grid-template-rows: minmax(0,1fr) auto auto;
+  column-gap: clamp(10px,1.3vw,18px);
+  container-type: size;
+}
+.evo-card {
+  min-width: 0;
+  display: grid;
+  grid-row: 1 / -1;
+  grid-template-rows: subgrid;
+  border-radius: 17px;
+  border: 1px solid #b2c3cd;
+  background: #fffefa;
+  box-shadow: 0 3px 0 #122d4815;
+}
+.evo-card:only-child { width: min(100%,560px); justify-self: center; }
+.evo-card:focus-within, .evo-card.evo-found { outline: 3px solid #407ab5; outline-offset: 1px; }
+.evo-illustration {
+  min-height: 0;
+  position: relative;
+  isolation: isolate;
+  border-radius: 16px 16px 0 0;
+}
+.evo-illustration canvas { position:absolute; inset:0; width:100%; height:100%; margin: 0; border: 0; border-radius: inherit; max-width:none; max-height:none; }
+.evo-illustration [data-scene] { object-fit: cover; object-position: 58% 65%; }
+.evo-illustration canvas[data-preview] { object-fit:contain; background:none; }
+.evo-type {
+  position:absolute;
+  left: 12px;
+  top: 11px;
+  color: #fff;
+  background: #123355e6;
+  padding: 4px 9px;
+  font-weight: 760;
+  font-size: 11px;
+  line-height: 1.3;
+  border-radius: 6px;
+}
+.evo-description, .evo-actions { display: grid; align-content: start; gap: 10px; padding: 14px 16px 0; }
+.evo-description { grid-template-rows:auto minmax(0,1fr) auto; }
+.evo-title { display: flex; gap: 6px; align-items: center; justify-content: space-between; }
+.evo-title h3, .evo-empty h3 { margin:0; font: 400 clamp(20px,1.7vw,23px)/1.08 var(--adventure-heading,system-ui); letter-spacing: -.02em; color: var(--evo-ink); }
+.evo-level { font-weight: 750; font-size: 12px; color: #446387; white-space:nowrap; }
+.evo-description p, .evo-bottom p, .evo-empty p { margin: 0; font-size: 15px; line-height:1.35; color: #314965; }
+.evo-description .evo-cost { background:#fff0e6; border-radius:8px; color:#773827; padding:8px 10px; font-size:14px; }
+.evo-cost b { color:#a94232; margin-right: 3px; }
+.evo-actions { gap: 7px; padding-bottom: 14px; }
+.evo-actions button[data-mutation]:enabled {
+  background: var(--evo-sand);
+  border: 1px solid #d69429;
+  color:#25324a;
+  font-weight: 800;
+  box-shadow: 0 2px 0 #cb8720;
+}
+.evo-actions button[data-mutation]:enabled:hover { background:#ffdf78; }
+.evo-retune { display:grid; grid-template-columns: minmax(0,1fr) auto; gap:5px; }
+.evo-retune select,.evo-retune button { min-width: 0; padding:5px; font-size:13px; min-height: 33px; }
+.evo-retune button:enabled { background:#225484; color:white; }
+#evoNavigation { gap:12px; justify-content:center; }
+#evoIndex { font-size:14px; font-variant-numeric:tabular-nums; font-weight:700; white-space:nowrap; }
+#evoJump { width: min(200px,42%); }
+.evo-bottom { grid-row:4; border-top:1px solid #cdd2cc; padding-top:var(--evo-gap); }
+#evoNavigation[hidden]+.evo-bottom { margin-top:calc(var(--evo-gap)*-1); }
+.evo-bottom p { font-size:14px; }
+#bankBtn { background:#153454; color: white; white-space: nowrap; }
+#bankBtn:hover { background: #264d76; }
+.evo-empty { align-self:center; text-align:center; }
+.evo-empty p { margin-top:10px; }
+.evo-log { display:grid; align-content:start; }
+.evo-log-row { display:grid; grid-template-columns:70px 1fr 135px 90px; align-items:center; min-height: 52px; border-bottom:1px solid #ccd4d3; padding: 0 10px; column-gap:8px; color:#4d5f75; font-size: 15px; font-variant-numeric: tabular-nums; }
+.evo-log-row strong { color:var(--evo-ink); }
+.evo-log-row b { color:#855815; text-align:right; }
+@container (width < 500px) {
+  .evo-log-row { grid-template-columns: 1fr auto; grid-template-rows:auto auto; min-height:64px; padding:4px; font-size:13px; }
+  .evo-log-row strong { grid-area:1/1; }
+  .evo-log-row span:first-child { grid-area:1/2; text-align:right; }
+}
+@media (max-height:700px), (max-width:960px) {
+  #panelDialog[open]:has(.evo-lab) { --evo-gap:8px; height:calc(100dvh - 16px); max-height:calc(100dvh - 16px); }
+  #panelDialog:has(.evo-lab) .dialog-header { padding:10px 16px; }
+  #panelDialog:has(.evo-lab) #panelTitle { font-size:24px; }
+  .evo-lab { padding-inline: 12px; }
+  .evo-description, .evo-actions { gap: 7px; padding:10px 12px 0; }
+  .evo-description p, .evo-description .evo-cost { font-size:14px; line-height:1.3; }
+  .evo-description .evo-cost { padding:7px; }
+  .evo-actions { padding-bottom:10px; }
+  .evo-title h3 { font-size:18px; }
+}
+@media (max-width:580px), (max-height:520px) {
+  #panelDialog[open]:has(.evo-lab) { --evo-gap:6px; max-width:calc(100dvw - 10px); width:calc(100dvw - 10px); height:calc(100dvh - 10px); max-height:calc(100dvh - 10px); border-radius: 16px; }
+  #panelDialog:has(.evo-lab) .dialog-header { padding:7px 11px; }
+  #panelDialog:has(.evo-lab) #panelTitle { font-size:21px; margin:0; }
+  #panelDialog:has(.evo-lab) #panelEyebrow { display:none; }
+  #panelDialog:has(.evo-lab) #closePanel { width: 30px; min-height: 30px; }
+  .evo-lab { padding-inline:8px; }
+  .evo-lab button,.evo-lab select { padding: 4px 8px; min-height:32px; font-size:13px; }
+  .evo-toolbar,.evo-tabs,#evoNavigation,.evo-bottom { gap:5px; }
+  .evo-balance { font-size: 13px; gap: 3px; }
+  .evo-balance span { display:none; }
+  .evo-bottom p { font-size: 12px; }
+  .evo-bottom button { white-space:normal; }
+  .evo-type { font-size: 10px; top: 7px; left: 7px; }
+  #bankBtn { white-space:normal; min-width: 92px; }
+}
+@media (max-width:400px) {
+  .evo-lab .evo-tabs button { font-size:12px; padding-inline: 5px; }
+  .evo-toolbar,.evo-tabs { gap:2px; }
+  .evo-balance { font-size:12px; }
+  .evo-title h3 { font-size:18px; }
+}
+@container (height < 315px) and (width >= 460px) {
+  .evo-card:only-child {
+    width:100%;
+    grid-template-rows: minmax(0,1fr) auto;
+    grid-template-columns: minmax(105px,30%) minmax(0,1fr);
+    align-items:center;
+  }
+  .evo-card:only-child .evo-illustration { grid-row:1 / 3; height: 100%; border-radius:16px 0 0 16px; }
+  .evo-card:only-child .evo-title h3 { font-size:17px; }
+  .evo-card:only-child .evo-description, .evo-card:only-child .evo-actions { padding: 5px 9px; gap:4px; }
+  .evo-card:only-child .evo-description { grid-template-rows:auto auto auto; }
+  .evo-card:only-child .evo-description p { font-size:13px; line-height:1.24; }
+  .evo-card:only-child .evo-cost { padding: 3px 6px; }
+  .evo-card:only-child .evo-actions { display:flex; align-items:center; padding-top:0; }
+  .evo-card:only-child .evo-actions > button { flex:1; min-width:0; }
+  .evo-card:only-child .evo-retune { flex:1.65; }
+  .evo-card:only-child :is(select,button) { padding: 4px; font-size:12px; min-height:29px; }
+}
+@media(max-height:385px) and (min-width:500px) {
+  #panelDialog:has(.evo-lab) .dialog-header { padding:4px 10px; }
+  .evo-bottom { padding-top:0; border:0; grid-column:2; grid-row:3; justify-content:flex-end; }
+  .evo-lab { grid-template-columns:minmax(0,1fr) auto; grid-template-rows:auto minmax(0,1fr) auto; }
+  .evo-toolbar,#evoBoard { grid-column:1/-1; }
+  #evoNavigation { grid-column:1; grid-row:3; justify-content:flex-start; }
+  .evo-bottom p { max-width: 165px; }
+  #evoNavigation[hidden]+.evo-bottom { grid-column:1/-1; justify-content:space-between; margin:0; }
+  #evoNavigation[hidden]+.evo-bottom p { max-width:none; }
+}

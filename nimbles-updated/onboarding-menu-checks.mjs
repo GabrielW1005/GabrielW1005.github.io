@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
-import {TRAITS,HABITATS} from './data.js?v=20261209plumage';
-import {mountSetup,randomFounderProfile,recommendedFounderProfile,STARTER_DIETS} from './onboarding.js?v=20261209plumage';
+import {TRAITS,HABITATS} from './data.js?v=20261213valley';
+import {mountSetup,randomFounderProfile,recommendedFounderProfile,STARTER_DIETS} from './onboarding.js?v=20261213valley';
 import {mountStartMenu} from './start-menu.js';
 
 const budget=p=>Object.entries(p).reduce((sum,[key,n])=>sum+(key==='coat'?0:n),0);

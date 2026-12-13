@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
-import * as sim from './sim.js?v=20261209plumage';
-import {ANIMALS,TRAITS,HABITATS} from './data.js?v=20261209plumage';
-import {traitStats,growthProfile} from './evolution.js?v=20261209plumage';
+import * as sim from './sim.js?v=20261213valley';
+import {ANIMALS,TRAITS,HABITATS} from './data.js?v=20261213valley';
+import {traitStats,growthProfile} from './evolution.js?v=20261213valley';
 
 const started=performance.now(),originalRandom=Math.random;
 let seed=20261203;

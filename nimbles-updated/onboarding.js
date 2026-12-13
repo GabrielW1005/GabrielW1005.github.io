@@ -1,7 +1,7 @@
-import {STARTING_POINTS,COAT_PALETTE,applyFounderCoat,coatMatch,backgroundName} from './appearance-genetics.js?v=20261209plumage';
-import {TRAITS,HABITATS,ANIMALS} from './data.js?v=20261209plumage';
-import {traitStats,maturityAge} from './evolution.js?v=20261209plumage';
-import {MAP_PRESETS,DIFFICULTIES,START_SITES} from './expedition.js?v=20261209plumage';
+import {STARTING_POINTS,COAT_PALETTE,applyFounderCoat,coatMatch,backgroundName} from './appearance-genetics.js?v=20261213valley';
+import {TRAITS,HABITATS,ANIMALS} from './data.js?v=20261213valley';
+import {traitStats,maturityAge} from './evolution.js?v=20261213valley';
+import {MAP_PRESETS,DIFFICULTIES,START_SITES} from './expedition.js?v=20261213valley';
 
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const clampLevel=value=>Math.max(0,Math.min(2,Math.floor(Number(value)||0)));
@@ -71,7 +71,7 @@ export function randomFounderProfile(level=0,diet='omnivore',random=Math.random)
 let mountedCount=0;
 
 /** A bounded-screen setup wizard. Visiting or editing it never changes a save. */
-export function mountSetup(container,{onStart,onCancel,drawPortrait}={}){
+export function mountSetup(container,{onStart,onCancel,drawPortrait,drawWildlife}={}){
  if(!container||typeof onStart!=='function')throw new Error('An expedition setup container and start callback are required.');
  const prefix=`founder-setup-${++mountedCount}`;
  let level=MAP_PRESETS[0]?.level??0,startSite='center',difficulty=DIFFICULTIES.some(d=>d.id==='balanced')?'balanced':DIFFICULTIES[0]?.id||'gentle',diet='omnivore',profile=recommendedFounderProfile(level,diet),custom=false,randomized=false,starting=false,active=true,page='world',selectedTrait='size',mapPage=0;
@@ -80,6 +80,19 @@ export function mountSetup(container,{onStart,onCancel,drawPortrait}={}){
  let mapCapacity=mapCapacityForView(),preview=null;
  const q=selector=>container.querySelector(selector),preset=()=>MAP_PRESETS.find(m=>m.level===level)||MAP_PRESETS[0],habitat=()=>HABITATS[level]||HABITATS[0],recommendation=()=>recommendedFounderProfile(level,diet);
  const pages=['world','conditions','wildlife','founders','review'];
+ function panorama(id){
+  const x=(id%4)*100/3, y=Math.floor(id/4)*100/3;
+  return `<span class="region-art" aria-hidden="true" style="--view-x:${x}%;--view-y:${y}%"></span>`;
+ }
+ function wildlifeGroup(title,types){
+  return `<section class="fauna"><b>${title}</b><div class="fauna-row">
+   ${types.map(type=>`<figure><canvas aria-hidden="true" data-native-species="${type}" width="172" height="105"></canvas><figcaption>${esc(ANIMALS[type]?.name||type)}</figcaption></figure>`).join('')}
+  </div></section>`;
+ }
+ function paintWildlife(){
+  if(!drawWildlife)return;
+  for(const c of container.querySelectorAll('[data-native-species]'))drawWildlife(c,c.dataset.nativeSpecies);
+ }
  function founderStudio(){
   const portraits=['female','male'].map(sex=>`<figure class="studio-portrait">
    <canvas width="288" height="176" data-setup="${sex}-preview" aria-label="${sex==='female'?'Female':'Male'} founder preview"></canvas>
@@ -125,15 +138,22 @@ export function mountSetup(container,{onStart,onCancel,drawPortrait}={}){
   </div>`;
  }
  function markup(){
-  container.innerHTML=`<div class="setup-wizard"><div class="setup-stepper"><b data-setup="step-title"></b><span data-setup="step-count"></span></div><div class="setup-step-viewport"><section class="setup-step" data-setup-page="world"><h3>Choose an environment</h3><input type="hidden" data-setup="map" value="${level}"><div class="setup-world-grid" data-setup="map-options" role="group" aria-label="Starting environment"></div><div class="setup-map-pager"><button type="button" data-setup-action="map-back">Previous environments</button><span data-setup="map-page"></span><button type="button" data-setup-action="map-next">More environments</button></div><div class="setup-selected-map" data-setup="map-info"></div></section><section class="setup-step" data-setup-page="conditions" hidden><h3>Choose survival conditions</h3><input type="hidden" data-setup="difficulty" value="${difficulty}"><label class="setup-choice-label">Survival difficulty</label><div class="setup-choice-row" role="group" aria-label="Survival difficulty">${DIFFICULTIES.map(d=>`<button type="button" data-setup-difficulty="${esc(d.id)}" aria-pressed="false">${esc(d.name)}</button>`).join('')}</div><p class="setup-choice-explanation" data-setup="difficulty-info"></p><input type="hidden" data-setup="diet" value="${diet}"><label class="setup-choice-label">Nimble diet</label><div class="setup-choice-row" role="group" aria-label="Nimble diet">${STARTER_DIETS.map(d=>`<button type="button" data-setup-diet="${d.id}" aria-pressed="false">${esc(d.name.split(' · ')[0])}</button>`).join('')}</div><p class="setup-choice-explanation" data-setup="diet-info"></p></section><section class="setup-step" data-setup-page="wildlife" hidden><h3>Meet this ecosystem</h3><div class="setup-wildlife" data-setup="wildlife"></div><p class="setup-screen-note">Seasons and weather change the climate. Food and pond water are shared, limited resources. Your founders begin near food and shelter, then reveal the map as they explore.</p></section>${founderStudio()}<section class="setup-step" data-setup-page="review" hidden><h3>Ready to begin?</h3>${reviewGrid()}<p class="setup-screen-note">One adult female and one adult male start here. Offspring can inherit traits from both.</p><button type="button" data-setup-action="customize">Review or change traits</button></section></div><div class="setup-wizard-footer"><div class="setup-budget" data-setup="budget" aria-live="polite"></div><div class="setup-wizard-buttons">${typeof onCancel==='function'?'<button type="button" data-setup-action="cancel">Cancel</button>':''}<button type="button" data-setup-action="back">Back</button><button type="button" data-setup-action="next" class="primary">Next</button><button type="button" data-setup-action="start" class="primary" hidden>Begin expedition</button></div><p class="setup-validation" data-setup="validation" role="status" aria-live="polite"></p></div></div>`;
+  container.innerHTML=`<div class="setup-wizard"><div class="setup-stepper"><b data-setup="step-title"></b><span data-setup="step-count"></span></div><div class="setup-step-viewport"><section class="setup-step" data-setup-page="world"><input type="hidden" data-setup="map" value="${level}"><div class="setup-world-grid" data-setup="map-options" role="group" aria-label="Starting environment"></div><div class="setup-map-pager"><button type="button" data-setup-action="map-back">Previous</button><span data-setup="map-page"></span><button type="button" data-setup-action="map-next">More habitats</button></div><div class="setup-selected-map" data-setup="map-info"></div></section><section class="setup-step" data-setup-page="conditions" hidden><div class="departure-cover" data-setup="climate-cover"></div><input type="hidden" data-setup="difficulty" value="${difficulty}"><label class="setup-choice-label">Survival difficulty</label><div class="setup-choice-row" role="group" aria-label="Survival difficulty">${DIFFICULTIES.map(d=>`<button type="button" data-setup-difficulty="${esc(d.id)}" aria-pressed="false">${esc(d.name)}</button>`).join('')}</div><p class="setup-choice-explanation" data-setup="difficulty-info"></p><input type="hidden" data-setup="diet" value="${diet}"><label class="setup-choice-label">Nimble diet</label><div class="setup-choice-row" role="group" aria-label="Nimble diet">${STARTER_DIETS.map(d=>`<button type="button" data-setup-diet="${d.id}" aria-pressed="false">${esc(d.name.split(' · ')[0])}</button>`).join('')}</div><p class="setup-choice-explanation" data-setup="diet-info"></p></section><section class="setup-step" data-setup-page="wildlife" hidden><div class="setup-wildlife" data-setup="wildlife"></div><p class="setup-screen-note">Seasons and weather change the climate. Food and pond water are shared, limited resources. Your founders begin near food and shelter, then reveal the map as they explore.</p></section>${founderStudio()}<section class="setup-step" data-setup-page="review" hidden><div class="departure-cover" data-setup="region-cover"></div>${reviewGrid()}<p class="setup-screen-note">One adult female and one adult male start here. Offspring can inherit traits from both.</p><button type="button" data-setup-action="customize">Review or change traits</button></section></div><div class="setup-wizard-footer"><div class="setup-budget" data-setup="budget" aria-live="polite"></div><div class="setup-wizard-buttons">${typeof onCancel==='function'?'<button type="button" data-setup-action="cancel">Cancel</button>':''}<button type="button" data-setup-action="back">Back</button><button type="button" data-setup-action="next" class="primary">Next</button><button type="button" data-setup-action="start" class="primary" hidden>Begin expedition</button></div><p class="setup-validation" data-setup="validation" role="status" aria-live="polite"></p></div></div>`;
  }
  function renderMap(){
-  const map=preset(),h=habitat(),names=types=>(types||[]).map(t=>ANIMALS[t]?.name||t).join(', '),last=Math.ceil(MAP_PRESETS.length/mapCapacity)-1;mapPage=Math.max(0,Math.min(last,mapPage));
+  const map=preset(),h=habitat(),last=Math.ceil(MAP_PRESETS.length/mapCapacity)-1;mapPage=Math.max(0,Math.min(last,mapPage));
   q('[data-setup="map"]').value=String(level);q('[data-setup="difficulty"]').value=difficulty;
-  q('[data-setup="map-options"]').innerHTML=MAP_PRESETS.slice(mapPage*mapCapacity,(mapPage+1)*mapCapacity).map(m=>`<button type="button" class="setup-world-option" data-setup-map="${m.level}" aria-pressed="${m.level===level}"><b>${esc(m.name)}</b><span>${esc(m.difficulty||'Moderate')} · ${HABITATS[m.level]?.temp??20}°C baseline</span></button>`).join('');
+  q('[data-setup="map-options"]').innerHTML=MAP_PRESETS.slice(mapPage*mapCapacity,(mapPage+1)*mapCapacity).map(m=>`<button type="button" class="setup-world-option" data-setup-map="${m.level}" aria-pressed="${m.level===level}">${panorama(m.level)}<span class="region-label"><b>${esc(m.name)}</b><span>${esc(m.difficulty)} · ${HABITATS[m.level].temp}°C</span></span></button>`).join('');
   q('[data-setup="map-page"]').textContent=`${mapPage+1} / ${last+1}`;q('[data-setup-action="map-back"]').disabled=mapPage===0;q('[data-setup-action="map-next"]').disabled=mapPage===last;
-  q('[data-setup="map-info"]').innerHTML=`<b>${esc(map?.name||h.name)}</b><p>${esc(map?.description||h.desc)}</p><span>${esc(map?.climate||`${h.temp}°C baseline`)}</span>`;
-  q('[data-setup="wildlife"]').innerHTML=`<h4>${esc(map?.name||h.name)}</h4><div><b>Prey and smaller hunters</b><p>${esc(names(h.prey))}</p></div><div><b>Larger hunters</b><p>${esc(names(h.predators))}</p></div>`;
+  q('[data-setup="map-info"]').innerHTML=`<b>${esc(map.climate)}</b><p>${esc(h.desc)}</p>`;
+  q('[data-setup="wildlife"]').innerHTML=`
+   <h4>${esc(map?.name||h.name)}</h4>
+   ${wildlifeGroup('Prey and smaller hunters',h.prey)}
+   ${wildlifeGroup('Larger hunters',h.predators)}`;
+  for(const cover of ['climate-cover','region-cover']){
+   q(`[data-setup="${cover}"]`).innerHTML=panorama(level)+`<b>${esc(h.name)}</b>`;
+  }
+  if(page==='wildlife')paintWildlife();
   q('[data-setup="difficulty-info"]').textContent=DIFFICULTIES.find(d=>d.id===difficulty)?.description||'';
   for(const b of container.querySelectorAll('[data-setup-difficulty]'))b.setAttribute('aria-pressed',String(b.dataset.setupDifficulty===difficulty));
  }
@@ -194,8 +214,9 @@ export function mountSetup(container,{onStart,onCancel,drawPortrait}={}){
   }
  }
  function renderPage(){
-  const index=pages.indexOf(page),title={world:'Environment',conditions:'Survival and diet',wildlife:'Ecosystem',founders:'Starting Nimbles',review:'Review your new game'}[page];
+  const index=pages.indexOf(page),title={world:'Choose a habitat',conditions:'Survival and diet',wildlife:'Meet the wildlife',founders:'Design your Nimbles',review:'Review your expedition'}[page];
   for(const node of container.querySelectorAll('[data-setup-page]'))node.hidden=node.dataset.setupPage!==page;
+  if(page==='wildlife')paintWildlife();
   q('[data-setup="step-title"]').textContent=title;q('[data-setup="step-count"]').textContent=`${index+1} / ${pages.length}`;q('[data-setup-action="back"]').disabled=index===0;
   q('[data-setup-action="next"]').hidden=page==='review';q('[data-setup-action="start"]').hidden=page!=='review';
  }

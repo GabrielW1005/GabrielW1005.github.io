@@ -1,0 +1,653 @@
+/* The live field uses solid surfaces so moving terrain never requires a blur pass. */
+.topbar, #playfield, #habitatNavigation {
+  --deep: #102947;
+  --ink: #112f53;
+  --paper: #fffdf5;
+  --cool: #d4e5f6;
+  --lumen: #ffda65;
+  --sky: #a9d9ff;
+  --coral: #ff8e81;
+  --edge: #ffffff2e;
+  --lift: 0 2px 3px #0e20392e, 0 6px 16px #10284625;
+  font-family: Nunito, system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.hud-icon {
+  width: 18px;
+  height: 18px;
+  display: inline-block;
+  flex: none;
+  vertical-align: middle;
+  pointer-events: none;
+}
+.topbar button, #playfield button, #habitatNavigation button {
+  font-family: inherit;
+  font-weight: 780;
+  letter-spacing: -.15px;
+}
+.topbar button:focus-visible, #playfield button:focus-visible {
+  outline: 3px solid #eb9933;
+  outline-offset: 1px;
+}
+
+/* Simulation, habitat clock and colony counts */
+.topbar {
+  height: 60px;
+  padding: 0 clamp(12px,1.4vw,24px);
+  gap: clamp(14px,2.4vw,40px);
+  background: var(--deep);
+  color: white;
+  border-bottom: 1px solid var(--edge);
+  box-shadow: 0 2px 6px #06192c30;
+}
+.topbar .brand { min-width: 0; gap: 9px; }
+.topbar .brandmark {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 36px;
+  border-radius: 0;
+  background: none;
+  color: var(--lumen);
+}
+.brandmark .hud-icon { width: 100%; height: 100%; transform: rotate(-5deg); }
+.brand h1 { font: 400 28px/1 var(--adventure-heading); letter-spacing: -.5px; white-space: nowrap; }
+.brand h1 span {
+  margin-left: 2px;
+  padding: 0;
+  border: none;
+  font-size: 11px;
+  font-family: Nunito,system-ui,sans-serif;
+  font-weight: 900;
+  letter-spacing: 1.1px;
+  text-transform: uppercase;
+  color: var(--sky);
+}
+.topbar .season-status {
+  position: relative;
+  min-width: 0;
+  height: 100%;
+  margin-left: auto;
+  flex-shrink: 0;
+  gap: 10px;
+  white-space: nowrap;
+  line-height: 1.2;
+}
+.topbar .season-status > span { font: 30px/1 "DejaVu Sans", sans-serif; color: var(--lumen); }
+.topbar #seasonName { display: none; }
+.topbar #seasonCountdown { font-size: 13px; }
+.topbar #weatherLabel { margin-top: 3px; font-size: 12px; color: var(--cool); }
+.season-status .season-track { position: absolute; inset: auto 0 0 0; height: 3px; background: #2f4a67; }
+.season-status .season-track i { background: var(--lumen); }
+.top-stats {
+  border-left: 1px solid var(--edge);
+  gap: 20px;
+  padding-left: 24px;
+  flex: none;
+}
+.top-stats b { font-size: 19px; font-weight: 800; }
+.top-stats span { margin: 2px 0 0; font-size: 12px; font-weight: 700; color: var(--cool); }
+.topbar nav { gap: 6px; }
+.topbar nav button, .topbar nav #newGameBtn, .topbar nav #pauseBtn, .topbar nav #fullBtn {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 36px;
+  gap: 6px;
+  background: #1c3b5e;
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+  color: #f8fbff;
+  padding: 6px 11px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.topbar nav #pauseBtn, .topbar nav #fullBtn, .topbar nav #soundBtn {
+  min-width: 36px;
+  width: 36px;
+  padding: 0;
+}
+.topbar nav #pauseBtn { font: 17px/1 "DejaVu Sans", sans-serif; }
+.topbar nav #soundBtn, .topbar nav #fullBtn { border-color: transparent; background: transparent; }
+.topbar nav #soundBtn[aria-pressed="true"] { color: var(--lumen); }
+#soundBtn[aria-pressed="true"] .sound-off, #soundBtn[aria-pressed="false"] .sound-on { display: none; }
+.topbar nav button:hover, .topbar nav #newGameBtn:hover, .topbar nav #pauseBtn:hover,
+.topbar nav #soundBtn:hover, .topbar nav #fullBtn:hover { background: #31587e; }
+.topbar nav .evolve-nav {
+  background: var(--lumen);
+  box-shadow: inset 0 -2px #dfae3d;
+  padding: 5px 10px;
+  color: var(--deep);
+  border-color: #ffe8a5;
+  font-weight: 800;
+}
+.topbar nav .evolve-nav:hover { background: #ffe699; }
+.evolve-nav .hud-icon { color: #963b2a; }
+.evolve-nav #pointBadge {
+  background: var(--deep);
+  color: var(--lumen);
+  border-radius: 6px;
+  height: 22px;
+  min-width: 22px;
+  padding: 0 4px;
+  margin-left: 3px;
+}
+.evolve-nav.ready { box-shadow: 0 0 0 3px #ffd05751; }
+
+/* Compact field notebook over the northwestern edge */
+#playfield .glass {
+  box-shadow: var(--lift);
+  color: var(--ink);
+  border-radius: 15px;
+  border: 1px solid #ffffff88;
+  backdrop-filter: none;
+  background: var(--paper);
+}
+#playfield .habitat-overview {
+  top: 15px;
+  left: 15px;
+  width: 269px;
+  gap: 8px;
+}
+#playfield .chapter {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+  width: 100%;
+  padding: 0;
+}
+.habitat-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 7px;
+  padding: 11px 11px 10px 14px;
+}
+.habitat-title .eyebrow {
+  display: flex;
+  gap: 5px;
+  color: #536883;
+  font-size: 10px;
+  letter-spacing: 1.1px;
+  text-transform: uppercase;
+}
+.habitat-title .eyebrow #levelNumber { color: inherit; }
+.habitat-title #habitatName { margin: 2px 0 0; font-size: 19px; line-height: 1.16; font-weight: 900; letter-spacing: -.55px; }
+.habitat-title #habitatsBtn {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  min-height: 32px;
+  padding: 5px 8px;
+  flex: none;
+  color: #184f95;
+  background: #dfedff;
+  border-radius: 8px;
+  border: 0;
+  font-size: 12px;
+  font-weight: 750;
+}
+#habitatsBtn .hud-icon { width: 14px; height: 14px; }
+.habitat-title #habitatsBtn:hover { background: #c7e3ff; }
+#chapterDesc { display: none; }
+#chapter .chapter-journal {
+  display: grid;
+  grid-template-columns: 19px 1fr;
+  grid-template-rows: auto auto;
+  gap: 3px 8px;
+  align-items: center;
+  border-radius: 0;
+  border: solid #dae3ea;
+  border-width: 1px 0;
+  background: transparent;
+  text-align: left;
+  width: 100%;
+  margin: 0;
+  padding: 9px 13px;
+  font-size: 12px;
+  color: #1a4373;
+}
+.chapter-journal .hud-icon { grid-row: 1 / -1; color: #315e95; }
+#explorationLabel { font-size: 12px; font-weight: 730; }
+#journalBtn #goalLabel { display: block; margin: 0; font-size: 11px; line-height: 1.2; font-weight: 500; color: #49617b; }
+#missionsBtn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 37px;
+  margin: 0;
+  padding: 5px 13px;
+  font-size: 13px;
+  background: #eaf4ff;
+  border: 0;
+  border-radius: 0 0 14px 14px;
+  color: #143e75;
+}
+#missionsBtn .hud-icon { color: #bf493e; }
+#missionProgress { margin-left: auto; font-size: 12px; }
+#missionsBtn::after { content: '›'; font-size: 19px; line-height: 1; }
+#chapter #missionsBtn:hover, #chapter #journalBtn:hover { background: #d4e8fc; }
+#chapter #missionsBtn.ready { background: var(--lumen); }
+#chapter #nextBtn { margin: 0; border-radius: 0 0 14px 14px; }
+#chapter:has(#nextBtn:not([hidden])) #missionsBtn { border-radius: 0; }
+#playfield .mutation-notice {
+  position: relative;
+  top: auto;
+  left: auto;
+  width: 100%;
+  max-width: none;
+  gap: 9px;
+  padding: 8px 8px 8px 13px;
+  border-color: #ffffff3b;
+  border-radius: 13px;
+  background: #102947f5;
+  color: white;
+}
+.mutation-notice .hud-icon { color: var(--lumen); width: 19px; height: 19px; }
+#mutationNotice b { margin: 0; font-size: 12px; line-height: 1.25; color: var(--lumen); }
+#mutationNotice p { margin: 3px 0 0; color: #e3effc; font-size: 11px; line-height: 1.2; }
+#mutationNotice #openEvolution {
+  min-width: 27px;
+  min-height: 29px;
+  margin-left: auto;
+  color: white;
+  background: #26476d;
+  font-size: 19px;
+}
+/* Make the full reminder a touch target while keeping a single focus stop. */
+#mutationNotice #openEvolution::before { content: ""; position: absolute; inset: 0; border-radius: 13px; }
+#mutationNotice #openEvolution:hover { background: #396295; }
+#mutationNotice.ready { outline: 2px solid var(--lumen); }
+
+/* Contextual camera tools and field status */
+#playfield .camera-controls {
+  display: flex;
+  align-items: center;
+  width: auto;
+  left: 15px;
+  bottom: 13px;
+  padding: 4px;
+  gap: 1px;
+  border: 1px solid #e3f0ff4a;
+  border-radius: 14px;
+  background: #102947f5;
+  color: white;
+}
+.camera-controls button, .camera-controls #ecosystemBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 34px;
+  border-radius: 9px;
+  border: 0;
+  background: transparent;
+  color: white;
+  font-size: 12px;
+  padding: 5px 9px;
+}
+.camera-controls button .hud-icon { width: 16px; height: 16px; color: #afdcff; }
+.camera-controls button:is(#zoomOut,#zoomIn) {
+  font-size: 21px;
+  font-weight: 500;
+  min-width: 34px;
+  line-height: 1;
+  padding: 3px 6px;
+}
+.camera-controls #followBtn { min-width: 80px; }
+.camera-controls #followBtn.active { background: #ffdf7c; color: var(--deep); }
+.camera-controls :is(button,#ecosystemBtn):hover { background: #325783; }
+#playfield .intro-tip {
+  top: 15px;
+  left: auto;
+  right: 15px;
+  max-width: 244px;
+  transform: none;
+  padding: 12px 14px;
+  color: white;
+  background: #102947ed;
+  border: 1px solid var(--edge);
+  text-align: left;
+  border-radius: 13px;
+  box-shadow: var(--lift);
+}
+.intro-tip b { font-size: 13px; color: var(--lumen); }
+.intro-tip p { margin: 4px 0 0; font-size: 12px; color: white; line-height: 1.4; }
+#playfield .event-feed { left: 15px; bottom: 66px; max-width: 280px; }
+.event-feed .event-item {
+  border: 0;
+  border-left: 3px solid var(--lumen);
+  background: #102947db;
+  color: white;
+  line-height: 1.36;
+  padding: 7px 11px;
+  border-radius: 0 9px 9px 0;
+}
+#playfield .toast {
+  pointer-events: none;
+  min-width: 0;
+  max-width: min(410px,40vw);
+  bottom: 73px;
+  padding: 10px 14px;
+  background: #102947fa;
+  color: white;
+  box-shadow: var(--lift);
+}
+#playfield .weather-alert {
+  max-width: min(36vw,335px);
+  top: 15px;
+  font-size: 13px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: #ffefcc;
+  color: #80351d;
+  pointer-events: none;
+}
+#playfield .inspector {
+  top: 12px;
+  right: 12px;
+  width: min(323px,calc(100vw - 24px));
+  height: min(634px,calc(100% - 24px));
+  max-height: calc(100% - 24px);
+  padding: 12px 15px;
+  gap: 8px;
+  z-index: 2;
+}
+#inspector > .eyebrow {
+  padding-bottom: 6px;
+  border-bottom: 1px solid #d6e0e8;
+  font-weight: 800;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 1.25px;
+  color: #344e6c;
+}
+#inspector .eyebrow .hud-icon { color: #c04b44; }
+#portrait { height: clamp(78px,14dvh,126px); background: linear-gradient(#e0eff9,#f2f8f7); border: 1px solid #d5e4ed; }
+#inspector .creature-name h2 { font-size: 22px; font-weight: 850; }
+#inspector .meter { margin: 9px 0; font-size: 12px; font-weight: 700; color: #37506c; }
+#inspector .meter .track { height: 9px; border-radius: 8px; }
+#inspector #healthBar { background: #e86561; }
+#inspector #energyBar { background: #e8ad2e; }
+#inspector #waterBar { background: #2988d4; }
+#inspector .behavior { font-size: 13px; font-weight: 750; color: #ac4039; }
+#inspector .screen-pager { min-height: 41px; padding-top: 6px; }
+#inspector .screen-pager button { background: #e8f1fd; min-height: 32px; border-color: #ccdef2; }
+#inspector .screen-pager button:hover { background: #d4e9ff; }
+
+/* A single colony bar holds navigation, portraits and breeding. */
+#habitatNavigation {
+  position: relative;
+  --nav-height: 68px;
+  min-height: 42px;
+  background: var(--deep);
+  border-color: var(--edge);
+  padding: 5px 14px;
+  gap: 12px;
+  box-shadow: 0 -3px 8px #0a1a311a;
+}
+#habitatNavigation .habitat-nav-switches button {
+  font-family: inherit;
+  font-weight: 780;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 30px;
+  padding: 5px 9px;
+  border-radius: 8px;
+  border-color: var(--edge);
+  background: #173657;
+  color: #ccdeef;
+}
+#habitatNavigation .habitat-nav-switches button[aria-expanded=true] {
+  background: #29517a;
+  color: white;
+  border-color: #6492b6;
+}
+#habitatNavigation .habitat-nav-switches button .hud-icon { width: 15px; height: 15px; color: var(--lumen); }
+#habitatNavigation .habitat-nav-switches button:hover { border-color: var(--lumen); }
+#minimapPanel { border-radius: 9px; box-shadow: inset 0 0 0 1px #82a3c0; padding: 3px; }
+#minimapCanvas { border-radius: 6px; }
+#rosterPanel { gap: 7px; }
+#rosterBack, #rosterNext {
+  border-radius: 8px;
+  border-color: var(--edge);
+  background: #24466b;
+  font-weight: 500;
+}
+#rosterBack:disabled, #rosterNext:disabled { opacity: .35; }
+#nimbleRoster { gap: 7px; padding: 1px; }
+#nimbleRoster > button {
+  width: 83px;
+  padding: 0 3px 4px;
+  background: #e2f1fc;
+  border-color: transparent;
+  border-radius: 10px;
+  color: #163252;
+}
+#nimbleRoster > button > span { font-family: inherit; font-weight: 850; }
+#nimbleRoster > button[aria-pressed=true] { background: #fff1bf; border-color: var(--lumen); }
+#nimbleRoster > button:hover { background: #fff8df; }
+#habitatNavigation .bottom-bar {
+  position: static;
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 7px;
+  min-height: 0;
+  width: auto;
+  max-width: none;
+  padding: 0 0 0 14px;
+  border-left: 1px solid var(--edge);
+  border-radius: 0;
+  transform: none;
+  color: white;
+  flex: none;
+}
+.colony-flow { margin-right: 8px; }
+.bottom-bar #colonyStatus {
+  font-size: 12px;
+  color: white;
+  line-height: 1.3;
+  font-weight: 700;
+}
+.bottom-bar #controlHint { color: #bbd1ea; margin-top: 3px; font-size: 12px; }
+#habitatNavigation .bottom-bar button {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  min-height: 35px;
+  margin: 0;
+  padding: 6px 11px;
+  background: #23486d;
+  color: white;
+  border: 1px solid #58728f;
+  border-radius: 9px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+#habitatNavigation.dock-expanded .bottom-bar button {
+  flex-direction: column;
+  min-height: 61px;
+  gap: 4px;
+  font-size: 12px;
+}
+#habitatNavigation .bottom-bar #breedBtn { color: white; background: #254f80; }
+#habitatNavigation .bottom-bar :is(button,#breedBtn):hover { background: #3a638e; }
+.bottom-bar #breedBtn .hud-icon { fill: #ff8f80; stroke: #ffc5b3; }
+.bottom-bar #labBtn .hud-icon { color: #a6dcff; }
+@media (min-width:961px) and (min-height:571px) {
+  #playfield .camera-controls button:not(#zoomIn,#zoomOut) { font-size: 13px; }
+  #journalBtn #goalLabel { font-size: 12px; }
+  #mutationNotice b { font-size: 13px; }
+  #mutationNotice p { font-weight: 600; }
+}
+@media (max-width:1180px) {
+  .topbar { gap: 16px; padding: 0 14px; }
+  .top-stats { gap: 12px; padding-left: 14px; }
+  .brand h1 span { display: none; }
+  #habitatNavigation .bottom-bar .colony-flow { display: none; }
+}
+@media (max-width:960px) {
+  .topbar { height: 54px; gap: 10px; padding: 0 10px; }
+  .topbar .brand { gap: 4px; }
+  .topbar .brandmark { width: 27px; height: 30px; }
+  .topbar .brand h1 { font-size: 23px; }
+  .topbar .top-stats { display: none; }
+  .topbar nav { gap: 4px; }
+  .topbar nav button, .topbar nav #newGameBtn { font-size: 12px; padding: 5px 9px; }
+  .topbar nav #newGameBtn .hud-icon, #menuBtn .hud-icon { display: none; }
+  #playfield .camera-controls { left: 10px; bottom: 9px; }
+  .camera-controls button .hud-icon { display: none; }
+  .camera-controls button, .camera-controls #ecosystemBtn { padding: 4px 6px; }
+  .camera-controls #followBtn { min-width: 72px; }
+  #playfield:has(#inspector:not([hidden])) .camera-controls { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); width: 305px; }
+  #playfield .habitat-overview { top: 10px; left: 10px; width: 255px; }
+  #habitatNavigation { padding-inline: 9px; gap: 9px; }
+  #habitatNavigation .bottom-bar { padding-left: 9px; }
+}
+@media (max-width:770px) {
+  .topbar nav #fullBtn, .topbar .brand .brandmark { display: none; }
+  .topbar .season-status { gap: 5px; }
+  .topbar .season-status > span { font-size: 23px; }
+  .topbar nav .evolve-nav .hud-icon { display: none; }
+}
+@media (max-width:690px), (max-height:570px) {
+  #habitatNavigation { --nav-height: 52px; gap: 5px; padding: 3px 6px; min-height: 36px; }
+  #habitatNavigation .habitat-nav-switches button { padding: 3px 6px; min-height: 25px; }
+  #habitatNavigation .habitat-nav-switches button .hud-icon { display: none; }
+  #rosterPanel, #nimbleRoster { gap: 3px; }
+  #nimbleRoster > button { width: 59px; padding: 0 2px 2px; }
+  #habitatNavigation .bottom-bar { padding-left: 6px; gap: 4px; }
+  #habitatNavigation .bottom-bar .colony-flow { display: none; }
+  #habitatNavigation .bottom-bar button,
+  #habitatNavigation.dock-expanded .bottom-bar button { min-height: 30px; padding: 6px 7px; font-size: 11px; }
+  .bottom-bar button .hud-icon { display: none; }
+  .topbar { gap: 5px; height: 49px; padding: 0 8px; }
+  .topbar nav { gap: 3px; }
+  .topbar nav button, .topbar nav #newGameBtn, .topbar nav #pauseBtn, .topbar nav #soundBtn { min-height: 32px; padding: 4px 7px; font-size: 12px; }
+  .topbar nav #pauseBtn, .topbar nav #soundBtn { width: 30px; min-width: 30px; padding: 0; }
+  .topbar nav .evolve-nav { padding: 4px 7px; font-size: 12px; gap: 3px; }
+  .topbar nav .evolve-nav b { margin: 0; }
+  .topbar .season-status #seasonCountdown, .topbar .season-status #weatherLabel { font-size: 11px; }
+  #playfield .habitat-overview { width: 236px; gap: 6px; top: 8px; left: 8px; }
+  #playfield .chapter { padding: 0; }
+  .habitat-title { padding: 7px 9px; }
+  .habitat-title #habitatName { font-size: 16px; }
+  .habitat-title #habitatsBtn { padding: 5px; min-height: 29px; }
+  #chapter #journalBtn { display: block; min-height: 30px; padding: 6px 9px; }
+  #journalBtn .hud-icon { display: none; }
+  #journalBtn #explorationLabel { font-size: 11px; }
+  #missionsBtn { padding: 4px 9px; min-height: 30px; font-size: 12px; }
+  #missionsBtn .hud-icon { width: 15px; height: 15px; }
+  #playfield .mutation-notice { padding: 6px 7px 6px 10px; gap: 6px; }
+  #mutationNotice .hud-icon { display: none; }
+  #mutationNotice b { font-size: 11px; }
+  #mutationNotice p { margin-top: 2px; font-size: 10px; }
+  #playfield .camera-controls,
+  #playfield:has(#inspector:not([hidden])) .camera-controls {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0,1fr));
+    padding: 3px;
+    gap: 1px;
+    width: min(305px, calc(100vw - 12px));
+    bottom: 6px;
+    left: 6px;
+  }
+  .camera-controls button, .camera-controls #ecosystemBtn { min-height: 30px; padding: 3px 1px; font-size: 11px; }
+  .camera-controls #followBtn { min-width: 0; }
+  .camera-controls button .hud-icon { display: none; }
+}
+@media (max-width:590px) and (min-height:481px), (max-width:450px) {
+  .topbar {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    height: auto;
+    padding: 4px 8px 6px;
+    gap: 3px 6px;
+  }
+  .topbar .brand h1 { font-size: 20px; }
+  .topbar .season-status { gap: 4px; }
+  .topbar .season-status > div { display: flex; align-items: center; gap: 5px; }
+  .topbar .season-status #weatherLabel { margin: 0; }
+  .topbar .season-track { display: none; }
+  .topbar nav { grid-column: 1 / -1; }
+  .topbar nav button { flex: 1; }
+  .topbar nav #soundBtn { flex: none; }
+  #playfield .camera-controls,
+  #playfield:has(#inspector:not([hidden])) .camera-controls { bottom: 45px; left: 7px; width: calc(100% - 14px); }
+  #habitatNavigation .bottom-bar {
+    position: absolute;
+    width: calc(100% - 14px);
+    left: 7px;
+    right: auto;
+    bottom: calc(100% + 6px);
+    padding: 0;
+    margin: 0;
+    gap: 4px;
+    border: none;
+  }
+  #habitatNavigation .bottom-bar button, #habitatNavigation.dock-expanded .bottom-bar button {
+    flex: 1;
+    min-height: 33px;
+    font-size: 12px;
+    flex-direction: row;
+    background: #183858;
+    border-color: #ffffff50;
+  }
+  #habitatNavigation .bottom-bar button .hud-icon { display: block; width: 15px; height: 15px; }
+  #playfield .inspector:not([hidden]) {
+    max-height: calc(100% - 131px);
+    height: calc(100% - 131px);
+    right: 7px;
+    top: 7px;
+    width: calc(100% - 14px);
+    gap: 6px;
+  }
+  #playfield:has(#inspector:not([hidden])) .habitat-overview { visibility: hidden; }
+}
+@media (min-width:591px) and (max-width:690px), (min-width:451px) and (max-height:480px) {
+  #playfield .habitat-overview { width: min(285px,45vw); gap: 3px; left: 6px; top: 6px; }
+  .habitat-title { padding: 5px 10px; }
+  .habitat-title .eyebrow, .habitat-title .hud-icon, #journalBtn #goalLabel { display: none; }
+  .habitat-title #habitatName { font-size: 15px; }
+  .habitat-title #habitatsBtn { min-height: 24px; padding: 3px 7px; }
+  #playfield #chapter { display: grid; grid-template-columns: 1fr 1fr; }
+  .habitat-title { grid-column: 1 / -1; }
+  #chapter #journalBtn { grid-row: 2; grid-column: 1 / -1; text-align: left; min-height: 22px; padding: 4px 10px; }
+  #chapter #missionsBtn { grid-row: 3; grid-column: 1/-1; min-height: 27px; padding: 2px 10px; }
+  #chapter #nextBtn { grid-row: 4; grid-column: 1/-1; min-height: 24px; padding: 3px; }
+  #playfield .camera-controls, #playfield:has(#inspector:not([hidden])) .camera-controls { width: min(305px,45vw); }
+  .camera-controls button, .camera-controls #ecosystemBtn { min-height: 26px; padding: 1px; }
+  #playfield .inspector:not([hidden]) {
+    right: 6px;
+    top: 5px;
+    width: min(310px,calc(55vw - 20px));
+    height: calc(100% - 10px);
+    max-height: calc(100% - 10px);
+    padding: 5px 11px;
+    gap: 4px;
+  }
+  #inspector .eyebrow { padding: 0; }
+  #portrait { height: 60px; margin:0 0 4px; }
+}
+@media (min-width:451px) and (max-width:590px) and (max-height:480px) {
+  .topbar .brand { display: none; }
+  .topbar .season-status { margin: 0 auto 0 0; }
+  .topbar nav { gap: 2px; }
+  .topbar nav button, .topbar nav #newGameBtn, .topbar nav .evolve-nav { padding: 3px 5px; }
+  .camera-controls button, .camera-controls #ecosystemBtn { font-size: 10px; }
+  #playfield .camera-controls, #playfield:has(#inspector:not([hidden])) .camera-controls {
+    grid-template-columns: .83fr 1.12fr .86fr 1.03fr;
+    width: 46vw;
+  }
+  .habitat-title #habitatName { font-size: 14px; }
+  .habitat-title { gap: 3px; padding: 3px 7px; }
+  #chapter #journalBtn, #chapter #missionsBtn { padding-inline: 7px; }
+  #habitatNavigation .bottom-bar button,
+  #habitatNavigation.dock-expanded .bottom-bar button { padding: 5px; }
+}

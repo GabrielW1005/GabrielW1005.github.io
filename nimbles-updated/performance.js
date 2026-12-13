@@ -102,7 +102,7 @@ const runtimes=new WeakMap();
 export function runtimeFor(state){
  let runtime=runtimes.get(state);
  if(!runtime||runtime.world!==state.world){
-  runtime={world:state.world,entities:new SpatialIndex(state.world?.w,state.world?.h),flora:new SpatialIndex(state.world?.w,state.world?.h,200),floraSource:null,near:[],nearPlants:[],nimbles:[],predators:[],preys:[],byId:new Map(),effects:new EffectPool(40),statsCache:new WeakMap(),stamp:0,traitComputations:0};
+  runtime={world:state.world,entities:new SpatialIndex(state.world?.w,state.world?.h),flora:new SpatialIndex(state.world?.w,state.world?.h,200),floraSource:null,near:[],nearPlants:[],nimbles:[],predators:[],preys:[],byId:new Map(),requestedParents:new Set(),effects:new EffectPool(40),statsCache:new WeakMap(),stamp:0,traitComputations:0};
   runtimes.set(state,runtime);
  }
  return runtime;
@@ -122,16 +122,46 @@ export function cachedTraitStats(state,entity,compute){
  return record.value;
 }
 
-// Hysteresis avoids flipping 30/60 fps every frame. This changes display work,
-// never population, resource rules, or simulated time. Device FPS must be measured.
+// Canvas commands can be cheap to submit but expensive to rasterize. Account
+// for both CPU time and missed presentation deadlines. Adjust only the field
+// canvas, leaving the simulation clock, HUD and portraits at full fidelity.
+const FIELD_SCALES = [1, .85, .72];
 export class FrameBudget {
- constructor(low=false){this.low=low;this.fps=low?30:60;this.cost=0;this.slow=0;this.fast=0;}
- setLow(low){this.low=!!low;if(this.low)this.fps=30;this.slow=this.fast=0;}
- record(drawMs,simulationMs=0){
-  const sample=Math.max(0,Number.isFinite(drawMs)?drawMs:0)+Math.max(0,Number.isFinite(simulationMs)?simulationMs:0);
-  this.cost=this.cost?this.cost*.9+sample*.1:sample;
-  this.slow=this.cost>14?this.slow+1:0;this.fast=this.cost<8?this.fast+1:0;
-  if(this.low||this.slow>=12){this.fps=30;this.fast=0;}else if(this.fast>=180){this.fps=60;this.slow=0;}
+ constructor(low=false) {
+  this.setLow(low);
+ }
+ setLow(low) {
+  this.low=!!low;
+  this.fps=this.low ? 30 : 60;
+  this.scaleIndex=0;
+  this.slow=0;
+  this.fast=0;
+  this.cost=0;
+ }
+ get effectiveQuality() { return this.fps===30 ? 'low' : 'auto'; }
+ get renderScale() { return FIELD_SCALES[this.scaleIndex]; }
+ record(drawMs,simulationMs=0,intervalMs=0) {
+  const sample=positive(drawMs,0)+positive(simulationMs,0);
+  // A single long pause (such as switching tabs or opening the atlas) should
+  // not drop quality for the next several seconds.
+  const capped=Math.min(32,sample);
+  this.cost=this.cost ? this.cost*.9+capped*.1 : capped;
+  const budget=1000/this.fps;
+  const missed=intervalMs>budget*1.3 && intervalMs<500;
+  const heavy=this.cost>budget*.84 || missed;
+  // Missed frames often alternate with on-time frames. Give each miss four
+  // frames to clear so a choppy 24 fps workload can still step down from 30.
+  this.slow=heavy ? this.slow+1 : Math.max(0,this.slow-.25);
+  this.fast=!heavy && this.cost<8 ? this.fast+1 : Math.max(0,this.fast-6);
+  if(this.slow>=12) {
+   if(this.fps===60)this.fps=30;
+   else this.scaleIndex=Math.min(this.scaleIndex+1,FIELD_SCALES.length-1);
+   this.slow=this.fast=0;
+  } else if(this.fast>=180) {
+   if(this.scaleIndex>0)this.scaleIndex--;
+   else if(!this.low)this.fps=60;
+   this.slow=this.fast=0;
+  }
   return this.fps;
  }
 }

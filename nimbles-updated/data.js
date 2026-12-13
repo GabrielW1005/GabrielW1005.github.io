@@ -1800,7 +1800,10 @@ export const TREE_TYPES = {
  }
 };
 export const DIETS = [{id:'herbivore',name:'Herbivore',description:'Plant foods and edible fungi; efficient grazing and fruit use, but no energy from meat.'},{id:'carnivore',name:'Carnivore',description:'Animal food only; built-in hunting teeth, with claws and speed improving catches.'},{id:'omnivore',name:'Omnivore',description:'Both plant and animal food; flexible meals with lower specialization.'}];
-export const geneLevel=(e,key)=>(e.genes?.[key]||[0,0]).reduce((a,b)=>a+b,0);
+export function geneLevel(e,key){
+ const pair=e.genes?.[key];
+ return (pair?.[0]??0)+(pair?.[1]??0);
+}
 export const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 export function rng(seed){let t=seed>>>0;return()=>{t+=0x6D2B79F5;let n=Math.imul(t^t>>>15,t|1);n^=n+Math.imul(n^n>>>7,n|61);return((n^n>>>14)>>>0)/4294967296;};}
 

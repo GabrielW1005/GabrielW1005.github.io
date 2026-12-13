@@ -64,4 +64,33 @@ for(let i=0;i<120;i++)budget.record(2,1);assert.equal(budget.fps,60);budget.setL
 for(let i=0;i<300;i++)budget.record(1);assert.equal(budget.fps,30,'Explicit low graphics remains capped.');
 assert(Number.isFinite(budget.record(NaN,Infinity)));
 
+// GPU/compositor stalls can occur even while the JS draw calls look cheap.
+const adaptive=new FrameBudget();
+adaptive.record(120,2,1400);
+for(let i=0;i<60;i++)adaptive.record(3,1,16.7);
+assert.equal(adaptive.fps,60,'Loading a habitat should not permanently lower resolution.');
+for(let i=0;i<12;i++)adaptive.record(3,1,33.3);
+assert.equal(adaptive.effectiveQuality,'low');
+assert.equal(adaptive.renderScale,1);
+for(let i=0;i<12;i++)adaptive.record(3,1,51);
+assert.equal(adaptive.renderScale,.85);
+for(let i=0;i<48;i++)adaptive.record(3,1,52);
+assert.equal(adaptive.renderScale,.72);
+for(let i=0;i<360;i++)adaptive.record(3,1,33.3);
+assert.equal(adaptive.renderScale,1);
+assert.equal(adaptive.fps,30);
+for(let i=0;i<180;i++)adaptive.record(3,1,33.3);
+assert.equal(adaptive.effectiveQuality,'auto');
+adaptive.setLow(true);
+for(let i=0;i<24;i++)adaptive.record(3,1,70);
+assert.equal(adaptive.renderScale,.72);
+for(let i=0;i<720;i++)adaptive.record(2,1,33.3);
+assert.equal(adaptive.renderScale,1);
+assert.equal(adaptive.fps,30,'Low graphics sets a hard rendering cap even after recovery.');
+// Evenly interleaved misses indicate raster pressure on low-end devices.
+for(let i=0;i<100;i++)adaptive.record(3,1,i%3===0 ? 50 : 33.3);
+assert.equal(adaptive.renderScale,.85);
+adaptive.setLow(false);
+assert.equal(adaptive.fps,60);
+
 console.log(JSON.stringify({result:'PASS',checks:'exact spatial queries/moves/ties, stable typed buffers, finite pools, save isolation, age-aware stats cache, display hysteresis',spreadCandidateChecks:spreadChecks,fullScanCandidateChecks:queries*spread.length,indexedQueryMs:Math.round(indexedMs*10)/10,effectObjectsCreated:pool.created,worstCasePopulation:dense.length,elapsedMs:Math.round(performance.now()-started)}));

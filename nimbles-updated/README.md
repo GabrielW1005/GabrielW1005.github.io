@@ -1,12 +1,26 @@
-# Nimbles Updated — Growth and Living Science
+# Nimbles Updated — Field missions and living habitats
 
 Live game: https://gabrielw1005.github.io/nimbles-updated/
 
 This self-contained browser game is served from the existing GitHub Pages repository. The original Reproduction Survival game and other app folders are independent. There are no external runtime libraries or account requirements.
 
+## Field missions
+
+Choose Missions in the habitat, or open Menu → Field missions. Each card tracks a goal and offers research points for evolution.
+
+- **Wildlife watch** awards one point for inspecting two different wild species in the first round and three species on later rounds.
+- **Safe passage** awards two points for guiding a scout to water and then to shelter.
+- **Into the wild** awards three points for a journey to two landmarks.
+
+Return to Missions to collect each reward. Collect all three to play another round. Switching missions keeps completed steps. Travel clears the previous route. Colony saves and shared links include mission progress. Older saves start with an empty mission board.
+
+Select **Evolve** to preview a trait on a Nimble, compare its cost and trade-offs, and choose whether to spend or bank points. The roster and minimap both support tap navigation. Use WASD or the arrow keys to pan.
+
+Sound effects start off. The speaker button and Menu → Display & simulation control them. This menu also has reduced motion, creature labels, Low graphics and a frame-rate display. Low graphics targets 30 frames per second and scales drawing detail under sustained load. The simulation rules stay the same. Nunito and Lilita One are served locally under the licenses in FONT-LICENSES.txt.
+
 ## Start menu and founder choices
 
-Every visit begins at a title menu, including visits with an existing device save or a progress link. Continue resumes the saved colony. Choose environment & founders opens all thirteen environments and lets students customize, use recommendations, or generate random founders within the 12-point starting budget. Cancel returns to the title; no existing lineage is replaced before Begin expedition. Open a saved game imports earlier files. The biology atlas can be studied before starting.
+Every visit begins at a title menu, including visits with an existing device save or a progress link. Continue resumes the saved colony. New game opens all thirteen environments and lets students customize, use recommendations, or generate random founders within the 12-point starting budget. Cancel returns to the title. The current save stays intact until Begin expedition. Open save imports earlier files. The biology atlas can be studied before starting.
 
 ## Starting and exploring
 
@@ -66,13 +80,13 @@ Biology is available from the title, the habitat toolbar, the menu, and each sel
 
 New games cap at 32 living Nimbles and 88 living-plus-reserved animal slots. Short-lived corpses are bounded separately. Fixed simulation steps, reusable typed-array spatial grids, local neighbor searches, cached trait calculations, reusable render poses/lists, a forty-object floating-effect pool, in-place cleanup, bounded terrain, offscreen culling, terrain cache capped at 2300 pixels, capped display density, and a 4 Hz coarse exploration mask keep work controlled. Runtime caches live outside serialized state. Hidden or menu-covered habitats do not redraw continuously; a paused habitat redraws when the view changes. Frame-budget hysteresis reduces display work under sustained load without changing survival rules. Low graphics targets 30 rendering fps; actual performance depends on the device. Hidden tabs stop simulation and rendering.
 
-Autosave, downloadable saves, and compressed progress links retain complete game state, including exploration, discoveries, researched targets, pregnancies, diets, and lifetimes. Existing version 1/2 saves remain valid; missing diets default to omnivore for Nimbles and the species diet for wildlife, missing flora kinds become berries, and optional new traits begin at zero. Existing map size and terrain remain intact. Travel or New expedition generates the larger region and new flora. Choose a new founder diet through Menu → New expedition; existing adults keep their inherited diet. Setup does not overwrite progress before Begin expedition.
+Autosave, downloadable saves, and compressed progress links retain complete game state, including exploration, discoveries, researched targets, pregnancies, diets, and lifetimes. Existing version 1/2 saves remain valid; missing diets default to omnivore for Nimbles and the species diet for wildlife, missing flora kinds become berries, and optional new traits begin at zero. Existing map size and terrain remain intact. Travel or New expedition generates the larger region and new flora. Choose a new founder diet through Menu → New game. Existing adults keep their inherited diet. Setup does not overwrite progress before Begin expedition.
 
 ## Validation
 
 Run `node appearance-genetics-checks.mjs` to check coat and display inheritance, habitat matching, courtship, and old saves. Run `python navigation-browser-checks.py` for map and roster interactions, including a 48-member colony.
 
-Run `node checks.mjs`, `node ecology-checks.mjs`, `node expedition-checks.mjs`, `node biodiversity-checks.mjs`, `node major-update-checks.mjs`, `node performance-checks.mjs`, `node onboarding-menu-checks.mjs`, and `node art-smoke-checks.mjs`, and `node science-checks.mjs`. They cover migration, exact breeding readiness, reserved births, courtship cleanup, lifecycle timing, paid retuning, thermal adaptation, starvation/thirst, shared food, pursuit/defense, camouflage, fog, discoveries/repeatable goals, all 39 map/diet founder recommendations, diet inheritance, active ability costs/cooldowns, venom, finite flora/pollination, and bounded ten-minute simulations across all thirteen maps. Canvas smoke checks cover animal and plant portraits, finite drawing coordinates, low graphics, and reduced motion; these are not a hardware benchmark for student Chromebooks.
+Run `node mission-checks.mjs`, `node checks.mjs`, `node ecology-checks.mjs`, `node expedition-checks.mjs`, `node biodiversity-checks.mjs`, `node major-update-checks.mjs`, `node performance-checks.mjs`, `node onboarding-menu-checks.mjs`, and `node art-smoke-checks.mjs`, and `node science-checks.mjs`. They cover migration, exact breeding readiness, reserved births, courtship cleanup, lifecycle timing, paid retuning, thermal adaptation, starvation/thirst, shared food, pursuit/defense, camouflage, fog, discoveries/repeatable goals, all 39 map/diet founder recommendations, diet inheritance, active ability costs/cooldowns, venom, finite flora/pollination, and bounded ten-minute simulations across all thirteen maps. Canvas smoke checks cover animal and plant portraits, finite drawing coordinates, low graphics, and reduced motion; these are not a hardware benchmark for student Chromebooks.
 
 Run `node lifecycle-checks.mjs` to check the new aging timetable, relative health and speed, old-age mortality, predator choices, breeding across maturation, and migration of earlier saves. The major-update checks cover inherited physical scale, food-web role changes, queued breeding, cancellation, and developmental forms. Performance checks verify exact indexed results and reuse bounds. A representative spread-query fixture visits 10,748 candidates across queries that would visit 750,000 with a full scan.
 

@@ -1,6 +1,6 @@
-import {ANIMALS,PLANTS,geneLevel,clamp} from './data.js?v=20261209plumage';
+import {ANIMALS,PLANTS,geneLevel,clamp} from './data.js?v=20261213valley';
 
-import {coatMatch,displaySignal} from './appearance-genetics.js?v=20261209plumage';
+import {coatMatch,displaySignal} from './appearance-genetics.js?v=20261213valley';
 
 // One visibility rule is shared by the simulation and renderer. Transparency is
 // a teaching cue for concealment, rather than literal or invulnerable invisibility.

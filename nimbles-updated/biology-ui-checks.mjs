@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {mountBiology} from './biology-ui.js?v=20261209plumage';
+import {mountBiology} from './biology-ui.js?v=20261213valley';
 import {SCIENCE_CHAPTERS,SCIENCE_TERMS} from './science-content.js?v=20261209plumage';
 
 let commands=0;

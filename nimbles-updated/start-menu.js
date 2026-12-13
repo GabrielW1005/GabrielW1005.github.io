@@ -1,16 +1,49 @@
-const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const esc = value => String(value ?? '').replace(/[&<>"']/g, c =>
+ ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[c]));
 
-/** Mount the title menu without changing or starting the saved simulation. */
-export function mountStartMenu(container,{hasSave=false,summary='',founders=[],drawPortrait,onContinue,onNew,onLoad,onScience}={}){
- if(!container||typeof onNew!=='function')throw new Error('A menu container and new-expedition callback are required.');
- let active=true;
- const continueAvailable=hasSave&&typeof onContinue==='function',portraits=Array.isArray(founders)?founders.filter(Boolean).slice(0,2):[];
- container.innerHTML=`<div class="start-menu-layout"><section class="start-menu-art" aria-label="An evolving lineage"><span class="eyebrow">A LIVING SCIENCE WORLD</span><div class="start-menu-emblem" aria-hidden="true">N<span>✦</span></div><div class="start-menu-founders">${portraits.map((e,i)=>`<canvas data-start-menu-portrait="${i}" width="250" height="155" aria-label="${esc(e.sex==='M'?'Male':'Female')} Nimble from your saved lineage"></canvas>`).join('')}</div><p>Small beginnings. Many possible futures.</p><div class="start-menu-topics"><span>Inheritance</span><span>Growth</span><span>Food webs</span><span>Natural selection</span></div></section><section class="start-menu-copy"><span class="eyebrow">NIMBLES UPDATED</span><h2>Explore a living world.</h2><p>Choose an environment and two founders. Explore, grow, and guide inherited adaptations.</p>${continueAvailable?`<div class="start-menu-save"><b>Your saved colony is ready</b><p>${esc(summary||'Continue with the Nimbles, discoveries, and research saved on this device.')}</p><button type="button" data-start-menu-action="continue" class="primary wide">Continue saved colony</button></div>`:''}<button type="button" data-start-menu-action="new" class="${continueAvailable?'':'primary '}wide">New game</button><div class="start-menu-secondary">${typeof onLoad==='function'?'<button type="button" data-start-menu-action="load">Open save</button>':''}${typeof onScience==='function'?'<button type="button" data-start-menu-action="science">Biology atlas</button>':''}</div><p class="save-note">${continueAvailable?'Your current save stays safe until you begin a new game.':'Customize your founders, use a recommendation, or try a random starting profile.'}<br>Automatic saves · no account needed</p></section></div>`;
- const callbacks={continue:continueAvailable?onContinue:null,new:onNew,load:onLoad,science:onScience};
- function click(event){if(!active)return;const action=event.target.closest('[data-start-menu-action]')?.dataset.startMenuAction;const callback=callbacks[action];if(typeof callback==='function')callback();}
- container.addEventListener('click',click);
- if(typeof drawPortrait==='function')for(const canvas of container.querySelectorAll('[data-start-menu-portrait]')){
-  const entity=portraits[Number(canvas.dataset.startMenuPortrait)];if(entity)drawPortrait(canvas,entity,{reducedMotion:true,time:0});
+// Keep the habitat frozen until a player explicitly resumes or begins a colony.
+export function mountStartMenu(container, {
+ hasSave = false, summary = '', founders = [], drawPortrait, onContinue, onNew, onLoad, onScience
+} = {}) {
+ if (!container || typeof onNew !== 'function') throw new Error('A menu container and new-expedition callback are required.');
+ const canContinue = hasSave && typeof onContinue === 'function';
+ const portraits = Array.isArray(founders) ? founders.filter(Boolean).slice(0, 2) : [];
+ const faces = portraits.map((e, i) => `
+  <canvas data-start-menu-portrait="${i}" width="250" height="155"
+    aria-label="${e.sex === 'M' ? 'Male' : 'Female'} Nimble from your saved lineage"></canvas>`).join('');
+ container.innerHTML = `
+  <div class="valley-title">
+   <div class="sky-specks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+   <div class="title-play">
+    <h2 class="title-wordmark" aria-label="Nimbles Updated">
+     <span class="title-letters" aria-hidden="true">Nimbles</span>
+     <span class="title-stamp" aria-hidden="true">Updated</span>
+    </h2>
+    <div class="title-actions">
+     ${canContinue ? `
+      <div class="lineage-slot"><div class="lineage-faces">${faces}</div>
+       <div><strong>Your colony</strong><span>${esc(summary || 'Saved on this device')}</span></div>
+      </div>
+      <button type="button" class="sun-action" data-start-menu-action="continue">Continue saved colony</button>` : ''}
+     <button type="button" class="${canContinue ? 'sea-action' : 'sun-action'}" data-start-menu-action="new">New game</button>
+     <div class="title-tools">
+      ${onLoad ? '<button type="button" data-start-menu-action="load">Open save</button>' : ''}
+      ${onScience ? '<button type="button" data-start-menu-action="science">Biology atlas</button>' : ''}
+     </div>
+    </div>
+   </div>
+  </div>`;
+ const callbacks = {continue: canContinue && onContinue, new: onNew, load: onLoad, science: onScience};
+ function click(event) {
+  const key = event.target.closest('[data-start-menu-action]')?.dataset.startMenuAction;
+  if (typeof callbacks[key] === 'function') callbacks[key]();
  }
- return()=>{active=false;container.removeEventListener('click',click);};
+ container.addEventListener('click', click);
+ if (typeof drawPortrait === 'function') {
+  for (const canvas of container.querySelectorAll('[data-start-menu-portrait]')) {
+   const entity = portraits[Number(canvas.dataset.startMenuPortrait)];
+   if (entity) drawPortrait(canvas, entity, {reducedMotion:true, time:0});
+  }
+ }
+ return () => container.removeEventListener('click', click);
 }

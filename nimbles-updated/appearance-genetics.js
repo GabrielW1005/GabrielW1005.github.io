@@ -1,5 +1,5 @@
-import {HABITATS,clamp} from './data.js?v=20261209plumage';
-import {maturityAge} from './evolution.js?v=20261209plumage';
+import {HABITATS,clamp} from './data.js?v=20261213valley';
+import {maturityAge} from './evolution.js?v=20261213valley';
 
 export const STARTING_POINTS=12;
 

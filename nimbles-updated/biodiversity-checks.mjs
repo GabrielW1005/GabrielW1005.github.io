@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
-import {createState,step,validateState,createChild,queueBreeding,defend,useAbility,dietOf,lifeHistory,setWeather} from './sim.js?v=20261209plumage';
-import {HABITATS,TRAITS,ANIMALS,PLANTS,TREE_TYPES,geneLevel} from './data.js?v=20261209plumage';
-import {MUTATIONS,chooseMutation,traitStats} from './evolution.js?v=20261209plumage';
-import {camouflageStrength,detectionRange,resourceSummary} from './ecology.js?v=20261209plumage';
-import {MAP_PRESETS} from './expedition.js?v=20261209plumage';
-import {recommendedFounderProfile,STARTER_DIETS} from './onboarding.js?v=20261209plumage';
+import {createState,step,validateState,createChild,queueBreeding,defend,useAbility,dietOf,lifeHistory,setWeather} from './sim.js?v=20261213valley';
+import {HABITATS,TRAITS,ANIMALS,PLANTS,TREE_TYPES,geneLevel} from './data.js?v=20261213valley';
+import {MUTATIONS,chooseMutation,traitStats} from './evolution.js?v=20261213valley';
+import {camouflageStrength,detectionRange,resourceSummary} from './ecology.js?v=20261213valley';
+import {MAP_PRESETS} from './expedition.js?v=20261213valley';
+import {recommendedFounderProfile,STARTER_DIETS} from './onboarding.js?v=20261213valley';
 
 const started=performance.now(),originalRandom=Math.random;let seed=20262317;
 Math.random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
