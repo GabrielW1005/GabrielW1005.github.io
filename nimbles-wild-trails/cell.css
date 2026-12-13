@@ -1,0 +1,70 @@
+#breedDialog[open] {
+  width: min(960px, calc(100dvw - 20px));
+  height: min(620px, calc(100dvh - 24px));
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 14px;
+}
+#breedDialog .dialog-header { align-items: center; gap: 10px; }
+#breedDialog .dialog-header h2 { margin: 4px 0 0; }
+#skipBreed { flex: 0 0 auto; min-height: 40px; padding: 7px 13px; }
+.cell-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1.38fr) minmax(280px, 1fr);
+  min-height: 0;
+  gap: 16px;
+}
+.cell-scene {
+  min-height: 0;
+  min-width: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  background: #0b1727;
+  color: #f2f5f7;
+  border-radius: 12px;
+  overflow: hidden;
+}
+.cell-caption { padding: 15px 17px 8px; }
+.cell-caption h3, .cell-traits h3 { margin: 0 0 5px; font-size: 18px; line-height: 1.18; }
+.cell-caption p, .cell-traits p, #breedResult, .cell-mutations p { margin: 0; font-size: 15px; line-height: 1.36; }
+.cell-caption p { color: #cbdae3; }
+#breedDialog #reproCanvas { width: 100%; height: 100%; min-height: 0; border: 0; border-radius: 0; }
+.cell-details { min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 14px; }
+.cell-traits { padding: 14px; background: #edf3fc; border: 1px solid #d6e0f0; border-radius: 10px; }
+.cell-traits table { border-collapse: collapse; width: 100%; margin: 7px 0; font-variant-numeric: tabular-nums; }
+.cell-traits th, .cell-traits td { font-size: 15px; line-height: 1.25; padding: 5px 2px; text-align: center; }
+.cell-traits th:first-child { text-align: left; }
+.cell-traits thead { color: #506384; border-bottom: 1px solid #b7c6dc; }
+.cell-traits td { font-weight: 650; }
+.cell-traits p, .cell-mutations p { color: #455b78; }
+#breedResult { padding: 0 2px; font-weight: 600; color: #254470; }
+.cell-mutations { margin-top: auto; display: grid; gap: 8px; border-top: 1px solid #d5dfed; padding-top: 12px; }
+.cell-mutations button { min-height: 42px; }
+@media (max-width: 650px) and (orientation: portrait) {
+  #breedDialog[open] { width: calc(100dvw - 12px); height: min(760px, calc(100dvh - 12px)); padding: 12px; gap: 8px; }
+  #breedDialog .dialog-header h2 { font-size: 18px; }
+  #skipBreed { padding: 6px 9px; font-size: 14px; }
+  .cell-workspace { grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); gap: 9px; }
+  .cell-caption { padding: 9px 12px 4px; }
+  .cell-details { gap: 7px; }
+  .cell-traits { padding: 8px 10px; }
+  .cell-traits table { margin: 3px 0; }
+  .cell-traits th, .cell-traits td { padding: 2px; }
+  .cell-caption h3, .cell-traits h3 { font-size: 16px; }
+  .cell-caption p, .cell-traits p, #breedResult, .cell-mutations p { font-size: 14px; }
+  .cell-mutations { padding-top: 6px; gap: 4px; }
+}
+@media (max-height: 490px) and (orientation: landscape) {
+  #breedDialog[open] { width: min(960px, calc(100dvw - 8px)); max-width: calc(100dvw - 8px); height: calc(100dvh - 8px); max-height: calc(100dvh - 8px); padding: 8px 10px; gap: 5px; }
+  #breedDialog .dialog-header { padding-bottom: 5px; }
+  #breedDialog .dialog-header > div { display: flex; align-items: baseline; gap: 9px; }
+  #breedDialog .dialog-header h2 { margin: 0; font-size: 18px; }
+  #skipBreed, .cell-mutations button { min-height: 34px; padding: 4px 8px; font-size: 14px; }
+  .cell-workspace { grid-template-columns: minmax(0, 1fr) minmax(250px, 1fr); gap: 8px; }
+  .cell-caption, .cell-traits { padding: 7px 9px; }
+  .cell-caption h3, .cell-traits h3 { font-size: 16px; margin: 0 0 3px; }
+  .cell-traits table { margin: 3px 0; }
+  .cell-traits th, .cell-traits td { padding: 1px 2px; font-size: 14px; }
+  .cell-caption p, .cell-traits p, #breedResult, .cell-mutations p { font-size: 14px; line-height: 1.22; }
+  .cell-details { gap: 5px; }
+  .cell-mutations { gap: 4px; padding-top: 4px; }
+}
