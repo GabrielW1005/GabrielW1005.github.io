@@ -1,0 +1,187 @@
+/* The footer's status text can wrap as choices and screen widths change. */
+.setup-wizard {
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+
+.habitat-overview {
+  position: absolute;
+  top: 24px;
+  left: 22px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.habitat-overview > .glass {
+  position: static;
+  pointer-events: auto;
+}
+
+@media (max-width: 1200px) {
+  .habitat-overview {
+    left: 16px;
+  }
+}
+
+@media (max-width: 950px) {
+  .habitat-overview {
+    top: 16px;
+  }
+}
+
+@media (min-width: 691px) and (max-width: 860px) {
+  .bottom-bar {
+    max-width: calc(100% - 397px);
+    white-space: normal;
+  }
+  .bottom-bar button {
+    white-space: nowrap;
+  }
+}
+
+#habitatUpdatesBtn {
+  display: none;
+}
+
+@media (min-width: 691px) {
+  .bottom-bar {
+    left: auto;
+    right: 16px;
+    transform: none;
+  }
+
+  .inspector {
+    max-height: calc(100% - 94px);
+  }
+}
+
+@media (max-width: 690px) {
+  .habitat-overview {
+    top: 12px;
+    left: 10px;
+  }
+
+  .habitat-overview .chapter {
+    padding: 10px 12px;
+  }
+
+  .chapter > #nextBtn {
+    margin-top: 6px;
+  }
+
+  .camera-controls {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    width: min(445px, calc(100% - 20px));
+    max-width: none;
+    bottom: 122px;
+    padding: 3px;
+    gap: 2px;
+  }
+
+  .camera-controls button,
+  .camera-controls #ecosystemBtn {
+    min-height: 36px;
+    padding: 4px;
+    font-size: 12px;
+  }
+
+  #habitatUpdatesBtn {
+    display: block;
+  }
+
+  #habitatUpdatesBtn .new-update-label,
+  #habitatUpdatesBtn .weather-update-label,
+  #playfield:has(#toast:not([hidden]), #weatherAlert:not([hidden])) .updates-label,
+  #playfield:has(#weatherAlert:not([hidden])) .new-update-label {
+    display: none;
+  }
+
+  #playfield:has(#toast:not([hidden])):has(#weatherAlert[hidden]) .new-update-label,
+  #playfield:has(#weatherAlert:not([hidden])) .weather-update-label {
+    display: inline;
+  }
+
+  #playfield:has(#toast:not([hidden]), #weatherAlert:not([hidden])) #habitatUpdatesBtn {
+    color: #52390b;
+    background: #ffdf7c;
+    font-weight: 700;
+  }
+
+  /* Messages have their own paginated dialog on touch screens. */
+  #weatherAlert, #toast, #eventFeed, #introTip {
+    display: none;
+  }
+
+  .inspector {
+    top: 7px;
+    max-height: calc(100% - 218px);
+  }
+}
+
+@media (max-width: 450px) {
+  body {
+    height: 100dvh;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  .topbar {
+    height: auto;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    padding: 6px 10px;
+    gap: 5px 8px;
+  }
+
+  .topbar .brand {
+    min-width: 0;
+  }
+
+  .topbar .brand p {
+    display: none;
+  }
+
+  .season-status > div {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+  }
+
+  .season-status div > span {
+    margin: 0;
+    font-size: 11px;
+  }
+
+  .topbar nav {
+    grid-column: 1 / -1;
+  }
+
+  .topbar nav button {
+    flex: 1;
+    white-space: nowrap;
+    min-height: 35px;
+    font-size: 12px;
+  }
+
+  #playfield {
+    height: 100%;
+  }
+}
+
+@media (max-width: 360px) and (max-height: 610px) {
+  #biologySearchResults .biology-reader-card {
+    padding: 9px;
+  }
+
+  #biologySearchResults h3,
+  #biologySearchResults p:not(:last-child) {
+    margin-bottom: 6px;
+  }
+
+  #biologySearchResults .biology-reader-connection {
+    padding-top: 6px;
+  }
+}

@@ -1,0 +1,258 @@
+/* Living Wilds. The habitat keeps a single continuous canvas between two
+   shallow controls. Touch layouts can expand the roster into its own row. */
+.living{--ink:#0b2343;--sun:#ffda62;--button:#1e446d;--cream:#fff8df;--trim:#ffce51;--edge:16px;--shade:0 3px 0 #09203b66,0 6px 15px #1033581f;--medium:700 15px/1.12 Nuni,Arial;--heavy:400 20px/1.05 Lilita,Arial;background:var(--ink)}
+.wild-bar,#habitatNavigation,.terrain-info,.field-tools,.observe-tools,#rallyStatus{font:var(--medium)}
+.wild-bar,.wild-bar nav,.wild-brand,.climate,.wild-bar button,.time-tools,.field-dock,.field-tools,.zoom-tools,.observe-tools,#rallyStatus,#findFlag{display:flex;align-items:center}
+.wild-bar{height:69px;padding:0 var(--edge);gap:clamp(10px,2vw,34px);background:linear-gradient(#173960,#102846);color:var(--cream);border-bottom:2px solid #0a213d;box-shadow:0 2px 8px #0b25483d;z-index:2;justify-content:space-between}
+.wild-brand{gap:11px}
+.wild-brand h1{margin:0;font:400 31px/.96 Lilita,Arial;letter-spacing:.5px}
+.wild-brand p{font:400 11px/1 Lilita,Arial;color:var(--sun);letter-spacing:1.68px;margin:4px 0 0}
+.wild-brand .brandmark{border:2px solid #ffeaac;transform:rotate(-10deg);background:linear-gradient(#ff7773,#e13749);color:#fff5d2;box-shadow:0 3px #952b38,0 5px #071b37;width:42px;height:42px;border-radius:45% 47% 46% 34%}
+.wild-brand svg{width:28px;height:28px}
+.wild-bar nav,.time-tools,.field-tools,.observe-tools{gap:8px}
+.wild-bar button,.field-tools button,.observe-tools button,#habitatUpdatesBtn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid #739cc357;box-shadow:0 2px 0 #00163273;background:var(--button);min-height:40px;min-width:40px;padding:4px 12px;color:#fffaf0;border-radius:13px;white-space:nowrap}
+.wild-bar button:hover,.field-tools button:hover,.observe-tools button:hover,#habitatUpdatesBtn:hover{background:#315f8d;border-color:#9bb8d6}
+.wild-bar #soundBtn,.wild-bar #fullBtn,.wild-bar #pauseBtn,#habitatUpdatesBtn{padding:5px}
+.climate{gap:8px;position:relative;padding-bottom:6px}
+.climate svg{height:37px;width:37px}
+#seasonIcon[data-season='2']{filter:hue-rotate(-20deg)}
+#seasonIcon[data-season='3']{filter:hue-rotate(155deg)}
+#seasonName{font:var(--heavy)}
+#seasonCountdown{font-size:13px;color:var(--sun);margin-left:3px}
+#weatherLabel{font-size:13px;color:#d2e6fd;display:block;margin-top:2px;white-space:nowrap}
+.year-track{position:absolute;bottom:0;left:46px;right:0;border-radius:4px;background:#061c39;height:3px}
+.year-track i{display:block;height:100%;background:#ffd657;border-radius:4px}
+#colonyBtn{gap:20px;text-align:center;background:transparent;box-shadow:none;border-color:transparent;color:#d2e6fd;font-size:13px}
+#colonyBtn:hover{background:#1e4165}
+#colonyBtn b{display:block;color:#fff6dc;font:400 25px/1 Lilita,Arial}
+.time-tools{gap:2px;border-radius:12px;background:#102846}
+.time-tools #pauseBtn{border-radius:12px 4px 4px 12px}
+#speedBtn{font:var(--heavy);font-size:17px;border-radius:4px 12px 12px 4px;color:var(--sun);width:54px}
+#evolveBtn{background:linear-gradient(#ffe784,#ffc53c);border:2px solid #ffed9c;box-shadow:0 3px 0 #be721f,0 5px 0 #061a31;text-align:left;color:#122c49;gap:9px;padding:4px 10px}
+#evolveBtn:hover{filter:brightness(1.08)}
+#evolveBtn svg{width:32px;height:32px}
+#evolveBtn strong{display:block;font:var(--heavy)}
+#mutationCountdown{display:block;font-size:12px;color:#624419}
+#pointBadge{background:#ba343b;color:white;min-width:25px;height:25px;border-radius:18px;text-align:center;padding:4px;line-height:17px}
+#world.placing{cursor:crosshair}
+.terrain-info{position:absolute;top:var(--edge);left:var(--edge);border-radius:19px;background:#102c4bf5;box-shadow:var(--shade);padding:3px;width:242px;border:1px solid #fff2bf96}
+.terrain-info button{width:100%;text-align:left;border:0;border-radius:14px;display:block;font-weight:700;line-height:1.2;padding:9px 12px}
+.terrain-info button:hover{filter:brightness(1.12)}
+#habitatsBtn{display:flex;align-items:center;gap:9px;background:transparent;color:var(--cream);padding:7px}
+#habitatsBtn:hover{background:#254b73}
+#habitatsBtn svg{width:42px;flex:none}
+#habitatsBtn small{display:block;font:400 12px/1.2 Lilita,Arial;color:var(--sun);letter-spacing:1.4px;margin-bottom:3px}
+#habitatsBtn strong{font:var(--heavy);font-size:21px}
+.travel-arrow{margin-left:auto;font:400 28px/1 Arial;color:var(--sun)}
+#journalBtn{background:#fff9e8;font-size:14px;padding-block:8px}
+#journalBtn small{display:block;font-size:12px;color:#466380;margin-top:4px}
+#nextBtn{margin:4px auto 0;text-align:center}
+.field-tools,.observe-tools{position:absolute;bottom:var(--edge)}
+.field-tools{left:var(--edge)}
+.observe-tools{right:var(--edge)}
+.field-tools button,.observe-tools button,#habitatUpdatesBtn,.zoom-tools{background:#102c4bf5;border-color:#fff4ce88;box-shadow:var(--shade)}
+.zoom-tools{padding:2px;gap:1px;border-radius:14px;border:1px solid #fff4ce88}
+.zoom-tools button{min-width:36px;min-height:34px;padding:0;font:400 24px/1 Lilita,Arial;box-shadow:none;border:none;background:none}
+.zoom-tools svg{width:20px}
+#minimapToggle[aria-expanded=true],#followBtn.active{color:#ffdb67;background:#16385c}
+#minimapPanel{position:absolute;width:160px;height:110px;bottom:calc(var(--edge) + 50px);left:var(--edge);box-shadow:var(--shade);border-radius:15px;padding:4px;background:#102c4bf5}
+#minimapCanvas{border-radius:10px}
+#playfield:has(#weatherAlert:not([hidden]),#eventFeed:not(:empty),#toast:not([hidden])) #habitatUpdatesBtn:after{content:'';position:absolute;right:0;top:-2px;border:2px solid var(--cream);background:#ff5258;width:9px;height:9px;border-radius:50%}
+#introTip,#rallyStatus,#toast,#eventFeed,#weatherAlert{position:absolute;top:auto;bottom:var(--edge);left:50%;transform:translateX(-50%);margin:0;max-width:min(520px,calc(100% - 530px));pointer-events:none}
+#introTip,#rallyStatus,#toast,#eventFeed .event-item,#weatherAlert{padding:10px 16px;border-radius:18px;background:#112d4df2;border:1px solid #fef3cb90;box-shadow:var(--shade);font:var(--medium);color:#fff9ec;width:max-content;text-align:center;line-height:1.25}
+#introTip p{font:inherit}#introTip strong{color:var(--sun)}
+#rallyStatus{display:flex;gap:5px;pointer-events:auto;padding:4px 5px;border-radius:17px}
+#rallyStatus button{min-height:34px;padding:3px 10px;border:none;background:none;color:white}
+#findFlag svg{width:27px;margin-right:5px}
+#findFlag:disabled{opacity:1;cursor:default}
+#rallyStatus #stopRally{background:#c22f41;color:white;border-radius:12px}
+#eventFeed{width:max-content}
+#eventFeed .event-item{width:100%;font-size:14px}
+#eventFeed .event-item:not(:last-child),#playfield:has(#introTip:not([hidden]),#toast:not([hidden]),#rallyStatus:not([hidden])) #eventFeed,#playfield:has(#toast:not([hidden])) #introTip{display:none}
+#weatherAlert{bottom:auto;top:var(--edge);background:#982f38}
+#playfield:has(#rallyStatus:not([hidden])) #toast{bottom:calc(var(--edge) + 57px)}
+#inspector:not([hidden]){right:var(--edge);top:var(--edge);width:min(321px,calc(100% - 2 * var(--edge)));height:min(650px,calc(100% - 2 * var(--edge) - 52px));max-height:none;z-index:3;background:#fffcf3f9;border:2px solid #fffbe9;backdrop-filter:none;box-shadow:var(--shade);border-radius:21px}
+#inspector #portrait{object-fit:contain;background:linear-gradient(#e0f3ff,#fff1c1)}
+#behavior{color:#a12f42;font-weight:800;text-transform:capitalize;margin-bottom:3px}
+#behaviorNote{font:700 14px/1.26 Nuni,Arial;margin:0 0 7px;color:#2a4d6b}
+#habitatNavigation{background:linear-gradient(#193d66,#0e2747);border-top:2px solid #34557a;padding:7px var(--edge) 9px;gap:12px;--nav-height:71px}
+#rosterToggle,.field-dock button,.field-dock #breedBtn{display:flex;align-items:center;flex-direction:column;justify-content:center;color:var(--cream);background:#244a75;border:1px solid #5480a4;border-radius:15px;box-shadow:0 3px 0 #061b34;gap:3px;padding:2px;height:var(--nav-height);font:700 15px/1.15 Nuni,Arial}
+#rosterToggle{border-color:transparent;box-shadow:none;max-width:95px;background:none;flex:none}
+#rosterToggle svg{color:#ffda65;width:28px;height:28px}
+#nimbleRoster{gap:9px}
+#nimbleRoster>button{background:linear-gradient(#d0edff,#fff7da);color:#17375d;border:2px solid #a9c6df;width:90px;border-radius:15px;box-shadow:0 2px 0 #03182d}
+#nimbleRoster>button[aria-pressed=true]{border-color:#ffce47}
+#nimbleRoster>button>span{font:700 13px/1 Nuni,Arial}
+#rosterBack,#rosterNext{border-radius:24px;font-size:26px;width:32px;height:42px}
+.field-dock{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(6px,.65vw,16px);width:clamp(480px,50vw,740px);margin-left:auto;flex:none}
+.field-dock svg{display:block;width:40px;height:40px;filter:drop-shadow(0 2px 0 #102a48a1)}
+.field-dock #rallyBtn{color:white;background:linear-gradient(#ea5460,#bd2942);border-color:#ff9081;box-shadow:0 3px 0 #7d162e,0 5px 0 #0b203c}
+.field-dock #rallyBtn[aria-pressed=true]{background:#fff2a6;color:#192e58;border-color:#ffde6a}
+.field-dock button:hover,#rosterToggle:hover,#nimbleRoster>button:hover{filter:brightness(1.14);background-color:#345c8d}
+.game-mark .wild-sub{position:relative;width:max-content;max-width:100%;margin:5% auto 0;padding:.24em .67em;border-radius:.15em;letter-spacing:.13em;background:linear-gradient(#fa5962,#cc233e);color:#fff2b7;text-shadow:0 .08em #87203b;transform:rotate(-3deg);border:.07em solid #ffcb66;box-shadow:0 0 0 .12em var(--ink),0 .19em 0 var(--ink)}
+.game-mark .wild-sub i{width:.26em;height:.26em;transform:rotate(45deg);background:#ffdc85;border-radius:0}
+.game-mark .wild-sub i::after{display:none}
+@media(max-width:1090px){
+ .living{--edge:11px}
+ .wild-bar{gap:8px;height:61px}.wild-brand{gap:7px}.wild-brand h1{font-size:26px}.wild-brand p{font-size:10px;letter-spacing:1px}
+ .wild-bar nav{gap:5px}.wild-bar button{font-size:14px;padding:4px 8px}
+ #colonyBtn{gap:9px;padding:3px}#evolveBtn{padding-inline:6px;gap:5px}
+ #menuBtn span{display:none}
+ #habitatNavigation{gap:7px}#rosterToggle{max-width:72px}
+ .field-dock{width:49vw}
+ .terrain-info{width:220px}
+ .terrain-info #goalLabel{font-size:13px}
+ #habitatsBtn strong{font-size:19px}
+ #introTip,#rallyStatus,#toast,#eventFeed,#weatherAlert{max-width:calc(100% - 480px)}
+}
+@media(max-width:920px){
+ .wild-brand .brandmark,#evolveBtn svg,.climate #seasonIcon,#minimapToggle span{display:none}
+ .year-track{left:0}
+ #introTip,#rallyStatus,#toast,#eventFeed,#weatherAlert{max-width:calc(100% - 360px)}
+ .field-dock button,.field-dock #breedBtn,#rosterToggle{font-size:13px}
+ #rosterToggle{max-width:53px}
+ #nimbleRoster>button{width:70px}
+ #rosterBack,#rosterNext{width:26px}
+ #habitatNavigation{--nav-height:64px}
+}
+@media(max-width:790px){
+ .wild-bar #fullBtn{display:none}
+ .wild-bar nav button,.wild-bar button,.wild-bar #pauseBtn{min-width:34px;min-height:36px}
+ #speedBtn{width:42px;font-size:15px}
+ #colonyBtn{font-size:11px}
+ #habitatNavigation{position:relative}
+ #rosterPanel{position:absolute;bottom:calc(100% + 2px);padding:5px;left:0;right:0;z-index:5;background:#102c4b}
+ #playfield:has(+ #habitatNavigation #rosterPanel:not([hidden])){margin-bottom:0;height:calc(100% - var(--nav-height-mobile));align-self:start}
+ .living{--nav-height-mobile:78px}
+ .field-dock{flex:1}
+ #habitatNavigation #rosterToggle{width:calc(100% / 7);max-width:98px}
+ #introTip,#rallyStatus,#toast,#eventFeed,#weatherAlert{max-width:calc(100% - 344px)}
+}
+@media(max-width:704px){
+ .living{--edge:8px}
+ .wild-bar{display:grid;grid-template-columns:1fr auto auto;grid-template-rows:auto auto;height:auto;gap:5px 9px;padding:5px var(--edge) 7px}
+ .wild-brand h1{font-size:23px}.wild-brand p{font-size:9px}
+ .climate{grid-column:2;grid-row:1;padding-bottom:4px}
+ #seasonName{font-size:16px}
+ #weatherLabel{font-size:12px;margin-top:0}
+ #colonyBtn{grid-column:3;grid-row:1;min-height:32px;font-size:11px;gap:8px;padding:0}#colonyBtn b{font-size:17px}
+ .time-tools{grid-row:2;grid-column:1;justify-self:start}
+ #evolveBtn{grid-row:2;grid-column:2;gap:4px;justify-content:space-around;padding:1px 5px;height:38px}#evolveBtn strong{font-size:16px}
+ #mutationCountdown{font-size:11px}
+ .wild-bar nav{grid-column:3;grid-row:2;justify-content:end}
+ .wild-bar nav button{font-size:12px;padding:4px 6px}
+ #menuBtn svg,#soundBtn svg{width:18px}
+ #pointBadge{height:21px;line-height:13px;min-width:21px}
+ #introTip,#rallyStatus,#toast,#eventFeed,#weatherAlert{max-width:calc(100% - 18px);bottom:calc(var(--edge) + 50px);font-size:14px}
+ #weatherAlert{top:auto}
+ #playfield:has(#rallyStatus:not([hidden])) #toast{bottom:calc(var(--edge) + 110px)}
+ #playfield:has(#weatherAlert:not([hidden])):not(:has(#rallyStatus:not([hidden]))) #weatherAlert{display:block}
+ #playfield:has(#weatherAlert:not([hidden])) #eventFeed,#playfield:has(#rallyStatus:not([hidden])) #weatherAlert{display:none}
+ #playfield:has(#minimapPanel:not([hidden])) :is(#rallyStatus,#introTip,#toast,#eventFeed,#weatherAlert){bottom:calc(var(--edge) + 170px)}
+ #playfield:has(#inspector:not([hidden])) :is(#chapter,#minimapPanel,#rallyStatus,#weatherAlert){visibility:hidden}
+ #minimapPanel{width:152px;height:104px}
+ #habitatNavigation{gap:5px;padding:5px 5px 8px;--nav-height:61px}
+ .field-dock{gap:4px}.field-dock svg{width:33px;height:33px}
+ .field-dock button,.field-dock #breedBtn,#rosterToggle{font-size:12px;line-height:1.05;border-radius:11px;padding:1px}
+ #habitatNavigation #rosterToggle{font-size:12px}#rosterToggle svg{width:22px;height:22px}
+ #habitatsBtn{padding:5px;gap:5px}#habitatsBtn svg{width:32px}
+ #habitatsBtn strong{font-size:17px}#habitatsBtn small{font-size:11px}
+ #journalBtn{padding:6px 8px}
+ #introTip{display:block}#toast{display:block}
+ .field-tools,.observe-tools{gap:5px}
+ .field-tools button,.observe-tools button{padding:4px 8px}
+}
+@media(max-width:410px){
+ .wild-bar{gap:5px;padding-inline:5px}
+ .wild-bar nav{gap:4px}
+ .wild-bar #newGameBtn{padding:3px 5px}
+ .field-dock button,.field-dock #breedBtn{font-size:11px}
+ .field-dock{gap:3px}
+}
+@media(max-width:355px){
+ .wild-bar nav #soundBtn{display:none}
+ .wild-bar{gap:3px}.climate{font-size:11px}
+ .field-dock button,.field-dock #breedBtn{font-size:11px}
+ .living #habitatNavigation{gap:3px;padding-inline:3px}
+ #habitatNavigation #rosterToggle{width:43px}
+ .field-dock svg{width:28px;height:28px}
+}
+@media(max-height:545px) and (orientation:landscape){
+ .living{--edge:6px;--nav-height-mobile:60px}
+ .wild-bar{height:46px}
+ .wild-bar .brandmark,.wild-bar .climate>span,.wild-bar #fullBtn{display:none}
+ .wild-bar nav button,.wild-bar button,.wild-bar #pauseBtn{min-height:32px}
+ .wild-bar #seasonName,.wild-bar #colonyBtn b,.wild-bar #evolveBtn strong{font-size:16px}
+ .wild-bar #evolveBtn{padding-block:2px}
+ .wild-bar .year-track{left:0}
+ #habitatNavigation{--nav-height:46px;padding-block:3px 5px}.field-dock button,.field-dock #breedBtn,#rosterToggle{font-size:12px;gap:0}
+ #rosterToggle svg{width:20px;height:20px}.field-dock svg{width:29px;height:29px}
+ #habitatsBtn{padding:2px 6px}#habitatsBtn small{font-size:10px}#habitatsBtn strong{font-size:16px}
+ #habitatsBtn svg{width:32px}#journalBtn{padding:3px 6px}
+ #inspector:not([hidden]){height:calc(100% - 2 * var(--edge))}
+ #introTip,#toast{display:block;padding:6px 10px;font-size:13px}
+ #minimapPanel{width:116px;height:78px}
+}
+/* Preserve the full action set on touch screens and override the earlier
+   text-based habitat toolbar's button rules. */
+.field-dock #ecosystemBtn{margin:0;padding-inline:1px;color:var(--cream);border-left:1px solid #5480a4}
+.field-dock #familyBtn svg{display:block}
+#evolveBtn svg{height:32px;flex:none}
+.wild-bar #evolveBtn{height:48px;padding-block:2px}
+.wild-bar #mutationNotice{padding:0;margin:0}
+#introTip,#weatherAlert,#toast,#eventFeed{pointer-events:none}
+#playfield:has(#inspector:not([hidden])) #toast{z-index:2}
+.living #habitatNavigation:has(#rosterPanel[hidden]) .field-dock{width:min(86vw,790px)}
+@media(max-width:704px){
+ .wild-bar #evolveBtn{height:37px}
+ .living #habitatNavigation:has(#rosterPanel[hidden]) .field-dock{width:auto}
+ #playfield:has(#toast:not([hidden])) #weatherAlert{visibility:hidden}
+ #playfield:has(#inspector:not([hidden])) #minimapPanel{visibility:visible;z-index:4;bottom:calc(var(--edge) + 50px)}
+}
+@media(max-height:545px) and (orientation:landscape){
+ .wild-bar #evolveBtn{height:36px}
+ #playfield:has(#inspector:not([hidden])) #rallyStatus{visibility:hidden}
+ .living #habitatNavigation:has(#rosterPanel[hidden]) .field-dock{width:auto;flex:1}
+}
+@media(max-width:355px){
+ #rosterToggle span{font-size:11px}
+ .field-dock #labBtn{font-size:11px;white-space:normal}
+ .observe-tools #followBtn{padding-inline:4px;gap:3px}
+}
+/* Keep the first hint above the founders' initial foraging path. */
+@media(min-width:705px){
+ #introTip{top:var(--edge);bottom:auto}
+}
+@media(min-width:520px) and (max-width:704px) and (orientation:landscape){
+ .wild-bar{display:flex;height:46px;justify-content:space-between;align-items:center}
+ .wild-bar #colonyBtn{gap:4px}
+ .wild-bar .climate{padding-bottom:2px}
+ .wild-bar .wild-brand h1{font-size:20px}
+ .wild-bar .wild-brand p{font-size:8px}
+ #introTip,#rallyStatus,#toast,#eventFeed,#weatherAlert{top:var(--edge);left:auto;right:var(--edge);transform:none;bottom:auto;max-width:calc(100% - 250px)}
+ #playfield:has(#minimapPanel:not([hidden])) :is(#rallyStatus,#introTip,#toast,#eventFeed,#weatherAlert){bottom:auto}
+ #playfield:has(#inspector:not([hidden])) :is(#chapter,#minimapPanel){visibility:visible}
+ #playfield:has(#inspector:not([hidden])) #chapter{max-width:calc(100% - 345px)}
+}
+@media(max-width:605px) and (orientation:landscape){
+ .wild-bar{height:auto}
+}
+@media(max-width:516px) and (min-height:546px){
+ #introTip{top:115px;bottom:auto}
+ #playfield:has(#minimapPanel:not([hidden])) #introTip{bottom:auto}
+}
+@media(min-width:520px) and (max-width:624px) and (orientation:landscape){
+ .wild-bar .wild-brand{display:none}
+ #habitatsBtn small{display:none}
+ #habitatsBtn svg{width:26px}
+ #chapter{width:198px}
+}
+@media(max-width:519px) and (orientation:landscape){
+ .wild-bar{height:auto}
+}
+@media(min-width:705px) and (max-width:920px){
+ #introTip,#weatherAlert{left:calc(50% + 40px);max-width:calc(100% - 400px)}
+}
+@media(max-width:704px){
+ #playfield:has(#inspector:not([hidden])) #minimapPanel{visibility:hidden}
+}

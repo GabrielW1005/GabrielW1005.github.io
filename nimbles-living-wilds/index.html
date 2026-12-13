@@ -1,0 +1,90 @@
+<!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#142d60"><title>Nimbles · Living Wilds</title><meta name="description" content="Explore living ecosystems, growing animals, body systems, inheritance, and natural selection. Choose founders and guide a fictional evolving lineage."><link rel="stylesheet" href="style.css?v=20261203pair"><link rel="stylesheet" href="responsive-fixes.css?v=20261203pair"><link rel="stylesheet" href="breeding.css?v=20261203pair"><link rel="stylesheet" href="cell.css?v=20261203pair"><link rel="stylesheet" href="founder-studio.css?v=20261209plumage"><link rel="stylesheet" href="habitat-navigation.css?v=20261209plumage"><link rel="stylesheet" href="trails.css"><link rel="preload" href="glade.webp" as="image"><link rel="preload" href="display.woff2" as="font" crossorigin><link rel="stylesheet" href="wilds.css"></head><body class="living">
+<header class="wild-bar">
+  <div class="wild-brand"><span class="brandmark"></span><div><h1>Nimbles</h1><p>LIVING WILDS</p></div></div>
+  <div class="climate">
+    <span id="seasonIcon"></span><div><strong id="seasonName"></strong> <time id="seasonCountdown"></time><span id="weatherLabel"></span></div>
+    <div class="year-track"><i id="seasonProgress"></i></div>
+  </div>
+  <button id="colonyBtn" title="Inspect every Nimble">
+   <span><b id="population">2</b> Nimbles</span><span><b id="generation">1</b> Generation</span>
+  </button>
+  <div class="time-tools">
+    <button id="pauseBtn" aria-label="Pause"></button>
+    <button id="speedBtn" title="Change speed"></button>
+  </div>
+  <button id="evolveBtn" data-art="dna"><span id="mutationNotice"><strong>Evolve</strong><small id="mutationCountdown"></small></span><b id="pointBadge">1</b></button>
+  <nav aria-label="Game controls">
+    <button id="soundBtn" data-sound></button>
+    <button id="fullBtn" title="Fullscreen" aria-label="Fullscreen"></button>
+    <button id="newGameBtn">New game</button>
+    <button id="menuBtn" aria-label="Menu" data-glyph="menu"><span>Menu</span></button>
+  </nav>
+</header>
+<main id="playfield">
+<canvas id="world" tabindex="0" aria-label="Living habitat. Select a creature to inspect. Use WASD, arrows or drag to pan. Scroll or pinch to zoom. Press G to rally the colony."></canvas>
+<section id="chapter" class="terrain-info">
+ <button id="habitatsBtn" title="Travel to another habitat" data-art="compass"><span><small>HABITAT <b id="levelNumber"></b></small><strong id="habitatName"></strong></span><span class="travel-arrow" aria-label="Travel">›</span></button>
+ <button id="journalBtn" title="Open expedition journal"><span id="goalLabel"></span><small id="explorationLabel"></small></button>
+ <button id="nextBtn" class="primary" hidden>Next habitat</button>
+</section>
+<section id="inspector" class="inspector glass" hidden><div class="eyebrow">CREATURE STUDY <button id="closeInspector" class="icon" aria-label="Close creature study">×</button></div><div id="inspectViewport" class="inspect-viewport"><canvas id="portrait" aria-label="Magnified selected creature"></canvas><div id="inspectContent"></div></div><div id="inspectPager" class="screen-pager"></div></section>
+<div id="weatherAlert" class="weather-alert" hidden role="status"></div>
+<div id="eventFeed" class="event-feed" aria-live="polite"></div>
+<div id="toast" class="toast" hidden role="status"></div>
+<div id="introTip" class="field-tip"><p>Tap <strong>Rally</strong>, then pick a spot for your Nimbles.</p></div>
+<div id="rallyStatus" hidden>
+ <button id="findFlag" data-art="rally"><span id="rallyMessage"></span></button>
+ <button id="stopRally">Cancel</button>
+</div>
+<div class="field-tools">
+ <div class="zoom-tools">
+   <button id="zoomOut" title="Zoom out" aria-label="Zoom out">−</button>
+   <button id="fitBtn" title="Whole habitat" aria-label="Whole habitat" data-glyph="fit"></button>
+   <button id="zoomIn" title="Zoom in" aria-label="Zoom in">+</button>
+ </div>
+ <button id="minimapToggle" aria-expanded="false" aria-controls="minimapPanel" data-glyph="map" aria-label="Minimap"><span>Minimap</span></button>
+</div>
+<div class="observe-tools">
+ <button id="followBtn" data-glyph="aim"><span>Follow</span></button>
+ <button id="habitatUpdatesBtn" aria-label="Habitat updates" title="Habitat updates" aria-haspopup="dialog" data-glyph="bell"></button>
+</div>
+<div id="performance" hidden></div>
+  <div id="minimapPanel" hidden><canvas id="minimapCanvas" width="160" height="110" tabindex="0" role="group" aria-label="Habitat minimap. Click to center the camera or use the arrow keys to pan. White outline shows the current view. Pink dots mark your Nimbles, gold marks the selected Nimble, and dark areas are unexplored." title="Click to move the camera · Arrow keys pan"></canvas></div>
+</main>
+<nav id="habitatNavigation" aria-label="Colony actions">
+  <button type="button" id="rosterToggle" aria-expanded="false" aria-controls="rosterPanel" data-glyph="paw"><span>My Nimbles</span></button>
+  <div id="rosterPanel" aria-label="Living colony" hidden>
+    <button id="rosterBack" type="button" aria-label="Scroll to previous Nimbles">‹</button>
+    <div id="nimbleRoster" tabindex="0" role="group" aria-label="Your living Nimbles. Swipe or use the arrow keys to browse. Select a portrait to follow."></div>
+    <button id="rosterNext" type="button" aria-label="Scroll to next Nimbles">›</button>
+  </div>
+<div class="field-dock">
+    <button id="rallyBtn" data-art="rally" title="Call your colony to a flag (G)">Rally</button>
+    <button id="breedBtn" data-art="pair" title="Pair Nimbles" aria-label="Pair Nimbles">Pair</button>
+    <button id="familyBtn" data-art="tree" aria-label="Family tree" title="Family tree">Family</button>
+    <button id="ecosystemBtn" data-art="leaf" title="Ecosystem, food and water" aria-label="Ecosystem">Habitat</button>
+    <button id="labBtn" data-art="cell" title="Watch reproduction">Cell lab</button>
+    <button id="biologyBtn" data-art="atlas" title="Science diagrams and vocabulary">Biology</button>
+  </div>
+</nav>
+<dialog id="welcomeDialog" class="welcome-dialog start-menu-dialog" aria-label="Nimbles start menu"><div id="startMenuBody" tabindex="-1" autofocus></div></dialog>
+<dialog id="setupDialog" class="setup-dialog"><div class="dialog-header"><div><span class="eyebrow">LIVING WILDS</span><h2>New expedition</h2></div></div><div id="setupBody"></div></dialog>
+<dialog id="panelDialog"><div class="dialog-header"><div><span class="eyebrow" id="panelEyebrow">LIVING WILDS</span><h2 id="panelTitle"></h2></div><button id="closePanel" class="icon" aria-label="Close dialog">×</button></div><div id="panelBody"></div><div id="panelPager" class="screen-pager"></div></dialog>
+<dialog id="breedDialog" class="breed-dialog" aria-labelledby="breedTitle">
+  <div class="dialog-header"><div><span class="eyebrow">CELL EXPLORER</span><h2 id="breedTitle">Cell development</h2></div><button id="skipBreed">Finish animation</button></div>
+  <div class="cell-workspace">
+    <section class="cell-scene" aria-labelledby="cellStageTitle">
+      <div class="cell-caption" aria-live="polite" aria-atomic="true"><h3 id="cellStageTitle"></h3><p id="cellStageDetail"></p></div>
+      <canvas id="reproCanvas" aria-label="Animated development of one Nimble" aria-describedby="cellStageDetail"></canvas>
+    </section>
+    <div class="cell-details">
+      <section class="cell-traits" aria-labelledby="cellTraitsTitle">
+        <h3 id="cellTraitsTitle">Inherited alleles</h3>
+        <table aria-labelledby="cellTraitsTitle" aria-describedby="cellTraitNote"><thead><tr><th scope="col">Trait</th><th scope="col">Horns</th><th scope="col">Claws</th><th scope="col">Size</th></tr></thead><tbody id="cellTraitRows"></tbody></table>
+        <p id="cellTraitNote"></p>
+      </section>
+      <p id="breedResult" role="status"></p>
+      <div class="cell-mutations"><p id="breedMutationStatus"></p><button id="breedMutation">View traits &amp; abilities</button></div>
+    </div>
+  </div>
+</dialog><input type="file" id="saveFile" accept="application/json,.json" hidden><script type="module" src="main.js?v=20261209plumage2"></script></body></html>
