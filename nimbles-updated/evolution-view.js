@@ -1,6 +1,6 @@
-import {TRAITS} from './data.js?v=20261213valley';
-import {MUTATIONS, getMutationLevel, maturityAge, mutationChoices, mutationCost} from './evolution.js?v=20261213valley';
-import {coatAppearance} from './appearance-genetics.js?v=20261213valley';
+import {TRAITS} from './data.js?v=20261213orders';
+import {MUTATIONS, getMutationLevel, maturityAge, mutationChoices, mutationCost, missingResearch} from './evolution.js?v=20261213orders';
+import {coatAppearance, backgroundColor, backgroundName} from './appearance-genetics.js?v=20261213orders';
 
 const traitById = new Map(TRAITS.map(trait => [trait.key, trait]));
 const mutationById = new Map(MUTATIONS.map(m => [m.id, m]));
@@ -10,7 +10,8 @@ const pair = level => [Number(level > 0), Number(level > 1)];
 // Compact descriptions stay legible even when a full retuning row is present.
 const effects = {
   coat: ['A matching coat helps offspring escape notice.', 'The same color may stand out on water or snow.'],
-  camo: ['Stay hidden longer when stalking prey or hiding from hunters.', 'Concealment uses energy and weakens during movement.'],
+  camo: ['Matching markings help offspring hide. Level 2 opens Chameleon research.', 'Camouflage uses energy and weakens with movement.'],
+  chameleon: ['Use Hide to match local colors for 8 seconds. Nimbles can also hide on their own when threatened.', 'Costs 6 energy and takes 40 seconds to recharge.'],
   display: ['A brighter fan helps mature males attract a mate.', 'Predators can spot a showy male from farther away.'],
   spines: ['Quills soften hits and prick nearby attackers.', 'Extra weight slows movement and increases food needs.'],
   venom: ['A venomous bite keeps hurting the target after the strike.', 'Venom takes time to work and costs food to produce.'],
@@ -38,6 +39,7 @@ function example(base, mutation, level) {
     ...base, genes, age: maturityAge('nimble'), pregnancy: null, sex: mutation.id === 'display' ? 'M' : 'F',
     action: mutation.id === 'display' ? 'courting' : 'resting',
     vx: 0, vy: 0, attack: 0, flash: 0, eatTime: 0, defendTime: 0, burrowTime: 0,
+    alarmTime: 0, flashTime: 0, drinkTime: 0, chameleonTime: mutation.id === 'chameleon' ? 6 : 0,
   };
 }
 
@@ -49,7 +51,14 @@ const palettes = {
   meadow: ['#82c5df','#fff3bc','#65979a','#93b285','#d6d98f','#98ad5c'],
 };
 
-function landscapeFor(id) {
+function landscapeFor(id, background) {
+  if (background) {
+    if (background.includes('pond')) return 'coast';
+    if (background.includes('snow')) return 'alpine';
+    if (/scrub|savanna|basin|autumn/.test(background)) return 'sunset';
+    if (/grass|reed/.test(background)) return 'meadow';
+    return 'forest';
+  }
   if (['fur','coldTolerance','seasonalBreeding','fat'].includes(id)) return 'alpine';
   if (['webbing','leap','tail','coat'].includes(id)) return 'coast';
   if (['ears','heatTolerance','sail','claws','display','alarm'].includes(id)) return 'sunset';
@@ -57,9 +66,10 @@ function landscapeFor(id) {
   return 'meadow';
 }
 
-function paintScene(canvas, id) {
+function paintScene(canvas, id, base, state) {
   const ctx = canvas.getContext('2d');
-  const theme = landscapeFor(id);
+  const usesLocalColor = id === 'camo' || id === 'chameleon';
+  const theme = landscapeFor(id,usesLocalColor && backgroundName(base,state));
   const [sky,light,far,near,ground,shade] = palettes[theme];
   const gradient = ctx.createLinearGradient(0,0,0,125);
   gradient.addColorStop(0,sky);
@@ -97,7 +107,7 @@ function paintScene(canvas, id) {
       }
     }
   }
-  oval(214,184,450,63,ground);
+  oval(214,184,450,63,usesLocalColor ? backgroundColor(base,state) : ground);
   oval(184,147,104,8,shade+'55');
   if (theme === 'coast') {
     for (let i=0;i<19;i++) oval(i*83%410,131+i*31%44,4+i%5*3,1.1,'#ffffff80');
@@ -150,24 +160,30 @@ function card(state, mutation, base, draft) {
   const maxed = level===maxLevel;
   const cost = mutationCost(state,id);
   const affordable = ev.points>=cost;
-  const allowed = ev.choicesPending && !maxed && affordable;
+  const missing = missingResearch(state,mutation);
+  const allowed = ev.choicesPending && !maxed && affordable && !missing;
   const [benefit,expense] = effects[id] || [mutation.description,mutation.tradeoff];
   const target = draft.get(id) ?? ev.targets?.[id] ?? level;
   const retune = level>0 && kind==='trait';
   let action = 'Fully researched';
   if(!maxed){
-    if(!ev.choicesPending) action = 'Next level · '+points(cost);
+    if(missing) action = 'Needs '+missing.name+' level '+missing.level;
+    else if(!ev.choicesPending) action = 'Next level · '+points(cost);
     else if(!affordable) action = 'Requires '+points(cost);
     else action = (level?'Level up':'Choose')+' · '+points(cost);
   }
+  const badge = missing ? 'Locked · '+points(cost) : kind==='trait'?'Inherited trait':'Colony ability';
+  const status = missing
+    ? `<button class="evo-prerequisite" data-go-research="${missing.id}" aria-label="View ${missing.name} research">View ${missing.name} →</button>`
+    : `<span class="evo-level">${maxed?'Max level':'Level '+level+' / '+maxLevel}</span>`;
   return `<article class="evo-card" aria-labelledby="evo-title-${id}">
     <div class="evo-illustration">
       <canvas width="400" height="180" data-scene="${id}" aria-hidden="true"></canvas>
       <canvas width="288" height="176" data-preview="${id}" aria-label="${name} adult preview"></canvas>
-      <span class="evo-type">${kind==='trait'?'Inherited trait':'Colony ability'}</span>
+      <span class="evo-type">${badge}</span>
     </div>
     <div class="evo-description">
-      <div class="evo-title"><h3 id="evo-title-${id}">${name}</h3><span class="evo-level">${maxed?'Max level':'Level '+level+' / '+maxLevel}</span></div>
+      <div class="evo-title"><h3 id="evo-title-${id}">${name}</h3>${status}</div>
       <p class="evo-benefit">${benefit}</p>
       <p class="evo-cost"><b>Trade-off</b> ${expense}</p>
     </div>
@@ -240,7 +256,7 @@ export function mountEvolution(container,{state,tab,base,paintPortrait,clock,onC
   function paint(mutation,level){
     const portrait=board.querySelector(`[data-preview="${mutation.id}"]`);
     const specimen=example(base,mutation,level);
-    paintPortrait(portrait,specimen,mutation.id==='camo');
+    paintPortrait(portrait,specimen,mutation.id==='camo'||mutation.id==='chameleon');
   }
 
   function render(){
@@ -272,8 +288,11 @@ export function mountEvolution(container,{state,tab,base,paintPortrait,clock,onC
     board.innerHTML=shown.map(m=>card(state,m,base,drafts)).join('');
     for(const mutation of shown){
       const level=getMutationLevel(state,mutation.id);
-      paintScene(board.querySelector(`[data-scene="${mutation.id}"]`),mutation.id);
+      paintScene(board.querySelector(`[data-scene="${mutation.id}"]`),mutation.id,base,state);
       paint(mutation,drafts.get(mutation.id)??Math.min(level+1,mutation.maxLevel));
+    }
+    for(const button of board.querySelectorAll('[data-go-research]')){
+      button.onclick=()=>jumpTo(MUTATIONS.indexOf(mutationById.get(button.dataset.goResearch)));
     }
     for(const button of board.querySelectorAll('[data-mutation]'))button.onclick=()=>onChoose(button.dataset.mutation);
     for(const button of board.querySelectorAll('[data-retune]'))button.onclick=()=>onRetune(button.dataset.retune,drafts.get(button.dataset.retune));
@@ -297,13 +316,16 @@ export function mountEvolution(container,{state,tab,base,paintPortrait,clock,onC
   byId('bankBtn').onclick=onBank;
   byId('evoBack').onclick=()=>{page--;render();};
   byId('evoNext').onclick=()=>{page++;render();};
-  jump.onchange=()=>{
-    if(jump.value==='')return;
-    const index=Number(jump.value);
+  function jumpTo(index){
+    tab='all';
     page=Math.floor(index/capacity);
     render();
-    board.querySelector(`[data-mutation="${MUTATIONS[index].id}"]`).closest('article')?.classList.add('evo-found');
-  };
+    const article=board.querySelector(`[data-mutation="${MUTATIONS[index].id}"]`).closest('article');
+    article.classList.add('evo-found');
+    article.tabIndex=-1;
+    article.focus({preventScroll:true});
+  }
+  jump.onchange=()=>{if(jump.value!=='')jumpTo(Number(jump.value));};
   render();
   const observer=new ResizeObserver(()=>{
     if(board.getBoundingClientRect().width && capacity!==perPage()){

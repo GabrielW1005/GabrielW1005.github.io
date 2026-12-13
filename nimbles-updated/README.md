@@ -44,7 +44,22 @@ Rabbits have long ears, haunches, hindfeet, whiskers, and a white tail. Hatchlin
 
 Hunter/prey suitability uses current relative mass, feeding adaptations, defense, and diet. Large adapted Nimbles can hunt former predators, while young or small Nimbles are vulnerable. Herbivores still gain no food from animals. Large bodies require more energy to sustain. Predator and prey are overlapping food-web roles, not permanent ranks.
 
+## Direct commands
+
+Select a living Nimble on the map or in My Nimbles. The first study screen offers six commands. A gold route shows the current destination. Commands belong to one individual and expire when a task is complete or a target is unreachable. Immediate danger may interrupt an order. **Auto** cancels the current movement, hiding or survival order. Cancel a breeding request separately in the mate picker.
+
+- **Eat** seeks food compatible with the Nimble’s diet and uses a real food supply.
+- **Drink** heads for the shore of a pond with water.
+- **Hunt** searches for suitable prey. Herbivores cannot hunt. An omnivore without claws or venom can hunt soil prey. Recommended omnivores start with claws. A chase costs energy and prey can escape.
+- **Shelter** directs the animal to a refuge for a short rest.
+- **Hide** keeps it still for up to six seconds. The two swatches compare its coat and the nearby ground or water. A close threat can break a hiding attempt.
+- **Mate** opens the pair picker with that individual already selected. Pick an opposite-sex partner and start courtship or queue the request.
+
+Animals normally stay opaque. A brief fade marks the start of concealment. Camouflage markings work better on a similar background. Research both ranks of Camouflage and spend four more points to unlock **Chameleon**. The ability matches the current ground or water for eight seconds, costs six energy and takes 40 seconds to recharge. Activate it with Hide or let a threatened Nimble use it. This temporary change in appearance leaves inherited genes intact. Long legs increase the visible limb length and stride as well as running speed.
+
 ## Breeding and life cycles
+
+A ready pair must still meet and both accept. The pair picker estimates female acceptance and male interest. Condition, ornamentation and local contrast affect the decision. A refusal ends that attempt and starts an eight-second rest. Asexual budding needs no second parent.
 
 Manual requests can be made before a pair is ready. They remain saved and wait for maturity, a fertile window, recovery, sufficient food/water/health, or available capacity. Students can cancel a request or replace a parent’s previous request. Dead or elder parents clear their request. Queued intent reserves no unborn animal; successful conception reserves the normal birth space. Automatic reproduction respects manually selected pairings and continues for other animals.
 
@@ -87,6 +102,8 @@ New games cap at 32 living Nimbles and 88 living-plus-reserved animal slots. Sho
 Autosave, downloadable saves, and compressed progress links retain complete game state, including exploration, discoveries, researched targets, pregnancies, diets, and lifetimes. Existing version 1/2 saves remain valid; missing diets default to omnivore for Nimbles and the species diet for wildlife, missing flora kinds become berries, and optional new traits begin at zero. Existing map size and terrain remain intact. Travel or New expedition generates the larger region and new flora. Choose a new founder diet through Menu → New game. Existing adults keep their inherited diet. Setup does not overwrite progress before Begin expedition.
 
 ## Validation
+
+Run `node orders-checks.mjs`, `node courtship-checks.mjs`, `node camouflage-checks.mjs` and `node unlock-checks.mjs` for direct orders, mate choice and adaptive pigmentation. With Python Playwright and Chromium installed, also run `python field-orders-browser-checks.py` and `python legs-browser-checks.py` to check touch controls, responsive layouts and leg geometry.
 
 Run `node appearance-genetics-checks.mjs` to check coat and display inheritance, habitat matching, courtship, and old saves. Run `python navigation-browser-checks.py` for map and roster interactions, including a 48-member colony.
 

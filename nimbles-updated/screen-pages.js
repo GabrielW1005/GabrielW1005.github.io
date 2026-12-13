@@ -1,7 +1,7 @@
 // Viewport pagination retains the original controls, their values, and listeners.
 // Work is limited to content changes, explicit page changes, and window resizing.
 const HIDDEN='data-screen-page-hidden';
-const ATOMIC='button,input,select,textarea,label,canvas,img,svg,video,iframe,details,.menu-item,.mutation-card,.life-card,.mate-card,.colony-card,.landmark-card,.habitat-card,.settings-row,.world-summary,.evo-intro,.field-goal,.ecosystem-grid>article,.meter,.mini-stats,.creature-name,.plant-study>canvas,.retune-controls,.breed-mutation-controls';
+const ATOMIC='button,input,select,textarea,label,canvas,img,svg,video,iframe,details,.menu-item,.mutation-card,.life-card,.mate-card,.colony-card,.landmark-card,.habitat-card,.settings-row,.world-summary,.evo-intro,.field-goal,.ecosystem-grid>article,.order-pad,.coat-meter,.meter,.mini-stats,.creature-name,.plant-study>canvas,.retune-controls,.breed-mutation-controls';
 const CONTAINERS='div,section,article,fieldset,ul,ol,table,thead,tbody,tfoot,form,nav,aside,figure';
 const TEXT='p,span,small,li,blockquote,figcaption,h1,h2,h3,h4,h5,h6,legend';
 let nextId=1;

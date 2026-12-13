@@ -1,13 +1,14 @@
-import {drawMissionMarker} from './missions.js?v=20261213valley';
+import {drawOrderRoute} from './field-orders.js?v=20261213orders';
+import {drawMissionMarker} from './missions.js?v=20261213orders';
 import {paintGround,pondArt,paintShelter,paintRock,updateMist} from './scenery.js?v=20261213valley';
-import {camouflageStrength} from './ecology.js?v=20261213valley';
-import {isExplored,visibleToColony} from './expedition.js?v=20261213valley';
-import {traitStats,growthProfile,lifeStageLabel} from './evolution.js?v=20261213valley';
-import {ANIMALS,PLANTS,TREE_TYPES} from './data.js?v=20261213valley';
-import {birdInFlight,drawWildlife,WILDLIFE_RADII} from './wildlife-art.js?v=20261213valley';
+import {camouflageStrength} from './ecology.js?v=20261213orders';
+import {isExplored,visibleToColony} from './expedition.js?v=20261213orders';
+import {traitStats,growthProfile,lifeStageLabel} from './evolution.js?v=20261213orders';
+import {ANIMALS,PLANTS,TREE_TYPES} from './data.js?v=20261213orders';
+import {birdInFlight,drawWildlife,WILDLIFE_RADII} from './wildlife-art.js?v=20261213orders';
 import {drawPlant,drawTree} from './flora-art.js?v=20261213valley';
-import {coatAppearance} from './appearance-genetics.js?v=20261213valley';
-import {drawNimble} from './nimble-art.js?v=20261213valley';
+import {visibleCoat} from './appearance-genetics.js?v=20261213orders';
+import {drawNimble,LEG_EXTENSION,TORSO_RISE,PAW_DROP,strideReach} from './nimble-art.js?v=20261213orders';
 
 const TAU = Math.PI * 2;
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -31,10 +32,10 @@ function path(c, pts, fill, stroke, close=true) {c.beginPath();pts.forEach((p,i)
 const POSE_TILE = 144, POSE_LIMIT = 196;
 const POSE_KEYS = ['coat', 'fat', 'horns', 'ears', 'legs', 'tail', 'camo', 'fur',
   'armor', 'webbing', 'claws', 'display', 'spines', 'venom', 'sail'];
-function poseKey(e, growth, moving, frame) {
+function poseKey(e, growth, moving, frame, state) {
   let phenotype=0;
   for (const key of POSE_KEYS) phenotype=phenotype*3+trait(e,key);
-  const pigment=e.type==='nimble'?coatAppearance(e).id:0;
+  const pigment=e.type==='nimble'?visibleCoat(e,state).id:0;
   // Physical scale is always applied live. Refresh proportions of growing
   // offspring at regular intervals and at each developmental transition.
   const stage=Math.floor(growth.ageFraction*12);
@@ -99,7 +100,14 @@ export class Renderer {
   }
   position(e,options){
     const rec=this.visualRecord(e),p=rec.pose,dt=clamp(options.frameDt||1/60,1/240,.08),snap=options.reducedMotion||Math.hypot(e.x-p.x,e.y-p.y)>170;
-    const f=snap?1:1-Math.exp(-34*dt);p.x+=(e.x-p.x)*f;p.y+=(e.y-p.y)*f;let da=(e.angle||0)-p.angle;da=Math.atan2(Math.sin(da),Math.cos(da));p.angle+=da*f;
+    const f=snap?1:1-Math.exp(-34*dt),dx=(e.x-p.x)*f,dy=(e.y-p.y)*f;
+    // Distance, not wall time, drives the Nimble gait. Each half-cycle
+    // carries the body twice the paw reach. Keep this out of saved state.
+    if(e.type==='nimble'&&!snap&&(dx||dy)){
+      const span=2*strideReach(trait(e,'legs'))*bodyScale(e,this.profileFor(e));
+      p.walkPhase=((p.walkPhase||0)+Math.min(.94,Math.PI*Math.hypot(dx,dy)/span))%TAU;
+    }
+    p.x+=dx;p.y+=dy;let da=(e.angle||0)-p.angle;da=Math.atan2(Math.sin(da),Math.cos(da));p.angle+=da*f;
     return p;
   }
   draw(s,camera,selectedId,options={}){
@@ -129,6 +137,7 @@ export class Renderer {
       if(!winter&&fullness>.01){const count=this.options.quality==='low'?1:3;for(let j=0;j<count;j++){const phase=(this.t*.22+j*.31)%1;c.globalAlpha=(1-phase)*.22;c.lineWidth=1.4;ellipse(c,p.x+Math.sin(j*7)*p.rx*.5*wet,p.y+Math.cos(j*5)*p.ry*.5*wet,7+phase*23,2+phase*7,null,'#daeee0');}c.globalAlpha=1;}
       if(fullness<.22){c.save();c.font='bold 12px system-ui';c.textAlign='center';c.lineWidth=3;c.strokeStyle='#ede5c5';c.fillStyle='#8d4d3b';const label=fullness<.01?'DRY POND':'LOW WATER';c.strokeText(label,p.x,p.y+p.ry*.6);c.fillText(label,p.x,p.y+p.ry*.6);c.restore();}
     }
+    if(options.commandTo)drawOrderRoute(c,options.commandFrom,options.commandTo,z,this.t,options.reducedMotion);
     const live=this.liveObjects,ids=this.seenIds;live.length=0;ids.clear();
     for(const e of s.entities||[]){
       ids.add(e.id);if(!this.visible(e.x,e.y,110)||!this.inSight(s,e.x,e.y))continue;
@@ -206,7 +215,7 @@ export class Renderer {
     const facing=Math.cos(angle),record=this.visualRecord(e);
     if(record.profileSide===undefined||Math.abs(facing)>.16)record.profileSide=facing<0?-1:1;
     c.scale(record.profileSide,1);
-    c.rotate(Math.sin(angle)*(e.type==='nimble'?.28:.48));
+    c.rotate(Math.sin(angle)*(e.type==='nimble'?.13:.48));
   }
   fallen(c,e,z){
     const age=Math.max(0,(this.simState.time||0)-(e.deathAt??this.simState.time)),alpha=clamp(1-age/5,0,1)*.65;
@@ -232,7 +241,7 @@ export class Renderer {
     // Magnify young Nimbles in thumbnails while keeping their relative sizes
     // and developmental features visible. Habitat animals use the full ruler.
     const scale=nimble?bodyScale(entity,growth)/Math.sqrt(growth.scale):Math.min(w/wide,h/tall)*growth.scale;
-    let portraitZoom=1;
+    let portraitZoom=1,bodyY=h*.5;
     if(nimble){
       // Keep the scale consistent between the parents. Frame the adult
       // silhouette at the largest possible size for these appendages.
@@ -243,25 +252,26 @@ export class Renderer {
       const fanHeight=trait(entity,'display')===2?35:30;
       const nod=entity.action==='courting'?9:0;
       const top=Math.max(earHeight+nod,headHeight+nod,fanHeight)+(options.reducedMotion?0:1.6);
-      const bottom=24+3.2*trait(entity,'legs');
-      portraitZoom=Math.min(3.7,w*.96/(largestScale*93),h*.534/(largestScale*top),h*.412/(largestScale*bottom));
+      // Use the same lens for short and long legs. Fitting each animal
+      // separately would cancel the height difference in mutation previews.
+      const maxBottom=24+2*LEG_EXTENSION, bottom=24+trait(entity,'legs')*LEG_EXTENSION;
+      portraitZoom=Math.min(3.7,w*.96/(largestScale*93),h*.95/(largestScale*(top+maxBottom)));
+      bodyY+=(top-bottom)*.5*scale*portraitZoom;
     }
     const phase=options.reducedMotion?0:(options.time||0)*2.5;
     c.save();
     const centerX=nimble?.55:.5;
-    c.translate(w*centerX,h*(nimble?.56:entity.type==='rabbit'?.64:entity.type==='deer'?.62:.5));
+    c.translate(w*centerX,nimble?bodyY:h*(entity.type==='rabbit'?.64:entity.type==='deer'?.62:.5));
     c.scale(scale*portraitZoom,scale*portraitZoom);
     if(nimble){
-      ellipse(c,-3,19+3.1*trait(entity,'legs'),25,3.3,'#19374d26');
+      ellipse(c,-3,19+LEG_EXTENSION*trait(entity,'legs'),25,3.3,'#19374d26');
     }else{
       ellipse(c,-2,16,29,4.5,'#395e7820');
       c.rotate(-.18);
     }
     c.lineCap='round';c.lineJoin='round';c.lineWidth=1.5;
-    // Only a habitat preview has a background against which to model hiding.
-    // Identification cards show the actual pigments and inherited markings.
-    if(nimble&&options.habitatState)c.globalAlpha=1-camouflageStrength(entity,options.habitatState)*.82;
-    if(nimble)drawNimble(c,entity,phase,false,growth,!!options.reducedMotion);
+    // Identification portraits and previews always show opaque pigments.
+    if(nimble)drawNimble(c,entity,phase,false,growth,!!options.reducedMotion,visibleCoat(entity,options.habitatState||this.simState));
     else this.species(c,entity,phase,false);
     if(entity.pregnancy)this.pregnancy(c,phase);
     c.restore();
@@ -332,7 +342,7 @@ export class Renderer {
   }
   species(c,e,p,m){
     const type=e.type,growth=this.profileFor(e);
-    if(type==='nimble'){drawNimble(c,e,p,m,growth,!!this.options.reducedMotion);return;}
+    if(type==='nimble'){drawNimble(c,e,p,m,growth,!!this.options.reducedMotion,visibleCoat(e,this.simState));return;}
     if(!drawWildlife(c,e,p,m,growth)){
       if(type==='rabbit')this.rabbit(c,e,p,m,growth);else if(type==='hawk')this.hawk(c,e,p,growth);else if(type==='snake')this.snake(c,e,p);else if(type==='croc')this.croc(c,e,p);else if(type==='fish')this.fish(c,e,p);else if(type==='frog')this.frog(c,e,p,growth);else if(type==='beetle'||type==='grasshopper')this.bug(c,e,p,growth);
     }
@@ -349,19 +359,34 @@ export class Renderer {
     if(!canvas)return;const bounds=canvas.getBoundingClientRect(),w=bounds.width||canvas.width||180,h=bounds.height||canvas.height||130,dpr=Math.min(window.devicePixelRatio||1,options.quality==='low'?1:1.25);canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);const c=canvas.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,w,h);c.fillStyle='#eef3e9';c.fillRect(0,0,w,h);const tree=String(kind).startsWith('tree:'),id=tree?String(kind).slice(5):PLANTS[kind]?kind:'berry',tall=tree||PLANTS[id]?.tree,fit=tall?Math.min(w/150,h/120):Math.min(w/85,h/70)*.9;c.save();c.translate(w*.5,h*(tall?.87:.7));c.scale(fit,fit);const view={time:0,reducedMotion:true,quality:options.quality||'auto',season:options.season||0,desert:false};if(tree)drawTree(c,{kind:id,r:36},view);else drawPlant(c,{kind:id,food:PLANTS[id]?.capacity||9,capacity:PLANTS[id]?.capacity||9},view);c.restore();
   }
   pregnancy(c,p,opacity=1){c.save();c.globalAlpha=(.15+Math.sin(p)*.025)*opacity;ellipse(c,-3,4,15,11,'#ffe07c');c.globalAlpha=.85*opacity;ellipse(c,1,8,5.5,6.5,'#f8e9be','#c8a45d');ellipse(c,0,6,1.2,1.4,'#fff7df');c.restore();}
+  // One gentle fade on entering concealment. Stalking, fleeing, and hiding
+  // cannot leave a sprite translucent, even during a prolonged encounter.
+  hidingOpacity(e,concealed,quiet){
+    if(quiet||!(e.hideTime>0||e.chameleonTime>0||trait(e,'camo')))return 1;
+    const rec=this.visualRecord(e),now=this.simState.time;
+    const active=e.hideTime>0||e.chameleonTime>0||e.action==='fleeing'||e.action==='stalking';
+    if(!active){rec.concealing=false;return 1;}
+    if(!rec.concealing&&concealed>0){
+      rec.concealing=true;
+      if(rec.pulseStart==null||now<rec.pulseStart||now-rec.pulseStart>4)rec.pulseStart=now;
+    }
+    const elapsed=now-rec.pulseStart;
+    return concealed>0&&elapsed>=0&&elapsed<1.2?1-Math.sin(elapsed*Math.PI/1.2)*(.22+.31*concealed):1;
+  }
   animal(c,e,selected,z){
     const type=e.type,n=type==='nimble',moving=Math.hypot(e.vx||0,e.vy||0)>4,action=e.action||'',courting=action==='courting',quiet=this.options.reducedMotion;
     const growth=this.profileFor(e),phase=quiet?0:this.t*(moving?10:2)+(Number(e.id)||e.x)*.1,scale=bodyScale(e,growth),radius=(WILDLIFE_RADII[type]||(n?26:type==='wolf'?32:type==='croc'?42:type==='fox'?29:type==='rabbit'?41:type==='hawk'?31:15))*scale;
+    const legTier=n?trait(e,'legs'):0, torsoRise=legTier*TORSO_RISE;
     const seekingSoilPrey=n&&action==='hunting soil invertebrates',eatingSoilPrey=n&&action==='eating soil invertebrates';
-    const concealed=camouflageStrength(e,this.simState),opacity=1-concealed*.82,defending=(e.defendTime||0)>0,attacking=(e.attack||0)>0,feeding=eatingSoilPrey||(e.eatTime||0)>0||['feeding','eating','grazing'].includes(action),drinking=(e.drinkTime||0)>0||action==='drinking',leaping=(e.leapTime||0)>0,burrowing=(e.burrowTime||0)>0,calling=(e.alarmTime||0)>0,poisoned=(e.poisonTime||0)>0,flashing=(e.flashTime||0)>0;
+    const concealed=camouflageStrength(e,this.simState),opacity=this.hidingOpacity(e,concealed,quiet),defending=(e.defendTime||0)>0,attacking=(e.attack||0)>0,feeding=eatingSoilPrey||(e.eatTime||0)>0||['feeding','eating','grazing'].includes(action),drinking=(e.drinkTime||0)>0||action==='drinking',leaping=(e.leapTime||0)>0,burrowing=(e.burrowTime||0)>0,calling=(e.alarmTime||0)>0,poisoned=(e.poisonTime||0)>0,flashing=(e.flashTime||0)>0;
     const angle=Number.isFinite(e.angle)?e.angle:Math.atan2(e.vy||0,e.vx||1),fast=moving&&((e.dashTime||0)>0||['hunting','chasing','fleeing','lunging','swooping','repelled','pouncing','gliding','leaping','flying'].includes(action));
-    c.save();c.translate(e.x,e.y);c.globalAlpha=opacity;ellipse(c,3,n?(18+trait(e,'legs')*3.1)*scale:8,radius*(leaping?.57:.8),radius*(n?.17:leaping?.2:.3),'#1f41442a');c.globalAlpha=1;
+    c.save();c.translate(e.x,e.y);c.globalAlpha=opacity;ellipse(c,3,n?(18+legTier*PAW_DROP)*scale:8,radius*(leaping?.57:.8),radius*(n?.17:leaping?.2:.3),'#1f41442a');c.globalAlpha=1;
     if(burrowing){c.save();ellipse(c,0,3,radius*.82,radius*.43,'#796449','#b9a177');c.strokeStyle='#d7c39b';c.lineWidth=2;for(let j=0;j<4;j++){const a=j*1.7+(quiet?0:this.t*.7);c.beginPath();c.moveTo(Math.cos(a)*(radius*.8),Math.sin(a)*(radius*.4));c.lineTo(Math.cos(a)*(radius+5),Math.sin(a)*(radius*.6));c.stroke();}c.restore();}
     if(calling||flashing){c.save();const color=flashing?'#caf4c7':'#b6dbff';c.lineWidth=2;for(let j=0;j<(this.options.quality==='low'?1:2);j++){const f=quiet?.55:(this.t*1.8+j*.5)%1;c.globalAlpha=(1-f)*.7;ellipse(c,0,0,radius+12+f*45,(radius+12+f*45)*.72,null,color);}c.restore();}
     if(poisoned){c.save();for(let j=0;j<(this.options.quality==='low'?1:3);j++){const f=quiet?.5:(this.t*.8+j*.33)%1;c.globalAlpha=(1-f)*.75;ellipse(c,-radius*.6+j*radius*.6,-radius-f*18,2.5,2.5,'#91ce85');}c.restore();}
     if(selected){
       const rx=radius+8,ry=n?rx*.4:rx*.66;
-      const floor=n?(16+trait(e,'legs')*3.1)*scale:3;
+      const floor=n?(16+legTier*PAW_DROP)*scale:3;
       c.save();
       c.lineWidth=4/z;
       ellipse(c,0,floor,rx,ry,'#ffe88738','#243e62bb');
@@ -381,13 +406,13 @@ export class Renderer {
     if(water){c.save();c.lineWidth=1.2/z;c.globalAlpha=.45*opacity;for(let j=0;j<(this.options.quality==='low'?1:2);j++){const f=(this.t*.8+j*.5)%1;ellipse(c,-6-f*10,6,16+f*16,6+f*8,null,'#e5f1e4');}c.restore();}
     c.save();const hop=leaping&&!quiet?Math.sin(clamp((e.leapTime||0)/1.6,0,1)*Math.PI)*23:0,hover=ANIMALS[type]?.bird&&growth.stage!=='newborn'&&moving&&!quiet?3+Math.sin(phase*.5)*2:0;c.translate(0,-hop-hover);this.faceCreature(c,e,angle+(courting?Math.sin(phase*2)*.13:0),moving);c.scale(scale,burrowing?scale*.45:scale);c.globalAlpha=opacity;
     const lunge=!quiet&&attacking?Math.sin(clamp((e.attack||0)/.5,0,1)*Math.PI)*7:0,chew=!quiet&&feeding?Math.sin(this.t*16)*.7:0;
-    c.translate(lunge,chew);if(seekingSoilPrey)c.rotate(.045+(quiet?0:Math.sin(phase)*.035));if(drinking&&!quiet)c.rotate(Math.sin(this.t*7)*.035);
-    if(moving&&['rabbit','frog','grasshopper','glowtoad'].includes(type))c.translate(0,-Math.max(0,Math.sin(phase))*(type==='grasshopper'?3:1.8));c.lineWidth=1.5;c.lineCap='round';c.lineJoin='round';this.drawFieldPose(c,e,phase,moving,growth,z,selected);if(n&&e.pregnancy)this.pregnancy(c,phase,opacity);
+    c.translate(lunge,chew-torsoRise);if(seekingSoilPrey)c.rotate(.045+(quiet?0:Math.sin(phase)*.035));if(drinking&&!quiet)c.rotate(Math.sin(this.t*7)*.035);
+    if(moving&&['rabbit','frog','grasshopper','glowtoad'].includes(type))c.translate(0,-Math.max(0,Math.sin(phase))*(type==='grasshopper'?3:1.8));c.lineWidth=1.5;c.lineCap='round';c.lineJoin='round';this.drawFieldPose(c,e,n&&moving&&!quiet?(e.walkPhase??phase):phase,moving,growth,z,selected);if(n&&e.pregnancy)this.pregnancy(c,phase,opacity);
     if(e.flash>0){c.globalAlpha=clamp(e.flash,0,.5);ellipse(c,0,0,radius/scale,(radius/scale)*.7,'#fff0c4');}
     c.globalAlpha=1;
     if(attacking){const reach=type==='croc'?46:type==='wolf'?40:32;c.strokeStyle=defending?'#ffe98f':'#fff0c3';c.lineWidth=2.8;c.beginPath();c.arc(12,0,reach,-.8,.8);c.stroke();c.strokeStyle=trait(e,'venom')>0||ANIMALS[type]?.venom?'#8fc77f':'#df8465';c.lineWidth=1.5;c.beginPath();c.arc(15,0,reach+5,-.5,.5);c.stroke();if(trait(e,'claws')>0)for(let j=0;j<3;j++){c.beginPath();c.moveTo(reach-2+j*4,-11);c.quadraticCurveTo(reach-7+j*4,0,reach-1+j*4,11);c.stroke();}}
     if(type==='deer'&&(feeding||drinking))c.translate(-7,22);
-    if(n&&(feeding||drinking))c.translate(-4,8);
+    if(n&&(feeding||drinking))c.translate(-4,9.4+4.3*legTier);
     const mouth=({croc:44,wolf:40,fox:36,monkey:36,parrot:31,songbird:28,owl:33,tiger:42,deer:43,boar:43,gloamhound:46,thornback:42,bee:14,butterfly:13,glowtoad:24})[type]||(['beetle','grasshopper','fish','frog'].includes(type)?14:30);
     if(eatingSoilPrey){
       // The small animal wriggles across the snout as the Nimble pulls it from the soil.
@@ -398,14 +423,17 @@ export class Renderer {
       ellipse(c,mouth+10,8,2.2,.9,'#8d7158');
     }else if(feeding){c.strokeStyle='#765447';c.lineWidth=2;c.beginPath();c.moveTo(mouth-3,-2);c.lineTo(mouth+1,quiet?1:2+Math.sin(this.t*15)*1.3);c.lineTo(mouth-3,3);c.stroke();const count=this.options.quality==='low'?1:3;for(let j=0;j<count;j++){const f=quiet?.4:(this.t*1.7+j/count)%1;ellipse(c,mouth+3+f*9,(j-1)*4-f*7,1.8*(1-f)+.5,1.8*(1-f)+.5,(e.diet||ANIMALS[type]?.diet)==='carnivore'?'#e4b19a':e.foodKind==='grass'?'#a8c97c':e.foodKind==='blueberry'?'#9fb6d9':'#ecd28b');}}
     if(drinking){c.save();c.lineWidth=1.5;c.strokeStyle='#d9f4ff';for(let j=0;j<(this.options.quality==='low'?1:2);j++){const f=quiet?.4:(this.t*.9+j*.5)%1;c.globalAlpha=1-f;ellipse(c,mouth+5,4,4+f*10,2+f*4,null,'#e0f5ff');}c.globalAlpha=.9;path(c,[[mouth,0],[mouth-2,-5],[mouth+1,-10],[mouth+4,-5],[mouth+3,0]],'#79caf0','#e1f7ff');c.restore();}c.restore();
-    if(courting){for(let j=0;j<2;j++){const a=quiet?j*Math.PI:phase*.7+j*Math.PI;heart(c,Math.cos(a)*(radius+10),-radius-12+Math.sin(a)*5,6.5,'#d96768');}}else if(action==='rejected')heart(c,2,-radius-16,9,'#c67478',true);
+    if(courting){for(let j=0;j<2;j++){const a=quiet?j*Math.PI:phase*.7+j*Math.PI;heart(c,Math.cos(a)*(radius+10),-radius-torsoRise*scale-12+Math.sin(a)*5,6.5,'#d96768');}}else if(e.rejectionCooldown>5.75){
+      const rise=quiet?0:8*(8-e.rejectionCooldown);
+      heart(c,2,-radius-torsoRise*scale-15-rise,9,'#d95857',true);
+    }
     const heat=Math.max(0,e.heatStress||0),cold=Math.max(0,e.coldStress||0),elderly=growth.stage==='elder';
     if(heat>0){c.save();c.strokeStyle='#df8157';c.lineWidth=1.8;c.globalAlpha=.8;for(let j=0;j<(this.options.quality==='low'?1:3);j++){const x=-12+j*12,wave=quiet?0:Math.sin(this.t*4+j)*3;c.beginPath();c.moveTo(x,-radius-3);c.bezierCurveTo(x-4+wave,-radius-11,x+4+wave,-radius-19,x,-radius-28);c.stroke();}c.restore();}
     if(cold>0){c.save();c.strokeStyle='#d6eeff';c.lineWidth=1.6;c.globalAlpha=.85;const x=radius+11,y=-radius*.4;for(let j=0;j<3;j++){const a=j*Math.PI/3;c.beginPath();c.moveTo(x-Math.cos(a)*7,y-Math.sin(a)*7);c.lineTo(x+Math.cos(a)*7,y+Math.sin(a)*7);c.stroke();}c.restore();}
     if(elderly){c.save();c.strokeStyle='#cfb77d';c.lineWidth=1.3;ellipse(c,-radius-7,-radius*.4,6,6,'#f9edcb','#a28a63');c.beginPath();c.moveTo(-radius-7,-radius*.4-4);c.lineTo(-radius-7,-radius*.4);c.lineTo(-radius-4,-radius*.4+2);c.stroke();c.restore();}
     if((e.hydration??100)<25){c.save();c.translate(radius+9,-radius*.6);path(c,[[0,-8],[-5,1],[-4,5],[0,7],[4,5],[5,1]],'#69bfe5','#e9f8ff');c.restore();}c.restore();
-    if(this.options.labels||selected&&this.options.selectedLabel){c.save();c.translate(e.x,e.y);c.textAlign='center';c.font=(selected?'bold ':'')+'13px system-ui';const speciesName=n?(e.name||`Nimble ${String(e.id).slice(-2)}`):names[type]||type,label=(selected||this.options.labels)&&growth.stage!=='adult'?`${speciesName} · ${lifeStageLabel(growth.stage)}`:speciesName;c.lineWidth=3;c.strokeStyle='#fff5df';c.fillStyle='#2b526d';c.strokeText(label,0,-radius-14);c.fillText(label,0,-radius-14);c.restore();}
-    const activeLabel=selected?(burrowing?'BURROWING':leaping?'LEAPING':calling?'ALARM CALL':poisoned?'POISONED':flashing?'GLOW FLASH':action==='pollinating'?'POLLINATING':action==='climbing'?'CLIMBING':defending?'DEFENDING':heat>0?'OVERHEATING':cold>0?'TOO COLD':drinking?'DRINKING':eatingSoilPrey?'EATING SOIL PREY':seekingSoilPrey?'HUNTING SOIL PREY':feeding?'EATING':attacking?'STRIKING':action==='hunting'||action==='chasing'?'HUNTING':action==='fleeing'?'FLEEING':concealed>.12?'CAMOUFLAGED':elderly?'ELDER':''):'';
+    if(this.options.labels||selected&&this.options.selectedLabel){c.save();c.translate(e.x,e.y);c.textAlign='center';c.font=(selected?'bold ':'')+'13px system-ui';const speciesName=n?(e.name||`Nimble ${String(e.id).slice(-2)}`):names[type]||type,label=(selected||this.options.labels)&&growth.stage!=='adult'?`${speciesName} · ${lifeStageLabel(growth.stage)}`:speciesName;c.lineWidth=3;c.strokeStyle='#fff5df';c.fillStyle='#2b526d';c.strokeText(label,0,-radius-torsoRise*scale-14);c.fillText(label,0,-radius-torsoRise*scale-14);c.restore();}
+    const activeLabel=selected?(burrowing?'BURROWING':leaping?'LEAPING':calling?'ALARM CALL':poisoned?'POISONED':flashing?'GLOW FLASH':action==='pollinating'?'POLLINATING':action==='climbing'?'CLIMBING':defending?'DEFENDING':heat>0?'OVERHEATING':cold>0?'TOO COLD':drinking?'DRINKING':eatingSoilPrey?'EATING SOIL PREY':seekingSoilPrey?'HUNTING SOIL PREY':feeding?'EATING':attacking?'STRIKING':action==='hunting'||action==='chasing'?'HUNTING':action==='fleeing'?'FLEEING':e.chameleonTime>0?'CHAMELEON':e.hideTime>0?'HIDING':elderly?'ELDER':''):'';
     if(activeLabel){c.save();c.font='bold 11px system-ui';c.textAlign='center';c.lineWidth=3;c.strokeStyle='#fff5df';c.fillStyle=drinking?'#256aab':defending?'#9d621b':'#315f80';c.strokeText(activeLabel,e.x,e.y+radius+23);c.fillText(activeLabel,e.x,e.y+radius+23);c.restore();}
     if(e.flash>0||attacking||selected){const maxHp=traitStats(e,this.simState).maxHp,ratio=clamp(e.hp/Math.max(1,maxHp),0,1);if(ratio<.99||e.flash>0){c.save();c.translate(e.x,e.y-radius-12);c.fillStyle='#17344edb';c.fillRect(-20,-3,40,5);c.fillStyle=ratio<.3?'#e77566':'#efbf5c';c.fillRect(-20,-3,40*ratio,5);c.restore();}}
     if(selected&&this.options.traitLabels){const text=['size','horns','claws','armor','fur','webbing','camo','spines','venom','sail'].filter(k=>trait(e,k)>0).join(' · ');if(text){c.save();c.font='12px system-ui';c.textAlign='center';c.lineWidth=3;c.strokeStyle='#fff3d2';c.fillStyle='#285b8e';c.strokeText(text,e.x,e.y+radius+(activeLabel?40:22));c.fillText(text,e.x,e.y+radius+(activeLabel?40:22));c.restore();}}
@@ -468,7 +496,7 @@ export class Renderer {
       return;
     }
     const frames=moving?8:5, frame=Math.round(phase*frames/TAU)%frames;
-    const key=poseKey(e,growth,moving,frame);
+    const key=poseKey(e,growth,moving,frame,this.simState);
     let sprite=this.poseSlots.get(key);
     if(!sprite){
       // Each small bitmap is updated independently so a cache miss never

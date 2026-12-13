@@ -1,5 +1,5 @@
-import {HABITATS,clamp} from './data.js?v=20261213valley';
-import {maturityAge} from './evolution.js?v=20261213valley';
+import {HABITATS,clamp} from './data.js?v=20261213orders';
+import {maturityAge} from './evolution.js?v=20261213orders';
 
 export const STARTING_POINTS=12;
 
@@ -54,13 +54,22 @@ const surfaceNames=['meadow grass','marsh reeds','pine woodland','highland grass
 
 // Precompute 13 habitats × 4 seasons. During a chase only the few pond ellipses
 // and a lookup are needed; neither map pixels nor the full list of trees is read.
+const hex=rgb=>'#'+rgb.map(v=>Math.round(v).toString(16).padStart(2,'0')).join('');
+let nextSurface=COAT_PALETTE.length;
 function backdrop(name,base,tint,amount){
  const a=rgb(base),b=rgb(tint),ground=a.map((value,i)=>value+(b[i]-value)*amount);
  const match=coatRGB.map(color=>{
   const r=color[0]-ground[0],g=color[1]-ground[1],b=color[2]-ground[2];
   return clamp(1-Math.sqrt(.29*r*r+.48*g*g+.23*b*b)/95,0,1);
  });
- return {name,match};
+ // Chameleon changes the expressed surface color. Reuse one palette per
+ // ground/water and season, without changing either inherited pigment allele.
+ const adapted=Object.freeze({
+  id:nextSurface++,name:'Chameleon',coat:hex(ground),
+  dark:hex(ground.map(v=>v*.57)),muzzle:hex(ground.map(v=>v*.62+96)),
+  accent:hex(ground.map(v=>v*.42+142))
+ });
+ return {name,match,adapted};
 }
 const backgrounds=HABITATS.map((habitat,i)=>[spring,summer,autumn,winter].map(([ground,water],season)=>{
  const hot=habitat.temp>=31,snow=habitat.temp<0||(season===3&&!hot);
@@ -81,6 +90,7 @@ function localBackground(entity,state){
  return phase.land;
 }
 export function coatMatch(entity,state){
+ if(entity?.chameleonTime>0&&entity.type==='nimble')return 1;
  return localBackground(entity,state).match[coatAppearance(entity).id];
 }
 export const backgroundName=(entity,state)=>localBackground(entity,state).name;
@@ -88,3 +98,6 @@ export const backgroundName=(entity,state)=>localBackground(entity,state).name;
 // A contrasting coat helps the signal stand out. Even on matching ground the
 // contrasting ornament itself remains visible as it grows in.
 export const displaySignal=(entity,match)=>displayStrength(entity)*(.5+.5*(1-match));
+
+export const backgroundColor=(entity,state)=>localBackground(entity,state).adapted.coat;
+export const visibleCoat=(entity,state)=>entity?.chameleonTime>0&&entity.type==='nimble'?localBackground(entity,state).adapted:coatAppearance(entity);

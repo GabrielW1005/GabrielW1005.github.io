@@ -30,7 +30,7 @@ export const TRAITS = [
    "Blending",
    "Concealing"
   ],
-  "effect": "Camouflage reduces detection and makes the body translucent. Moving weakens concealment, while eating or combat reveals the animal. Close threats can still detect it."
+  "effect": "Matching colors and markings make animals harder to spot. A brief fade signals hiding. Moving, feeding and fighting weaken camouflage."
  },
  {
   "key": "fur",

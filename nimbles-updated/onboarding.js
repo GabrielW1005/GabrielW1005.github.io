@@ -1,7 +1,7 @@
-import {STARTING_POINTS,COAT_PALETTE,applyFounderCoat,coatMatch,backgroundName} from './appearance-genetics.js?v=20261213valley';
-import {TRAITS,HABITATS,ANIMALS} from './data.js?v=20261213valley';
-import {traitStats,maturityAge} from './evolution.js?v=20261213valley';
-import {MAP_PRESETS,DIFFICULTIES,START_SITES} from './expedition.js?v=20261213valley';
+import {STARTING_POINTS,COAT_PALETTE,applyFounderCoat,coatMatch,backgroundName} from './appearance-genetics.js?v=20261213orders';
+import {TRAITS,HABITATS,ANIMALS} from './data.js?v=20261213orders';
+import {traitStats,maturityAge} from './evolution.js?v=20261213orders';
+import {MAP_PRESETS,DIFFICULTIES,START_SITES} from './expedition.js?v=20261213orders';
 
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const clampLevel=value=>Math.max(0,Math.min(2,Math.floor(Number(value)||0)));
@@ -33,6 +33,7 @@ export function recommendedFounderProfile(level=0,diet='omnivore'){
  const map=MAP_PRESETS.find(item=>item.level===level)||MAP_PRESETS[0],habitat=HABITATS[level]||HABITATS[0];
  diet=validDiet(diet);
  const wanted={...blankProfile(),display:1,...(map?.recommended||{}),coat:matchingCoat(level)};
+ if(diet==='omnivore')wanted.claws=Math.max(1,clampLevel(wanted.claws));
  if(diet==='carnivore'){
   wanted.claws=Math.max(1,clampLevel(wanted.claws));
   wanted.legs=Math.max(1,clampLevel(wanted.legs));

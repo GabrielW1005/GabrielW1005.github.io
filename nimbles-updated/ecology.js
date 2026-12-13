@@ -1,24 +1,23 @@
-import {ANIMALS,PLANTS,geneLevel,clamp} from './data.js?v=20261213valley';
+import {ANIMALS,PLANTS,geneLevel,clamp} from './data.js?v=20261213orders';
 
-import {coatMatch,displaySignal} from './appearance-genetics.js?v=20261213valley';
+import {coatMatch,displaySignal} from './appearance-genetics.js?v=20261213orders';
 
-// One visibility rule is shared by the simulation and renderer. Transparency is
-// a teaching cue for concealment, rather than literal or invulnerable invisibility.
+// Predators and prey use the same sight rules. Matching pigments and
+// disruptive markings reduce detection even when the sprite is opaque.
 export function camouflageStrength(entity,state,localMatch){
- if(entity?.hp>0&&(entity.burrowTime||0)>0)return .9;
- const level=geneLevel(entity||{},'camo');
- if(level<=0||entity?.hp<=0)return 0;
- if((entity.attack||0)>0||(entity.flash||0)>0||(entity.defendTime||0)>0||(entity.eatTime||0)>0||(entity.alarmTime||0)>0||(entity.flashTime||0)>0)return 0;
- let match;
- if(entity.type==='nimble')match=localMatch??coatMatch(entity,state);
- else{
-  const snowy=state?.level===6||(state?.season?.index===3&&(state?.habitat?.temp??20)<30);
-  const habitatCoat=snowy?2:[1,2,8,10,11].includes(state?.level)?1:0;
-  match=Number(geneLevel(entity,'coat')===habitatCoat);
- }
+ if(!entity||entity.hp<=0)return 0;
+ if(entity.burrowTime>0)return .9;
+ const level=geneLevel(entity,'camo'),adaptive=entity.chameleonTime>0&&entity.type==='nimble';
+ const hiding=entity.hideTime>0;
+ if(!level&&!adaptive&&!hiding)return 0;
+ if(entity.attack>0||entity.flash>0||entity.defendTime>0||entity.eatTime>0||entity.alarmTime>0||entity.flashTime>0)return 0;
+ const match=localMatch??coatMatch(entity,state);
  const moving=Math.hypot(entity.vx||0,entity.vy||0)>8;
  const occupied=['feeding','eating','grazing','foraging','drinking'].includes(entity.action);
- return clamp((level===1?.42:.65)*(1+match*.26)*(moving?.48:1)*(occupied?.35:1),0,.82);
+ // A high-contrast pattern helps less than one that resembles the substrate.
+ const pattern=level*(entity.type==='nimble'?.145+.20*match:.275+.09*match);
+ const blend=adaptive?.83:pattern+(hiding?.06+.13*match:0);
+ return clamp(blend*(moving?(adaptive?.67:.48):1)*(occupied?.35:1),0,.86);
 }
 export const camoStrength=camouflageStrength;
 

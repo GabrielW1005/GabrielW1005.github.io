@@ -1,5 +1,5 @@
 import {drawMammal} from './mammal-art.js?v=20261209appearance';
-import {growthProfile,METAMORPHOSIS_FRACTION} from './evolution.js?v=20261213valley';
+import {growthProfile,METAMORPHOSIS_FRACTION} from './evolution.js?v=20261213orders';
 
 const TAU=Math.PI*2;
 const level=(e,k)=>(e.genes?.[k]||[0,0]).reduce((a,b)=>a+b,0);

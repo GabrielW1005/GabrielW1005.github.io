@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
-import {ANIMALS} from './data.js?v=20261213valley';
-import {growthProfile, traitStats} from './evolution.js?v=20261213valley';
-import {createState, huntingStatus, lifeHistory, populationLimits, queueBreeding, requestBreeding, step, validateState} from './sim.js?v=20261213valley';
+import {ANIMALS} from './data.js?v=20261213orders';
+import {growthProfile, traitStats} from './evolution.js?v=20261213orders';
+import {createState, huntingStatus, lifeHistory, populationLimits, queueBreeding, requestBreeding, step, validateState} from './sim.js?v=20261213orders';
 
 const copy = object => JSON.parse(JSON.stringify(object));
 const snapshot = state => validateState(copy(state));

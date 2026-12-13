@@ -188,3 +188,15 @@
   #evoNavigation[hidden]+.evo-bottom { grid-column:1/-1; justify-content:space-between; margin:0; }
   #evoNavigation[hidden]+.evo-bottom p { max-width:none; }
 }
+
+/* Jump from a locked ability to its prerequisite without changing research. */
+.evo-lab .evo-prerequisite {
+  color:#164b85;
+  background:#e5f0ff;
+  border-color:#b6cbe4;
+  min-height:30px;
+  padding:4px 7px;
+  font-size:12px;
+  white-space:nowrap;
+}
+.evo-lab .evo-prerequisite:hover {background:#cde3ff}

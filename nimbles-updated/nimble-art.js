@@ -1,4 +1,4 @@
-import {coatAppearance,displayStrength} from './appearance-genetics.js?v=20261213valley';
+import {coatAppearance,displayStrength} from './appearance-genetics.js?v=20261213orders';
 
 const TAU = Math.PI * 2;
 const level = (e, key) => (e.genes?.[key]?.[0] || 0) + (e.genes?.[key]?.[1] || 0);
@@ -31,48 +31,71 @@ function coatLight(c, palette, top, bottom) {
   return gradient;
 }
 
-// The two back legs recede into shadow. Each paw has its own articulated stride.
-function leg(c, e, palette, far) {
+// One copy of L adds nearly a whole lower leg. Raise the torso and lower the
+// paw line on either side of the entity's center, keeping the hit target near
+// the middle of the animal. These distances are scaled by growth and size.
+export const LEG_EXTENSION = 8;
+export const TORSO_RISE = 5;
+export const PAW_DROP = LEG_EXTENSION - TORSO_RISE;
+export const strideReach = tier => 5.4 + tier*1.9;
+
+// The upper leg bends into a wrist (front) or hock (rear). Animate the ankle
+// rather than rotating the entire leg so a planted paw stays flat on the ground.
+function leg(c, e, palette, far, front, tier, x, h, lift, crouch) {
   const {dark, coat, muzzle} = palette;
-  const h = 11 + level(e, 'legs') * 3.1;
   const web = level(e, 'webbing'), claws = level(e, 'claws');
+  const bend = 1 + tier*.8 + lift*.5 + crouch*.65;
+  const jointX = x*.58 + (front ? bend*.53 : -bend);
+  const jointY = h*(front ? .56 : .61);
+  const shoulder = front ? 3.9 : 4.8;
+  const ankle = 2.6 - tier*.18;
   c.beginPath();
-  c.moveTo(-4, -1.5);
-  c.bezierCurveTo(-5, 3, -2.7, h - 3.5, -2.8, h);
-  c.lineTo(3, h);
-  c.quadraticCurveTo(2.2, h - 4, 4, -.8);
-  fill(c, far ? dark : coat, dark);
+  c.moveTo(-shoulder, -.9);
+  c.bezierCurveTo(-shoulder-1, jointY*.48, jointX-3.5, jointY-1.9, jointX-3, jointY+.3);
+  c.quadraticCurveTo((jointX+x)*.5-2.5, (jointY+h)*.5, x-ankle, h);
+  c.lineTo(x+ankle, h);
+  c.quadraticCurveTo((jointX+x)*.5+2.2, (jointY+h)*.5, jointX+2.9, jointY);
+  c.bezierCurveTo(jointX+3.6, jointY-2, shoulder+.8, jointY*.56, shoulder, -.6);
+  fill(c, far ? dark : coat, dark, 1.35);
+  if (!far && tier) {
+    c.beginPath();
+    c.moveTo(jointX-1.2, jointY+1.4);
+    c.lineTo(x-1.05, h-2);
+    stroke(c, muzzle, 1.15);
+  }
+  c.translate(x,h);
+  if (lift) c.rotate(lift*.038);
   const reach = 5.5 + web * 2.2;
   c.beginPath();
-  c.moveTo(-3, h-1);
-  c.quadraticCurveTo(-2, h-3.7, 2.5, h-2.4);
+  c.moveTo(-3, -1);
+  c.quadraticCurveTo(-2, -3.7, 2.5, -2.4);
   if (web === 2) {
-    c.lineTo(reach-1, h-3);
-    c.quadraticCurveTo(reach-3, h-1.5, reach, h+.5);
-    c.quadraticCurveTo(reach-3, h+.8, reach-2, h+3);
-    c.lineTo(0, h+2.7);
+    c.lineTo(reach-1, -3);
+    c.quadraticCurveTo(reach-3, -1.5, reach, .5);
+    c.quadraticCurveTo(reach-3, .8, reach-2, 3);
+    c.lineTo(0, 2.7);
   } else {
-    c.bezierCurveTo(reach, h-2.2, reach+1, h+2.5, reach-1, h+2.6);
-    c.lineTo(0, h+2.5);
+    c.bezierCurveTo(reach, -2.2, reach+1, 2.5, reach-1, 2.6);
+    c.lineTo(0, 2.5);
   }
-  c.quadraticCurveTo(-4, h+2.6, -3, h-1);
+  c.quadraticCurveTo(-4, 2.6, -3, -1);
   fill(c, far ? dark : muzzle, dark, 1);
   if (!far) {
     c.beginPath();
-    c.moveTo(2, h+2.2);
-    c.lineTo(2.6, h+.25);
-    c.moveTo(web === 2 ? reach-3 : .1, h+2.2);
-    c.lineTo(web === 2 ? 4 : .6, h+.5);
+    c.moveTo(2, 2.2);
+    c.lineTo(2.6, .25);
+    c.moveTo(web === 2 ? reach-3 : .1, 2.2);
+    c.lineTo(web === 2 ? 4 : .6, .5);
     stroke(c, dark+'ac', .73);
   }
   if (claws) {
     const len = claws === 2 ? 5.5 : 3.1;
     c.beginPath();
     for (let i = 0; i < 3; i++) {
-      const x = reach-1-i*1.5, y = h-.7 + i*1.2;
-      c.moveTo(x, y-1);
-      c.quadraticCurveTo(x+len*.75, y-.8, x+len, y+1.2);
-      c.lineTo(x-.4, y+.8);
+      const dx = reach-1-i*1.5, dy = -.7 + i*1.2;
+      c.moveTo(dx, dy-1);
+      c.quadraticCurveTo(dx+len*.75, dy-.8, dx+len, dy+1.2);
+      c.lineTo(dx-.4, dy+.8);
       c.closePath();
     }
     fill(c, cream, '#675140', .65);
@@ -395,26 +418,39 @@ function liveFace(c, e, palette, p, moving, quiet) {
 
 // Local origin is the body's center. Legs swing in diagonal pairs, the chest
 // rises on contact, and the head tilts separately during foraging and display.
-export function drawNimble(c, e, p, moving, growth, quiet) {
-  const palette = coatAppearance(e), strength = displayStrength(e);
+export function drawNimble(c, e, p, moving, growth, quiet, surfacePalette) {
+  const palette = surfacePalette || coatAppearance(e), strength = displayStrength(e);
   const young = 1-growth.scale;
   const feeding = e.eatTime>0 || e.drinkTime>0 || e.action==='drinking' || e.action==='eating soil invertebrates';
   const guarding = e.defendTime>0;
   const courting = e.action==='courting';
-  const stride = moving&&!quiet ? Math.sin(p) : 0;
-  const bob = quiet?0:moving?-Math.abs(Math.cos(p))*1.65:Math.sin(p)*.53;
-  c.save(); c.translate(0, bob+(guarding?1.6:0));
+  const tier = level(e, 'legs');
+  const walking = moving && !quiet;
+  // A planted paw moves back at the same speed as the body moves forward.
+  // The airborne pair follows a curved recovery stroke.
+  const step = walking ? strideReach(tier) : 0;
+  const sweep = walking ? step*(1-2*Math.abs((p/Math.PI+.5)%2-1)) : 0;
+  const swing = walking ? step*Math.sin(p) : 0;
+  const airborne = walking ? Math.cos(p) : 0;
+  const bob = quiet ? 0 : walking ? -airborne*airborne*1.65 : Math.sin(p)*.53;
+  const crouch = guarding ? 1.6+tier : feeding ? 1.4+tier*1.9 : 0;
+  c.save(); c.translate(0, bob+crouch);
   tail(c, e, palette, p);
   if (strength) display(c, e, p, palette, strength);
   for (let side=0; side<2; side++) {
     const far = side===0;
     for (let j=0; j<2; j++) {
       const front = j===1;
-      const swing = far===front ? stride : -stride;
-      const lift = !moving||quiet ? 0 : Math.max(0, (far===front?1:-1)*Math.cos(p))*2.8;
-      c.save(); c.translate((front?7.5:-13.5)+(far?4:0), (far?3.2:6)-lift-bob*.6);
-      c.rotate(swing*.4+(guarding?(front?-.2:.23):0));
-      leg(c, e, palette, far); c.restore();
+      const diagonal = far === front ? 1 : -1;
+      const lifted = Math.max(0, diagonal*airborne);
+      const lift = lifted*lifted*(3.3+tier*1.35);
+      const stride = lifted ? swing : sweep;
+      const stance = (front ? 1 : -1)*(tier*.75+(guarding?2.5:0));
+      const reach = 11 + tier*LEG_EXTENSION - lift - bob - crouch;
+      c.save();
+      c.translate((front?7.5:-13.5)+(far?5.5:0), far?3.2:6);
+      leg(c, e, palette, far, front, tier, stance + diagonal*stride, reach, lift, crouch);
+      c.restore();
     }
     if (far) {
       back(c, e, palette);
@@ -427,7 +463,7 @@ export function drawNimble(c, e, p, moving, growth, quiet) {
     }
   }
   const nod = feeding?.35:guarding?.18:courting?-.15:0;
-  c.translate(14, -4.2+nod*12 + (quiet ? 0 : Math.sin(2*p)*(feeding?1.4:.55)));
+  c.translate(14, -4.2+nod*12 + (feeding?tier*2.4:0) + (quiet ? 0 : Math.sin(2*p)*(feeding?1.4:.55)));
   c.rotate(nod + (quiet ? 0 : Math.sin(p)*(courting?.095:.032)));
   c.transform(1+young*.18,0,0,1+young*.18,0,0);
   face(c, e, palette, young);

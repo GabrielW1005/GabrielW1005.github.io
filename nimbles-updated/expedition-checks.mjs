@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
-import {createState,step,validateState,createChild,queueBreeding,addChild,breedingStatus,colonyBreedingStatus,setWeather,lifeHistory} from './sim.js?v=20261213valley';
-import {TRAITS,ANIMALS,HABITATS,PLANTS} from './data.js?v=20261213valley';
-import {traitStats,breedingReady,chooseMutation,setTraitTarget,MUTATIONS} from './evolution.js?v=20261213valley';
-import {START_SITES,startPosition,MAP_PRESETS,DIFFICULTIES,initExploration,revealExploration,isExplored,visibleToColony,explorationPercent,initExpedition,updateExpedition,expeditionSummary,EXPEDITION_GOALS} from './expedition.js?v=20261213valley';
+import {createState,step,validateState,createChild,queueBreeding,addChild,breedingStatus,colonyBreedingStatus,setWeather,lifeHistory} from './sim.js?v=20261213orders';
+import {TRAITS,ANIMALS,HABITATS,PLANTS} from './data.js?v=20261213orders';
+import {traitStats,breedingReady,chooseMutation,setTraitTarget,MUTATIONS} from './evolution.js?v=20261213orders';
+import {START_SITES,startPosition,MAP_PRESETS,DIFFICULTIES,initExploration,revealExploration,isExplored,visibleToColony,explorationPercent,initExpedition,updateExpedition,expeditionSummary,EXPEDITION_GOALS} from './expedition.js?v=20261213orders';
 
 const originalRandom=Math.random,started=performance.now();let seed=20261202;
 Math.random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};

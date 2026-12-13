@@ -1,6 +1,6 @@
-import {SCIENCE_CHAPTERS,SCIENCE_TERMS,scienceChapter,speciesScience,contextualScience} from './science-content.js?v=20261209plumage';
+import {SCIENCE_CHAPTERS,SCIENCE_TERMS,scienceChapter,speciesScience,contextualScience} from './science-content.js?v=20261213orders';
 import {drawScienceDiagram} from './science-art.js?v=20261203pages';
-import {ANIMALS} from './data.js?v=20261213valley';
+import {ANIMALS} from './data.js?v=20261213orders';
 
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const textOf=value=>typeof value==='string'?value:value?.text||value?.connection||value?.description||value?.definition||'';

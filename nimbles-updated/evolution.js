@@ -1,12 +1,12 @@
-import {TRAITS,ANIMALS,SEASONS,geneLevel,clamp} from './data.js?v=20261213valley';
+import {TRAITS,ANIMALS,SEASONS,geneLevel,clamp} from './data.js?v=20261213orders';
 
 const DETAILS={
  spines:['Defensive spines','Future offspring grow visible quills that reduce damage and prick attackers at close range.','Quills add food upkeep and weight, reducing speed.','✹'],
  venom:['Venom bite','Successful bites can poison a target briefly, shown by green droplets and a fading toxin effect.','Venom glands use extra food; poison takes time and does not stop a chase immediately.','♧'],
  sail:['Cooling crest','A colorful dorsal crest sheds heat and makes thermal adaptations visible.','Exposed crests lose heat in cold weather and increase water needs.','◭'],
- coat:['Coat shade','Changing the shade alleles alters coat color within the inherited pigment family. A matching coat shortens detection distance.','A coat that blends with grass can stand out in water or on snow. Camouflage is a separate ability.','◒'],
+ coat:['Coat shade','Changing the shade alleles alters coat color within the inherited pigment family. A matching coat shortens detection distance.','A coat that blends with grass can stand out in water or on snow. Camouflage markings can help it blend in.','◒'],
  display:['Courtship ornament','Both parents pass on ornament alleles. As males mature, brighter ornaments increase their chance of an accepted courtship.','A more visible ornament also makes it easier for hunters to spot the male.','✺'],
- camo:['Camouflage','An offspring blends into its habitat, shown by transparency. Hunters detect it at shorter distances, and concealed hunters can approach prey more closely.','Concealment needs energy. Moving weakens it; eating and fighting reveal the animal, and nearby enemies can still detect it.','◌'],
+ camo:['Camouflage','Matching coat colors and markings help offspring avoid detection by predators and prey. Research level 2 to pursue Chameleon.','Camouflage uses food energy and works best when still. Eating or fighting exposes the animal.','◌'],
  fur:['Insulating fur','An offspring grows a thicker visible coat and loses less heat in cold weather.','Thick fur traps heat and costs energy to maintain.','❋'],
  legs:['Long legs','Longer limbs increase running speed.','Faster legs use more energy while moving.','↟'],
  horns:['Horns','Ivory horns improve defensive charges and knockback.','Horns add weight and increase daily food needs.','♈'],
@@ -23,6 +23,7 @@ export const MUTATIONS=[
  {id:'leap',key:'leap',name:'Spring leap',description:'Leap away from danger with a visible arc and a short burst of speed, including over shallow water.',tradeoff:'Leaping spends food energy and water, then needs a recovery cooldown.',icon:'↗',maxLevel:2,cost:3,kind:'ability'},
  {id:'burrow',key:'burrow',name:'Emergency burrow',description:'Dig into dry ground to hide briefly and absorb less damage. A visible soil mound marks the hiding place.',tradeoff:'Digging costs food, prevents feeding while hidden, and cannot be used in water.',icon:'⌄',maxLevel:2,cost:3,kind:'ability'},
  {id:'alarm',key:'alarm',name:'Alarm call',description:'Send a visible sound pulse that briefly startles nearby hunters and helps the colony escape.',tradeoff:'Calling uses food energy and has a cooldown; it reveals a concealed caller.',icon:'◔',maxLevel:2,cost:3,kind:'ability'},
+ {id:'chameleon',key:'chameleon',name:'Chameleon',description:'Once Camouflage reaches level 2, unlock a temporary color change. Choose Hide to match nearby colors for 8 seconds. Nimbles can also use it automatically when a predator threatens.',tradeoff:'Each use costs 6 energy. The ability needs 40 seconds to recharge, and nearby predators can still spot the Nimble.',icon:'◐',maxLevel:1,cost:4,kind:'ability',requires:{camo:2}},
  {id:'asexual',key:'asexual',name:'Asexual budding',description:'Unlock one-parent budding. A clone copies its parent’s alleles and sex, except mutation.',tradeoff:'Budding costs one parent more energy and produces little new genetic variation.',icon:'◎',maxLevel:1,cost:3,kind:'ability'},
  {id:'fertility',key:'fertility',name:'Faster recovery',description:'Shorten the time between reproductive attempts for the lineage.',tradeoff:'Pregnancy and budding require more energy, so food becomes more important.',icon:'♥',maxLevel:2,cost:3,kind:'ability'},
  {id:'longevity',key:'longevity',name:'Longer lifespan',description:'Future Nimbles have a longer natural lifespan, giving more time to reproduce and explore.',tradeoff:'Longer-lived bodies require more daily food; new offspring gain the lifespan benefit.',icon:'⌛',maxLevel:2,cost:4,kind:'ability'},
@@ -33,19 +34,30 @@ export const MUTATIONS=[
 const mutationById=new Map(MUTATIONS.map(m=>[m.id,m]));
 export const getMutationLevel=(state,id)=>clamp(Math.floor(state?.evolution?.levels?.[id]||0),0,mutationById.get(id)?.maxLevel||0);
 export const mutationCost=(state,id)=>{const m=mutationById.get(id);return m?m.cost+getMutationLevel(state,id):Infinity;};
-function available(state,m){return getMutationLevel(state,m.id)<m.maxLevel&&(!m.requires||Object.entries(m.requires).every(([id,n])=>getMutationLevel(state,id)>=n));}
+// The unlock follows research progress, independent of any individual's
+// inherited markings and of retuned targets for future offspring.
+export function missingResearch(state,mutation){
+ if(!mutation?.requires)return null;
+ for(const [id,level] of Object.entries(mutation.requires)){
+  if(getMutationLevel(state,id)<level)return {id,name:mutationById.get(id).name,level};
+ }
+ return null;
+}
 export function mutationChoices(state){
  if(!state?.evolution?.choicesPending)return[];
  const affinity=state.habitat?.temp<10?['fur','fat','size']:state.habitat?.temp>29?['ears','legs','coat']:[1,5].includes(state.level)?['webbing','claws','tail']:['horns','claws','legs'];
  const round=state.evolution.round||0,offset=(round*3+(state.world?.seed||0)%5)%MUTATIONS.length;
- const pool=MUTATIONS.filter(m=>available(state,m));
- pool.sort((a,b)=>{const score=m=>(affinity.includes(m.id)?3:0)+(mutationCost(state,m.id)<=state.evolution.points?2:0)+((MUTATIONS.indexOf(m)-offset+MUTATIONS.length)%MUTATIONS.length)/MUTATIONS.length;return score(b)-score(a);});
+ const pool=MUTATIONS.filter(m=>getMutationLevel(state,m.id)<m.maxLevel&&!missingResearch(state,m)
+   &&(!m.requires||mutationCost(state,m.id)<=state.evolution.points));
+ pool.sort((a,b)=>{const score=m=>(m.requires?4:0)+(affinity.includes(m.id)?3:0)+(mutationCost(state,m.id)<=state.evolution.points?2:0)+((MUTATIONS.indexOf(m)-offset+MUTATIONS.length)%MUTATIONS.length)/MUTATIONS.length;return score(b)-score(a);});
  return pool.slice(0,3);
 }
 export function chooseMutation(state,id){
  const e=state?.evolution,m=mutationById.get(id);if(!e||!m)return{ok:false,reason:'Unknown mutation.'};
  if(!e.choicesPending)return{ok:false,reason:'Wait for the next mutation opportunity.'};
- if(!available(state,m))return{ok:false,reason:'This mutation is already at its maximum level.'};
+ if(getMutationLevel(state,m.id)>=m.maxLevel)return{ok:false,reason:'This mutation is already at its maximum level.'};
+ const missing=missingResearch(state,m);
+ if(missing)return{ok:false,reason:`Research ${missing.name} to level ${missing.level} first.`};
  const cost=mutationCost(state,id);if(e.points<cost)return{ok:false,reason:`Save ${cost} mutation points to choose this adaptation.`};
  e.points-=cost;e.levels[id]=getMutationLevel(state,id)+1;if(m.kind==='trait'&&e.targets?.[id]!==undefined)e.targets[id]=e.levels[id];e.choicesPending=false;e.history.push({id,level:e.levels[id],cost,time:state.time});e.history=e.history.slice(-36);
  const text=m.kind==='trait'?`${m.name} selected: directed mutation will appear in new offspring; adult DNA stays unchanged.`:`${m.name} unlocked for this fictional lineage.`;

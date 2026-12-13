@@ -1796,7 +1796,7 @@ export const SCIENCE_CHAPTERS = [
    {
     "term": "Camouflage",
     "definition": "Features that reduce detection by matching or disrupting appearance against the surroundings.",
-    "connection": "Compare the same coat in two habitats. A coat that blends with the background can make a Nimble harder for a predator to spot. The game uses transparency to show stronger concealment."
+    "connection": "Compare the same coat in two habitats. A coat that blends with the background can make a Nimble harder for a predator to spot. Watch how a coat that matches the ground reduces the distance at which a predator can spot its prey. A brief fade signals hiding. The fictional Chameleon ability changes visible color temporarily without changing inherited genes."
    },
    {
     "term": "Mimicry",
