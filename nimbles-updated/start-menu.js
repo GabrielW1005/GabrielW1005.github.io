@@ -3,7 +3,7 @@ const esc = value => String(value ?? '').replace(/[&<>"']/g, c =>
 
 // Keep the habitat frozen until a player explicitly resumes or begins a colony.
 export function mountStartMenu(container, {
- hasSave = false, summary = '', founders = [], drawPortrait, onContinue, onNew, onLoad, onScience
+ hasSave = false, preview = false, summary = '', founders = [], drawPortrait, onContinue, onNew, onLoad, onScience
 } = {}) {
  if (!container || typeof onNew !== 'function') throw new Error('A menu container and new-expedition callback are required.');
  const canContinue = hasSave && typeof onContinue === 'function';
@@ -22,9 +22,9 @@ export function mountStartMenu(container, {
     <div class="title-actions">
      ${canContinue ? `
       <div class="lineage-slot"><div class="lineage-faces">${faces}</div>
-       <div><strong>Your colony</strong><span>${esc(summary || 'Saved on this device')}</span></div>
+       <div><strong>${preview ? 'Preview · Autosave off' : 'Your colony'}</strong><span>${esc(summary || 'Saved on this device')}</span></div>
       </div>
-      <button type="button" class="sun-action" data-start-menu-action="continue">Continue saved colony</button>` : ''}
+      <button type="button" class="sun-action" data-start-menu-action="continue">${preview ? 'Continue preview' : 'Continue saved colony'}</button>` : ''}
      <button type="button" class="${canContinue ? 'sea-action' : 'sun-action'}" data-start-menu-action="new">New game</button>
      <div class="title-tools">
       ${onLoad ? '<button type="button" data-start-menu-action="load">Open save</button>' : ''}

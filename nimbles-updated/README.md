@@ -76,6 +76,10 @@ The uploaded nineteen McGraw Hill/Glencoe lessons inform nineteen illustrated ch
 
 Biology is available from the title, the habitat toolbar, the menu, and each selected animal. Context cards connect growth, energy, hydration, mating, alleles, threats, and seasonal selection pressures to the model. Species cards distinguish real body systems, such as insect tracheal tubes versus vertebrate lungs/gills, from fictional Nimble anatomy. Phase controls and optional animation illustrate processes at a magnified scale. Searchable scientific vocabulary stays available alongside the habitat. Science panels pause the habitat; diagrams draw only while visible, with a 20 fps animation ceiling and reduced-motion support.
 
+## Checking student work
+
+When a progress link opens on a device with a saved colony, **Preview shared colony** lets you inspect and play the snapshot without changing the device save. Reload to return to your colony. Preview changes can be downloaded or shared. **Keep my colony** dismisses the link. **Replace my save** imports the snapshot into the device slot. On a device without an existing save, the first link loads directly.
+
 ## Performance and saves
 
 New games cap at 32 living Nimbles and 88 living-plus-reserved animal slots. Short-lived corpses are bounded separately. Fixed simulation steps, reusable typed-array spatial grids, local neighbor searches, cached trait calculations, reusable render poses/lists, a forty-object floating-effect pool, in-place cleanup, bounded terrain, offscreen culling, terrain cache capped at 2300 pixels, capped display density, and a 4 Hz coarse exploration mask keep work controlled. Runtime caches live outside serialized state. Hidden or menu-covered habitats do not redraw continuously; a paused habitat redraws when the view changes. Frame-budget hysteresis reduces display work under sustained load without changing survival rules. Low graphics targets 30 rendering fps; actual performance depends on the device. Hidden tabs stop simulation and rendering.

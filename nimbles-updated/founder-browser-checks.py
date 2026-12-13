@@ -203,7 +203,20 @@ def check_studio(page, url, diagnostic):
 
         # An older class link opens even when a different colony already exists on this device.
         packed = base64.urlsafe_b64encode(gzip.compress(original.encode())).decode().rstrip('=')
-        fresh.goto(url + '#save=gz.' + packed)
+        older_link = url + '#save=gz.' + packed
+        fresh.goto(older_link, wait_until='commit')
+        fresh.locator('#sharedChoice [value=preview]').click()
+        fresh.get_by_text('Continue preview', exact=True).click()
+        assert fresh.locator('#gameEdition').inner_text().lower() == 'preview'
+        fresh.reload()
+        fresh.locator('[data-start-menu-action="continue"]').wait_for()
+        assert fresh.evaluate('key => JSON.parse(localStorage.getItem(key)).state.world.startSite', SAVE_KEY) == 'east'
+        fresh.goto(older_link, wait_until='commit')
+        fresh.locator('#sharedChoice [value=cancel]').click()
+        fresh.locator('[data-start-menu-action="continue"]').wait_for()
+        assert fresh.evaluate('key => JSON.parse(localStorage.getItem(key)).state.world.startSite', SAVE_KEY) == 'east'
+        fresh.goto(older_link, wait_until='commit')
+        fresh.locator('#sharedChoice [value=replace]').click()
         fresh.wait_for_function('key => JSON.parse(localStorage.getItem(key)).state.level === 7', arg=SAVE_KEY)
         older = fresh.evaluate('key => JSON.parse(localStorage.getItem(key)).state', SAVE_KEY)
         original_entities = {e['id']:e for e in json.loads(original)['state']['entities']}

@@ -269,3 +269,18 @@ button:focus-visible,select:focus-visible{outline:3px solid #1473c6;outline-offs
  #setupDialog .setup-review [data-setup=start-site]{min-height:25px;font-size:12px}
  #setupDialog .setup-step [data-setup-action=customize]{min-height:28px;padding:4px 7px;font-size:12px}
 }
+
+/* Opening a classmate's snapshot must not silently replace a local colony. */
+#sharedChoice[open]{display:block;width:min(490px,94vw);height:fit-content;border:2px solid #102b49;border-radius:24px;background:var(--paper);color:var(--field-ink);padding:clamp(14px,3.5vh,28px);box-shadow:0 5px #102b49,0 16px 52px #102b4955}
+#sharedChoice::backdrop{background:linear-gradient(#092f5588,#0b2a4eb3),url('title-valley.webp') center/cover;backdrop-filter:none}
+#sharedChoice form{display:grid;gap:clamp(10px,2vh,18px)}
+#sharedChoice h2,#sharedChoice p{margin:0;text-align:center}
+#sharedChoice h2{font:400 clamp(25px,5vh,38px)/1.1 var(--adventure-heading)}
+#sharedChoice p{font:700 clamp(14px,2.6vh,17px)/1.35 Nunito,sans-serif}
+#sharedChoice div{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#sharedChoice button{height:auto;min-height:40px;white-space:normal;border:2px solid #c8dcf0;border-radius:12px;font:900 clamp(14px,2vh,17px)/1.14 Nunito,sans-serif;padding:9px 5px;color:#173f66;background:#e9f4ff}
+#sharedChoice [value=preview]{background:#ffd45b;box-shadow:0 3px #da9624;border-color:#ffd45b;font-size:17px}
+#sharedChoice [value=replace]{background:#fff2ed;border-color:#f2d1c7;color:#992d24}
+#sharedChoice button:hover{filter:brightness(.95)}
+#sharedChoice button:focus-visible{outline:3px solid #2365b8;outline-offset:2px}
+@media(max-height:350px){#sharedChoice[open]{padding:12px}#sharedChoice form{gap:9px}#sharedChoice button{min-height:34px;padding:6px 4px}}
