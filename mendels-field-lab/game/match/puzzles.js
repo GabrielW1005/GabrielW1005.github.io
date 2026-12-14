@@ -1,7 +1,7 @@
 (() => {
   'use strict';
   const $ = s => document.querySelector(s);
-  const game = $('#game'), map = $('#map');
+  const game = $('#game'), map = $('#map'), restart = $('#new-game-dialog');
   const {build, catalog, levels, portrait} = window.PuzzleLevels;
   const N = levels.length, key = 'fieldlab-punnett-puzzles-v1';
   const nav = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h14m-6-6 6 6-6 6"/></svg>';
@@ -17,9 +17,10 @@
       return '<use href="#stand" transform="translate('+x+' '+y+') scale(1.15 '+(1.17+.22*k)+')" fill="'+color+'"/>';
     }));
   $('#tree-bank').innerHTML = scene.join('')+'<path fill="#506e89" d="M0 766q780 110 1600 0v90H0Z"/>';
+  const freshGame = () => ({solved:[],games:[],current:0});
   let save;
   try {save=JSON.parse(localStorage.getItem(key))} catch {}
-  if(!save || !Array.isArray(save.solved) || !Array.isArray(save.games)) save={solved:[],games:[],current:0};
+  if(!save || !Array.isArray(save.solved) || !Array.isArray(save.games)) save=freshGame();
   const valid = n => Number.isInteger(n) && n>=0 && n<N;
   const requested = () => Number(new URL(location.href).searchParams.get('level'))-1;
   let level, state, choice=null, cell=null, wrong=null, drag=null;
@@ -212,8 +213,7 @@
     if(done()){
       if(level.index<N-1) return load(level.index+1);
       if(!allSolved()) return showMap();
-      save={games:[],solved:[],current:0};
-      return load(0,true);
+      return askNewGame();
     }
     if(!state.correct)return;
     state.round++;state.correct=false;clearPick();store();draw();
@@ -284,7 +284,26 @@
     if(jump){map.close();load(Number(jump.dataset.level)-1)}
     else if(e.target===map && !map.matches(':hover'))map.close();
   });
-  $('#retry').onclick=()=>load(level.index,true);
+  function askNewGame(){
+    restart.showModal();
+    $('#cancel-new').focus({preventScroll:true});
+  }
+  $('#retry').onclick=()=>{
+    save.solved[level.index]=false;
+    load(level.index,true);
+    const message=$('.prompt');
+    message.textContent='Level '+(level.index+1)+' reset.';
+    say(message.textContent);
+    setTimeout(()=>{if(message.isConnected) message.textContent=instruction()},1200);
+  };
+  $('#new-game').onclick=askNewGame;
+  $('#cancel-new').onclick=()=>restart.close();
+  $('#confirm-new').onclick=()=>{
+    restart.close();
+    save=freshGame();
+    load(0);
+    say('New game. Level 1. '+instruction());
+  };
   $('#full').hidden=!document.fullscreenEnabled;
   $('#full').onclick=async()=>{
     try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}
@@ -295,7 +314,7 @@
     $('#full').setAttribute('aria-label',$('#full').title);
   });
   document.addEventListener('keydown',e=>{
-    if(map.open || e.repeat)return;
+    if(map.open || restart.open || e.repeat)return;
     if(e.key==='Escape'){clearPick();draw()}
     if(e.key==='ArrowRight' && $('#next'))next();
   });

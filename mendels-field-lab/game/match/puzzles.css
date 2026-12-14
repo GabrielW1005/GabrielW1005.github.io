@@ -37,7 +37,42 @@ button:not(:disabled):active{transform:scale(.97)}
 #progress .here{background:#ffc644;height:.95rem}
 nav{gap:.5rem}
 nav button{gap:.4rem;height:clamp(36px,5.7vh,56px);min-width:clamp(36px,5.7vh,56px);background:#ffffff12;border:1px solid #ffffff35;border-radius:.64rem;font-size:.89rem;font-weight:850}
-#levels{padding:0 .78em}
+#levels,#retry,#new-game{padding:0 .76em;white-space:nowrap}
+#new-game,#confirm-new{background:var(--gold);border-color:var(--gold);color:var(--ink);font-weight:1000}
+#new-game svg{width:.95rem}
+#new-game-dialog{width:min(92vw,24rem);padding:1.45rem;text-align:center}
+#restart-detail{color:var(--muted);font-size:.97rem;line-height:1.4;margin:.65rem 0 1.3rem}
+.restart-actions{display:flex;justify-content:center;gap:.7rem}
+.restart-actions button{padding:.7em 1em;min-height:44px;border-radius:.72em;font-size:.95rem;font-weight:900}
+#cancel-new{border:1px solid #bacedf;background:#eef4fb}
+@media(hover:hover){
+ #new-game:hover,#confirm-new:hover{background:#ffda72}
+ #cancel-new:hover{background:#ddeafb}
+}
+@media(max-width:1799px){
+ .mast{padding-inline:2vw}
+ #progress{gap:2px}
+ #progress i{width:.61vw}
+}
+@media(max-width:960px){
+ #progress{display:none}
+}
+@media(max-width:740px){
+ .mast{padding-inline:9px;gap:6px}
+ #levels{padding:0}
+ #levels span,#new-game svg,#retry svg{display:none}
+ #retry,#new-game{padding-inline:.64em}
+}
+@media(max-width:585px){
+ .mast{padding-inline:6px;gap:4px}
+ .brand span{display:none}
+}
+@media(max-width:370px){
+ .mast nav button{font-size:.83rem}
+ .mast .brand{display:none}
+ #retry,#new-game{padding-inline:.5em}
+ .mast nav{gap:4px}
+}
 nav svg,#next svg,.tick{width:1.16rem;height:1.16rem;stroke:currentColor;fill:none;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
 nav button:focus-visible{outline-color:var(--gold)}
 #game{
@@ -189,7 +224,7 @@ h2{font-size:1.37rem;font-weight:1000;letter-spacing:-.03em}
  .multi .choice{padding:0}
 }
 @media(max-width:820px){
- .mast{padding:0 12px}
+ .mast{padding-inline:min(2vw,12px)}
  #progress{display:none}
  .legend>span{font-size:.73rem}
  .feature{padding-left:.25rem}
@@ -204,7 +239,7 @@ h2{font-size:1.37rem;font-weight:1000;letter-spacing:-.03em}
  .progress{font-size:.83rem}
  #levels{padding:0}
  nav button{min-width:32px;height:32px}
- nav span{display:none}
+ #levels span{display:none}
  #game{width:min(95%,71vh);height:min(calc(100% - 23px),167vw);grid-template-columns:1fr;grid-template-rows:56% 1fr}
  .board{grid-template-columns:21% 1fr;grid-template-rows:19% 1fr;gap:6px}
  .board .top{margin-left:15%}
