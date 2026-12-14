@@ -32,7 +32,7 @@
     level = build(index);
     const cached=save.games[index];
     state=(!reset && cached && Array.isArray(cached.filled) && Number.isInteger(cached.round) &&
-      cached.round>=0 && cached.round<level.rounds.length) ? cached : {filled:[],round:0,correct:false};
+      cached.round>=0 && cached.round<Math.max(1,level.rounds.length)) ? cached : {filled:[],round:0,correct:false};
     clearPick();
     const art = [['top',level.top],['side',level.side],...level.options.map(k=>[k,level.genome(k)])];
     $('#portraits').innerHTML = art.map(([name,genome])=>'<symbol id="pic-'+name+'" viewBox="0 0 320 240">'+
@@ -46,8 +46,9 @@
     say('Level '+(index+1)+'. '+level.species.name+'. '+instruction());
   }
   const single = () => level.count===1;
+  const placing = () => single() || !!level.grid;
   const round = () => level.rounds[state.round];
-  const score = () => single() ? state.filled.length : state.round+Number(state.correct);
+  const score = () => placing() ? state.filled.length : state.round+Number(state.correct);
   const done = () => score()===level.total;
   const allSolved = () => levels.every((_,i)=>save.solved[i]);
   function clearPick(){ choice=cell=wrong=null }
@@ -60,44 +61,58 @@
   }
   function box(sq,t,n){
     const data=sq.cells[n], genotype=data.genotype;
-    const upper=sq.topLetters[n%2], left=sq.sideLetters[n>>1];
-    const fromTop='<b class="a">'+upper+'</b>', fromSide='<b class="b">'+left+'</b>';
-    const pair='<span class="pair">'+(upper===genotype[0]?fromTop+fromSide:fromSide+fromTop)+'</span>';
-    const target=single()?cell===n:round().targets[t]===n;
-    const matched=single()?state.filled.includes(n):target && state.correct;
-    const cls='box'+(target?' target':'')+(matched?' matched':'')+(wrong?.n===n && single()?' error':'');
-    const loc='Row '+(1+(n>>1))+', column '+(1+n%2)+', '+genotype;
+    const size=sq.topLetters.length, col=n%size, row=Math.floor(n/size);
+    const upper=sq.topLetters[col], left=sq.sideLetters[row];
+    // Keep the parent's color when the capital letter is written first at each locus.
+    const pairs=Array.from(upper,(letter,i)=>{
+      const a='<b class="a">'+letter+'</b>', b='<b class="b">'+left[i]+'</b>';
+      return '<span>'+(letter===genotype[2*i]?a+b:b+a)+'</span>';
+    });
+    const pair='<span class="pair">'+pairs.join('')+'</span>';
+    const target=placing()?cell===n:round().targets[t]===n;
+    const matched=placing()?state.filled.includes(n):target && state.correct;
+    const cls='box'+(target?' target':'')+(matched?' matched':'')+(wrong?.n===n && placing()?' error':'');
+    const loc='Row '+(row+1)+', column '+(col+1)+', '+genotype;
     const attrs='class="'+cls+'" data-cell="'+n+'" data-genotype="'+genotype+'"';
-    if (!single()) return '<div '+attrs+' role="img" aria-label="'+loc+(target?', highlighted':'')+'">'+pair+(matched?check:'')+'</div>';
-    const mask=String(data.recessive);
-    return '<button '+attrs+' aria-label="'+loc+(matched?', '+level.describe(mask)[0]+', matched':'')+'" aria-pressed="'+target+'" '+(matched?'disabled':'')+'>'+pair+
+    if (!placing()) return '<div '+attrs+' role="img" aria-label="'+loc+(target?', highlighted':'')+'">'+pair+(matched?check:'')+'</div>';
+    const mask=data.mask;
+    return '<button '+attrs+' aria-label="'+loc+(matched?', '+level.describe(mask).join(', ')+', matched':'')+'" aria-pressed="'+target+'" '+(matched?'disabled':'')+'>'+pair+
       (matched?pic(mask)+check:'<svg class="slot" aria-hidden="true" viewBox="0 0 44 44"><circle cx="22" cy="22" r="19"/><path d="M22 14v16m-8-8h16"/></svg>')+'</button>';
   }
   function square(sq,t){
-    const row = i => '<span class="allele b">'+sq.sideLetters[i]+'</span>'+box(sq,t,i*2)+box(sq,t,i*2+1);
-    return '<div class="square" role="group" aria-label="'+sq.trait.name+' Punnett square"><span class="cross">×</span>'+
-       sq.topLetters.map(l=>'<span class="allele a">'+l+'</span>').join('')+row(0)+row(1)+'</div>';
+    const size=sq.topLetters.length;
+    const name=level.grid?'4 by 4, '+level.squares.map(s=>s.trait.name).join(' and '):sq.trait.name;
+    const row = (letter,i) => '<span class="allele b">'+letter+'</span>'+
+      sq.topLetters.map((_,j)=>box(sq,t,i*size+j)).join('');
+    return '<div class="square" role="group" aria-label="'+name+' Punnett square"><span class="cross">×</span>'+
+       sq.topLetters.map(l=>'<span class="allele a">'+l+'</span>').join('')+sq.sideLetters.map(row).join('')+'</div>';
   }
   function stamp(bit,trait){
     return '<b class="gene g'+bit+'">'+allele(trait,bit)+'</b>';
+  }
+  function odds(mask){
+    if(!level.grid || !done()) return '';
+    const count=level.grid.cells.filter(c=>c.mask===mask).length;
+    return '<span class="odds">'+count+' / '+level.total+'<span> = '+(100*count/level.total)+'%</span></span>';
   }
   function options(){
     const trait=level.squares[0].trait;
     const masks=single()?['0','1']:level.options;
     return '<div class="options">'+masks.map(mask=>{
-      const win=!single() && state.correct && mask===round().mask;
+      const win=!placing() && state.correct && mask===round().mask;
       const stateClass=win?' winner':wrong?.mask===mask?' error':mask===choice?' picked':'';
       const model=level.index===0?'<small class="example">'+(mask==='0'?'CC · Cc':'cc')+'</small>':'';
       return '<button class="choice'+stateClass+'" data-choice="'+mask+'" aria-label="'+
         (single()?(mask==='0'?'Dominant, ':'Recessive, '):'')+level.describe(mask).join(', ')+'" '+
-        (single()?'aria-pressed="'+(mask===choice)+'" ':'')+((done()||state.correct)?'disabled':'')+'>'+pic(mask)+
+        (placing()?'aria-pressed="'+(mask===choice)+'" ':'')+((done()||state.correct)?'disabled':'')+'>'+pic(mask)+
         (single()?'<span class="feature"><span>'+stamp(mask,trait)+(mask==='0'?'Dominant':'Recessive')+'</span><strong>'+label(trait,mask)+'</strong>'+model+'</span>':'')+
+        odds(mask)+
         (win?check:'')+'</button>';
     }).join('')+'</div>';
   }
   function instruction(){
-    if(done()) return allSolved()?'All 18 levels solved!':'Level complete!';
-    if(!single() && state.correct) return 'That’s a match!';
+    if(done()) return allSolved()?'All '+N+' levels solved!':'Level complete!';
+    if(!placing() && state.correct) return 'That’s a match!';
     if(wrong) {
       if(single()){
         const sq=level.squares[0], d=sq.cells[wrong.n];
@@ -105,10 +120,10 @@
       }
       return 'Check '+level.squares[wrong.trait].trait.name.toLowerCase()+'.';
     }
-    if(!single()) return level.count===2?'Pick one picture for both gold boxes.':'Pick one picture for all 3 gold boxes.';
+    if(!placing()) return level.count===2?'Pick one picture for both gold boxes.':'Pick one picture for all 3 gold boxes.';
     if(choice!==null) return 'Tap a matching box.';
     if(cell!==null) return 'Choose the matching picture.';
-    return 'Tap a picture, then a box.';
+    return level.grid?'Drag a picture to a box, or tap both.':'Tap a picture, then a box.';
   }
   function feedback(){
     return '<div class="prompt'+(wrong?' warn':state.correct||done()?' good':'')+'">'+
@@ -127,6 +142,15 @@
       '<section class="hand panel"><div class="heading"><div class="eyebrow">'+level.squares[0].trait.name+'</div><h1>'+level.species.name+'</h1>'+feedback()+'</div>'+
       options()+meter()+'</section>';
   }
+  function gridLayout(){
+    const key = ['0','1'].map(bit=>
+      '<div class="trait-col"><strong>'+(bit==='0'?'Dominant':'Recessive')+'</strong>'+
+      level.squares.map(({trait},i)=>'<span class="'+(i===wrong?.trait?'hint':'')+'">'+stamp(bit,trait)+label(trait,bit)+'</span>').join('')+'</div>'
+    ).join('');
+    return '<section class="panel large-board"><div class="cross-parents">'+parent('top')+'<span>×</span>'+parent('side')+'</div>'+square(level.grid,0)+'</section>'+
+      '<section class="hand panel"><div class="heading"><h1>'+level.species.name+'</h1>'+feedback()+'</div>'+
+      '<div class="trait-key">'+key+'</div>'+options()+meter()+'</section>';
+  }
   function multiLayout(){
     const symbols = bit=>level.squares.map(({trait})=>'<b>'+allele(trait,bit)+'</b>').join('');
     return '<section class="family panel">'+parent('top')+'<div class="heading"><h1>'+level.species.name+'</h1>'+
@@ -137,13 +161,20 @@
            ['0','1'].map(bit=>'<span class="'+(state.correct && round().mask[t]===bit?'explained':'')+'">'+stamp(bit,trait)+'<span>'+label(trait,bit)+'</span></span>').join('')+'</div>'+square(sq,t)+'</div>';
       }).join('')+'</section><section class="tray"><div class="status panel">'+feedback()+meter()+'</div>'+options()+'</section>';
   }
+  function trace(n){
+    if(!level.grid) return;
+    const size=level.grid.topLetters.length;
+    game.querySelectorAll('.allele.a').forEach((el,i)=>el.classList.toggle('source',n!=null && i===n%size));
+    game.querySelectorAll('.allele.b').forEach((el,i)=>el.classList.toggle('source',n!=null && i===Math.floor(n/size)));
+  }
   function draw(){
     if(done()){save.solved[level.index]=true;store()}
     $('#current').textContent='Level '+(level.index+1)+' / '+N;
     $('#progress').innerHTML=levels.map((_,i)=>'<i class="'+(level.index===i?'here':save.solved[i]?'yes':'')+'"></i>').join('');
-    game.className=single()?'single':'multi n'+level.count;
+    game.className=level.grid?'dihybrid':single()?'single':'multi n'+level.count;
     const focus=document.activeElement, keyboard=focus?.matches(':focus-visible') && game.contains(focus);
-    game.innerHTML=single()?singleLayout():multiLayout();
+    game.innerHTML=level.grid?gridLayout():single()?singleLayout():multiLayout();
+    trace(cell ?? wrong?.n);
     if (keyboard){
       const sel=focus.hasAttribute('data-choice')?'[data-choice="'+focus.dataset.choice+'"]':focus.hasAttribute('data-cell')?'[data-cell="'+focus.dataset.cell+'"]':null;
       const same=sel && game.querySelector(sel+':not(:disabled)');
@@ -154,20 +185,21 @@
   function place(n, mask){
     if (state.filled.includes(n)) return;
     clearPick();
-    if (String(level.squares[0].cells[n].recessive)===mask){
+    const expected=(level.grid||level.squares[0]).cells[n].mask;
+    if (expected===mask){
       state.filled.push(n);store();
-    }else wrong={n,mask};
+    }else wrong={n,mask,trait:[...mask].findIndex((v,i)=>v!==expected[i])};
     draw();
     if(!wrong){
       const target=game.querySelector('[data-cell="'+n+'"]');
       target.classList.add('just');
-      say((done()?instruction():'Matched. ')+score()+' of 4.');
+      say((done()?instruction():'Matched. ')+score()+' of '+level.total+'.');
     }
   }
   function choose(mask){
     if (done()||state.correct) return;
     wrong=null;
-    if (single()){
+    if (placing()){
       if (cell!==null) return place(cell,mask);
       choice=choice===mask?null:mask;
     } else {
@@ -191,7 +223,7 @@
     if (!btn || btn.disabled) return;
     if(btn.id==='next')return next();
     if('choice' in btn.dataset)return choose(btn.dataset.choice);
-    if('cell' in btn.dataset && single()){
+    if('cell' in btn.dataset && placing()){
       const n=Number(btn.dataset.cell); wrong=null;
       if(choice!==null)return place(n,choice);
       cell=cell===n?null:n;draw();
@@ -200,10 +232,14 @@
   // Taps and drags share the same placement check. No native HTML drag is required on touchscreens.
   game.addEventListener('pointerdown',e=>{
     const source=e.target.closest('[data-choice]');
-    if (!e.isPrimary || e.button!==0 || !single() || !source || source.disabled) return;
+    if (!e.isPrimary || e.button!==0 || !placing() || !source || source.disabled) return;
     drag={source,mask:source.dataset.choice,x:e.clientX,y:e.clientY,id:e.pointerId};
     source.setPointerCapture(e.pointerId);
   });
+  // Prevent a quick drag from starting momentum scrolling and swallowing the next tap.
+  game.addEventListener('touchmove',e=>{
+    if(drag && e.cancelable) e.preventDefault();
+  },{passive:false});
   const dropAt=e=>document.elementFromPoint(e.clientX,e.clientY)?.closest('button[data-cell]:not(:disabled)');
   game.addEventListener('pointermove',e=>{
     if(drag?.id!==e.pointerId) return;
@@ -213,21 +249,25 @@
       document.body.append(drag.ghost);drag.source.classList.add('carried');
     }
     drag.ghost.style.transform='translate('+e.clientX+'px,'+e.clientY+'px) translate(-50%,-55%)';
-    drag.over?.classList.remove('over');drag.over=dropAt(e);drag.over?.classList.add('over');
+    const hovered=dropAt(e);
+    if(hovered!==drag.over){
+      drag.over?.classList.remove('over');drag.over=hovered;drag.over?.classList.add('over');
+      trace(hovered?Number(hovered.dataset.cell):cell);
+    }
   });
   function stopDrag(e){
     if(drag?.id!==e.pointerId)return;
     const d=drag;drag=null;d.source.classList.remove('carried');d.over?.classList.remove('over');
     if(!d.ghost)return;
     d.ghost.remove();
-    if(e.type!=='pointerup')return;
+    if(e.type!=='pointerup'){trace(cell);return}
     const box=dropAt(e);
     if(box) place(Number(box.dataset.cell),d.mask);
     else {clearPick();draw()}
   }
   for(const name of ['pointerup','pointercancel','lostpointercapture'])game.addEventListener(name,stopDrag);
   function showMap(){
-    $('#map-rows').innerHTML=[1,2,3].map(k=>'<div class="map-tier"><h3>'+k+' trait'+(k===1?'':'s')+'</h3><div class="map-buttons">'+
+    $('#map-rows').innerHTML=[1,2,3,4].map(k=>'<div class="map-tier"><h3>'+(k===4?'4 × 4 · Two traits':k+' trait'+(k===1?'':'s'))+'</h3><div class="map-buttons">'+
       levels.slice((k-1)*6,k*6).map(([id],j)=>{
         const i=(k-1)*6+j;
         return '<button data-level="'+(i+1)+'" class="'+(level.index===i?'active':'')+'" aria-label="Level '+(i+1)+', '+catalog[id].name+(save.solved[i]?', solved':'')+'">'+

@@ -312,3 +312,124 @@ h2{font-size:1.37rem;font-weight:1000;letter-spacing:-.03em}
   .feature:has(.example)>span{gap:3px}
 }
 @media(max-width:359px){.feature:has(.example){display:flex}.example{display:none}}
+
+/* Two independently inherited traits on one 16-outcome board. */
+#game.dihybrid{
+  width:min(96%,177vh,1980px);height:min(calc(100% - 2 * var(--gap)),82vw,1090px);
+  grid-template-columns:1.39fr 1fr;grid-template-rows:minmax(0,1fr);
+}
+.large-board{display:grid;grid-template-rows:16% 1fr;padding:.78rem;gap:.64rem}
+.cross-parents{display:grid;grid-template-columns:1fr auto 1fr;align-items:stretch;gap:.58rem}
+.cross-parents>span{align-self:center;font-size:1.48rem;font-weight:950;color:var(--muted)}
+.cross-parents .parent{gap:3%;padding:.16rem .3rem}
+.cross-parents .parent .portrait{width:43%}
+.cross-parents .parent strong{font-size:1.4rem;white-space:nowrap}
+.cross-parents .parent.side{flex-direction:row-reverse}
+.dihybrid .square{grid-template:10% repeat(4,minmax(0,1fr))/11.5% repeat(4,minmax(0,1fr));gap:clamp(3px,.73vh,9px)}
+.dihybrid .allele,.dihybrid .cross{font-size:min(6.6cqh,5.1cqw)}
+.dihybrid .pair{font-size:min(6.45cqh,4.96cqw);gap:.15em}
+.dihybrid .slot{height:5.3cqh;margin-top:1.45cqh}
+.dihybrid .box{border-radius:.67rem}
+.dihybrid .box.matched{background:#f4f9ff;border-color:#7da6d5;padding:.5cqh .05rem}
+.dihybrid .matched .pair{font-size:min(5.1cqh,4cqw)}
+.dihybrid .box .portrait{height:calc(100% - 5.2cqh)}
+.dihybrid .box .tick{width:min(3.45cqh,3cqw);height:min(3.45cqh,3cqw);padding:.08rem;top:auto;bottom:5%;right:4%}
+.dihybrid .hand{grid-template-rows:auto auto 1fr auto;padding:.86rem;gap:.68rem}
+.dihybrid h1{font-size:1.5rem;margin:0 0 .22rem}
+.dihybrid .prompt{font-size:.96rem}
+.trait-key{display:grid;grid-template-columns:1fr 1fr;background:#f0f5fa;border-radius:.82rem;padding:.56rem .2rem}
+.trait-col{display:grid;grid-template-rows:auto 1fr 1fr;align-items:center;padding:0 .46rem;gap:.25rem}
+.trait-col+ .trait-col{border-left:1px solid #c1d1df}
+.trait-col strong{font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;font-weight:1000;color:var(--muted);margin-bottom:.1rem}
+.trait-col>span{display:flex;gap:.38rem;align-items:center;font-weight:900;font-size:.92rem;line-height:1.1}
+.trait-col .gene{font-size:1.05rem}
+.trait-col .hint{color:var(--red)}
+.dihybrid .options{grid-template:1fr 1fr/1fr 1fr;gap:.66rem}
+.dihybrid .choice{touch-action:none;cursor:grab;display:grid;grid-template:1fr/1fr;padding:.27rem;justify-items:center}
+.dihybrid .choice:disabled{cursor:default;grid-template-rows:1fr auto}
+.odds{font-size:1.02rem;font-weight:1000;background:#e4effe;color:var(--blue);border-radius:.36rem;padding:.08em .65em}
+.dihybrid .meter{gap:.51rem}
+.dihybrid .track{gap:3px}
+.dihybrid .track i{height:.58rem}
+.dihybrid .track i:nth-child(4n+1):not(:first-child){margin-left:3px}
+.dihybrid .meter:has(#next) .track{display:none}
+.dihybrid .meter:has(#next){justify-content:space-between}
+.dihybrid .box:has(.slot).error{border-color:#d5563a}
+.map-tier h3{margin:.37rem 0 .26rem}
+.map-buttons button{height:min(13.3vh,12.3vw,156px)}
+@media (max-width:940px){
+ .dihybrid .hand,.large-board{padding:.58rem;gap:.52rem}
+ .trait-col>span{font-size:.84rem}
+ .trait-col{padding:0 .25rem}
+ .trait-col .gene{font-size:.96rem}
+ .dihybrid h1{font-size:1.3rem}
+ .dihybrid .prompt{font-size:.88rem}
+}
+@media (max-height:530px) and (orientation:landscape){
+ .dihybrid .hand,.large-board{padding:.43rem;gap:.32rem}
+ .dihybrid .square{gap:3px}
+ .dihybrid .box{border-width:1px;border-radius:6px}
+ .dihybrid .options{gap:.46rem}
+ .dihybrid .choice{padding:.08rem}
+ .dihybrid .prompt{font-size:.84rem}
+ .dihybrid h1{font-size:1.14rem;margin:0}
+ .trait-key{padding:.18rem}
+ .trait-col{gap:.08rem}
+ .trait-col strong{font-size:.67rem;margin:0}
+ .trait-col>span{font-size:.76rem}
+ .trait-col .gene{font-size:.82rem}
+ .odds{font-size:.78rem}
+ .map-buttons button{height:12vh}
+ dialog{padding:.6rem .9rem}
+ .map-tier h3{margin:.18rem 0}
+}
+@media (max-width:740px) and (orientation:portrait),(max-aspect-ratio:4/5){
+ #game.dihybrid{
+   width:min(96%,74vh);height:min(calc(100% - 20px),194vw);gap:8px;
+   grid-template-columns:1fr;grid-template-rows:minmax(0,1.56fr) minmax(0,1fr);
+ }
+ .large-board,.dihybrid .hand{padding:.45rem;gap:.39rem}
+ .cross-parents .parent{gap:3%;padding:1px}
+ .cross-parents .parent small{font-size:.76rem}
+ .cross-parents .parent strong{font-size:1.08rem}
+ .cross-parents{gap:.25rem}
+ .dihybrid .square{gap:3px}
+ .dihybrid .box{border-radius:7px;border-width:1.5px}
+ .dihybrid .allele,.dihybrid .cross{font-size:min(6.6cqh,5.35cqw)}
+ .dihybrid .pair{font-size:min(6.45cqh,5.25cqw)}
+ .dihybrid .matched .pair{font-size:min(5.7cqh,4.75cqw)}
+ .dihybrid .box .portrait{height:calc(100% - 5.7cqh)}
+ .dihybrid .slot{height:5.8cqh}
+ .dihybrid .options{grid-template:1fr/repeat(4,1fr);gap:.32rem}
+ .dihybrid .choice{padding:.08rem;border-radius:9px}
+ .trait-key{padding:.27rem}
+ .trait-col{gap:.14rem}
+ .trait-col>span{font-size:.84rem}
+ .trait-col strong{font-size:.71rem;margin:0}
+ .trait-col .gene{font-size:.9rem}
+ .dihybrid h1{font-size:1.2rem;margin:0}
+ .dihybrid .prompt{font-size:.87rem}
+ .dihybrid .meter{min-height:1.95rem}
+ .odds{font-size:.85rem}
+ .map-buttons button{height:min(18vw,13vh)}
+}
+@media (max-height:695px) and (orientation:portrait){
+ #game.dihybrid{grid-template-rows:minmax(0,1.45fr) minmax(0,1fr)}
+ .dihybrid .hand{padding:.29rem .38rem;gap:.27rem}
+ .dihybrid h1{font-size:1.07rem}
+ .dihybrid .prompt{font-size:.8rem}
+ .trait-key{padding:.16rem}
+ .trait-col{gap:1px}
+ .trait-col>span{font-size:.775rem}
+ .trait-col strong{font-size:.66rem}
+ .trait-col .gene{font-size:.75rem}
+ .dihybrid .meter{min-height:1.7rem}
+ .dihybrid #next{font-size:.82rem}
+}
+.dihybrid .source.a{background:var(--blue);color:#fff}
+.dihybrid .source.b{background:var(--red);color:#fff}
+.odds{padding-inline:.42em;white-space:nowrap;font-size:min(.98rem,1.48vw)}
+@media(max-width:740px) and (orientation:portrait),(max-aspect-ratio:4/5){
+ .odds{font-size:.86rem}
+ .odds span{display:none}
+}

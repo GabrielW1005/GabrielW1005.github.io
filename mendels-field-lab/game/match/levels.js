@@ -47,7 +47,15 @@
     ['fish', [0,1,2], [2,1,2], [1,1,1]],
     ['moonbell', [0,1,2], [1,1,1], [1,2,1]],
     ['stag', [0,1,2], [1,1,2], [1,1,1]],
-    ['moonmoth', [0,1,2], [1,1,1], [1,1,1]]
+    ['moonmoth', [0,1,2], [1,1,1], [1,1,1]],
+
+    // Dihybrid puzzles. Each parent makes four distinct, equally likely gametes.
+    ['fox',      [0,1], [1,1,2], [1,1,2], 4],
+    ['moonbell', [0,1], [1,1,0], [1,1,0], 4],
+    ['fish',     [0,1], [1,1,0], [1,1,0], 4],
+    ['bird',     [1,2], [2,1,1], [2,1,1], 4],
+    ['stag',     [1,2], [0,1,1], [0,1,1], 4],
+    ['moonmoth', [1,2], [0,1,1], [0,1,1], 4]
   ];
   // Fixed permutations keep every round reproducible after a reload.
   function mix(values, seed) {
@@ -59,8 +67,30 @@
     }
     return items;
   }
+  function combinedSquare(top, side, genes, squares, index) {
+    const {topGametes, sideGametes, cells} = window.MythicInheritance.square(top, side, genes);
+    const code = (i, bit) => {
+      const upper = squares[i].trait.letter;
+      return bit ? upper.toLowerCase() : upper;
+    };
+    const header = gamete => gamete.map((bit,i)=>code(i,bit)).join('');
+    // Reorder whole rows and columns together with their labels in the later puzzles.
+    const order = seed => index<20 ? [0,1,2,3] : mix([0,1,2,3],seed);
+    const rows = order(1741*index), cols = order(8089*index);
+    return {
+      topLetters:cols.map(col=>header(topGametes[col])),
+      sideLetters:rows.map(row=>header(sideGametes[row])),
+      cells:rows.flatMap(row=>cols.map(col=>{
+        const codes=cells[row*4+col];
+        return {
+          genotype:codes.map((n,i)=>code(i,n===2)+code(i,n>0)).join(''),
+          mask:codes.map(n=>n===2?'1':'0').join('')
+        };
+      }))
+    };
+  }
   function build(index) {
-    const [speciesId, genes, top, side] = levels[index];
+    const [speciesId, genes, top, side, size] = levels[index];
     const species = catalog[speciesId];
     const squares = genes.map((gene, i) => {
       const square = window.MythicInheritance.square(top, side, [gene]);
@@ -73,14 +103,16 @@
       if ((index + 2 * i) % 4 === 2) sideLetters.reverse();
       const cells = sideLetters.flatMap(left => topLetters.map(up => {
         const genotype = up === pair[0] ? up + left : left + up;
-        return {genotype, recessive: Number(genotype === pair[1] + pair[1])};
+        const recessive = Number(genotype === pair[1] + pair[1]);
+        return {genotype, recessive, mask:String(recessive)};
       }));
       return {trait, topLetters, sideLetters, cells};
     });
     const count = genes.length;
+    const grid = size===4 ? combinedSquare(top,side,genes,squares,index) : null;
     const masks = Array.from({length:2 ** count}, (_, n) => n.toString(2).padStart(count,'0'));
     const options = mix(masks, (index + 5) * 821);
-    const rounds = mix(masks, (index + 2) * 14477).map((mask, r) => {
+    const rounds = grid ? [] : mix(masks, (index + 2) * 14477).map((mask, r) => {
       // Each target represents one possible combination across independent 2×2 squares.
       const targets = squares.map((square, t) => {
         const possible = [0,1,2,3].filter(n => square.cells[n].recessive === Number(mask[t]));
@@ -95,7 +127,7 @@
     };
     const describe = mask => squares.map(({trait}, i) => mask[i] === '1' ? trait.recessive : trait.dominant);
     return {index, speciesId, species, genes, top, side, squares, options, rounds, genome, describe,
-      count, total:count === 1 ? 4 : rounds.length};
+      count, grid, total:grid ? grid.cells.length : count === 1 ? 4 : rounds.length};
   }
   function portrait(speciesId, genes, uniqueId) {
     const artist = window.PortraitArtists?.[speciesId];
