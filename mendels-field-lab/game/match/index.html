@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#142e4a">
+<title>Punnett Puzzles · Mendel’s Field Lab</title>
+<link rel="preload" href="./nunito.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="./puzzles.css">
+</head>
+<body>
+<svg class="landscape" viewBox="0 0 1600 850" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#e6f1f9"/><stop offset=".64" stop-color="#fbf8ef"/><stop offset="1" stop-color="#f9e3bd"/></linearGradient>
+    <path id="fir" d="M0 0 -10 27 -5 25 -18 47 -9 44 -26 72 -13 67 -31 95 -18 91 -38 122 -23 118 -46 150 -4 145 -4 160 4 160 4 145 46 150 23 118 38 122 18 91 31 95 13 67 26 72 9 44 18 47 5 25 10 27Z"/>
+    <g id="stand"><use href="#fir" transform="translate(12,32) scale(.62)"/><use href="#fir" transform="translate(50 12) scale(.88)"/><use href="#fir" transform="translate(91 56) scale(.58)"/><use href="#fir" transform="translate(121 4) scale(1.02)"/><use href="#fir" transform="translate(174 50) scale(.77)"/></g>
+  </defs>
+  <rect width="1600" height="850" fill="url(#sky)"/>
+  <circle cx="1421" cy="300" r="129" fill="#ffe5a2" opacity=".54"/>
+  <g fill="#fff" opacity=".78">
+    <path d="M0 240h261q-12-17-41-16c-16-33-46-34-65-27-12-42-85-52-108-5Q12 180 0 189Z"/>
+    <path d="M1260 321q19-18 52-17c12-29 51-38 73-22 12-46 100-50 118 2 36-6 55 10 59 19q34 1 49 18Z"/>
+  </g>
+  <path fill="#d8e4ee" d="M0 402 100 349 138 366 255 310 491 523 690 471 936 599 1098 439 1180 478 1403 334 1507 427 1600 377V850H0Z"/>
+  <path fill="#f6f8fa" d="m1212 457 191-123 104 93-88-51-10 24-27-21-69 46 28-30Z"/>
+  <path fill="#c1d6e5" d="M0 424q200 53 333 166 352 19 575 75 375-42 692-224v409H0Z"/>
+  <path fill="#aabfcf" d="M0 508Q135 550 280 672q485 79 898 14 143-23 422-169v333H0Z"/>
+  <g id="tree-bank"></g>
+</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" class="sprites" aria-hidden="true"><defs id="portraits"></defs></svg>
+<header class="mast">
+  <div class="brand">
+    <svg viewBox="0 0 48 48" aria-hidden="true"><g fill="#fff9dc"><rect x="3" y="3" width="19" height="19" rx="5"/><rect x="26" y="3" width="19" height="19" rx="5"/><rect x="3" y="26" width="19" height="19" rx="5"/></g><rect x="26" y="26" width="19" height="19" rx="5" fill="#ffcb50"/><path d="m30 35 4 4 7-8" stroke="#143452" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <span>Punnett <b>Puzzles</b></span>
+  </div>
+  <div class="progress"><strong id="current"></strong><div id="progress" aria-hidden="true"></div></div>
+  <nav aria-label="Puzzle controls">
+    <button type="button" id="levels" aria-label="Levels"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>Levels</span></button>
+    <button type="button" id="retry" title="Retry level" aria-label="Retry level"><svg viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 3 8M3 4v7h7"/></svg></button>
+    <button type="button" id="full" title="Fullscreen" aria-label="Fullscreen"><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button>
+  </nav>
+</header>
+<main id="game" aria-label="Punnett square puzzle"></main>
+<dialog id="map" aria-labelledby="map-title">
+  <div class="map-head"><h2 id="map-title">Choose a level</h2><button id="close-map" aria-label="Close levels">×</button></div>
+  <div id="map-rows"></div>
+</dialog>
+<div class="sr" role="status" id="announce" aria-live="polite"></div>
+<script src="../inheritance.js?v=7"></script>
+<script src="../flower-atlas.js?v=9"></script>
+<script src="../plant-atlas.js?v=9"></script>
+<script src="../atlas.js?v=9"></script>
+<script src="./fox.js"></script><script src="./bird.js"></script><script src="./stag.js"></script><script src="./fish.js"></script>
+<script src="./levels.js"></script>
+<script src="./puzzles.js"></script>
+</body>
+</html>
