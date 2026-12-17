@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
-import {createState,step,validateState,requestBreeding,cancelBreedingRequest,queuedBreedingStatus,courtshipOdds,breedingStatus,issueOrder} from './sim.js?v=20261213orders';
-import {traitStats} from './evolution.js?v=20261213orders';
+import {createState,step,validateState,requestBreeding,cancelBreedingRequest,queuedBreedingStatus,courtshipOdds,breedingStatus,issueOrder} from './sim.js?v=20261217anatomy';
+import {traitStats} from './evolution.js?v=20261217anatomy';
 import {rng} from './data.js?v=20261213orders';
 
 function pair(){

@@ -200,3 +200,58 @@
   white-space:nowrap;
 }
 .evo-lab .evo-prerequisite:hover {background:#cde3ff}
+
+/* A paused, one-off change. Both models use the same portrait scale. */
+.body-tuner {
+  grid-row: 1/-1;
+  width:min(100%,840px);
+  justify-self:center;
+  display:grid;
+  grid-template-rows:minmax(0,1fr) auto;
+  background:#fffefa;
+  border:1px solid #b2c3cd;
+  border-radius:17px;
+  box-shadow:0 3px 0 #122d4815;
+}
+.tuner-portraits, .tuner-select { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px; }
+.body-comparison {
+  position:absolute; inset:9px 9px auto; display:flex; justify-content:space-between;
+  flex-wrap:wrap; gap:3px; align-items:center;
+}
+.body-comparison .evo-type { position:static; }
+.body-gauge { font-size:13px; font-weight:800; color:var(--evo-ink); background:#fffceddf; padding:3px 7px; border-radius:6px; }
+.body-swatch::before {
+  content:''; display:inline-block; width:.9em; height:.9em; margin-right:5px;
+  background:var(--signal); border-radius:50%; border:1px solid white; vertical-align:middle;
+}
+@container (width < 420px) or (height < 285px) {
+  .body-comparison { inset:3px 2px auto; gap:2px; }
+  .body-comparison .evo-type, .body-gauge { font-size:10px; padding:3px; }
+}
+.tuner-portraits .evo-illustration:first-child { border-top-right-radius:0; }
+.tuner-portraits .evo-illustration:last-child { border-top-left-radius:0; }
+.tuner-portraits .evo-illustration canvas[data-preview] { top:10%;height:90%; }
+.tuner-controls { display:grid; gap:10px; padding:14px 20px; }
+.tuner-controls p { margin:0; font-size:16px; line-height:1.3; color:var(--evo-ink); }
+.tuner-controls p.tuner-note { color:#405675; font-size:14px; }
+.tuner-controls :is(button,select){ min-width:0; }
+#applyBody:enabled { color:#202f41; background:var(--evo-sand); border-color:#d69429; }
+#applyBody:enabled:hover { background:#ffdf78; }
+@media (max-width:580px) {
+  .evo-tabs [data-evo="all"] span {display:none}
+  .tuner-controls { gap:7px; padding:11px 9px; }
+  .tuner-controls p { font-size:14px; }
+  .tuner-controls p.tuner-note { font-size:13px; }
+  .tuner-controls select {padding-inline:4px; font-size:13px}
+  .tuner-portraits .evo-type { padding:4px; left:4px; }
+}
+@container (height < 285px) and (width >= 460px) {
+  .body-tuner { grid-template-columns: minmax(150px,32%) minmax(0,1fr); grid-template-rows:minmax(0,1fr) }
+  .tuner-portraits { grid-template-columns:auto; grid-template-rows:repeat(2,minmax(0,1fr)); }
+  .tuner-controls { align-content:center; padding:5px 8px; gap:5px; }
+  .tuner-controls p { font-size:13px; line-height:1.2; }
+  .tuner-controls p.tuner-note { font-size:12px; }
+  .tuner-portraits .evo-type { top:2px; left:3px; padding:2px 5px; }
+  .tuner-portraits .evo-illustration canvas[data-preview] { top:18%;height:82%; }
+  .tuner-controls :is(button,select) {padding:4px; min-height:30px; font-size:13px}
+}

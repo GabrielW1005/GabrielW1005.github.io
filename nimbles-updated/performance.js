@@ -118,7 +118,7 @@ export function beginRuntimeStep(state){
 export function cachedTraitStats(state,entity,compute){
  const runtime=runtimeFor(state);let record=runtime.statsCache.get(entity);
  if(!record){record={stamp:-1,age:null,genes:null,value:null};runtime.statsCache.set(entity,record);}
- if(record.stamp!==runtime.stamp||record.age!==entity.age||record.genes!==entity.genes){record.value=compute(entity,state);record.stamp=runtime.stamp;record.age=entity.age;record.genes=entity.genes;runtime.traitComputations++;}
+ if(record.stamp!==runtime.stamp||record.age!==entity.age||record.genes!==entity.genes||record.bodyDNA!==entity.bodyDNA||record.sex!==entity.sex){record.bodyDNA=entity.bodyDNA;record.sex=entity.sex;record.value=compute(entity,state);record.stamp=runtime.stamp;record.age=entity.age;record.genes=entity.genes;runtime.traitComputations++;}
  return record.value;
 }
 

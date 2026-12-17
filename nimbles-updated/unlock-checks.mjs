@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {TRAITS} from './data.js?v=20261213orders';
-import {MUTATIONS,chooseMutation,getMutationLevel,missingResearch,mutationChoices,mutationCost,setTraitTarget} from './evolution.js?v=20261213orders';
+import {MUTATIONS,chooseMutation,getMutationLevel,missingResearch,mutationChoices,mutationCost,setTraitTarget} from './evolution.js?v=20261217anatomy';
 
 const chameleon = MUTATIONS.find(m=>m.id==='chameleon');
 assert.equal(chameleon.kind,'ability');

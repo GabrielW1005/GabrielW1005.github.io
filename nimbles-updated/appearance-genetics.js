@@ -1,5 +1,6 @@
+import {morphology,ACCENTS} from './morphology.js?v=20261217anatomy';
 import {HABITATS,clamp} from './data.js?v=20261213orders';
-import {maturityAge} from './evolution.js?v=20261213orders';
+import {maturityAge} from './evolution.js?v=20261217anatomy';
 
 export const STARTING_POINTS=12;
 
@@ -44,7 +45,8 @@ export function displayStrength(entity){
  if(entity?.type!=='nimble'||entity.sex!=='M')return 0;
  const display=entity.genes?.display||neutral;
  const development=clamp(3*(entity.age||0)/maturityAge('nimble')-2,0,1);
- return (.14+.43*(display[0]+display[1]))*development*development*(3-2*development);
+ const base=morphology(entity).ornament?.36:.14;
+ return (base+(1-base)*.5*(display[0]+display[1]))*development*development*(3-2*development);
 }
 
 const rgb=hex=>[parseInt(hex.slice(1,3),16),parseInt(hex.slice(3,5),16),parseInt(hex.slice(5,7),16)];
@@ -97,7 +99,20 @@ export const backgroundName=(entity,state)=>localBackground(entity,state).name;
 
 // A contrasting coat helps the signal stand out. Even on matching ground the
 // contrasting ornament itself remains visible as it grows in.
-export const displaySignal=(entity,match)=>displayStrength(entity)*(.5+.5*(1-match));
+// Calculate accent contrast once per coat and color. A visible ornament
+// helps attract mates but can also draw attention from predators.
+const accentContrast=coatRGB.map(coat=>ACCENTS.map(({hex})=>{
+ if(!hex)return 0;
+ const [r,g,b]=rgb(hex);
+ const contrast=Math.hypot(coat[0]-r,coat[1]-g,coat[2]-b);
+ return clamp((contrast-135)/1000,-.10,.10);
+}));
+export function displaySignal(entity,match){
+ const intensity=displayStrength(entity);
+ if(!intensity)return 0;
+ const contrast=accentContrast[coatAppearance(entity).id][morphology(entity).color];
+ return intensity*clamp(.5+.5*(1-match)+contrast,.4,1);
+}
 
 export const backgroundColor=(entity,state)=>localBackground(entity,state).adapted.coat;
 export const visibleCoat=(entity,state)=>entity?.chameleonTime>0&&entity.type==='nimble'?localBackground(entity,state).adapted:coatAppearance(entity);

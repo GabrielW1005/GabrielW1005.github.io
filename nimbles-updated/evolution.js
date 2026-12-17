@@ -1,9 +1,10 @@
+import {morphology,bodyChoiceValid,bodyChoiceName,changedDNA} from './morphology.js?v=20261217anatomy';
 import {TRAITS,ANIMALS,SEASONS,geneLevel,clamp} from './data.js?v=20261213orders';
 
 const DETAILS={
  spines:['Defensive spines','Future offspring grow visible quills that reduce damage and prick attackers at close range.','Quills add food upkeep and weight, reducing speed.','✹'],
  venom:['Venom bite','Successful bites can poison a target briefly, shown by green droplets and a fading toxin effect.','Venom glands use extra food; poison takes time and does not stop a chase immediately.','♧'],
- sail:['Cooling crest','A colorful dorsal crest sheds heat and makes thermal adaptations visible.','Exposed crests lose heat in cold weather and increase water needs.','◭'],
+ sail:['Cooling sail','A ridge of skin along the back helps a Nimble release heat.','The sail also loses heat in cold weather and increases water needs.','◭'],
  coat:['Coat shade','Changing the shade alleles alters coat color within the inherited pigment family. A matching coat shortens detection distance.','A coat that blends with grass can stand out in water or on snow. Camouflage markings can help it blend in.','◒'],
  display:['Courtship ornament','Both parents pass on ornament alleles. As males mature, brighter ornaments increase their chance of an accepted courtship.','A more visible ornament also makes it easier for hunters to spot the male.','✺'],
  camo:['Camouflage','Matching coat colors and markings help offspring avoid detection by predators and prey. Research level 2 to pursue Chameleon.','Camouflage uses food energy and works best when still. Eating or fighting exposes the animal.','◌'],
@@ -74,6 +75,40 @@ export function setTraitTarget(state,id,target){
  const text=`${m.name} retuned to level ${target} for future offspring. Existing animals keep their inherited DNA.`;
  state.events.unshift({text,time:state.time});state.events=state.events.slice(0,8);return{ok:true,reason:text};
 }
+export function pendingBodyChange(state){
+ const change=state.evolution.bodyChanges?.at(-1);
+ return change?.pending?change:null;
+}
+export function chooseBodyMutation(state,key,value){
+ const ev=state.evolution;
+ if(!ev.choicesPending)return {ok:false,reason:'Wait for the next mutation opportunity.'};
+ if(!bodyChoiceValid(key,value))return {ok:false,reason:'Choose a body change.'};
+ if(ev.points<1)return {ok:false,reason:'Save one mutation point for this change.'};
+ if(pendingBodyChange(state))return {ok:false,reason:'One change is already waiting for a new offspring.'};
+ const change={key,value,time:state.time,pending:true};
+ ev.bodyChanges??=[];
+ ev.bodyChanges.push(change);
+ if(ev.bodyChanges.length>36)ev.bodyChanges.shift();
+ ev.points--;ev.choicesPending=false;
+ const text=bodyChoiceName(change)+' queued for the next Nimble conception.';
+ state.events.unshift({text,time:state.time});state.events.length=Math.min(8,state.events.length);
+ return {ok:true,reason:text};
+}
+export function applyPendingBody(state,child){
+ const change=pendingBodyChange(state);
+ if(!change)return;
+ const dna=changedDNA(child.bodyDNA,change);
+ if(morphology({bodyDNA:dna})[change.key]===morphology(child)[change.key]){
+  state.evolution.points=Math.min(10000,state.evolution.points+1);
+  state.evolution.bodyChanges.pop();
+  state.events.unshift({text:'The offspring already inherited that trait. One mutation point returned.',time:state.time});
+  state.events.length=Math.min(8,state.events.length);
+  return;
+ }
+ change.pending=false;
+ child.bodyDNA=dna;
+ child.mutations.push('Directed: '+bodyChoiceName(change));
+}
 export function bankMutation(state){if(!state?.evolution?.choicesPending)return false;state.evolution.choicesPending=false;return true;}
 // Durations use active, normal-speed habitat seconds. Wildlife uses its species
 // timetable; the fictional Nimble's five-minute childhood includes two minutes as a baby.
@@ -124,22 +159,28 @@ export function growthProfile(entity,out={}){
   default: out.stageStartedAt=elder;out.nextStage=null;out.nextStageAge=null;
  }
  out.maturity=maturity;out.scale=scale;out.massFraction=scale**3;out.ageFraction=fraction;
- out.development=formAt(type,fraction);out.adultBodyLengthCm=35*Math.cbrt(adultMass);out.bodyLengthCm=out.adultBodyLengthCm*scale;
+ const shape=morphology(entity),frame=35*Math.cbrt(adultMass)*shape.sizeFactor;
+ out.development=formAt(type,fraction);
+ out.frameLengthCm=frame*scale;
+ out.adultBodyLengthCm=frame*shape.bodyLengthFactor;
+ out.bodyLengthCm=out.adultBodyLengthCm*scale;
+ out.neckLengthCm=type==='nimble'?out.frameLengthCm*.16*shape.neckFactor:0;
  return out;
 }
 export function traitStats(entity,state){
- const level=k=>geneLevel(entity,k),spec=ANIMALS[entity.type],isNimble=entity.type==='nimble',size=level('size'),armor=level('armor'),fat=level('fat'),legs=level('legs'),fur=level('fur'),ears=level('ears');
+ const shape=morphology(entity),level=k=>geneLevel(entity,k),spec=ANIMALS[entity.type],isNimble=entity.type==='nimble',size=level('size'),armor=level('armor'),fat=level('fat'),legs=level('legs'),fur=level('fur'),ears=level('ears');
  const baseMass=isNimble?1:spec?.mass||({croc:5,wolf:2.8,fox:1.4,hawk:.7,rabbit:.45,fish:.12,frog:.1,beetle:.035,grasshopper:.025}[entity.type]||1);
  const maturity=maturityAge(entity.type),fraction=clamp((entity.age??maturity)/maturity,0,1),growth=smoothGrowth(fraction);
- const scale=.38+.62*growth,massFraction=scale**3,adultMass=baseMass*(1+size*.48+armor*.17+fat*.22+level('spines')*.06),mass=adultMass*massFraction,coldAdapt=isNimble?getMutationLevel(state,'coldTolerance'):0,heatAdapt=isNimble?getMutationLevel(state,'heatTolerance'):0,longevity=isNimble?getMutationLevel(state,'longevity'):0;
+ const scale=.38+.62*growth,massFraction=scale**3,adultMass=baseMass*(1+size*.48+armor*.17+fat*.22+level('spines')*.06),mass=adultMass*massFraction*shape.massFactor,coldAdapt=isNimble?getMutationLevel(state,'coldTolerance'):0,heatAdapt=isNimble?getMutationLevel(state,'heatTolerance'):0,longevity=isNimble?getMutationLevel(state,'longevity'):0;
  return{
-  speed:Math.max(10,((isNimble?76:spec?.speed||50)+legs*13-size*7-armor*6-fat*3-level('spines')*3)*(.52+.48*growth)),
-  maxHp:Math.max(2,Math.round((isNimble?100:spec?.hp||50)*(1+size*.26+armor*.12)*(.39+.61*growth))),
-  maxEnergy:(100+fat*23+size*12)*(.35+.65*massFraction**.4),
-  foodNeed:((isNimble?.21:.15*baseMass**.45)+size*.15+legs*.045+armor*.045+fur*.028+level('horns')*.035+level('claws')*.045+level('webbing')*.018+level('tail')*.016+level('camo')*.045+level('spines')*.035+level('venom')*.055+level('sail')*.025+(isNimble&&dietOf(entity)==='omnivore'?.015:0)+(coldAdapt+heatAdapt)*.025+longevity*.035)*(.22+.78*massFraction**.65)+.025*(1-fraction),
-  mass,insulation:fur*8+fat*2+size*1.8-ears*1.3+coldAdapt*5-level('sail')*2,
-  heatPenalty:fur*4+fat*1.5+size*2-ears*5+coldAdapt*.7-heatAdapt*4-level('sail')*4,waterNeed:(.18+heatAdapt*.035+level('sail')*.025)*(.45+.55*scale),
-  attack:(isNimble?(dietOf(entity)==='carnivore'?9:3)+level('claws')*10+level('horns')*8+size*5:(spec?.damage??3)*(1+level('claws')*.16+size*.12))*(.30+.70*growth),
+  reachFactor:shape.reachFactor,sightFactor:shape.sightFactor,
+  speed:Math.max(10,shape.speedFactor*((isNimble?76:spec?.speed||50)+legs*13-size*7-armor*6-fat*3-level('spines')*3)*(.52+.48*growth)),
+  maxHp:Math.max(2,Math.round(shape.healthFactor*(isNimble?100:spec?.hp||50)*(1+size*.26+armor*.12)*(.39+.61*growth))),
+  maxEnergy:Math.min(200,(100+fat*23+size*12)*shape.energyFactor)*(.35+.65*massFraction**.4),
+  foodNeed:shape.foodFactor*((isNimble?.21:.15*baseMass**.45)+size*.15+legs*.045+armor*.045+fur*.028+level('horns')*.035+level('claws')*.045+level('webbing')*.018+level('tail')*.016+level('camo')*.045+level('spines')*.035+level('venom')*.055+level('sail')*.025+(isNimble&&dietOf(entity)==='omnivore'?.015:0)+(coldAdapt+heatAdapt)*.025+longevity*.035)*(.22+.78*massFraction**.65)+.025*(1-fraction),
+  mass,insulation:shape.heat+fur*8+fat*2+size*1.8-ears*1.3+coldAdapt*5-level('sail')*2,
+  heatPenalty:shape.heat+fur*4+fat*1.5+size*2-ears*5+coldAdapt*.7-heatAdapt*4-level('sail')*4,waterNeed:shape.waterFactor*(.18+heatAdapt*.035+level('sail')*.025)*(.45+.55*scale),
+  attack:shape.attackFactor*(isNimble?(dietOf(entity)==='carnivore'?9:3)+level('claws')*10+level('horns')*8+size*5:(spec?.damage??3)*(1+level('claws')*.16+size*.12))*(.30+.70*growth),
   defense:Math.min(.58,armor*.17+size*.035+level('spines')*.055+(spec?.spines||0)*.035)*(.5+.5*growth)
  };
 }

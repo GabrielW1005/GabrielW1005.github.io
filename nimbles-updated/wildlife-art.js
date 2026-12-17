@@ -1,5 +1,6 @@
-import {drawMammal} from './mammal-art.js?v=20261209appearance';
-import {growthProfile,METAMORPHOSIS_FRACTION} from './evolution.js?v=20261213orders';
+import {morphology} from './morphology.js?v=20261217anatomy';
+import {drawMammal} from './mammal-art.js?v=20261217anatomy';
+import {growthProfile,METAMORPHOSIS_FRACTION} from './evolution.js?v=20261217anatomy';
 
 const TAU=Math.PI*2;
 const level=(e,k)=>(e.genes?.[k]||[0,0]).reduce((a,b)=>a+b,0);
@@ -18,7 +19,10 @@ function bird(c,e,p,m,growth){
  const feather=owl?['#936d50','#837763','#b7b3a4'][tone]:parrot?['#de5644','#d87048','#e49484'][tone]:['#4d81b1','#597f89','#99aaba'][tone];
  const ink=owl?'#523e39':parrot?'#583d45':'#354d64';
  const wing=owl?'#927452':parrot?'#248e9f':'#41688e';
- const breast=owl?'#ead7af':parrot?'#eda443':'#e69b57';
+ const individual=morphology(e);
+ const bright=e.sex==='M'&&grown>.74;
+ const breast=owl?'#ead7af':parrot?'#eda443':bright?'#e69b57':'#d1b995';
+ const barColor=!owl&&bright&&individual.accent?individual.accent:parrot?'#f4c549':owl?'#debe8c':'#f5e7bb';
  c.lineWidth=1.3;
  // Tapered blue macaw streamers, short fan of an owl, forked songbird tail.
  const tail=12+(parrot?30:owl?13:18)*grown+level(e,'tail')*2;
@@ -37,7 +41,7 @@ function bird(c,e,p,m,growth){
   c.lineTo(-20,reach-.5);c.lineTo(-23,reach-.5);c.lineTo(-18,reach-6);
   c.quadraticCurveTo(-19,reach*.42,-10,4);c.closePath();c.fillStyle=wing;c.fill();c.strokeStyle=ink;c.stroke();
   line(c,[[-12,7],[-9,reach*.55],[-18,reach]],parrot?'#2f68aa':owl?'#d4b383':'#b3cadb',2.1);
-  if(parrot)line(c,[[0,6],[-2,reach*.48],[-7,reach*.72]],'#f7c34b',3.6);
+  if(parrot||(!owl&&bright))line(c,[[0,6],[-2,reach*.48],[-7,reach*.72]],barColor,parrot?3.6:2.3);
   else if(owl)line(c,[[0,reach*.45],[-5,reach*.54],[-13,reach*.60]],'#594d42',2.8);
   c.restore();
  }
@@ -55,7 +59,11 @@ function bird(c,e,p,m,growth){
  if(!flight){
   c.beginPath();c.moveTo(7,-6);c.quadraticCurveTo(-7,-13,-19,1);
   c.quadraticCurveTo(-7,6,3,2);c.quadraticCurveTo(8,-1,7,-6);c.fillStyle=baby?feather:wing;c.fill();c.strokeStyle=ink;c.stroke();
-  if(!baby){line(c,[[-15,1],[-6,-3],[1,-3]],parrot?'#f4c549':owl?'#debe8c':'#f5e7bb',2.4);}
+  if(!baby){
+   line(c,[[-15,1],[-6,-3],[1,-3]],barColor,2.4);
+   if(individual.pattern%2)for(let j=0;j<3;j++)el(c,-8+j*4,-j*.65,1,.75,barColor);
+   else if(individual.pattern)line(c,[[-11,1.5],[-4,0],[1,-.5]],barColor,1.1);
+  }
  }
  if(owl){
   if(flight){
@@ -107,7 +115,7 @@ function pollinator(c,e,p,m){
   for(const x of [-8,-3,2]){
    c.beginPath();c.moveTo(x,-4.8);c.quadraticCurveTo(x-2,0,x,4.8);c.strokeStyle='#59432f';c.lineWidth=x===-8?2:2.8;c.stroke();
   }
-  poly(c,[[-12,-1.4],[-16,0],[-12,1.4]],ink);
+  poly(c,[[-12,-1.4],[-16-level(e,'venom'),0],[-12,1.4]],ink);
   for(const side of [-1,1]){
    c.save();c.translate(3,side*2);c.rotate(side*.38);
    el(c,-4,side*(6+beat*2),6,4.5,'#d6dfdf','#8ba2a9');

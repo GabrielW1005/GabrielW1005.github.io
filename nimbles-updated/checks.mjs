@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
-import {createState,step,validateState,createChild,addChild,queueBreeding,setWeather,defend,dash,lifeHistory} from './sim.js?v=20261213orders';
+import {createState,step,validateState,createChild,addChild,queueBreeding,setWeather,defend,dash,lifeHistory} from './sim.js?v=20261217anatomy';
 import {HABITATS,TRAITS,ANIMALS,PLANTS} from './data.js?v=20261213orders';
-import {MUTATIONS,getMutationLevel,mutationCost,mutationChoices,chooseMutation,bankMutation,traitStats,canReproduce,breedingReady,getTemperature} from './evolution.js?v=20261213orders';
+import {MUTATIONS,getMutationLevel,mutationCost,mutationChoices,chooseMutation,bankMutation,traitStats,canReproduce,breedingReady,getTemperature} from './evolution.js?v=20261217anatomy';
 
 const started=performance.now(),originalRandom=Math.random;
 let seed=918273;

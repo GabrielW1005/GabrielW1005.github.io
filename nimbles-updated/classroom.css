@@ -1,0 +1,136 @@
+/* A controller is one self-contained view on a guest's device. */
+#classroom {
+ --margin:clamp(12px,2.2vw,24px);--space:clamp(9px,1.9vh,16px);
+ width:min(660px,calc(100dvw - 18px));max-width:calc(100dvw - 18px);max-height:calc(100dvh - 18px);
+ color:#183456;background:#f8fbff;border:3px solid #163556;border-radius:24px;
+ box-shadow:0 6px 0 #102a4b,0 16px 44px #0c264755;
+ margin:auto;inset:0;padding:0;font:750 16px/1.28 Nunito,system-ui,sans-serif;
+}
+#classroom::backdrop {background:#0d2749b8;backdrop-filter:none}
+#classroom[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+#classroom [hidden]{display:none!important}
+#classroom :is(p,h2,h3){margin:0;color:inherit;line-height:1.25}
+#classroom h2{font:400 clamp(22px,4.4vw,32px)/1.1 var(--adventure-heading)}
+#classroom h3{font:400 clamp(22px,4vw,29px)/1.15 var(--adventure-heading)}
+#classroom p{font-size:1em;line-height:1.35}
+#classroom :is(strong,b){font-weight:950}
+#classroom button,#classroom input{
+ min-width:0;min-height:43px;line-height:1.1;padding:7px 11px;border:2px solid #153a63;
+ border-radius:13px;box-shadow:0 3px 0 #153a63;color:#10365d;
+ background:#e9f3ff;font:900 16px/1.15 Nunito,system-ui,sans-serif;
+}
+#classroom input{width:100%;background:#fff;box-shadow:none;user-select:text;touch-action:auto}
+#classroom button{cursor:pointer;transition:background .12s}
+#classroom button:disabled{opacity:.65;cursor:default;box-shadow:none}
+#classroom button:not(:disabled):is(:hover,:focus-visible){filter:brightness(1.05);outline:3px solid #63b9ef;outline-offset:2px}
+#classroom button:active{transform:translateY(1px)}
+#classroom .room-primary,#classroom button[aria-pressed="true"]{background:#ffcf50;color:#162c50}
+#classroom .room-red{background:#fff1ee;border-color:#9a2e3c;box-shadow:0 3px 0 #9a2e3c;color:#982331}
+#classroom .room-head{
+ display:flex;align-items:center;justify-content:space-between;gap:10px;background:#174979;
+ padding:13px var(--margin);color:#fff8e5;
+}
+#classroom .room-head button{min-height:36px;padding:6px 13px;background:#fff7de;color:#173351}
+#classroom .room-screen{min-height:0;min-width:0;padding:var(--margin);display:grid;gap:var(--space);align-content:center}
+#classroom .room-status{
+ padding:12px var(--margin);background:#e1eefc;color:#274c72;min-height:45px;
+ font-size:15px;text-align:center;font-weight:800;
+}
+#classroom .room-error{background:#ffe7e0;color:#902e38}
+#classroom .room-intro,#classroom .room-step,#classroom .room-paste,#classroom .room-instructions{
+ display:grid;gap:var(--space);align-content:center;min-width:0;
+}
+#classroom .room-instructions{gap:5px}
+#classroom .room-intro p{margin-top:6px}
+#classroom .room-art{
+ display:flex;align-items:center;justify-content:center;
+ border:2px solid #b8d3ec;border-radius:18px;background:linear-gradient(#c7e6ff,#eef7ff 66%,#ffedb9 66%,#f9d898);
+}
+#classroom .room-art canvas{width:44%;height:min(160px,22dvh);object-fit:contain}
+#classroom .room-art canvas+canvas{transform:scaleX(-1)}
+#classroom .room-split{display:grid;grid-template-columns:1fr 1fr;gap:var(--space)}
+#classroom .room-seats{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--space)}
+#classroom .room-step,#classroom .room-seats article{
+ display:grid;gap:var(--space);background:#edf4fd;border:2px solid #d1e2f5;border-radius:15px;
+ min-width:0;padding:clamp(10px,1.3vw,18px);
+}
+#classroom .room-seats article{text-align:center}
+#classroom .room-seats article.room-live{background:#fff3cc;border-color:#f3bd48}
+#classroom .room-seats span{display:block;font-size:14px;color:#425a7a}
+#classroom .room-paste{font-weight:950}
+#classroom[data-view="controller"]{width:min(1060px,calc(100dvw - 18px))}
+#classroom .room-controller{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(290px,1fr);align-items:center;gap:var(--space);min-height:0;min-width:0}
+#classroom .room-badge{order:1;background:#143252;color:#ffde77;padding:6px 11px;font-size:15px;border-radius:9px}
+#classroom .room-head .room-badge~button{order:2}
+#classroom .room-scene{display:grid;gap:6px;text-align:center;font-size:15px;justify-items:center;min-width:0}
+#classroom .room-map{width:100%;aspect-ratio:1.8;outline:2px solid #153a63;border-radius:14px;cursor:crosshair}
+#classroom .room-map.room-paused{cursor:default}
+#classroom .room-focus{display:grid;gap:var(--space);align-content:center;min-width:0}
+#classroom .room-select{display:flex;gap:8px;align-items:center;justify-content:space-between}
+#classroom .room-select strong{font-size:20px;font-weight:1000}
+#classroom .room-select button{min-width:44px;font-size:25px;line-height:1}
+#classroom .room-info{display:grid;grid-template-columns:1fr 1fr;align-items:center;padding:6px 12px;gap:10px;background:#e3effe;border:2px solid #c5ddf5;border-radius:14px}
+#classroom .room-info canvas{width:100%;height:100px;object-fit:contain}
+#classroom .room-stat{display:flex;justify-content:space-between;gap:6px;font-size:15px}
+#classroom .room-stat + .room-stat{margin-top:4px}
+#classroom .room-action{text-align:center;color:#234667;font-size:15px;line-height:1.12;min-height:17px}
+#classroom .room-buttons{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+#classroom .room-buttons button{font-size:15px;padding:6px 1px}
+@media(max-width:670px) and (min-height:481px){
+ #classroom{--space:10px}
+ #classroom .room-controller{grid-template-columns:minmax(0,1fr)}
+ #classroom .room-map{max-width:min(100%,50dvh)}
+ #classroom .room-info canvas{height:78px}
+ #classroom .room-buttons button{font-size:14px}
+ #classroom .room-map-key{font-size:14px}
+ #classroom .room-seats{grid-template-columns:minmax(0,1fr)}
+ #classroom .room-seats article{grid-template-columns:1fr 1fr;padding:7px}
+ #classroom .room-step{padding:10px}
+}
+@media(max-width:450px){
+ #classroom{font-size:15px;--space:9px}
+ #classroom .room-badge{font-size:13px;padding:4px 6px}
+ #classroom .room-status{font-size:14px;min-height:34px;padding:8px 10px}
+ #classroom .room-head{padding:9px 11px;gap:4px}
+ #classroom .room-head button{padding:6px 9px;font-size:14px}
+ #classroom .room-step button,#classroom .room-split button,#classroom .room-seats button{font-size:15px;padding:6px}
+}
+@media(max-height:680px){
+ #classroom{--space:9px;--margin:12px}
+ #classroom .room-head{padding:8px var(--margin)}
+ #classroom .room-info canvas{height:70px}
+ #classroom .room-map{max-width:min(100%,50dvh)}
+ #classroom .room-status{font-size:14px;min-height:36px;padding:8px var(--margin)}
+ #classroom .room-step{padding:9px}
+}
+@media(max-height:580px){
+ #classroom .room-info{padding:4px 8px}
+ #classroom .room-info canvas{height:59px}
+ #classroom .room-stat{font-size:14px;line-height:1.12}
+ #classroom .room-map{max-width:min(100%,41dvh)}
+ #classroom .room-buttons button{min-height:36px}
+ #classroom .room-select button{min-height:33px;padding:3px 6px}
+ #classroom .room-focus{gap:7px}
+}
+@media(max-height:480px){
+ #classroom{--margin:8px;--space:7px;font-size:14px}
+ #classroom .room-head{padding:4px 10px}
+ #classroom .room-head h2,#classroom h3{font-size:21px}
+ #classroom button,#classroom input,#classroom .room-head button{min-height:32px;padding:4px 7px;font-size:14px}
+ #classroom .room-status{font-size:13px;min-height:27px;padding:5px var(--margin)}
+ #classroom .room-intro{grid-template-columns:1fr 2fr;align-items:center}
+ #classroom .room-step,#classroom .room-seats article{padding:6px}
+ #classroom[data-view="invite"] .room-screen,#classroom[data-view="join"] .room-screen{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #classroom[data-view="invite"] .room-screen>button{grid-column:1/-1}
+ #classroom .room-step{align-content:space-between}
+ #classroom .room-step p{line-height:1.15}
+ #classroom .room-intro p{margin:0}
+ #classroom .room-controller{grid-template-columns:minmax(0,1fr) minmax(248px,1fr)}
+ #classroom .room-info{padding:2px 6px}
+ #classroom .room-info canvas{height:54px}
+ #classroom .room-map{max-width:min(100%,97dvh)}
+ #classroom .room-buttons button{min-height:31px;font-size:13px}
+ #classroom .room-focus{gap:5px}
+ #classroom .room-map-key{font-size:13px}
+ #classroom .room-stat + .room-stat{margin-top:2px}
+}

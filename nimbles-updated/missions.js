@@ -1,5 +1,5 @@
 import {ANIMALS} from './data.js?v=20261213orders';
-import {visibleToColony} from './expedition.js?v=20261213orders';
+import {visibleToColony} from './expedition.js?v=20261217anatomy';
 
 const missions = [
   {id: 'survey', title: 'Wildlife watch', reward: 1},

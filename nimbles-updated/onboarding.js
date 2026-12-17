@@ -1,7 +1,9 @@
-import {STARTING_POINTS,COAT_PALETTE,applyFounderCoat,coatMatch,backgroundName} from './appearance-genetics.js?v=20261213orders';
+import {applyBody,DEFAULT_BODY,ORNAMENTS,PATTERNS,ACCENTS} from './morphology.js?v=20261217anatomy';
+import {bodyControls,studioTabs,renderBodyControls,randomBody,focusMeasure} from './morphology-ui.js?v=20261217anatomy';
+import {STARTING_POINTS,COAT_PALETTE,applyFounderCoat,coatMatch,backgroundName} from './appearance-genetics.js?v=20261217anatomy';
 import {TRAITS,HABITATS,ANIMALS} from './data.js?v=20261213orders';
-import {traitStats,maturityAge} from './evolution.js?v=20261213orders';
-import {MAP_PRESETS,DIFFICULTIES,START_SITES} from './expedition.js?v=20261213orders';
+import {traitStats,maturityAge,growthProfile} from './evolution.js?v=20261217anatomy';
+import {MAP_PRESETS,DIFFICULTIES,START_SITES} from './expedition.js?v=20261217anatomy';
 
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const clampLevel=value=>Math.max(0,Math.min(2,Math.floor(Number(value)||0)));
@@ -78,7 +80,7 @@ export function mountSetup(container,{onStart,onCancel,drawPortrait,drawWildlife
  let level=MAP_PRESETS[0]?.level??0,startSite='center',difficulty=DIFFICULTIES.some(d=>d.id==='balanced')?'balanced':DIFFICULTIES[0]?.id||'gentle',diet='omnivore',profile=recommendedFounderProfile(level,diet),custom=false,randomized=false,starting=false,active=true,page='world',selectedTrait='size',mapPage=0;
  const width=()=>Number(globalThis.innerWidth||globalThis.window?.innerWidth)||1280,height=()=>Number(globalThis.innerHeight||globalThis.window?.innerHeight)||720;
  const mapCapacityForView=()=>width()<520||height()<600?2:4;
- let mapCapacity=mapCapacityForView(),preview=null;
+ let mapCapacity=mapCapacityForView(),preview=null,body={...DEFAULT_BODY};
  const q=selector=>container.querySelector(selector),preset=()=>MAP_PRESETS.find(m=>m.level===level)||MAP_PRESETS[0],habitat=()=>HABITATS[level]||HABITATS[0],recommendation=()=>recommendedFounderProfile(level,diet);
  const pages=['world','conditions','wildlife','founders','review'];
  function panorama(id){
@@ -109,7 +111,10 @@ export function mountSetup(container,{onStart,onCancel,drawPortrait,drawWildlife
    <div class="studio-preview-pane">
     <h3>Your founders</h3>
     <div class="studio-portraits" data-setup="preview-habitat">${portraits}</div>
-    <p class="studio-metrics" data-setup="founder-stats"></p>
+    <table class="studio-metrics" data-setup="founder-stats" aria-label="Compare adult founders">
+     <thead><tr><th>Adult</th><th>Body</th><th>Neck</th><th>Mass</th><th>HP</th><th>Speed</th><th>Food/min</th></tr></thead>
+     <tbody>${['Female','Male'].map(sex=>`<tr><th scope="row">${sex}</th>${['length','neck','mass','health','speed','food'].map(metric=>`<td data-compare="${sex}-${metric}"></td>`).join('')}</tr>`).join('')}</tbody>
+    </table>
     <div class="studio-presets" role="group" aria-label="Starting trait presets">
      <button type="button" data-setup-action="recommend">Recommend</button>
      <button type="button" data-setup-action="random">Random</button>
@@ -118,13 +123,16 @@ export function mountSetup(container,{onStart,onCancel,drawPortrait,drawWildlife
     <p class="studio-profile" data-setup="profile-status" role="status"></p>
    </div>
    <div class="studio-controls">
-    <h3>Starting traits</h3>
+    ${studioTabs()}
+    <div data-studio-pane="traits">
     <label class="studio-picker" for="${prefix}-picker">Trait
      <select id="${prefix}-picker" data-setup="trait-picker">${TRAITS.map(t=>`<option value="${t.key}">${esc(t.name)}</option>`).join('')}</select>
     </label>
     <div class="studio-traits">${traits}</div>
     <p class="studio-effect" data-setup="trait-effect" aria-live="polite"></p>
-    <small id="${prefix}-points">Both founders share a starting genome. Coat color is free.</small>
+    <small id="${prefix}-points">Coat color, body proportions and markings cost no points.</small>
+    </div>
+    ${bodyControls(prefix,TRAITS.find(t=>t.key==='display'))}
    </div>
   </section>`;
  }
@@ -173,10 +181,10 @@ export function mountSetup(container,{onStart,onCancel,drawPortrait,drawWildlife
    const fit=match>=.65?'blends well with':match>=.35?'partly blends with':'stands out against';
    effect=COAT_PALETTE[profile.coat].name+' '+fit+' '+backgroundName(preview.entity,preview.state)+'. Matching hides Nimbles. Contrast highlights the male display.';
   }
-  if(key==='display')effect='A brighter male tail fan attracts mates and makes him easier to spot. Either parent can pass it on.';
+  if(key==='display')effect='A brighter male ornament can attract mates and make him easier to spot. Either parent can pass it on.';
   q('[data-setup="trait-effect"]').textContent=effect;
  }
- function renderProfile(){
+ function renderProfile(bodyChangeOnly=false){
   const food=STARTER_DIETS.find(d=>d.id===diet)||STARTER_DIETS[2],used=budgetOf(profile),valid=used<=STARTING_POINTS;
   const genes=Object.fromEntries(TRAITS.map(t=>{
    const n=clampLevel(profile[t.key]);
@@ -185,34 +193,54 @@ export function mountSetup(container,{onStart,onCancel,drawPortrait,drawWildlife
   const entity={type:'nimble',id:1,age:maturityAge('nimble'),genes,diet,sex:'F',x:0,y:0,hp:100,energy:100,hydration:100,pregnancy:null};
   const viewState={...previewState(level),difficulty};
   applyFounderCoat(entity,profile.coat);
+  applyBody(entity,body);
+  const male={...entity,id:2,sex:'M'};
   preview={entity,state:viewState};
+  for(const founder of [entity,male]){
+   const sex=founder.sex==='M'?'Male':'Female',growth=growthProfile(founder),stats=traitStats(founder,viewState);
+   const values={length:Math.round(growth.bodyLengthCm)+' cm',neck:growth.neckLengthCm.toFixed(1)+' cm',mass:stats.mass.toFixed(2),health:stats.maxHp,speed:Math.round(stats.speed),food:(stats.foodNeed*60).toFixed(1)};
+   for(const [key,value] of Object.entries(values))q(`[data-compare="${sex}-${key}"]`).textContent=value;
+   if(typeof drawPortrait==='function'){
+    const canvas=q(`[data-setup="${sex.toLowerCase()}-preview"]`);
+    const ornament=founder===male?` · ${ORNAMENTS[body.ornament]} · ${ACCENTS[body.color].name}`:'';
+    canvas.setAttribute('aria-label',`${sex} founder · ${COAT_PALETTE[profile.coat].name} coat · ${PATTERNS[body.pattern]} pattern${ornament}`);
+    drawPortrait(canvas,founder,{paired:founder===male?entity:male,reducedMotion:true,time:0,founderPreview:true,habitatState:viewState});
+   }
+  }
+  if(bodyChangeOnly)return;
+  renderBodyControls(container,body,profile.display,COAT_PALETTE[profile.coat].accent);
   q('[data-setup="diet"]').value=diet;q('[data-setup="diet-info"]').textContent=food.description;
   for(const b of container.querySelectorAll('[data-setup-diet]'))b.setAttribute('aria-pressed',String(b.dataset.setupDiet===diet));
   focusTrait(selectedTrait);
   for(const select of container.querySelectorAll('[data-setup-trait]'))select.value=String(profileValue(select.dataset.setupTrait,profile[select.dataset.setupTrait]));
   q('[data-setup="budget"]').textContent=`${used} / ${STARTING_POINTS} starting points${valid?` · ${STARTING_POINTS-used} left`:` · remove ${used-STARTING_POINTS}`}`;q('[data-setup="budget"]').classList.toggle('over-budget',!valid);
   q('[data-setup="profile-status"]').textContent=randomized?'Random founders':custom?'Custom founders':'Recommended founders';
-  q('[data-setup="validation"]').textContent=valid?'':`Lower a trait level to stay within ${STARTING_POINTS} points.`;
+  // Keep the correction beside the budget so the controls don't shift as a student edits.
+  q('[data-setup="validation"]').textContent='';
   q('[data-setup-action="start"]').disabled=!valid||starting;
   const swatch=q('[data-setup-trait="coat"]');
   swatch.setAttribute('style','--founder-coat:'+COAT_PALETTE[profile.coat].coat);
   q('[data-setup="preview-habitat"]').setAttribute('style','--founder-ground:'+habitat().ground);
-  const stats=traitStats(entity,viewState);
-  q('[data-setup="founder-stats"]').textContent=`${stats.maxHp} health · ${Math.round(stats.speed)} speed · ${(stats.foodNeed*60).toFixed(1)} food/min`;
   const region=preset()?.name||habitat().name,conditions=DIFFICULTIES.find(d=>d.id===difficulty)?.name||difficulty;
   q('[data-setup="review-region"]').textContent=region+' · '+conditions;
   q('[data-setup="review-diet"]').textContent=food.name;
   q('[data-setup="review-traits"]').textContent=`${used} / ${STARTING_POINTS} points · ${randomized?'Random':custom?'Custom':'Recommended'}`;
   q('[data-setup="start-site"]').value=startSite;
-  if(typeof drawPortrait==='function'){
-   for(const sex of ['female','male']){
-    const canvas=q(`[data-setup="${sex}-preview"]`);
-    const coat=COAT_PALETTE[profile.coat].name;
-    const ornament=sex==='male'?' · '+TRAITS.find(t=>t.key==='display').names[profile.display]+' tail fan':'';
-    canvas.setAttribute('aria-label',sex+' founder · '+coat+' coat'+ornament);
-    drawPortrait(canvas,sex==='female'?entity:{...entity,id:2,sex:'M'},{reducedMotion:true,time:0,founderPreview:true,habitatState:viewState});
-   }
-  }
+ }
+ function changeBody(key,value,slide=false){
+  if(!Object.hasOwn(DEFAULT_BODY,key))return;
+  const limit=({ornament:ORNAMENTS.length,pattern:PATTERNS.length,color:ACCENTS.length})[key]||101;
+  const next=Math.min(limit-1,Math.max(0,Math.round(Number(value)||0)));
+  if(body[key]===next)return;
+  body[key]=next;
+  const quick=slide&&custom&&!randomized;
+  custom=true;randomized=false;
+  if(quick)q(`[data-body-readout="${key}"]`).textContent=next;
+  renderProfile(quick);
+ }
+ function handleInput(event){
+  if(!active||starting||event.target.type!=='range'||!event.target.matches('[data-body-control]'))return;
+  changeBody(event.target.dataset.bodyControl,event.target.value,true);
  }
  function renderPage(){
   const index=pages.indexOf(page),title={world:'Choose a habitat',conditions:'Survival and diet',wildlife:'Meet the wildlife',founders:'Design your Nimbles',review:'Review your expedition'}[page];
@@ -226,30 +254,42 @@ export function mountSetup(container,{onStart,onCancel,drawPortrait,drawWildlife
  function setDiet(value){diet=validDiet(value);if(!custom)profile=recommendation();renderProfile();}
  function handleChange(event){
   if(!active||starting)return;const target=event.target;
-  if(target.matches('[data-setup="start-site"]'))startSite=START_SITES.some(site=>site.id===target.value)?target.value:'center';
+  if(target.matches('[data-body-control]'))changeBody(target.dataset.bodyControl,target.value);
+  else if(target.matches('[data-setup="measure-picker"]'))focusMeasure(container,target.value);
+  else if(target.matches('[data-setup="display-level"]')){profile.display=clampLevel(target.value);custom=true;randomized=false;renderProfile();}
+  else if(target.matches('[data-setup="start-site"]'))startSite=START_SITES.some(site=>site.id===target.value)?target.value:'center';
   else if(target.matches('[data-setup="trait-picker"]'))focusTrait(target.value);else if(target.matches('[data-setup="map"]'))setMap(target.value);else if(target.matches('[data-setup="difficulty"]'))setDifficulty(target.value);else if(target.matches('[data-setup="diet"]'))setDiet(target.value);
   else if(target.matches('[data-setup-trait]')){const key=target.dataset.setupTrait;if(!TRAITS.some(t=>t.key===key))return;selectedTrait=key;profile[key]=profileValue(key,target.value);custom=true;randomized=false;renderProfile();}
  }
  function handleClick(event){
   if(!active||starting)return;
+  const tab=event.target.closest('[data-studio-tab]'),choice=event.target.closest('[data-body-choice]');
+  if(tab){
+   const selected=tab.dataset.studioTab;
+   for(const pane of container.querySelectorAll('[data-studio-pane]'))pane.hidden=pane.dataset.studioPane!==selected;
+   for(const option of container.querySelectorAll('[data-studio-tab]'))option.setAttribute('aria-pressed',String(option===tab));
+   return;
+  }
+  if(choice){changeBody(choice.dataset.bodyChoice,choice.dataset.variant);return;}
   const map=event.target.closest('[data-setup-map]'),difficultyButton=event.target.closest('[data-setup-difficulty]'),dietButton=event.target.closest('[data-setup-diet]');
   if(map){setMap(map.dataset.setupMap);return;}if(difficultyButton){setDifficulty(difficultyButton.dataset.setupDifficulty);return;}if(dietButton){setDiet(dietButton.dataset.setupDiet);return;}
   const action=event.target.closest('[data-setup-action]')?.dataset.setupAction;if(!action)return;
   if(action==='map-back'||action==='map-next'){mapPage+=action==='map-next'?1:-1;renderMap();return;}
   if(action==='back'||action==='next'){page=pages[Math.max(0,Math.min(pages.length-1,pages.indexOf(page)+(action==='next'?1:-1)))];renderPage();return;}
   if(action==='customize'){page='founders';renderPage();return;}
-  if(action==='recommend'){profile=recommendation();custom=false;randomized=false;renderProfile();return;}
-  if(action==='random'){profile=randomFounderProfile(level,diet);custom=true;randomized=true;renderProfile();return;}
-  if(action==='simple'){profile=blankProfile();custom=true;randomized=false;renderProfile();return;}
+  if(action==='recommend'){profile=recommendation();body={...DEFAULT_BODY};custom=false;randomized=false;renderProfile();return;}
+  if(action==='random'){profile=randomFounderProfile(level,diet);body=randomBody();custom=true;randomized=true;renderProfile();return;}
+  if(action==='simple'){profile=blankProfile();body={...DEFAULT_BODY};custom=true;randomized=false;renderProfile();return;}
   if(action==='cancel'){onCancel?.();return;}
   if(action==='start'){
    if(page!=='review'||budgetOf(profile)>STARTING_POINTS){renderProfile();return;}starting=true;renderProfile();
-   try{const result=onStart({level,startSite,difficulty,diet,founderGenes:{...profile}});if(result&&typeof result.catch==='function')result.catch(error=>{if(!active)return;starting=false;renderProfile();q('[data-setup="validation"]').textContent=`Could not begin: ${error?.message||'please try again'}`;});}
+   try{const result=onStart({level,startSite,difficulty,diet,founderGenes:{...profile},body:{...body}});if(result&&typeof result.catch==='function')result.catch(error=>{if(!active)return;starting=false;renderProfile();q('[data-setup="validation"]').textContent=`Could not begin: ${error?.message||'please try again'}`;});}
    catch(error){starting=false;renderProfile();q('[data-setup="validation"]').textContent=`Could not begin: ${error?.message||'please try again'}`;}
   }
  }
  function handleFocus(event){
   if(event.target.matches('[data-setup-trait]'))focusTrait(event.target.dataset.setupTrait);
+  if(event.target.matches('[data-body-control]'))focusMeasure(container,event.target.dataset.bodyControl);
  }
  function resize(){
   if(!active)return;
@@ -257,6 +297,6 @@ export function mountSetup(container,{onStart,onCancel,drawPortrait,drawWildlife
   if(maps===mapCapacity)return;
   mapCapacity=maps;mapPage=Math.floor(level/mapCapacity);renderMap();
  }
- markup();container.addEventListener('focusin',handleFocus);container.addEventListener('change',handleChange);container.addEventListener('click',handleClick);globalThis.window?.addEventListener?.('resize',resize);renderMap();renderProfile();renderPage();
- return()=>{active=false;container.removeEventListener('focusin',handleFocus);container.removeEventListener('change',handleChange);container.removeEventListener('click',handleClick);globalThis.window?.removeEventListener?.('resize',resize);};
+ markup();focusMeasure(container,'neck');container.addEventListener('input',handleInput);container.addEventListener('focusin',handleFocus);container.addEventListener('change',handleChange);container.addEventListener('click',handleClick);globalThis.window?.addEventListener?.('resize',resize);renderMap();renderProfile();renderPage();
+ return()=>{active=false;container.removeEventListener('input',handleInput);container.removeEventListener('focusin',handleFocus);container.removeEventListener('change',handleChange);container.removeEventListener('click',handleClick);globalThis.window?.removeEventListener?.('resize',resize);};
 }

@@ -1,4 +1,4 @@
-import {backgroundName,backgroundColor,visibleCoat,coatMatch} from './appearance-genetics.js?v=20261213orders';
+import {backgroundName,backgroundColor,visibleCoat,coatMatch} from './appearance-genetics.js?v=20261217anatomy';
 
 // Fixed symbols remain recognizable in a small inspector and on a touchscreen.
 const symbols={

@@ -1,8 +1,40 @@
-# Nimbles Updated — Field missions and living habitats
+# Nimbles Updated — Inherited traits and cooperative field studies
 
 Live game: https://gabrielw1005.github.io/nimbles-updated/
 
 This self-contained browser game is served from the existing GitHub Pages repository. The original Reproduction Survival game and other app folders are independent. There are no external runtime libraries or account requirements.
+
+## Body traits and inheritance
+
+Open **New game**, choose the habitat and start site, then use **Body** and **Display** on the founder screen. Compare the female and male side by side. Neck length affects detection and reach. Longer bodies and heavier builds change food and water costs, speed, strength and heat stress. Independent male and female size traits change adult dimensions. Both parents can carry and pass on either size trait. Ornaments develop with age, and stronger male displays can attract a mate or give away the animal’s position.
+
+Select a creature and open **Traits & inheritance** to see its allele pairs. The five body measurements use the mean of two allele scores. Each parent supplies one allele at each locus. Pattern, accent and ornament use a simplified dominance order. Wild species inherit their own variation. This independent-locus model omits linkage and many real interactions among genes and the environment.
+
+At mutation opportunities **Evolve → Body** lets a player spend one point on a change at the next conception, including in an older save. The choice leaves existing adults and pregnancies alone. Player-directed mutations are a teaching control. In nature, an organism cannot choose which mutations will appear in its offspring.
+
+**Cell Lab** shows a non-graphic replay of courtship, fertilization, gestation and arrival or a single parent producing a bud. The habitat shows development in real time. Animal breeding intervals are compressed for play, and the survival of a wild egg clutch depends on its parent in this model.
+
+## Comparing animals
+
+Select a Nimble, then right-click or hold a wild animal. The comparison shows current mass, the prey limit and any obstacle to hunting it. Confirm to pursue that individual. **Hunt** still searches for prey automatically. Right-click the ground to move, or a compatible Nimble to choose the pair. **Menu → Who can eat whom?** lists visible choices. Select wildlife to examine hunts from its perspective.
+
+Mass is measured in game units. A candidate must fit the species’ diet and reach. The base limit is 1.5 times the hunter’s mass, plus 0.5 times its mass per claw level and 0.25 per venom level. A diving predator gets another 0.5. A rival's fighting strength can lower this limit. Eligibility never guarantees a catch. Growth, escape speed, dodging, defenses, quills and venom can change the outcome.
+
+## Four-player room beta
+
+1. On the same local network, open the game on each Chromebook. The host starts or resumes a colony and chooses **Menu → 4-player room → Host this colony**.
+2. The host invites one player per seat. Share that seat’s invitation privately with its intended player. A code may contain connection details. Keep it out of public posts.
+3. The guest selects **Join room** on the title screen and pastes the invitation. Select **Create reply** and return the copied reply privately to the host. The host pastes it into that seat and chooses **Connect player**.
+4. Once the guests are connected, the host chooses **Play together** and keeps the game in front. Guests can select Nimbles, move and issue survival orders on a live local map. If the colony has fewer than four Nimbles, players share them and take turns. The host controls breeding, mutations, menus and the saved colony.
+5. Return to the room to remove a player or end the session. Closing the host tab or changing worlds ends the session. Guests keep their own device saves.
+
+The room uses direct WebRTC data channels. It has no directory, relay, voice, video or player accounts. Browser policies and networks that isolate devices can prevent connections. Solo play and progress links remain available.
+
+## Testing and graphics
+
+Low graphics targets 30 fps. Busy habitats use smaller reusable sprites within a fixed pixel budget. Under sustained load, the simulation can switch from 30 to 20 steps per second in a crowded world. Timers stay in habitat seconds. The guest map updates four times per second.
+
+Run the morphology, hunting and family art checks with Node. Run the anatomy, morphology, body lab, target and classroom browser checks with Playwright and Chromium. The classroom test reports when this network cannot exercise the direct connection.
 
 ## Field missions
 

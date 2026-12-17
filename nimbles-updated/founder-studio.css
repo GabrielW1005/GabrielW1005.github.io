@@ -1,4 +1,4 @@
-/* The two adults use the same genome, body scale and portrait framing. */
+/* Compare both founders using the same scale and portrait framing. */
 .founder-studio:not([hidden]) {
   display: grid;
   grid-template-columns: minmax(230px, .92fr) minmax(0, 1.6fr);
@@ -110,8 +110,8 @@
   .studio-traits {row-gap: 4px}
   .studio-preview-pane, .studio-controls {gap: 6px}
 }
-@media (max-width: 799px), (max-height: 559px) {
-  .studio-picker {display: grid}
+@media (max-width: 799px), (max-height: 559px), (max-width: 949px) and (max-height: 589px) {
+  .studio-controls [data-studio-pane=traits] .studio-picker {display: grid}
   .studio-traits {display: block}
   .studio-trait:not([data-selected=true]) {display: none}
   .studio-trait > span {font-size: 0}
@@ -213,4 +213,197 @@
   .setup-step[data-setup-page="review"] .setup-review > div {padding:6px;gap:3px}
   .setup-step[data-setup-page="review"] .setup-screen-note {margin:0}
   .setup-step[data-setup-page="review"] [data-setup-action="customize"] {min-height:32px}
+}
+
+/* The same portraits and comparison table stay in place on all three tabs. */
+.studio-preview-pane .studio-metrics {
+  width: 100%;
+  text-align: center;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 13px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: #153a5f;
+  line-height: 1.25;
+}
+.studio-metrics :is(th,td) {padding: 3px 1px;white-space: nowrap}
+.studio-metrics th:first-child {text-align: start}
+.studio-metrics thead {font-size: 12px;color: #3a5a7d}
+.studio-metrics tbody tr:first-child {background: #ebf3fc}
+.studio-controls {justify-content: start}
+.studio-tabs {display: flex; gap: 4px;background: #e3ecf7;padding: 4px;border-radius: 13px}
+.studio-tabs button {
+  flex: 1;
+  padding: 5px;
+  border-radius: 10px;
+  color: #244b68;
+  font-size: 15px;
+  font-weight: 900;
+  border: 0;
+  min-height: 36px;
+  background: transparent;
+}
+.studio-tabs button:hover {background: #f9fcff}
+.studio-tabs button[aria-pressed=true] {background: #173e62;color: #ffe289}
+.studio-controls [data-studio-pane] {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+.studio-controls [data-studio-pane] small {font-size: 13px;color: #3c5879;line-height: 1.28}
+.studio-controls :focus-visible {outline-offset: 0}
+.studio-ranges {display: grid;gap: 5px}
+.studio-range {
+  display: grid;
+  grid-template-columns: 114px 1fr 44px;
+  align-items: center;
+  min-height: clamp(45px,7.8vh,62px);
+  gap: 10px;
+  padding: 4px 11px;
+  background: #edf4fb;
+  border-radius: 11px;
+  color: #244b68;
+  font-size: 15px;
+  font-weight: 900;
+}
+.studio-range:focus-within {box-shadow: inset 0 0 0 2px #407cbf}
+.studio-range > b {
+  background: #fff;
+  color: #1f5593;
+  padding: 3px 5px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  border-radius: 7px;
+}
+.range-track {display: grid;align-items: center;grid-template-columns: 45px 1fr 45px;gap: 4px;min-width: 0}
+.range-track > span {font-size: 13px;font-weight: 700;color: #455f7f}
+.range-track > span:first-child {text-align: right}
+.range-track input {
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  height: 34px;
+  cursor: pointer;
+  accent-color: #2864aa;
+  background: linear-gradient(90deg, transparent calc(50% - 1px),#8aaccd calc(50% - 1px),#8aaccd calc(50% + 1px),transparent calc(50% + 1px)) center / 100% 55% no-repeat;
+}
+.studio-choices,.studio-brightness {display: grid;gap: 4px;color: #244b68;font-size: 14px;line-height: 1.2;font-weight: 900}
+.studio-brightness {grid-template-columns:auto 1fr;align-items:center;gap: 12px}
+.studio-choices > select {display: none}
+.studio-choices select,.studio-brightness select {
+  width: 100%;
+  min-width: 0;
+  min-height: 34px;
+  border: 1px solid #adbfdb;
+  background: #fff;
+  padding: 4px 7px;
+  font-weight: 750;
+  font-size: 14px;
+}
+.studio-samples {display: grid;grid-template-columns: repeat(5,minmax(0,1fr));gap: 6px}
+.studio-samples button {
+  display: grid;
+  gap: 2px;
+  place-items: center;
+  min-width: 0;
+  min-height: 48px;
+  padding: 4px;
+  color: #244b68;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.2;
+  background: #f7faff;
+  border-color: #c1d3e7;
+}
+.studio-samples button svg {color: #396899}
+.studio-samples button[aria-pressed=true] {background: #ffe596;color: #1a3556;border-color: #ce8b15;box-shadow: inset 0 0 0 1px #ce8b15}
+.studio-samples button:hover {border-color: #3263b1}
+.studio-dot {width: 38px;height: 17px;background: var(--sample);border: 1px solid #1a355653;border-radius: 12px}
+.studio-samples [data-body-choice=color] {min-height: 44px}
+.studio-samples [data-body-choice=color]:first-child {grid-column: span 2}
+.studio-samples [data-body-choice=color]:first-child i {width: 65%}
+@media(min-width:800px) and (min-height:560px){
+  .founder-studio:not([hidden]) {grid-template-columns: minmax(290px, .92fr) minmax(0, 1.6fr)}
+  .studio-preview-pane {display: grid;grid-template-rows: auto minmax(0,1fr) auto auto;grid-template-columns: 1fr auto}
+  .studio-preview-pane h3 {grid-column: 1;grid-row: 1}
+  .studio-preview-pane .studio-profile {grid-column: 2;grid-row: 1;align-self: center;font-size: 12px}
+  .studio-portraits,.studio-metrics,.studio-presets {grid-column: 1 / -1}
+}
+@media(min-width:950px) and (min-height:680px){
+  .studio-traits {gap: 11px 8px}
+  .studio-trait select {min-height: 37px;font-size: 14px}
+  .studio-controls [data-studio-pane] {gap: 15px}
+  .studio-controls .studio-effect {font-size: 15px;padding: 10px 12px}
+}
+@media(max-width:949px),(max-height:679px){
+  .studio-tabs button {min-height: 32px;font-size: 14px}
+  .studio-controls [data-studio-pane] {gap: 7px}
+  .studio-range {grid-template-columns: 100px 1fr 35px;min-height: 40px;font-size: 14px;gap: 5px;padding: 2px 7px}
+  .studio-samples button {min-height: 40px;font-size: 12px;padding: 3px}
+  .studio-samples [data-body-choice=color] {min-height: 40px}
+  .studio-samples {gap: 4px}
+  .studio-controls [data-studio-pane] small {font-size: 12px}
+  .studio-preview-pane .studio-metrics,.studio-metrics thead {font-size: 12px}
+}
+@media(max-width:799px),(max-height:559px){
+  .studio-controls {display: flex;justify-content: center;gap: 7px}
+  .studio-controls [data-studio-pane=body] .studio-picker {display: grid}
+  .studio-samples,.studio-range:not([data-selected=true]) {display: none}
+  .studio-choices > select {display: block}
+  .studio-choices,.studio-brightness {grid-template-columns: 42% 1fr;gap: 4px;align-items: center}
+  .studio-range {grid-template-columns: 1fr 38px}
+  .studio-range > span:first-child {display: none}
+  .range-track {grid-template-columns:auto 1fr auto}
+  .studio-preview-pane .studio-metrics {font-size: 12px}
+  .studio-metrics :is(th,td) {padding: 2px 0}
+  .studio-metrics :is(th,td):nth-child(2),.studio-metrics :is(th,td):nth-child(3) {display: none}
+}
+@media(max-width:639px),(max-height:450px){
+  .studio-controls {justify-content: start;gap: 5px}
+  .studio-tabs {padding: 3px;gap: 2px;border-radius: 9px}
+  .studio-tabs button {min-height: 29px;padding: 3px;border-radius: 7px;font-size: 13px}
+  .studio-controls [data-studio-pane] {
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap: 5px;
+  }
+  .studio-controls .studio-effect,.studio-controls small {grid-column: 1/-1}
+  .studio-controls [data-studio-pane=body] {grid-template-columns: 1fr}
+  .studio-controls [data-studio-pane=body] .studio-picker {grid-template-columns: auto 1fr;align-items: center;gap: 8px}
+  .studio-choices,.studio-brightness {grid-template-columns: minmax(0,1fr);gap: 2px;font-size: 13px}
+  .studio-choices select,.studio-brightness select {min-height: 31px;padding: 2px 3px;font-size: 13px}
+}
+@media(max-height:450px){
+  .studio-controls {justify-content: center}
+  .studio-controls [data-studio-pane] small {font-size:12px;line-height:1.16}
+  .studio-controls [data-studio-pane=display] .studio-effect {font-size: 12px}
+  .studio-metrics :is(th,td) {padding: 1px 0}
+}
+@media(max-width:480px){
+  .studio-preview-pane h3 {font-size: 15px}
+}
+
+@media(min-width:800px) and (max-width:949px) and (max-height:589px){
+  .studio-controls [data-studio-pane=traits] {align-content:start;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .studio-controls [data-studio-pane=traits] :is(small,.studio-effect) {grid-column: 1/-1}
+}
+@media(max-width:640px) and (max-height:600px) {
+  .studio-controls .studio-effect {padding:4px 6px;font-size:12px;line-height:1.22}
+}
+@media(max-width:480px) {
+  #panelBody .screen-paged .form-genes :is(td,th),#panelBody .form-genes :is(td,th) {font-size: 13px;padding: 6px 3px}
+}
+
+@media(min-width:800px) and (min-height:560px) {
+  #setupDialog:has(.founder-studio:not([hidden])) .setup-wizard-footer {grid-template-columns: 1fr 1fr;align-items:center;gap:4px 18px}
+  #setupDialog:has(.founder-studio:not([hidden])) .setup-validation {grid-column:1/-1}
+  .setup-wizard:has(.founder-studio:not([hidden])) .setup-budget {padding: 9px 14px}
+}
+@media(min-width:800px) and (max-width:949px) and (min-height:590px) and (max-height:679px) {
+  .studio-controls [data-studio-pane=traits],.studio-traits {row-gap:4px}
+  .studio-controls .studio-effect {padding:5px 8px}
+  .studio-trait {gap:1px}
 }

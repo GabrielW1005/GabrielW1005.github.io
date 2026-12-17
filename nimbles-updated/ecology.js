@@ -1,6 +1,8 @@
+import {morphology} from './morphology.js?v=20261217anatomy';
 import {ANIMALS,PLANTS,geneLevel,clamp} from './data.js?v=20261213orders';
 
-import {coatMatch,displaySignal} from './appearance-genetics.js?v=20261213orders';
+import {traitStats} from './evolution.js?v=20261217anatomy';
+import {coatMatch,displaySignal} from './appearance-genetics.js?v=20261217anatomy';
 
 // Predators and prey use the same sight rules. Matching pigments and
 // disruptive markings reduce detection even when the sprite is opaque.
@@ -25,7 +27,7 @@ const exposedCoat=1.08,ornamentBonus=.16;
 function observerRange(observer,state,base){
  const ears=observer?.genes?.ears;
  const hearing=1+(ears?ears[0]+ears[1]:0)*.11;
- return base*hearing*(state?.weather?.type==='fog'?.75:1);
+ return base*hearing*morphology(observer).sightFactor*(state?.weather?.type==='fog'?.75:1);
 }
 
 // Spatial queries must cover every target the detailed visibility test could
@@ -48,7 +50,7 @@ export function resourceSummary(state){
  for(const b of state?.world?.bushes||[]){const capacity=b.foodCapacity??PLANTS[b.kind||'berry']?.capacity??9;foodCapacity+=capacity;landFood+=clamp(b.food??0,0,capacity);}
  for(const p of state?.world?.ponds||[]){const foodMax=p.foodCapacity??18,waterMax=p.waterCapacity??160;foodCapacity+=foodMax;waterCapacity+=waterMax;aquaticFood+=clamp(p.aquaticFood??foodMax,0,foodMax);water+=clamp(p.water??waterMax,0,waterMax);}
  let hungry=0,thirsty=0,population=0,predators=0,prey=0;
- for(const e of state?.entities||[]){if(e.hp<=0)continue;population++;const capacity=100+geneLevel(e,'fat')*23+geneLevel(e,'size')*12;if(e.energy<capacity*.33)hungry++;if((e.hydration??100)<35)thirsty++;if(ANIMALS[e.type]?.role==='predator')predators++;else if(ANIMALS[e.type]?.role==='prey')prey++;}
+ for(const e of state?.entities||[]){if(e.hp<=0)continue;population++;const capacity=traitStats(e,state).maxEnergy;if(e.energy<capacity*.33)hungry++;if((e.hydration??100)<35)thirsty++;if(ANIMALS[e.type]?.role==='predator')predators++;else if(ANIMALS[e.type]?.role==='prey')prey++;}
  const totalFood=landFood+aquaticFood;
  return{landFood,aquaticFood,totalFood,foodCapacity,foodRatio:foodCapacity?totalFood/foodCapacity:0,water,waterCapacity,waterRatio:waterCapacity?water/waterCapacity:0,hungry,thirsty,population,predators,prey};
 }

@@ -1,6 +1,7 @@
+import {BODY_TRAITS,bodyChoiceName,changedDNA,morphology} from './morphology.js?v=20261217anatomy';
 import {TRAITS} from './data.js?v=20261213orders';
-import {MUTATIONS, getMutationLevel, maturityAge, mutationChoices, mutationCost, missingResearch} from './evolution.js?v=20261213orders';
-import {coatAppearance, backgroundColor, backgroundName} from './appearance-genetics.js?v=20261213orders';
+import {growthProfile,traitStats,chooseBodyMutation,pendingBodyChange,MUTATIONS, getMutationLevel, maturityAge, mutationChoices, mutationCost, missingResearch} from './evolution.js?v=20261217anatomy';
+import {coatAppearance, backgroundColor, backgroundName} from './appearance-genetics.js?v=20261217anatomy';
 
 const traitById = new Map(TRAITS.map(trait => [trait.key, trait]));
 const mutationById = new Map(MUTATIONS.map(m => [m.id, m]));
@@ -12,10 +13,10 @@ const effects = {
   coat: ['A matching coat helps offspring escape notice.', 'The same color may stand out on water or snow.'],
   camo: ['Matching markings help offspring hide. Level 2 opens Chameleon research.', 'Camouflage uses energy and weakens with movement.'],
   chameleon: ['Use Hide to match local colors for 8 seconds. Nimbles can also hide on their own when threatened.', 'Costs 6 energy and takes 40 seconds to recharge.'],
-  display: ['A brighter fan helps mature males attract a mate.', 'Predators can spot a showy male from farther away.'],
+  display: ['A bolder ornament helps mature males attract a mate.', 'Predators can spot a showy male from farther away.'],
   spines: ['Quills soften hits and prick nearby attackers.', 'Extra weight slows movement and increases food needs.'],
   venom: ['A venomous bite keeps hurting the target after the strike.', 'Venom takes time to work and costs food to produce.'],
-  sail: ['A crest releases heat and helps offspring stay cool.', 'Extra heat loss in winter and a greater need for water.'],
+  sail: ['A sail along the back helps offspring release heat.', 'Extra heat loss in winter and a greater need for water.'],
   armor: ['Plates protect offspring from bites and strikes.', 'A heavier body moves more slowly and uses more food.'],
   size: ['Larger offspring gain health and store more energy.', 'They need more food and run more slowly.'],
   leap: ['Press Q to leap away from danger or cross shallow water.', 'Each leap costs energy and water, then needs a cooldown.'],
@@ -197,20 +198,96 @@ function card(state, mutation, base, draft) {
   </article>`;
 }
 
+const bodyNotes={
+  neck:'Longer necks improve sight and reach. They cost energy.',
+  length:'Longer trunks add reach and mass. They use more food.',
+  weight:'Heavier builds add strength and health but slow movement.',
+  maleSize:'Larger males gain strength but need more food. Either parent can pass this trait on.',
+  femaleSize:'Larger females gain strength but need more food. Either parent can pass this trait on.',
+  ornament:'A male’s ornament grows as he matures. Mates and predators can spot a bold display.',
+  pattern:'Both sexes inherit markings. Coat and habitat colors still govern camouflage.',
+  color:'Strong contrast helps males attract a mate. It can also attract predators.'
+};
+
+function showBodyLab(board,{state,base,paintPortrait,onBody,feedback,clock}){
+ const ev=state.evolution,queued=pendingBodyChange(state);
+ const find=id=>board.querySelector('#'+id);
+ const portrait=id=>`<div class="evo-illustration">
+    <canvas width="400" height="180" data-scene="${id}" aria-hidden="true"></canvas>
+    <canvas width="288" height="176" data-preview="${id}" aria-label="${id} · adult example"></canvas>
+    <div class="body-comparison"><span class="evo-type" id="body${id}"></span>
+       <span class="body-gauge" id="measure${id}"></span>
+    </div>
+ </div>`;
+ board.innerHTML=`<article class="body-tuner">
+   <div class="tuner-portraits">${portrait('Before')}${portrait('After')}</div>
+   <div class="tuner-controls">
+     <div class="tuner-select">
+       <select id="bodyTrait" aria-label="Body trait">${BODY_TRAITS.map(t=>`<option value="${t.key}">${t.name}</option>`).join('')}</select>
+       <select id="bodyAmount" aria-label="Proposed change"></select>
+     </div>
+     <p id="bodyTradeoff"></p>
+     <p class="tuner-note">Adult examples only. You choose a change in the game. In nature, mutations arise by chance.</p>
+     <button id="applyBody" class="primary">Confirm change · 1 point</button>
+   </div>
+ </article>`;
+ const trait=find('bodyTrait'),amount=find('bodyAmount'),apply=find('applyBody');
+ for(const c of board.querySelectorAll('[data-scene]'))paintScene(c,'body',base,state);
+ function preview(){
+   const item=BODY_TRAITS.find(t=>t.key===trait.value);
+   const change={key:item.key,value:Number(amount.value)};
+   const sex=['maleSize','ornament','color'].includes(item.key)?'M':item.key==='femaleSize'?'F':base.sex||'F';
+   const before={...example(base,{kind:'body'},0),sex};
+   const after={...before,bodyDNA:changedDNA(before.bodyDNA,change)};
+   for(const [name,e] of [['Before',before],['After',after]]){
+     const value=morphology(e)[item.key];
+     const badge=find('body'+name),measure=find('measure'+name);
+     badge.textContent=name+' · '+(item.options?item.options[value]:value+' / 100');
+     badge.classList.toggle('body-swatch',item.key==='color');
+     if(item.key==='color')badge.style.setProperty('--signal',morphology(e).accent||coatAppearance(e).accent);
+     measure.hidden=!!item.options;
+     if(!item.options){
+       const size=growthProfile(e);
+       measure.textContent=item.key==='neck'?size.neckLengthCm.toFixed(1)+' cm':
+        item.key==='weight'?'Mass '+traitStats(e,state).mass.toFixed(2):size.bodyLengthCm.toFixed(1)+' cm';
+     }
+     paintPortrait(board.querySelector(`[data-preview="${name}"]`),e,false);
+   }
+   const changed=morphology(before)[item.key]!==morphology(after)[item.key];
+   find('bodyTradeoff').textContent=bodyNotes[item.key];
+   apply.disabled=!ev.choicesPending||ev.points<1||!!queued||!changed;
+   feedback.textContent=queued?'Next conception · '+bodyChoiceName(queued):
+      !ev.choicesPending?'Next choice in '+clock(ev.nextAt-state.time)+' of habitat time.':
+      !changed?'Already shown. Choose a different change.':
+      'Next conception · '+bodyChoiceName(change);
+   apply.onclick=()=>onBody(chooseBodyMutation(state,change.key,change.value));
+ }
+ trait.onchange=()=>{
+   const item=BODY_TRAITS.find(t=>t.key===trait.value),current=morphology(base)[item.key];
+   amount.innerHTML=item.options?item.options.map((name,i)=>`<option value="${i}">${name}</option>`).join(''):
+     '<option value="10">Increase +10</option><option value="-10">Decrease −10</option>';
+   amount.value=String(queued?.key===item.key?queued.value:item.options?(current+1)%item.options.length:current===100?-10:10);
+   preview();
+ };
+ amount.onchange=preview;
+ if(queued)trait.value=queued.key;
+ trait.onchange();
+}
+
 function historyPage(entries, clock) {
   if (!entries.length) return `<div class="evo-empty"><h3>Your lineage begins here</h3>
     <p>Choose your first upgrade to record it in the colony’s history.</p></div>`;
   return `<div class="evo-log">${entries.map(item=>{
-    const label = mutationById.get(item.id).name;
-    const detail = item.target===undefined ? 'Level '+item.level : 'Retuned to '+item.target;
+    const label = item.body?bodyChoiceName(item):mutationById.get(item.id).name;
+    const detail = item.body?(item.pending?'Queued':'Inherited'):item.target===undefined ? 'Level '+item.level : 'Retuned to '+item.target;
     return `<div class="evo-log-row"><span>${clock(item.time)}</span><strong>${label}</strong><span>${detail}</span><b>${points(item.cost)}</b></div>`;
   }).join('')}</div>`;
 }
 
-export function mountEvolution(container,{state,tab,base,paintPortrait,clock,onChoose,onRetune,onBank}){
+export function mountEvolution(container,{state,tab,base,paintPortrait,clock,onChoose,onRetune,onBank,onBody}){
   const ev=state.evolution;
   const pending=ev.choicesPending;
-  const history=[...ev.history,...(ev.retunes||[])].sort((a,b)=>b.time-a.time);
+  const history=[...ev.history,...(ev.retunes||[]),...(ev.bodyChanges||[]).map(b=>({...b,body:true,cost:1}))].sort((a,b)=>b.time-a.time);
   const researched=MUTATIONS.filter(m=>getMutationLevel(state,m.id)>0);
   const recommended=mutationChoices({...state,evolution:{...ev,choicesPending:true}});
   const showSuggestions=Boolean((pending && recommended.length) || !researched.length);
@@ -223,7 +300,8 @@ export function mountEvolution(container,{state,tab,base,paintPortrait,clock,onC
     <div class="evo-toolbar">
       <div class="evo-tabs" role="group" aria-label="Evolution views">
         <button data-evo="choices">${showSuggestions?'Suggested':'Researched'}</button>
-        <button data-evo="all">All upgrades</button>
+        <button data-evo="all">All<span> upgrades</span></button>
+        <button data-evo="body">Body</button>
         <button data-evo="history">History</button>
       </div>
       <strong class="evo-balance"><span aria-hidden="true">✦</span> ${points(ev.points)}</strong>
@@ -244,10 +322,11 @@ export function mountEvolution(container,{state,tab,base,paintPortrait,clock,onC
   const tabs=container.querySelectorAll('[data-evo]');
   const jump=byId('evoJump');
   const feedback=byId('mutationFeedback');
-  const items=()=>tab==='history'?history:tab==='all'?MUTATIONS:featured;
+  const items=()=>tab==='body'?[]:tab==='history'?history:tab==='all'?MUTATIONS:featured;
 
   function perPage(){
     const {width,height}=board.getBoundingClientRect();
+    if(tab==='body')return 1;
     if(tab==='history')return Math.max(1,Math.floor(height/(width<500?64:52)));
     if(height<285 || width<580)return 1;
     return width<870 ? 2 : 3;
@@ -275,6 +354,10 @@ export function mountEvolution(container,{state,tab,base,paintPortrait,clock,onC
     jump.hidden=tab!=='all';
     if(tab==='all'){
       jump.innerHTML=`<option value="">Jump to…</option>`+list.map((m,i)=>`<option value="${i}">${m.name}</option>`).join('');
+    }
+    if(tab==='body'){
+      showBodyLab(board,{state,base,paintPortrait,onBody,feedback,clock});
+      return;
     }
     if(tab==='history'){
       board.innerHTML=historyPage(shown,clock);

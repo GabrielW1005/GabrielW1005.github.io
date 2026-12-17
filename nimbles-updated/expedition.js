@@ -1,3 +1,4 @@
+import {morphology} from './morphology.js?v=20261217anatomy';
 import {HABITATS,PLANTS,TREE_TYPES,geneLevel,clamp,rng} from './data.js?v=20261213orders';
 
 const TAU=Math.PI*2,CELL_SIZE=200,REVEAL_INTERVAL=.25;
@@ -92,7 +93,7 @@ export function createWorld(level=0,seed=17,startSite='center'){
 
 export function sightRadius(entity,state){
  const fog=state?.weather?.type==='fog'?75:0;
- return clamp(450+geneLevel(entity,'ears')*50-fog,320,600);
+ return clamp((450+geneLevel(entity,'ears')*50-fog)*morphology(entity).sightFactor,320,600);
 }
 const indexAt=(exploration,x,y)=>{
  const col=Math.floor(x/exploration.cellSize),row=Math.floor(y/exploration.cellSize);

@@ -1,0 +1,60 @@
+/* Fixed feedback follows the pointer without taking any clicks from the map. */
+#targetHint,#pickPulse{position:fixed;pointer-events:none;z-index:30}
+#targetHint{color:#fff;background:#112e50f5;border:1px solid #bcd7ee;border-radius:9px;font-size:14px;font-weight:900;line-height:1.2;padding:6px 10px;max-width:min(92vw,325px);box-shadow:0 3px 7px #102f5526}
+#pickPulse{width:32px;height:32px;border-radius:50%;border:3px solid #ffe089;box-shadow:0 0 0 2px #143458b0,inset 0 0 0 1px #143458ad;transform:translate(-50%,-50%);animation:field-pick .44s ease-out forwards}
+@keyframes field-pick{0%{transform:translate(-50%,-50%) scale(.55)}60%{opacity:1}to{transform:translate(-50%,-50%) scale(1.72);opacity:0}}
+@media(prefers-reduced-motion:reduce){#pickPulse{animation:none}}
+.valley-title .title-tools{grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(5px,.56vw,10px)}
+.valley-title .title-tools button{padding:5px 3px;min-width:0;font-size:clamp(13px,1.1vw,18px);gap:.3em}
+.valley-title .title-tools button[data-start-menu-action=join]{background:#204f7e}
+@media(max-width:1210px){.valley-title .title-tools button:before{display:none}}
+#panelDialog.hunt-dialog[open]{width:min(660px,97vw);height:min(590px,97dvh)}
+.hunt-dialog #panelBody{color:#153154;display:block}
+.weigh{display:grid;gap:clamp(9px,1.8vh,17px);line-height:1.24}
+.weigh-pair{display:grid;grid-template-columns:minmax(0,1fr) 1.5em minmax(0,1fr);align-items:center;text-align:center;color:#102f54}
+.weigh-pair>span{font-size:23px;font-weight:1000;color:#2961a0}
+.weigh-animal{display:grid;place-items:center;background:linear-gradient(180deg,#e2f2ff,#fff);border:1px solid #b3d0e7;border-radius:16px;padding:5px 5px 10px}
+.weigh-animal canvas{display:block;width:100%;height:clamp(78px,16vh,124px);min-width:0}
+.weigh-animal div{display:grid;gap:2px}
+.weigh-animal b{font:22px/1.1 var(--adventure-heading)}
+.weigh-animal span,.weigh-graph small{font-size:14px;color:#395579;font-weight:750}
+.weigh-graph{display:grid;gap:6px}
+.weight-bar{display:grid;grid-template-columns:5.6em 1fr 3.5em;gap:8px;align-items:center}
+.weight-bar b:last-child{text-align:right}
+.weight-bar span{border-radius:6px;background:#e3eaf2;height:13px}
+.weight-bar i{display:block;height:100%;background:#eea121;border-radius:6px}
+.weight-bar.limit i{background:#2264a5}
+.weigh-result{border-radius:12px;padding:12px;background:#e4efff;color:#163f78;display:grid;gap:4px}
+.weigh-result.blocked{background:#fff0e7;color:#842f21}
+.weigh-choices{display:grid;grid-template-columns:1fr 1fr 1.6fr;gap:8px}
+.weigh-choices button{font:900 16px/1.15 Nunito,system-ui,sans-serif;min-height:44px;padding:5px 3px}
+.weigh-choices button:last-child:enabled{background:#ffd345;border:1px solid #d89111;color:#132f52}
+@media(max-width:540px),(max-height:550px){
+ .weigh{font-size:14px;gap:7px}
+ .weigh-animal{padding:4px}
+ .weigh-animal b{font-size:18px}
+ .weigh-animal span,.weigh-graph small{font-size:13px}
+ .weigh-animal canvas{height:clamp(56px,12vh,85px)}
+ .weigh-choices button{font-size:14px;min-height:38px}
+ .weigh-choices{gap:4px}
+ .weigh-result{padding:7px}
+ .weigh-graph{gap:3px}
+}
+@media(max-height:470px) and (min-width:530px){
+ .weigh-animal{grid-template-columns:39% 61%}
+ .weigh-animal canvas{height:60px}
+ .weigh{gap:5px}
+ .weigh-result{padding:4px 6px}
+ .weigh-result span{display:inline}
+ .weigh-choices button{min-height:34px}
+}
+@media(min-width:530px) and (max-height:415px){
+ #panelDialog.hunt-dialog[open]{width:min(740px,99vw);height:99dvh;max-height:99dvh;gap:4px;padding:7px 10px}
+ #panelDialog.hunt-dialog .dialog-header{display:flex;align-items:center;padding:0 0 4px}
+ .hunt-dialog .dialog-header>div{display:flex;flex-direction:row-reverse;align-items:center;gap:15px}
+ #panelDialog.hunt-dialog .dialog-header .eyebrow{font-size:10px;margin:0}
+ #panelDialog.hunt-dialog #panelTitle{margin:0;font-size:21px}
+ .hunt-dialog .weigh-animal canvas{height:55px}
+ .hunt-dialog .weigh-result{display:block;line-height:1.22}
+ .hunt-dialog .weigh-result span:before{content:' '}
+}

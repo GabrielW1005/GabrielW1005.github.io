@@ -3,7 +3,7 @@ const esc = value => String(value ?? '').replace(/[&<>"']/g, c =>
 
 // Keep the habitat frozen until a player explicitly resumes or begins a colony.
 export function mountStartMenu(container, {
- hasSave = false, preview = false, summary = '', founders = [], drawPortrait, onContinue, onNew, onLoad, onScience
+ hasSave = false, preview = false, summary = '', founders = [], drawPortrait, onContinue, onNew, onLoad, onScience, onJoin
 } = {}) {
  if (!container || typeof onNew !== 'function') throw new Error('A menu container and new-expedition callback are required.');
  const canContinue = hasSave && typeof onContinue === 'function';
@@ -28,12 +28,13 @@ export function mountStartMenu(container, {
      <button type="button" class="${canContinue ? 'sea-action' : 'sun-action'}" data-start-menu-action="new">New game</button>
      <div class="title-tools">
       ${onLoad ? '<button type="button" data-start-menu-action="load">Open save</button>' : ''}
+      ${onJoin ? '<button type="button" data-start-menu-action="join">Join room</button>' : ''}
       ${onScience ? '<button type="button" data-start-menu-action="science">Biology atlas</button>' : ''}
      </div>
     </div>
    </div>
   </div>`;
- const callbacks = {continue: canContinue && onContinue, new: onNew, load: onLoad, science: onScience};
+ const callbacks = {continue: canContinue && onContinue, new: onNew, load: onLoad, science: onScience, join:onJoin};
  function click(event) {
   const key = event.target.closest('[data-start-menu-action]')?.dataset.startMenuAction;
   if (typeof callbacks[key] === 'function') callbacks[key]();

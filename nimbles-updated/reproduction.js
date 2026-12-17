@@ -1,4 +1,7 @@
-import {coatAppearance} from './appearance-genetics.js?v=20261213orders';
+import {drawNimble,LEG_EXTENSION,nimbleMouth} from './nimble-art.js?v=20261217anatomy';
+import {growthProfile,maturityAge} from './evolution.js?v=20261217anatomy';
+import {morphology} from './morphology.js?v=20261217anatomy';
+import {heart,star,developmentBadge} from './life-art.js?v=20261217anatomy';
 const GOLD = '#ffd35d', CYAN = '#78c9ff', WHITE = '#f4f3ed';
 const clamp = (n, a = 0, b = 1) => Math.max(a, Math.min(b, n));
 const smooth = n => { n = clamp(n); return n*n*(3-2*n); };
@@ -27,6 +30,13 @@ export class ReproductionView {
   start(mode, parentA, parentB, child, onComplete, onStage) {
     this.mode = mode === 'asexual' ? 'asexual' : 'sexual';
     this.parentA = parentA; this.parentB = parentB; this.child = child;
+    const sexual=this.mode==='sexual',adult=maturityAge('nimble');
+    this.mother=this.portraitAnimal(parentA,sexual?'F':parentA.sex,adult);
+    this.father=sexual?this.portraitAnimal(parentB,'M',adult):null;
+    this.baby=this.portraitAnimal(child,child.sex,0);
+    this.gestation={mode:'sexual',remaining:10};
+    this.quiet=!!this.reducedMotion||!!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    this.duration=sexual?14.5:10.6;
     this.hasMutation = Array.isArray(child?.mutations) && child.mutations.length > 0;
     this.hasDirectedMutation = this.hasMutation && child.mutations.some(name=>!/^Random:/i.test(String(name)));
     // Directed mutations happen after the gamete mix. Never color a new allele as parental DNA.
@@ -99,20 +109,91 @@ export class ReproductionView {
       this.nucleus(cx,cy,rad*.32,'#a2eeea',.9);
     }
   }
-  creature(x,y,r,entity=this.child) {
-    // Body size is inherited too: the three levels change the complete silhouette.
-    r *= [.72, .96, 1.22][traitValue(entity,'size')] || .96;
-    const c=this.ctx;const fur=traitValue(entity,'fur'),horns=traitValue(entity,'horns'),claws=traitValue(entity,'claws'),coat=coatAppearance(entity),spines=traitValue(entity,'spines'),venom=traitValue(entity,'venom'),sail=traitValue(entity,'sail');
-    c.save();c.translate(x,y);const bob=Math.sin(this.elapsed*6)*2;c.translate(0,bob);
-    c.strokeStyle=coat.coat;c.lineWidth=8+fur*3;c.lineCap='round';c.beginPath();c.moveTo(-r*.7,r*.1);c.quadraticCurveTo(-r*1.4,-r*.1,-r*1.2,-r*.7);c.stroke();
-    if(sail){c.fillStyle='#edb45b';c.strokeStyle='#ad7651';c.lineWidth=2;c.beginPath();c.moveTo(-r*.65,-r*.4);c.lineTo(-r*.42,-r*(.95+sail*.1));c.lineTo(-r*.1,-r*.75);c.lineTo(r*.18,-r*(1+sail*.08));c.lineTo(r*.55,-r*.44);c.closePath();c.fill();c.stroke();}
-    if(spines){c.fillStyle='#f7e1a6';c.strokeStyle='#9f8b63';c.lineWidth=1.5;for(let i=0;i<7;i++){const a=Math.PI+i*Math.PI/6,x=Math.cos(a)*r*.72,y=Math.sin(a)*r*.55;c.beginPath();c.moveTo(x-4,y+3);c.lineTo(x+Math.cos(a)*(5+spines*5),y+Math.sin(a)*(5+spines*5));c.lineTo(x+4,y+3);c.closePath();c.fill();c.stroke();}}
-    const body=c.createRadialGradient(-r*.3,-r*.4,0,0,0,r);body.addColorStop(0,coat.muzzle);body.addColorStop(1,coat.coat);c.fillStyle=body;c.strokeStyle='#e8e6bc';c.lineWidth=2;c.beginPath();c.ellipse(0,0,r*.84,r*.62,0,0,Math.PI*2);c.fill();
-    if(fur){c.strokeStyle=coat.muzzle;c.lineWidth=2;for(let i=0;i<13;i++){let a=Math.PI+i*Math.PI/12;c.beginPath();c.moveTo(Math.cos(a)*r*.78,Math.sin(a)*r*.58);c.lineTo(Math.cos(a)*(r*.85+fur*3),Math.sin(a)*(r*.65+fur*3));c.stroke();}}
-    for(const dx of [-.44,.4]){c.fillStyle=coat.dark;c.beginPath();c.ellipse(dx*r,r*.58,r*.16,r*.28,-.2,0,Math.PI*2);c.fill();if(claws){c.strokeStyle='#fff0cb';c.lineWidth=2.5;for(let j=0;j<3;j++){c.beginPath();c.moveTo(dx*r-7+j*5,r*.77);c.lineTo(dx*r-7+j*5,r*.8+claws*5);c.stroke();}}}
-    c.fillStyle=coat.coat;c.beginPath();c.ellipse(r*.35,-r*.64,r*.16,r*.35,.5,0,Math.PI*2);c.fill();c.beginPath();c.ellipse(-r*.3,-r*.64,r*.16,r*.35,-.5,0,Math.PI*2);c.fill();
-    if(horns){c.fillStyle='#fff0c8';for(const dx of [-.43,.43]){c.beginPath();c.moveTo(r*dx-5,-r*.44);c.quadraticCurveTo(r*dx-15,-r*(.8+horns*.15),r*dx+4,-r*(.8+horns*.25));c.quadraticCurveTo(r*dx-2,-r*.66,r*dx+5,-r*.44);c.fill();}}
-    c.fillStyle='#152934';for(const dx of [-.3,.3]){c.beginPath();c.ellipse(dx*r,-r*.12,r*.08,r*.12,0,0,Math.PI*2);c.fill();c.fillStyle='#fff';c.beginPath();c.arc(dx*r+1,-r*.16,2,0,Math.PI*2);c.fill();c.fillStyle='#152934';}c.fillStyle='#725b64';c.beginPath();c.ellipse(0,r*.11,r*.1,r*.07,0,0,Math.PI*2);c.fill();if(venom){for(const dx of [-1,1]){c.fillStyle='#85c898';c.beginPath();c.ellipse(dx*r*.17,r*.2,r*.09,r*(.09+venom*.025),0,0,Math.PI*2);c.fill();c.fillStyle='#f7f5ca';c.beginPath();c.moveTo(dx*r*.1,r*.15);c.lineTo(dx*r*.13,r*(.25+venom*.025));c.lineTo(dx*r*.17,r*.15);c.fill();}}c.restore();
+  // Use the same anatomy as the habitat. These copies show a complete life
+  // sequence even when the player pauses or finishes this replay early.
+  portraitAnimal(source,sex,age) {
+    const actor={...source,sex,type:'nimble',age,hp:100,action:'resting',attack:0,
+      eatTime:0,drinkTime:0,defendTime:0,courtTime:0,pregnancy:null};
+    const growth=growthProfile(actor);
+    const headroom=41+17*(morphology(actor).neckFactor-1);
+    const size=growth.frameLengthCm/35;
+    const foot=20+LEG_EXTENSION*traitValue(actor,'legs');
+    return {actor,growth,size,nose:nimbleMouth(actor).x+9.6,foot,height:size*(headroom+foot)};
+  }
+  stand(model,x,floor,unit,facing,walking=false,tilt=0) {
+    const c=this.ctx,{actor,growth,foot}=model,scale=unit*model.size;
+    const p=this.quiet?0:this.elapsed*(walking?10:2.3);
+    c.save();c.translate(x,floor);c.scale(scale*facing,scale);
+    c.lineCap='round';c.lineJoin='round';c.lineWidth=1.35;
+    c.fillStyle='#0a162599';c.beginPath();c.ellipse(-4,0,29,3.8,0,0,Math.PI*2);c.fill();
+    c.rotate(tilt);
+    c.translate(0,-foot);
+    drawNimble(c,actor,p,walking,growth,this.quiet);
+    c.restore();
+  }
+  familyScene(stage,t) {
+    const c=this.ctx,{w,h,mother,father,baby,quiet}=this;
+    const courting=stage==='court',pregnant=stage==='gestation';
+    const max=Math.max(mother.size,courting?father.size:0,baby.size*1.3);
+    const highest=Math.max(mother.height,courting?father.height:baby.height*1.31);
+    const unit=Math.min(w/(courting?213:174)/max,h*(courting?.45:.62)/highest);
+    const floor=h*.71;
+    const labelY=Math.min(h-17,floor+Math.max(14,h*.085));
+    const showLabel=h>=120;
+    c.save();
+    const ground=c.createLinearGradient(0,floor-22,0,h);
+    ground.addColorStop(0,'#3e6a94');ground.addColorStop(1,'#183149');
+    c.fillStyle=ground;c.beginPath();c.ellipse(w*.5,floor+h*.15,w*.69,h*.23,0,0,Math.PI*2);c.fill();
+    if(courting){
+      const approach=quiet?1:smooth(t/.85),bond=quiet?1:smooth((t-.85)/.68);
+      const space=(2+12*(1-approach))*unit*max;
+      const center=w*.5;
+      const maleX=center-space-unit*father.size*father.nose;
+      const femaleX=center+space+unit*mother.size*mother.nose;
+      father.actor.action='courting';mother.actor.action='considering';
+      father.actor.courtTime=t;mother.actor.courtTime=Math.max(0,t-.38);
+      this.stand(father,maleX,floor,unit,1,approach<1);
+      this.stand(mother,femaleX,floor,unit,-1,approach<1);
+      const x=w*.5,y=h*.14,sz=Math.min(w*.044,h*.088);
+      if(bond<1){
+        for(const side of [-1,1])heart(c,x+side*w*.17*(1-bond),y+8*(1-bond),sz*.65);
+      }else{
+        const pulse=quiet?0:Math.sin((t-1.53)*5);
+        heart(c,x,y,sz*(1+pulse*.09));
+        star(c,x-sz*1.25,y-sz*.2,sz*.24);star(c,x+sz*1.19,y+sz*.3,sz*.18);
+      }
+      if(showLabel){
+        this.text('Sperm parent',w*.26,labelY,14,CYAN,'center',700);
+        this.text('Egg parent',w*.74,labelY,14,GOLD,'center',700);
+      }
+    }else{
+      const f=quiet?1:smooth(t/1.9),up=quiet?1:smooth(t/1.04);
+      const parentX=w*.34;
+      mother.actor.action='resting';
+      mother.actor.pregnancy=pregnant?this.gestation:null;
+      this.gestation.remaining=10*(1-f);
+      const tilt=quiet||pregnant?0:.075*Math.sin(up*Math.PI);
+      this.stand(mother,parentX,floor,unit,1,false,tilt);
+      if(pregnant){
+        const x=w*.74,y=h*.45,sz=Math.min(w*.0048,h*.01);
+        c.strokeStyle='#96c8e7';c.lineWidth=1.6;c.beginPath();c.moveTo(parentX+unit*mother.size*22,floor-unit*mother.size*9);
+        c.quadraticCurveTo(w*.57,floor+h*.04,x,y+12*sz);c.stroke();
+        developmentBadge(c,mother.actor,x,y,sz,f,quiet);
+      }else{
+        const x=lerp(w*.54,w*.73,up),lift=quiet?0:Math.sin(Math.PI*up)*h*.038;
+        const childUnit=unit*(.8+.51*up);
+        this.stand(baby,x,floor-lift,childUnit,-1,false,quiet?0:(1-up)*.18);
+        const y=floor-childUnit*baby.height;
+        const crown=Math.min(w*.034,h*.06);
+        heart(c,x,y-crown*2,crown);
+        for(const side of [-1,1])star(c,x+side*crown*(1.1+f*.72),y-crown*1.2,crown*.32);
+      }
+      if(showLabel){
+        this.text(this.mode==='sexual'?'Mother':'Parent',parentX,labelY,14,GOLD,'center',700);
+        this.text(pregnant?'Developing young':'Newborn',w*.74,labelY,14,CYAN,'center',700);
+      }
+    }
+    c.restore();
   }
   traitRows(final) {
     const sexual = this.mode === 'sexual';
@@ -139,18 +220,21 @@ export class ReproductionView {
     return [['Egg allele', passed(0)], ['Sperm allele', passed(1)]];
   }
   draw() {
-    this.resize();const c=this.ctx,{w,h}=this,t=this.elapsed,sexual=this.mode==='sexual';
+    this.resize();const c=this.ctx,{w,h}=this,sexual=this.mode==='sexual';
+    const t=this.elapsed-(sexual?2:0),birthAt=sexual?10.6:8.7;
     c.clearRect(0,0,w,h);const bg=c.createLinearGradient(0,0,w,h);bg.addColorStop(0,'#0b1727');bg.addColorStop(1,'#142b3e');c.fillStyle=bg;c.fillRect(0,0,w,h);
     for(let i=0;i<35;i++){const x=(i*97.9+Math.sin(t*.1+i)*8)%w,y=(i*63.3+t*(i%3+1))%h;c.fillStyle=i%3?'#89d8e414':'#ffd68b18';c.beginPath();c.arc(x,y,1+i%2,0,Math.PI*2);c.fill();}
-    const final=t>=8.7;
+    const final=t>=birthAt;
     const mutatedFinal=final && this.hasMutation;
     let title,detail;
     if(sexual){
-      if(t<2.7){title='Gametes meet';detail='A small sperm swims toward one large egg.';}
+      if(t<0){title='Courtship and mating';detail='A bow and a return nod signal that both Nimbles chose to mate.';}
+      else if(t<2.7){title='Gametes meet';detail='A small sperm swims toward one large egg.';}
       else if(t<4.2){title='Fertilization';detail='One sperm fuses with the egg. Other sperm cannot enter.';}
       else if(t<5.9){title='A new allele combination';detail='The zygote receives one allele per modeled gene from each parent.';}
       else if(t<8.7){title='One embryo grows by mitosis';detail='One fertilized egg divides into two cells, then four, within one embryo.';}
-      else {title=mutatedFinal?'Inherited, then changed':'A new Nimble';detail=mutatedFinal?(this.hasDirectedMutation?'Chosen mutation applied after inheritance.':'Random mutation appeared after inheritance.'):'One allele per gene came from each parent.';}
+      else if(t<birthAt){title='Pregnancy';detail='During gestation, the young Nimble grows inside its mother.';}
+      else {title='Birth of a Nimble';detail=mutatedFinal?(this.hasDirectedMutation?'Chosen mutation applied after inheritance.':'Random mutation appeared after inheritance.'):'One allele per gene came from each parent.';}
     }else{
       if(t<2.5){title='Asexual reproduction';detail='One parent copies its DNA before a bud develops.';}
       else if(t<5.4){title='Mitosis separates DNA copies';detail='Each new nucleus receives a matching set of DNA.';}
@@ -164,7 +248,8 @@ export class ReproductionView {
     }
     const cy=h/2-2, radius=Math.max(3,Math.min(w*.19,(final ? h*.40 : (h-48)*.40),98)), cx=sexual?w*.62:w*.5;
     if(sexual){
-      if(t<5.9){
+      if(t<0)this.familyScene('court',this.elapsed);
+      else if(t<5.9){
         this.egg(cx,cy,radius,t>4.2?2:0);
         const approach=smooth(t/3.15),join=smooth((t-3.15)/.95);
         for(let i=0;i<7;i++){
@@ -179,7 +264,8 @@ export class ReproductionView {
         if(t>3.8)this.nucleus(cx+lerp(-radius*.46,0,combine),cy,radius*.21,CYAN,smooth((t-3.8)/.5));
         if(t>4.2){c.strokeStyle='#9ce8e4';c.lineWidth=2;c.beginPath();c.arc(cx,cy,radius+8,0,Math.PI*2*smooth((t-4.2)/.5));c.stroke();}
       }else if(t<8.7){this.cells(cx,cy,radius,(t-5.9)/1.22);this.text(t<7.15?'1 → 2 cells':'2 → 4 cells',cx,cy+radius+22,16,'#b9ece7');}
-      else {this.creature(w/2,cy,radius*.8);}
+      else if(!final)this.familyScene('gestation',t-8.7);
+      else this.familyScene('arrival',t-birthAt);
     }else{
       const separation=smooth((t-2.4)/3),bud=smooth((t-5.4)/2.7);
       if(t<8.7){
@@ -192,8 +278,8 @@ export class ReproductionView {
           if(bud>0){c.fillStyle='#a790a4';c.strokeStyle='#ffdbaf';c.lineWidth=3;c.beginPath();c.ellipse(cx+radius*.65+bud*radius*.45,cy,radius*(.25+bud*.26),radius*(.3+bud*.23),0,0,Math.PI*2);c.fill();c.stroke();this.nucleus(cx+radius*.65+bud*radius*.45,cy,radius*.17,GOLD);}
         }
         this.text(t<2.5?'DNA is copied':'Matching DNA copies separate',w/2,cy+radius+22,16,GOLD);
-      }else{this.creature(w/2,cy,radius*.8);}
+      }else this.familyScene('arrival',t-birthAt);
     }
-    c.fillStyle='#284358';c.fillRect(0,h-5,w,5);c.fillStyle=sexual?CYAN:GOLD;c.fillRect(0,h-5,w*clamp(t/this.duration),5);
+    c.fillStyle='#284358';c.fillRect(0,h-5,w,5);c.fillStyle=sexual?CYAN:GOLD;c.fillRect(0,h-5,w*clamp(this.elapsed/this.duration),5);
   }
 }

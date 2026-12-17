@@ -1,3 +1,4 @@
+import {morphology} from './morphology.js?v=20261217anatomy';
 // Reuse the same local contours in habitat art, family portraits and the field guide.
 // Only the head, tail and jointed legs transform as an animal moves.
 const outlines = new Map();
@@ -90,9 +91,11 @@ function deer(c,e,p,m,g){
  legs(c,p,m,DEER,false,0,long);
  // The feeding neck pivots at the shoulder, with the head, muzzle and rack attached.
  c.save();c.translate(10,-5);c.rotate(feeding?1.26+Math.sin(p)*.035:m?Math.sin(p)*.035:0);
+ const neck=1+(morphology(e).neckFactor-1)*.48;
+ c.save();c.scale(1,neck);
  shape(c,'M -3 -2 Q 3 -7 9 -19 Q 11 -23 14 -23 L 17 -18 Q 12 -11 10 -2 Q 7 6 0 10 L 1 3 Z',coat,ink);
  shape(c,'M 15 -17 Q 11 -9 10 -3 Q 8 3 4 5 Q 7 -3 9 -10 Z','#edd5ad');
- c.translate(13,-21);c.scale(1+fawn*.15,1+fawn*.15);
+ c.restore();c.translate(13,-21*neck);c.scale(1+fawn*.15,1+fawn*.15);
  const rack=e.sex==='M'?Math.max(0,Math.min(1,(g.ageFraction-.58)/.42)):0;
  if(rack){
   c.save();c.translate(-1,-3);c.scale(rack,rack);
@@ -128,7 +131,7 @@ function boar(c,e,p,m,g){
  oval(c,39,2.8,3.4,4.5,'#c59782',-.1);
  oval(c,40.1,1.4,.8,1.25,'#664d43');oval(c,40.1,4.5,.8,1,'#664d43');
  eye(c,24,-5,1.8);
- const tusk=Math.max(0,(g.ageFraction-.38)/.62);
+ const tusk=Math.max(0,(g.ageFraction-.38)/.62)*(e.sex==='F'?.63:1);
  if(tusk){c.save();c.translate(31,6);c.scale(tusk,tusk);
   shape(c,'M -1 0 Q 4 0 5 -7 Q 7 -1 4 2 Q 1 5 -1 2 Z','#fff0cd',ink,.85);c.restore();}
 }
@@ -159,6 +162,12 @@ function canid(c,e,p,m,g){
  shape(c,'M -22 -4 Q -21 -13 -9 -12 Q 4 -10 11 -13 Q 16 -16 22 -13 L 23 -1 Q 19 8 12 7 Q 3 3 -3 5 Q -11 10 -17 8 Q -24 5 -22 -4 Z',coat,ink,1.45);
  if(!fox){
   shape(c,'M -19 -7 Q -7 -13 4 -9 L 15 -12 L 7 -6 L 9 -5 L 2 -4 L 3 -2 L -3 -3 L -8 -1 L -9 -4 L -16 -3 Z',hound?'#535371':'#555f60');
+ }
+ const pattern=morphology(e).pattern;
+ if(pattern){
+  const markings=['','M -10 -5 L -9 -5 M -5 -1 L -4 -1 M 1 -4 L 2 -4','M -11 -8 L -7 0 M -5 -8 L -2 -2 M 2 -9 L 4 -4','M -12 -7 Q -2 0 5 -8','M -10 -3 Q -11 -8 -6 -6 M -3 -1 Q 0 -6 2 -3'][pattern];
+  c.save();c.globalAlpha*=.52;
+  shape(c,markings,null,hound?'#9de0df':fox?'#ffd7a0':'#c5c7c2',pattern===3?5:2.1);c.restore();
  }
  legs(c,p,m,frame,false,0,long,claws);
  c.save();c.translate(12,-6);c.rotate((e.eatTime||e.drinkTime)>.05?.29:m?Math.sin(p)*.035:0);
